@@ -1320,3 +1320,25 @@ main{padding-bottom:132px}
   #tmrbar{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   .food-loc button{font-size:11px;gap:5px}
 }
+
+/* v7.5: theme-aware dock, full-tab active surface, crisp glass outline */
+.nav{background:color-mix(in srgb,var(--sc) 82%,transparent);border:1px solid color-mix(in srgb,var(--ol) 34%,transparent);box-shadow:0 12px 38px color-mix(in srgb,var(--os) 20%,transparent),inset 0 1px color-mix(in srgb,var(--s) 28%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.45);backdrop-filter:blur(26px) saturate(1.45)}
+.nav button{position:relative;color:var(--osv);isolation:isolate}
+.nav button::before{content:'';position:absolute;inset:0;border-radius:999px;background:color-mix(in srgb,var(--p) 15%,var(--s));opacity:0;transform:scale(.92);transition:opacity .3s var(--e),transform .38s var(--es);z-index:-1}
+.nav button.on{color:var(--p)}.nav button.on::before{opacity:1;transform:scale(1)}
+.nav button.on svg{fill:color-mix(in srgb,var(--p) 12%,transparent);stroke-width:2.15}
+.nav i::before{display:none}
+.nav button:hover::before{opacity:.6;transform:scale(.96)}
+.nav .on:hover::before{opacity:1;transform:scale(1)}
+.nav button.rp{overflow:hidden!important}
+.food-storage{margin:12px 0 0;min-width:0}
+.food-storage>label{display:block;margin:0 0 7px 2px;color:var(--osv);font:600 12px/1.2 var(--f)}
+.food-loc{position:relative;isolation:isolate;gap:0;padding:4px;background:color-mix(in srgb,var(--sch) 80%,var(--s));border:1px solid color-mix(in srgb,var(--ol) 24%,transparent)}
+.food-loc::before{content:'';position:absolute;z-index:-1;left:4px;top:4px;bottom:4px;width:calc(50% - 2px);border-radius:12px;background:var(--p);box-shadow:0 2px 9px color-mix(in srgb,var(--p) 27%,transparent);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.food-loc.fz::before{transform:translateX(100%)}
+.food-loc button{position:relative;z-index:1;transition:color .28s ease,transform .28s cubic-bezier(.2,.8,.2,1);}
+.food-loc button.on{background:transparent;box-shadow:none;color:var(--op)}
+.food-loc button:active{transform:scale(.97)}
+.ord-cook-step{display:grid;gap:3px;margin-top:7px;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--p) 8%,var(--s));border:1px solid color-mix(in srgb,var(--p) 18%,transparent);font-size:12px;line-height:1.35}
+.ord-cook-step b{color:var(--p);font-size:11px}.ord-cook-step small{color:var(--osv);font-size:11px;line-height:1.35}
+@media(max-width:420px){.nav button::before{border-radius:20px}.nav{backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35)}}

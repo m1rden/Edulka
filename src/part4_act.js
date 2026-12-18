@@ -379,7 +379,7 @@ function fform(id,nm){
       ${pickField('pu','Ед.',f.u,['г','мл','шт'].map(u=>[u,u]))}
     </div>
     <div class="md-grid">
-      ${mf('pl','Где хранится',`<input type="hidden" id="pl" value="${f.loc||'fr'}"><div class="food-loc"><button type="button" class="${(f.loc||'fr')=='fr'?'on':''}" data-a="fLocSelect" data-id="fr">${ic('fridge',17)}<span>Холодильник</span></button><button type="button" class="${f.loc=='fz'?'on':''}" data-a="fLocSelect" data-id="fz">${ic('snow',17)}<span>Морозилка</span></button></div>`)}
+      <div class="food-storage"><label for="pl">Где хранится</label><input type="hidden" id="pl" value="${f.loc||'fr'}"><div class="food-loc ${(f.loc||'fr')=='fz'?'fz':'fr'}"><button type="button" class="${(f.loc||'fr')=='fr'?'on':''}" data-a="fLocSelect" data-id="fr">${ic('fridge',17)}<span>Холодильник</span></button><button type="button" class="${f.loc=='fz'?'on':''}" data-a="fLocSelect" data-id="fz">${ic('snow',17)}<span>Морозилка</span></button></div></div>
     </div>
     ${mf('pxb','Годен до',dbtn(f.x))}
   </div>
@@ -595,6 +595,7 @@ function stepIngs(d,stepTxt,portions){
 function showCook(){
   const c=CK,id=c.ids[c.i];if(!id||!dish(id)){dlg.close&&dlg.close();return}
   const d=dish(id),L=stp(d),n=S.cart[id]||1,tot=c.ids.reduce((a,x)=>a+stp(dish(x)).length,0),dn=c.ids.reduce((a,x,j)=>a+(j<c.i?stp(dish(x)).length:j==c.i?Math.min(stp(dish(x)).length,c.s+1):0),0),m=(L[c.s]||'').match(/(\d+)(?:[–-]\d+)?\s*мин/),last=c.i==c.ids.length-1&&c.s==L.length-1;
+  if(c.orderId){const o=OR().find(x=>x.id==c.orderId);if(o&&o.st==='cook'){const progress={dish:d.n,step:c.s+1,total:L.length,text:L[c.s]||''};if(JSON.stringify(o.cookStep)!==JSON.stringify(progress)){o.cookStep=progress;save()}}}
   const act=tmrActive();
   const stepTxt=(L[c.s]||'').toLowerCase();
   const ing=stepIngs(d,stepTxt,n);
@@ -617,7 +618,7 @@ function showCook(){
   openD(dlg);
   if(act){ensureTicker();tmrBar()}
 }
-function cookStart(ids){if(!ids||!ids.length){T('Сначала добавьте блюда в корзину');return}CK={ids:[...ids],i:0,s:0,credit:0};showCook()}
+function cookStart(ids,orderId=null){if(!ids||!ids.length){T('Сначала добавьте блюда в корзину');return}CK={ids:[...ids],i:0,s:0,credit:0,orderId};showCook()}
 
 /* ================= Пуш-уведомления (единый канал «Едулька») ================= */
 const CH={id:'edulka_main',name:'Едулька'};
@@ -1001,7 +1002,7 @@ const A={
   },
   oaccept:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='taken';o.ts=now();save();render();T('Заказ принят');pushNow('Заказ принят','Можно начинать готовить');tgSend(`Данечка принял заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&S.yt)setTimeout(()=>sync(),900)},
   oload:id=>{const o=OR().find(x=>x.id==id);if(!o)return;for(const k in o.c)S.cart[k]=(S.cart[k]||0)+o.c[k];o.st='taken';o.ts=now();save();tab=1;render();T('Заказ в корзине')},
-  ocookit:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='cook';o.ts=now();o.cookTs=Date.now();S.cart={...o.c};save();tab=1;render();T('Готовим!');tgSend(`Данечка готовит заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&S.yt)setTimeout(()=>sync(),900);cookStart(cids())},
+  ocookit:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='cook';o.ts=now();o.cookTs=Date.now();S.cart={...o.c};save();tab=1;render();T('Готовим!');tgSend(`Данечка готовит заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&S.yt)setTimeout(()=>sync(),900);cookStart(cids(),id)},
   oready:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='ready';o.ts=now();save();render();T('Отмечено: готово');pushNow('Заказ готов','Ждём Анечку');tgSend(`Готово! Заказ ${o.by} готов — забирай`);if(S.auto&&S.yt)setTimeout(()=>sync(),900)},
   odone:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='done';o.ts=now();save();render();T('Заказ выполнен')},
   opicked:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='done';o.ts=now();save();render();T('Приятного аппетита!')},
@@ -1026,7 +1027,7 @@ const A={
   plpick:dkid=>{const [d,k,id]=dkid.split('|');const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(d);if(tab==3)render()},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
   /* холодильник */
-  floc:id=>{fl=id;render()},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
+  floc:id=>{fl=id;render()},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.classList.toggle('fz',id==='fz');t.parentElement.classList.toggle('fr',id==='fr');t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
   fsave:id=>{const g=x=>$('#'+x).value,n=cap(g('pn'));if(!n)return T('Введите название');const q=+g('pq')||0,old=id?FR().find(x=>x.id==id):null,o={n:foodName(n),q,u:g('pu'),x:g('px'),mn:old?.mn||0,loc:g('pl'),...imO(),ts:now()};if(id){Object.assign(old,o);old.mx=Math.max(old.mx||0,q,1)}else S.fridge.push({id:'f'+uid(),mx:Math.max(q,1),...o});fl=o.loc;save();dlg._dirty=false;dlg.close();render()},
   fdel:id=>{const f=S.fridge.find(x=>x.id==id);f.d=1;f.ts=now();save();dlg.close();render()},
   pickdate:()=>{const x=$('#px').value,d=new Date(x+'T00:00');PD={y:d.getFullYear(),m:d.getMonth(),sel:x};cal()},
