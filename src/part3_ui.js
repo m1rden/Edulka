@@ -84,14 +84,7 @@ const V=[
         <div class="yap-badge-dark"><span class="role-dot" aria-hidden="true"></span>${adm()?'повар':'гость'}</div>
       </div>
     </div>
-    <div class="yap-info-card full">
-      <div class="yap-info-ic">${ic('info',22)}</div>
-      <div style="min-width:0">
-        <b style="display:block;font-size:15px;margin-bottom:3px">${adm()?'Выберите блюда и нажмите «Начать готовить»':'Соберите заказ в корзину'}</b>
-        <span style="font-size:13px;color:var(--osv)">${adm()?'Едулька подскажет, чего не хватает в холодильнике.':'Выберите блюда плюсиком и отправьте заказ одним нажатием'}</span>
-        <div><span class="yap-code-tag">В корзине: ${cnt()} ${pl(cnt(),'порция','порции','порций')}</span></div>
-      </div>
-    </div>
+    <div class="yap-code-tag" style="margin-top:10px">В корзине: ${cnt()} ${pl(cnt(),'порция','порции','порций')}</div>
   </div>
   <div class="sbar">${ic('search',20)}<input id="qs" data-in="q" placeholder="Поиск по имени, вкусу и составу" value="${esc(q)}" enterkeyhint="search">${q?`<button class="ib rp" style="width:34px;height:34px" data-a="sclose" aria-label="Очистить">${ic('close',18)}</button>`:''}</div>
   <div id="stk" class="stick">
@@ -264,7 +257,7 @@ function stock(){
   rows.sort((a,b)=>b.pct-a.pct||a.d.t-b.d.t);
   const full=rows.filter(r=>r.pct==1),part=rows.filter(r=>r.pct<1&&r.pct>=.5);
   let idx=0;
-  const row=r=>`<div class="stk-row" style="--i:${Math.min(idx++,10)}"><span class="wring ${r.pct==1?'ring-full':''}">${cpRing(r.pct,'cp-mini')}<b>${Math.round(r.pct*100)}%</b></span><div style="flex:1;min-width:0"><b>${esc(r.d.n)}</b><div class="hint" style="margin:2px 0 0">${r.d.t} мин · ${r.d.k} ккал · ${esc(r.d.c)}</div>${r.miss.length?`<div class="stk-miss">не хватает: ${esc(r.miss.join(', '))}${r.missAll>r.miss.length?' …':''}</div>`:''}</div><button class="plus rp" data-a="open" data-id="${r.d.id}" aria-label="Открыть">${ic('r')}</button></div>`;
+  const row=r=>`<div class="stk-row" style="--i:${Math.min(idx++,10)}"><span class="wring ${r.pct==1?'ring-full':''}">${cpRing(r.pct,'cp-mini-stk')}<b>${Math.round(r.pct*100)}%</b></span><div style="flex:1;min-width:0"><b>${esc(r.d.n)}</b><div class="hint" style="margin:2px 0 0">${r.d.t} мин · ${r.d.k} ккал · ${esc(r.d.c)}</div>${r.miss.length?`<div class="stk-miss">не хватает: ${esc(r.miss.join(', '))}${r.missAll>r.miss.length?' …':''}</div>`:''}</div><button class="plus rp" data-a="open" data-id="${r.d.id}" aria-label="Открыть">${ic('r')}</button></div>`;
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Что приготовить из того, что есть</h2><div class="hint" style="margin:4px 0 2px">Одна порция · по холодильнику и морозилке</div>
   ${full.length?`<h3 style="margin:14px 0 4px">${ic('circle_check',18)}Можно готовить сейчас</h3>${full.map(row).join('')}`:''}
   ${part.length?`<h3 style="margin:16px 0 4px">${ic('pot',18)}Почти всё есть</h3>${part.map(row).join('')}`:''}
