@@ -203,7 +203,7 @@ const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="b
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
 const imgZone=()=>{
   if(!isUrlPhoto(IM.u))return`<div class="img-empty">${ic('photo',26)}<span>Фото не добавлено</span></div>`;
-  const zSt=`transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`;
+  const zSt=`object-fit:cover;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`;
   return`<div class="img-zone" id="imgZone" tabindex="0" aria-label="Фото: потяните, чтобы двигать"><img id="imgPrev" src="${esc(isRef(IM.u)?(IMGC[IM.u.slice(5)]||''):IM.u)}" alt="" style="object-fit:contain;${zSt}" onerror="this.classList.add('err')"><span class="zp-hint">${ic('drag',16)}<span>Потяните фото · колесо — масштаб</span></span></div>
   <div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="3" step=".02" value="${IM.z}" style="--v:${((IM.z-.5)/2.5*100).toFixed(1)}%"></div>
   <div class="md-rng"><label>Сдвиг по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-60" max="60" step="1" value="${IM.x}" style="--v:${((IM.x+60)/120*100).toFixed(1)}%"></div>
@@ -233,7 +233,7 @@ function prev(){
       slot.style.background=IM.bg||'';slot.classList.toggle('hasimg',isUrlPhoto(IM.u));
     }
   }
-  const z=$('#imgZone');if(z&&IM.u){const im=$('#imgPrev');if(im)im.style.cssText=`object-fit:contain;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`}
+  const z=$('#imgZone');if(z&&IM.u){const im=$('#imgPrev');if(im)im.style.cssText=`object-fit:cover;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`}
   const dz=$('#ied');
   if(dz){
     if(!dz.children.length)dz.innerHTML=ied();
@@ -305,7 +305,7 @@ function form(d){
   </div>
   <div class="md-ctrl" data-tab="1" hidden>
     <button type="button" class="btn2 rp" style="margin:0 0 4px" data-a="pasteOpen">${ic('list',18)}<span>Вставить рецепт текстом</span></button>
-    ${mf('fi','Состав: продукт, количество, единица',`<textarea id="fi" data-in="ing" rows="5">${esc(d.ing.replace(/,(?!\d) ?/g,'\n'))}</textarea>`)}
+    ${mf('fi','Состав: продукт, количество, единица',`<div class="food-auto"><textarea id="fi" data-in="ing" rows="5">${esc(d.ing.replace(/,(?!\d) ?/g,'\n'))}</textarea><div class="food-suggest" id="fiSug" hidden></div></div>`)}
     <div id="ingp" style="margin-top:8px">${ingT(P(d))}</div>
     ${mf('fs','Шаги рецепта, каждый с новой строки',`<textarea id="fs" rows="4">${esc(d.st.replace(/\|/g,'\n'))}</textarea>`)}
   </div>
@@ -373,14 +373,13 @@ function fform(id,nm){
   dlg.dataset.k='fform';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>${id?'Продукт':'Новый продукт'}</h2><div class="md-tabs" role="tablist" aria-label="Разделы"><button type="button" role="tab" aria-selected="true" data-a="mtab" data-id="0">Основное</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="2">Фото и форма</button></div>
   <div class="md-ctrl" data-tab="0">
-    ${mf('pn','Название',`<input id="pn" value="${esc(cap(f.n))}">`)}
+    ${mf('pn','Название',`<div class="food-auto"><input id="pn" autocomplete="off" value="${esc(cap(f.n))}"><div class="food-suggest" id="pnSug" hidden></div></div>`)}
     <div class="md-grid">
       ${mf('pq','Количество',`<input type="number" id="pq" value="${f.q}" inputmode="decimal">`)}
       ${pickField('pu','Ед.',f.u,['г','мл','шт'].map(u=>[u,u]))}
     </div>
     <div class="md-grid">
-      ${pickField('pl','Где хранится',f.loc||'fr',[['fr','Холодильник'],['fz','Морозилка']])}
-      ${mf('pm','Докупать меньше',`<input type="number" id="pm" value="${f.mn}" inputmode="decimal">`)}
+      ${mf('pl','Где хранится',`<input type="hidden" id="pl" value="${f.loc||'fr'}"><div class="food-loc"><button type="button" class="${(f.loc||'fr')=='fr'?'on':''}" data-a="fLocSelect" data-id="fr">${ic('fridge',17)}<span>Холодильник</span></button><button type="button" class="${f.loc=='fz'?'on':''}" data-a="fLocSelect" data-id="fz">${ic('snow',17)}<span>Морозилка</span></button></div>`)}
     </div>
     ${mf('pxb','Годен до',dbtn(f.x))}
   </div>
@@ -456,7 +455,7 @@ function tmrBeep(times=3){
 function wrRing(){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
 function tmrBar(){
   let b=$('#tmrbar');
-  if(!tmrActive()){if(b)b.hidden=true;return}
+  if(!tmrActive()||S.tmr?.paused||dlg.open){if(b)b.hidden=true;return}
   if(!b){
     b=document.createElement('button');b.id='tmrbar';b.dataset.a='timer';b.setAttribute('popover','manual');
     b.setAttribute('aria-label','Открыть таймер');document.body.appendChild(b);
@@ -471,11 +470,12 @@ function tmrBar(){
   }
   if(b.showPopover){try{if(!b.matches(':popover-open'))b.showPopover()}catch(e){}}
 }
-function ensureTicker(){if(TI)return;TI=setInterval(tmrTick,250)}
+function ensureTicker(){if(TI)return;TI=setInterval(()=>{tmrTick();digestTick()},250)}
 function stopTicker(){if(TI){clearInterval(TI);TI=0}}
 function tmrTick(){
   if(!tmrActive()){stopTicker();tmrBar();return}
   const left=tmrLeft();
+  const existingBar=$('#tmrbar');if(!dlg.open&&existingBar?.hidden&&!S.tmr.paused)tmrBar();
   const bt=$('#tmrBarTxt');if(bt)bt.textContent=tmrFmt(left);
   const bb=$('#tmrbar');if(bb&&bb._sig){const bt2=$('#tmrBarTxt');if(bt2&&bt2.textContent!==tmrFmt(left)){bt2.textContent=tmrFmt(left);const ring=bb.querySelector('.tb-ring');if(ring)ring.innerHTML=cwRing(Math.max(0,Math.min(1,left/(S.tmr?.total||1))),{size:34,strokeWidth:3.5,amplitude:.85,wavelength:15,trackColor:'var(--sch)',color:'var(--p)',animated:false})}}
   if(dlg.open&&dlg.dataset.k=='cook'){
@@ -521,7 +521,7 @@ function showTimer(){
   const t=S.tmr,running=!!(t&&t.end>0&&!t.paused),paused=!!(t&&t.paused);
   const mins=t?Math.max(1,Math.round((t.total||6e4)/60000)):45;
   dlg.dataset.k='tmr';
-  const chips=[5,10,15,25,30,45,50,60].map(m=>`<button type="button" class="chip rp ${m==mins&&!t?'on':''}" data-a="tmrPick" data-id="${m}">${m} мин</button>`).join('');
+  const chips=[5,10,15,25,30,45,50,60].map(m=>`<button type="button" class="chip rp ${m==mins&&!t?'on':''}" data-a="${t?'tmrAdd':'tmrPick'}" data-id="${m}">${t?'+ ':''}${m} мин</button>`).join('');
   dlg.innerHTML=`<div class="dc tmr-sheet">
     <div class="hd"></div>
     <div class="tmr-head"><h2 class="tmr-title">Таймер</h2><span class="tmr-sub">${t?esc(t.name||''):'Выберите время'}</span></div>
@@ -529,13 +529,13 @@ function showTimer(){
     <div class="tmr-end" id="tmrEnd">${ic('clock',16)}<span>${t?(paused?'Пауза':tmrEndLabel(t)):'—'}</span></div>
     <div class="tmr-chips" id="tmrChips" role="radiogroup" aria-label="Время таймера">${chips}</div>
     <div class="tmr-acts">
-      <button class="btn ${running?'tonal':''} rp tmr-go${paused?' paused':''}" id="tmrGo" data-a="${running?'tmrPause':(paused?'tmrResume':'tmrStart')}">${ic(running?'pause':(paused?'play':'play'),20,2.1)}<span>${running?'Пауза':(paused?'Продолжить':'Старт')}</span></button>
+      <button class="btn ${running?'tonal':''} rp tmr-go${paused?' paused':''}" id="tmrGo" data-a="${running?'tmrPause':(paused?'tmrResume':'tmrStart')}">${ic(running?'pause':'play',20,2.1)}<span>${running?'Пауза':(paused?'Продолжить':'Старт')}</span></button>
       <input type="hidden" id="tmrSel" value="${mins}">
-      ${t?`<button class="btn3 rp" data-a="tmrReset">${ic('reset',18)}<span>Сброс</span></button>`:''}
     </div>
-    <div class="tmr-foot"><button class="btn3 rp" data-a="close">${ic('collapse',18)}<span>Свернуть</span></button></div>
+    <div class="tmr-foot">${t?`<button class="btn3 rp" data-a="tmrReset">${ic('reset',18)}<span>Сброс</span></button>`:''}<button class="btn3 rp" data-a="close">${ic('collapse',18)}<span>Свернуть</span></button></div>
   </div>`;
   openD(dlg);
+  tmrBar();
   timerPaint(tmrLeft(),true);
   wavyInit&&wavyInit(dlg);
   if(running&&!dlg._tmrTick){dlg._tmrTick=1;ensureTicker()}
@@ -583,14 +583,14 @@ function scaleIngs(d,portions){
 }
 /* продукты, которые упомянуты в тексте конкретного шага (а не все сразу) */
 function stepIngs(d,stepTxt,portions){
-  const all=scaleIngs(d,portions);
-  const words=String(stepTxt||'').toLowerCase().replace(/ё/g,'е').match(/[a-zа-я]{3,}/g)||[];
+  const all=scaleIngs(d,portions),suffix=/(ами|ями|ого|его|ому|ему|ыми|ими|ую|юю|ая|яя|ое|ее|ые|ие|ой|ей|ом|ем|ам|ям|ах|ях|ов|ев|ью|ия|иям|а|я|ы|и|у|ю|е|о)$/;
+  const stem=w=>{let x=String(w||'').toLowerCase().replace(/ё/g,'е');if(x.length>4)x=x.replace(suffix,'');return x};
+  const words=(String(stepTxt||'').toLowerCase().replace(/ё/g,'е').match(/[a-zа-я]{3,}/g)||[]).map(stem);
   if(!words.length)return[];
-  const hit=all.filter(i=>{
-    const names=String(i.n||'').toLowerCase().replace(/ё/g,'е').match(/[a-zа-я]{3,}/g)||[];
-    return names.some(a=>words.some(b=>a===b||(Math.min(a.length,b.length)>=4&&a.slice(0,4)===b.slice(0,4))));
+  return all.filter(i=>{
+    const names=(String(i.n||'').toLowerCase().replace(/ё/g,'е').match(/[a-zа-я]{3,}/g)||[]).map(stem);
+    return names.some(a=>words.some(b=>a===b||(Math.min(a.length,b.length)>=3&&(a.startsWith(b.slice(0,Math.min(4,b.length)))||b.startsWith(a.slice(0,Math.min(4,a.length))) ))));
   });
-  return hit;
 }
 function showCook(){
   const c=CK,id=c.ids[c.i];if(!id||!dish(id)){dlg.close&&dlg.close();return}
@@ -602,17 +602,16 @@ function showCook(){
   dlg.dataset.k='cook';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips">${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}" aria-label="Пройдено ${dn} из ${tot} шагов готовки"><u style="width:${tot?dn/tot*100:0}%"></u></div>
   <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')} · шаг ${c.s+1} из ${L.length}${c.ids.length>1?` · всего ${dn} из ${tot} шагов`:''}</div><div class="stepc"><small>Шаг ${c.s+1}</small>${esc(L[c.s]||'')}</div>
-  ${ing.length?`<div class="cook-ing">${ing.map(i=>`<div class="ci-tile"><b>${i.q} ${esc(i.u)}</b><span>${esc(cap(i.n))}</span></div>`).join('')}</div>`:''}
+  ${ing.length?`<div class="cook-ing ci-${Math.min(3,ing.length)}">${ing.map(i=>`<div class="ci-tile"><b>${i.q} ${esc(i.u)}</b><span>${esc(cap(i.n))}</span></div>`).join('')}</div>`:''}
   ${showTmr?`<div class="cook-timer" id="cookTimer">
-    <div class="ct-ring" id="ctRing">${cpRing(act?Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1))):1,'cp-mini')}</div>
+    <div class="ct-ring" id="ctRing">${cpRing(act?Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1))):1,'cp-mini')}<span class="ct-clock">${ic('clock',23,1.8)}</span></div>
     <div class="ct-meta"><b id="tmr">${act?tmrFmt(tmrLeft()):'Таймер'}</b><span id="ctLbl">${act?(S.tmr.paused?'пауза':(S.tmr.name||'идёт')):('на '+(m?m[1]:S.tmrMin||25)+' мин')}</span></div>
     <div class="ct-acts">
       ${act?`<button class="ct-btn rp" id="ctMain" data-a="${S.tmr.paused?'tmrResumeInline':'tmrPauseInline'}" aria-label="${S.tmr.paused?'Продолжить':'Пауза'}">${ic(S.tmr.paused?'play':'pause',20,2)}</button>`
            :`<button class="ct-btn rp" id="ctMain" data-a="tmrInline" data-id="${m?m[1]:S.tmrMin||25}" aria-label="Запустить таймер">${ic('play',20,2)}</button>`}
       <button class="ct-btn rp" data-a="tmropen" aria-label="Открыть таймер">${ic('open',18)}</button>
     </div>
-  </div>
-  ${act?'':`<div class="tmr-chips ct-chips" id="ctMin">${[5,10,15,25,30,45].map(x=>`<button type="button" class="chip rp ${x==(m?+m[1]:25)?'on':''}" data-a="tmrInlinePick" data-id="${x}">${x} мин</button>`).join('')}</div>`}`:''}
+  </div>`:''}
   <details class="dt" style="background:var(--s);border-radius:18px;padding:4px 14px;margin:12px 0"><summary style="padding:10px 0;font-weight:700;cursor:pointer">Продукты на ${n} ${pl(n,'порцию','порции','порций')}</summary>${ingT(P(d),n/d.b)}</details>
   <div class="row end"><button class="btn2 rp" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp" data-a="cn"><span>${last?'Всё готово':c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
   openD(dlg);
@@ -649,11 +648,35 @@ function tgOK(){return !!(S.tg&&S.tg.token&&S.tg.chat)}
 async function tgSend(text){
   if(!tgOK())return false;
   try{
-    const r=await fetch(`https://api.telegram.org/bot${S.tg.token}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:S.tg.chat,text:'Едулька · '+text,disable_notification:false})});
+    const r=await fetch(`https://api.telegram.org/bot${S.tg.token}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:S.tg.chat,text,disable_notification:false})});
     return r.ok;
   }catch(e){return false}
 }
 const who=()=>adm()?'Данечка':'Анечка';
+function digestText(){
+  const opts=S.digest||{plan:true,shop:true,expiry:true},parts=[];
+  if(opts.plan){
+    const day=iso(1),d=new Date(day+'T00:00:00'),date=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}),label=date.charAt(0).toUpperCase()+date.slice(1),P0=S.plan[day]||{},slots=[['b','Завтрак'],['l','Обед'],['d','Ужин'],['s','Перекус']];
+    const lines=slots.flatMap(([k,name])=>(P0[k]||[]).map(id=>`• ${name}: ${dish(id)?.n||'блюдо удалено'}`));
+    parts.push(`🍽 ПЛАН НА ЗАВТРА · ${label}:\n${lines.length?lines.join('\n'):'План пока не заполнен'}`);
+  }
+  if(opts.shop){
+    const items=SH().map(x=>String(x.n||'').trim()).filter(Boolean),shown=items.slice(0,24).map(x=>'• '+x);
+    if(items.length>shown.length)shown.push(`• и ещё ${items.length-shown.length} поз.`);
+    parts.push(`🛒 НУЖНО КУПИТЬ · ${items.length}:\n${shown.length?shown.join('\n'):'Список покупок пуст'}`);
+  }
+  if(opts.expiry){
+    const all=FR().filter(f=>dl(f.x)<=2).sort((a,b)=>dl(a.x)-dl(b.x)),shown=all.slice(0,16).map(f=>{const d=dl(f.x),when=d<0?`просрочено на ${-d} дн.`:d===0?'сегодня':d===1?'завтра':`через ${d} дн.`,where=f.loc==='fz'?'морозилка':'холодильник';return`• ${f.n} — ${when} · ${fm(f.q)} ${f.u} · ${where}`});
+    if(all.length>shown.length)shown.push(`• и ещё ${all.length-shown.length} поз.`);
+    parts.push(`⏳ СРОКИ · ${all.length}:\n${shown.length?shown.join('\n'):'Ближайшие сроки в порядке'}`);
+  }
+  const text=parts.join('\n\n');return text.length>3850?text.slice(0,3845).trimEnd()+'\n…':text;
+}
+let digestBusy=0;
+async function digestSend(){if(!tgOK()||digestBusy)return false;const body=digestText();if(!body)return false;digestBusy=1;try{const ok=await tgSend('• Сводка на завтра: •\n\n'+body);if(ok&&S.digest){S.digest.last=iso(0);save(1)}return ok}finally{digestBusy=0}}
+function digestTick(){const d=S.digest;if(!d?.enabled||!tgOK()||digestBusy)return;const day=iso(0),nowD=new Date(),[hh,mm]=String(d.time||'08:00').split(':').map(Number);if(d.last===day||nowD.getHours()<hh||(nowD.getHours()===hh&&nowD.getMinutes()<mm))return;digestSend()}
+setInterval(digestTick,60*1000);setTimeout(digestTick,7000);
+
 
 /* ================= Яндекс Диск: данные (JSON) + фото (JPEG-файлы) ================= */
 function cleanTok(raw){
@@ -669,9 +692,11 @@ const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=
 /* merge: LWW + уведомления о новых заказах и смене статусов */
 function merge(raw){
   const r=normSync(raw);if(!r)throw Error('данные не распознаны');
+  normalizeRecords(S); // assign stable IDs before LWW maps; legacy rows may have no id
   const before=new Map(S.orders.map(o=>[o.id,o.st]));
   S.dishes=lwwList(S.dishes,r.dishes);S.fridge=lwwList(S.fridge,r.fridge);S.shop=lwwList(S.shop,r.shop);S.orders=lwwList(S.orders,r.orders);
-  S.shop.forEach(s=>s.n=cap(s.n));S.fridge.forEach(f=>{if(f.n)f.n=cap(f.n)});
+  normalizeRecords(S);
+  S.orders.forEach(o=>{if(o.c&&typeof o.c==='object')o.c=Object.fromEntries(Object.entries(o.c).filter(([id,n])=>dish(id)&&Number.isFinite(+n)&&+n>0))});
   if(r.cats&&r.cu>S.cu){S.cats=r.cats;S.cu=r.cu}
   if(r.plan)Object.entries(r.plan).forEach(([d,P])=>{if(!S.plan[d]||(P.ts||0)>(S.plan[d].ts||0))S.plan[d]=P});
   if(r.rad)S.rad=Math.max(6,Math.min(40,Math.round(+r.rad)||26));
@@ -752,7 +777,7 @@ async function sync(man){
     }
     try{const got=await syncPhotos(S.yt,S.yf||path);if(got){hydrateImgs(document);if(dlg.open&&dlg.dataset.k=='dish')hydrateImgs(dlg)}}catch(e){}
     S.last=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});S.err='';save(1);
-    if(!dlg.open&&tab==4)render();else chrome();
+    if(!dlg.open)render();else chrome();
     man&&T('Синхронизировано с Яндекс Диском');
   }catch(e){
     S.err=e.message=='Failed to fetch'?'нет доступа к сети':e.message;save(1);if(!dlg.open&&tab==4)render();
@@ -858,15 +883,20 @@ function askDirty(d){
 /* живое обновление превью фото во всех превью редактора (перетаскивание/колесо/ползунки) */
 function paintImg(){
   const css=imgSt(IM);
-  const ip=$('#imgPrev');if(ip)ip.style.cssText=`object-fit:contain;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`;
+  const ip=$('#imgPrev');if(ip)ip.style.cssText=`object-fit:cover;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`;
   ['#prev_fig','#prev_rect'].forEach(sel=>{const el=$(sel);if(!el)return;const im=el.querySelector('img');if(im)im.style.cssText=css;});
-  const zb=$('#imgPrev');if(zb)zb.style.cssText=`object-fit:contain;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`;
+  const zb=$('#imgPrev');if(zb)zb.style.cssText=`object-fit:cover;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`;
   const pk=$('#prev_card .pv-ic-slot img');if(pk)pk.style.cssText=css;
 }
 /* переключение вкладок редактора (M3 tabs) */
 function switchTab(i){i=String(i);dlg.dataset.tab=i;$$('.md-tabs [role=tab]',dlg).forEach(b=>b.setAttribute('aria-selected',b.dataset.id==i?'true':'false'));$$('.md-ctrl',dlg).forEach(c=>{c.hidden=c.dataset.tab!=i});if(i=='2')prev()}
 const A={
-  pickOpt:(id,t)=>{const [field,value]=String(id||'').split('|');const input=$('#'+field),menu=t.closest('.pick-menu');if(!input||!menu)return;const changed=input.value!==value;input.value=value;menu.querySelector('summary span').textContent=t.textContent.trim();menu.querySelectorAll('.pick-option').forEach(b=>b.classList.toggle('on',b===t));menu.open=false;if(!changed)return;if(field==='nh'){S.nh=+value;save(1);schedSys()}else if(dlg.open&&dlg.dataset.k==='form')dlg._dirty=true},
+  copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
+  foodPick:(name,t)=>foodAutoPick(name,t),
+  digestToggle:(id,t)=>{S.digest=S.digest||{plan:true,shop:true,expiry:true,enabled:false,time:'08:00'};S.digest[id]=!S.digest[id];t.classList.toggle('on',S.digest[id]);t.setAttribute('aria-checked',String(S.digest[id]));save(1)},
+  digestEnabled:(_,t)=>{S.digest=S.digest||{plan:true,shop:true,expiry:true,enabled:false,time:'08:00'};S.digest.enabled=!S.digest.enabled;t.classList.toggle('on',S.digest.enabled);t.setAttribute('aria-checked',String(S.digest.enabled));save(1);T(S.digest.enabled?'Сводка будет отправляться ежедневно, пока Едулька открыта':'Ежедневная сводка выключена')},
+  digestSend:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID Telegram');const ok=await digestSend();T(ok?'Сводка отправлена в Telegram':'Не удалось отправить сводку — проверьте соединение и Chat ID')},
+  pickOpt:(id,t)=>{const [field,value]=String(id||'').split('|');const input=$('#'+field),menu=t.closest('.pick-menu');if(!input||!menu)return;const changed=input.value!==value;input.value=value;menu.querySelector('summary span').textContent=t.textContent.trim();menu.querySelectorAll('.pick-option').forEach(b=>b.classList.toggle('on',b===t));menu.open=false;if(!changed)return;if(field==='nh'){S.nh=+value;save(1);schedSys()}else if(field==='digestTime'){S.digest=S.digest||{};S.digest.time=value;save(1)}else if(dlg.open&&dlg.dataset.k==='form')dlg._dirty=true},
   top:()=>scrollTo({top:0,behavior:'smooth'}),
   imgDrop:()=>{},
   ipick:()=>{
@@ -888,14 +918,14 @@ const A={
   ifit:id=>{if(document.activeElement)document.activeElement.blur();IM.f=id;prev()},
   ireset:()=>{if(document.activeElement)document.activeElement.blur();IM.z=1;IM.x=0;IM.y=0;IM.f='cover';IM.bg='';prev()},
   tmrStart:()=>tmrStart(),
-  tmrInlinePick:x=>{S.tmrMin=+x;$$('#ctMin .chip').forEach(c=>c.classList.toggle('on',+c.dataset.id==+x));if(document.activeElement)document.activeElement.blur()},
   tmrInline:x=>{if(CK.ids&&CK.ids.length)tmrStartInline(+x||S.tmrMin||25);else showTimer()},
-  tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();showCook()},
-  tmrResumeInline:()=>{const t=S.tmr;if(!t||!t.paused)return;t.end=Date.now()+Math.max(0,t.left||0);delete t.paused;tmrSave();ensureTicker();tmrBar();showCook()},
+  tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();const b=$('#tmr'),l=$('#ctLbl'),a=$('#ctMain'),r=$('#ctRing');if(b)b.textContent=tmrFmt(t.left);if(l)l.textContent='пауза';if(a){a.dataset.a='tmrResumeInline';a.setAttribute('aria-label','Продолжить');a.innerHTML=ic('play',20,2)}if(r)cpSet(r,t.left/(t.total||1))},
+  tmrResumeInline:()=>{const t=S.tmr;if(!t||!t.paused)return;t.end=Date.now()+Math.max(0,t.left||0);delete t.paused;tmrSave();ensureTicker();tmrBar();const l=$('#ctLbl'),a=$('#ctMain');if(l)l.textContent=t.name||'идёт';if(a){a.dataset.a='tmrPauseInline';a.setAttribute('aria-label','Пауза');a.innerHTML=ic('pause',20,2)}},
   tmrClose:()=>dlg.close(),
   tmrPick:m=>{const M=+m;$('#tmrSel').value=M;const b=$('#tmrBig');if(b)b.textContent=M;const u=$('#tmrUnit');if(u)u.textContent=pl(M,'минута','минуты','минут');$$('#tmrChips .chip').forEach(x=>x.classList.toggle('on',+x.dataset.id==M));if(!S.tmr){const e=$('#tmrEnd span');if(e)e.textContent='—'}if(document.activeElement)document.activeElement.blur()},
-  tmrPause:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();showTimer();T('Таймер на паузе')},
-  tmrResume:()=>{const t=S.tmr;if(!t||!t.paused)return;t.end=Date.now()+Math.max(0,t.left||0);delete t.paused;tmrSave();ensureTicker();tmrBar();showTimer()},
+  tmrPause:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();timerPaint(t.left);const b=$('#tmrGo');if(b){b.dataset.a='tmrResume';b.innerHTML=ic('play',20,2.1)+'<span>Продолжить</span>';b.classList.add('paused')}},
+  tmrResume:()=>{const t=S.tmr;if(!t||!t.paused)return;t.end=Date.now()+Math.max(0,t.left||0);delete t.paused;tmrSave();ensureTicker();tmrBar();timerPaint(tmrLeft());const b=$('#tmrGo');if(b){b.dataset.a='tmrPause';b.innerHTML=ic('pause',20,2.1)+'<span>Пауза</span>';b.classList.remove('paused')}},
+  tmrAdd:m=>{const t=S.tmr;if(!t)return;const add=(+m||0)*60000;if(!add)return;if(t.paused)t.left=Math.max(0,t.left||0)+add;else t.end=(t.end||Date.now())+add;t.total=Math.max(1,+t.total||0)+add;t.min=Math.ceil(t.total/60000);tmrSave();timerPaint(tmrLeft());tmrBar();},
   tmrReset:()=>{S.tmr=null;tmrSave();stopTicker();tmrBar();showTimer();T('Таймер сброшен')},
   timer:()=>{showTimer()},
 
@@ -934,7 +964,7 @@ const A={
   },
   pasteBtn:()=>A.pasteOpen(),
   calcB:()=>{
-    const ing=normIng($('#fi').value);if(!ing){T('Сначала заполните состав');switchTab(1);return}
+    const ing=canonicalIngredients($('#fi').value);if(!ing){T('Сначала заполните состав');switchTab(1);return}
     const parts=P({ing,b:1}).filter(x=>x.q);
     const tot=parts.reduce((a,x)=>a+(x.u==='г'||x.u==='мл'?x.q:0),0);
     const b=Math.max(1,Math.min(12,Math.round(tot?tot/220:(parts.length||2))));
@@ -951,7 +981,7 @@ const A={
     if(!n)return bad('fn','Без названия блюдо не сохранить');
     const dupName=(S.dishes||[]).find(x=>x.id!=id&&!x.d&&key(x.n)==key(n));
     if(dupName)return bad('fn',`Блюдо «${dupName.n}» уже есть в меню — добавьте к названию цифру`);
-    const ing=normIng($('#fi').value);
+    const ing=canonicalIngredients($('#fi').value);
     if(!ing)return bad('fi','Нужен состав: продукт и количество, например «мука 300 г»');
     const st=v('fs').split('\n').map(s=>s.trim()).filter(Boolean).join('|')||'Приготовить по вкусу';
     const tgTags=[...(dlg._tags||[])];v('fg').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).forEach(x=>{if(!tgTags.includes(x))tgTags.push(x)});
@@ -996,8 +1026,8 @@ const A={
   plpick:dkid=>{const [d,k,id]=dkid.split('|');const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(d);if(tab==3)render()},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
   /* холодильник */
-  floc:id=>{fl=id;render()},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
-  fsave:id=>{const g=x=>$('#'+x).value,n=cap(g('pn'));if(!n)return T('Введите название');const q=+g('pq')||0,o={n,q,u:g('pu'),x:g('px'),mn:+g('pm')||0,loc:g('pl'),...imO(),ts:now()};if(id){const f=FR().find(x=>x.id==id);Object.assign(f,o);f.mx=Math.max(f.mx||0,q,1)}else S.fridge.push({id:'f'+uid(),mx:Math.max(q,1),...o});fl=o.loc;save();dlg._dirty=false;dlg.close();render()},
+  floc:id=>{fl=id;render()},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
+  fsave:id=>{const g=x=>$('#'+x).value,n=cap(g('pn'));if(!n)return T('Введите название');const q=+g('pq')||0,old=id?FR().find(x=>x.id==id):null,o={n:foodName(n),q,u:g('pu'),x:g('px'),mn:old?.mn||0,loc:g('pl'),...imO(),ts:now()};if(id){Object.assign(old,o);old.mx=Math.max(old.mx||0,q,1)}else S.fridge.push({id:'f'+uid(),mx:Math.max(q,1),...o});fl=o.loc;save();dlg._dirty=false;dlg.close();render()},
   fdel:id=>{const f=S.fridge.find(x=>x.id==id);f.d=1;f.ts=now();save();dlg.close();render()},
   pickdate:()=>{const x=$('#px').value,d=new Date(x+'T00:00');PD={y:d.getFullYear(),m:d.getMonth(),sel:x};cal()},
   cm:id=>{PD.m+=+id;if(PD.m<0){PD.m=11;PD.y--}if(PD.m>11){PD.m=0;PD.y++}cal()},cpick:id=>{PD.sel=id;cal()},
@@ -1070,12 +1100,11 @@ function showPinModal(mode='login'){
 
 function showYGuide(){
   dlg.dataset.k='';
-  dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Как настроить Яндекс Диск без ошибки 401</h2><div class="hint" style="margin-bottom:12px">Ошибка 401 возникает, если токен скопирован не полностью или у приложения нет прав к Диску:</div>
-  <div class="guide-step"><b>1. Создайте приложение</b>Откройте <u>oauth.yandex.ru</u> → «Создать» → «Для доступа к API или отладки».</div>
-  <div class="guide-step"><b>2. Включите права Яндекс Диска</b>В поле «Доступ к данным» отметьте:<br>• <code>cloud_api:disk.app_folder</code><br>• <code>cloud_api:disk.read</code> и <code>cloud_api:disk.write</code></div>
-  <div class="guide-step"><b>3. Получите токен</b>Откройте в браузере:<br><code>https://oauth.yandex.ru/authorize?response_type=token&client_id=ВАШ_CLIENT_ID</code></div>
-  <div class="guide-step"><b>4. Вставьте токен или всю ссылку</b>Скопируйте токен <code>y0_AgAAA...</code> или всю адресную строку браузера целиком — Едулька сама выделит чистый токен и проверит папки <code>app:/</code> и <code>disk:/</code>.</div>
-  <div class="guide-step"><b>5. Поделитесь со вторым телефоном</b>Нажмите «QR-код» — второй телефон отсканирует его и получит токен и файл автоматически.</div>
+  dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Как настроить Яндекс Диск без ошибки 401</h2><div class="hint" style="margin-bottom:12px">Ошибка 401 обычно означает, что токен неполный или у приложения не хватает прав.</div>
+  <div class="guide-step"><b>1. Создайте приложение</b><a class="guide-link" href="https://oauth.yandex.ru/" target="_blank" rel="noopener">Открыть oauth.yandex.ru</a> → «Создать» → «Для доступа к API или отладки».</div>
+  <div class="guide-step"><b>2. Добавьте права отдельно</b>В поле «Доступ к данным» включите каждое право отдельной строкой:<button type="button" class="guide-copy" data-a="copyText" data-id="cloud_api:disk.app_folder"><code>cloud_api:disk.app_folder</code>${ic('copy',15)}</button><button type="button" class="guide-copy" data-a="copyText" data-id="cloud_api:disk.read"><code>cloud_api:disk.read</code>${ic('copy',15)}</button><button type="button" class="guide-copy" data-a="copyText" data-id="cloud_api:disk.write"><code>cloud_api:disk.write</code>${ic('copy',15)}</button></div>
+  <div class="guide-step"><b>3. Получите токен</b>Скопируйте ссылку ниже, замените Client ID на свой и откройте её:<button type="button" class="guide-copy" data-a="copyText" data-id="https://oauth.yandex.ru/authorize?response_type=token&client_id=ВАШ_CLIENT_ID"><code>https://oauth.yandex.ru/authorize?response_type=token&amp;client_id=ВАШ_CLIENT_ID</code>${ic('copy',15)}</button></div>
+  <div class="guide-step"><b>4. Вставьте токен</b>Можно скопировать сам токен, начинающийся обычно с <code>y0_AgAAA</code>, или всю адресную строку авторизации. Едулька выделит токен автоматически. Пути папок тоже копируются нажатием: <button type="button" class="guide-copy inline" data-a="copyText" data-id="app:/"><code>app:/</code>${ic('copy',14)}</button> <button type="button" class="guide-copy inline" data-a="copyText" data-id="disk:/"><code>disk:/</code>${ic('copy',14)}</button>.</div>
   <div class="row center" style="margin-top:14px"><button class="btn rp" style="width:100%" data-a="close">Понятно, спасибо!</button></div></div>`;
   openD(dlg);
 }
@@ -1094,6 +1123,34 @@ function showEnd(){
 }
 function deduct(){need().forEach(i=>{let r=i.q;FR().filter(f=>key(f.n)==key(i.n)&&f.u==i.u&&dl(f.x)>=0).sort((a,b)=>dl(a.x)-dl(b.x)).forEach(f=>{const t=Math.min(f.q,r);f.q=fm(f.q-t);f.ts=now();r-=t})})}
 
+/* Автоподсказки продукта: общий каталог названий из рецептов, холодильника и покупок. */
+function foodAutoUpdate(el){
+  if(!el||!['pn','sn','fi'].includes(el.id))return;
+  const box=$('#'+el.id+'Sug');if(!box)return;
+  const val=el.value||'',pos=el.selectionStart??val.length;let query='',start=0,end=pos;
+  if(el.id==='fi'){
+    start=val.lastIndexOf('\n',Math.max(0,pos-1))+1;
+    const nl=val.indexOf('\n',pos),lineEnd=nl<0?val.length:nl,line=val.slice(start,lineEnd);
+    const m=line.match(/^(.+?)(?=\s+\d|$)/),name=(m?.[1]||'').trim();
+    query=name;start+=((m?.[1]||'').length-(m?.[1]||'').trimStart().length);end=start+name.length;
+  }else{query=val.trim();start=0;end=pos}
+  const qk=key(query);
+  if(qk.length<2){box.hidden=true;box.innerHTML='';return}
+  const hits=foodNames().filter(n=>key(n).startsWith(qk)&&key(n)!==qk).slice(0,6);
+  box.dataset.field=el.id;box.dataset.start=String(start);box.dataset.end=String(end);
+  box.innerHTML=hits.map((n,i)=>`<button type="button" class="food-option ${i===0?'on':''}" data-a="foodPick" data-id="${esc(n)}">${esc(n)}</button>`).join('');
+  box.hidden=!hits.length;
+}
+function foodAutoClose(el){const box=$('#'+el.id+'Sug');if(box)box.hidden=true}
+function foodAutoPick(name,t){
+  const box=t.closest('.food-suggest'),field=box?.dataset.field,el=$('#'+field);if(!box||!el)return;
+  if(field==='fi'){
+    const v=el.value,start=+box.dataset.start||0,end=+box.dataset.end||0;
+    el.value=v.slice(0,start)+name+v.slice(end);const p=start+name.length;el.setSelectionRange(p,p);
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  }else{el.value=name;el.dispatchEvent(new Event('input',{bubbles:true}))}
+  box.hidden=true;el.focus();
+}
 /* клики */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t)return;
@@ -1122,6 +1179,11 @@ document.addEventListener('keydown',e=>{
       return;
     }
   }
+  if(['pn','sn','fi'].includes(e.target.id)){
+    const box=$('#'+e.target.id+'Sug'),opts=box&&!box.hidden?[...box.querySelectorAll('.food-option')]:[];
+    if(opts.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const i=opts.findIndex(b=>b.classList.contains('on')),n=(i+(e.key==='ArrowDown'?1:opts.length-1))%opts.length;opts.forEach((b,j)=>b.classList.toggle('on',j===n));return}
+    if(opts.length&&e.key==='Enter'){e.preventDefault();const b=opts.find(x=>x.classList.contains('on'))||opts[0];foodAutoPick(b.dataset.id,b);return}
+  }
   if(e.key!=='Enter')return;
   if(e.target.id==='sn'){e.preventDefault();A.sadd2()}
   else if(e.target.id==='pin_inp'){e.preventDefault();const b=dlg2.querySelector('[data-a="pin_ok"],[data-a="pin_save"]');if(b)A[b.dataset.a]()}
@@ -1131,9 +1193,9 @@ document.addEventListener('keydown',e=>{
 /* pointerdown: блик на кнопках + не поднимать клавиатуру при ползунках */
 document.addEventListener('pointerdown',e=>{
   if(e.target.type=='range'&&document.activeElement&&document.activeElement!==e.target&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName))document.activeElement.blur();
-  const t=e.target.closest('.rp');if(!t)return;
-  // в нижнем меню блик живёт внутри пилюли иконки, а не на всю кнопку с подписью
-  const host=t.closest('.nav')?(t.querySelector('i')||t):t;
+  const t=e.target.closest('.nav button.rp');if(!t)return;
+  // Только нижняя панель: лёгкая круглая волна по всей кнопке вкладки.
+  const host=t;
   const cs=getComputedStyle(host);
   if(cs.position==='static')host.style.position='relative';
   const b=host.getBoundingClientRect();
@@ -1141,16 +1203,17 @@ document.addEventListener('pointerdown',e=>{
   // блик стартует ровно в точке нажатия (с учётом рамки и скролла хоста)
   const x=e.clientX-b.left-(host.clientLeft||0)+host.scrollLeft;
   const y=e.clientY-b.top-(host.clientTop||0)+host.scrollTop;
-  const s=Math.hypot(b.width,b.height);
+  const s=Math.max(52,Math.hypot(b.width,b.height)*1.12);
   const r=document.createElement('span');
   r.className='rip';
   r.style.cssText=`width:${s}px;height:${s}px;left:${x-s/2}px;top:${y-s/2}px`;
-  if(cs.borderRadius&&cs.borderRadius!=='0px')r.style.borderRadius=cs.borderRadius;
+  r.style.borderRadius='50%';
   host.appendChild(r);setTimeout(()=>r.remove(),600);
 },{passive:true});
 /* поиск с дебаунсом — чтобы не тормозило на ПК */
 let qT=0;
 document.addEventListener('input',e=>{
+  if(['pn','sn','fi'].includes(e.target.id))foodAutoUpdate(e.target);
   if(dlg.open&&['form','fform'].includes(dlg.dataset.k)&&e.target.closest('.md-ctrl')&&e.target.type!='range')dlg._dirty=true;
   const k=e.target.dataset.in;
   if(k=='q'){q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){const x=sb.querySelector('[data-a="sclose"]');if(!!x!==!!q){render()}}},120)}
@@ -1173,7 +1236,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='fg'){dlg._dirty=true;TASTE_SEL=0;tasteRender()}
   if(k=='ing'){$('#ingp').innerHTML=ingT(splitIng(e.target.value).map(s=>(P({ing:s})[0])))}
 });
-document.addEventListener('focusout',e=>{if(e.target.id==='fg')setTimeout(()=>tasteRender(),120)});
+document.addEventListener('focusout',e=>{if(e.target.id==='fg')setTimeout(()=>tasteRender(),120);if(['pn','sn','fi'].includes(e.target.id))setTimeout(()=>foodAutoClose(e.target),180)});
 document.addEventListener('change',e=>{
   if(e.target.id=='ffile'){dlg._picking=0;dlg._pickAt=Date.now();
     if(document.activeElement)document.activeElement.blur();
@@ -1299,11 +1362,11 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
 /* ================= v7.3: плавное вращение фигуры героя + наклон пилюли ================= */
 (function sealMotion(){
   if(typeof window==='undefined')return;
-  let el=null,wrap=null,ang=0,speed=1,raf=0,last=0,hover=false,down=0;
-  const BASE=360/28000; /* 28s на оборот, как spinSlow */
+  let el=null,wrap=null,ang=0,tilt=0,speed=1,raf=0,last=0,hover=false,down=0;
+  const BASE=360/19000; /* более заметное, но спокойное вращение */
   function find(){
     const w=document.querySelector('.yap-seal-wrap');
-    if(w!==wrap){wrap=w;el=w?w.querySelector('.yap-seal-bg'):null;if(el){el.classList.add('run');ang=0;speed=1}}
+    if(w!==wrap){wrap=w;el=w?w.querySelector('.yap-seal-bg'):null;if(el){el.classList.add('run');el.style.transform=`rotate(${ang.toFixed(3)}deg)`}}
     return el;
   }
   function tick(now){
@@ -1311,14 +1374,15 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
     const e=find();
     if(!e||!e.isConnected){if(wrap&&!wrap.isConnected){wrap=null;el=null}return}
     const dt=Math.min(80,now-(last||now))||16;last=now;
-    /* цель: 1 — обычная скорость, 0 — плавная остановка за ~5 секунд */
-    const target=hover?0:1;
-    const step=dt/5000; /* полный переход 1→0 ровно за 5 c */
-    if(speed<target)speed=Math.min(target,speed+step);
-    else if(speed>target)speed=Math.max(target,speed-step);
+    /* Быстрый, заметный отклик: экспоненциальный разгон/торможение ~1.3 c. */
+    const target=hover?0:1,tiltTarget=hover?7:0;
+    speed+=(target-speed)*(1-Math.exp(-dt/430));
+    tilt+=(tiltTarget-tilt)*(1-Math.exp(-dt/260));
+    if(Math.abs(speed-target)<.002)speed=target;
+    if(Math.abs(tilt-tiltTarget)<.02)tilt=tiltTarget;
     ang=(ang+BASE*dt*speed)%360;
-    e.style.transform=`rotate(${ang.toFixed(3)}deg)`;
-    if(hover||speed>0.001||Math.abs(speed-target)>0.001)raf=requestAnimationFrame(tick);
+    e.style.transform=`rotate(${(ang+tilt).toFixed(3)}deg)`;
+    if(hover||speed>0.001||Math.abs(speed-target)>0.001||Math.abs(tilt-tiltTarget)>.02)raf=requestAnimationFrame(tick);
     else e.classList.add('idle');
   }
   function kick(){

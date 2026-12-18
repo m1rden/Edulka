@@ -1,7 +1,7 @@
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
   role:'guest',hue:262,tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:'app:/kitchen-sync.json',
-  last:'',err:'',guest:'Анечка',me:'guest',tg:null,
+  last:'',err:'',guest:'Анечка',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
   cats:['Котлеты','Гарниры','Супы','Блюда','Допинг','Напитки'],
   catIc:{},
   dishes:R.map((r,i)=>({id:'d'+i,n:r[0],c:r[1],t:r[2],k:r[3],tg:r[4],ing:r[5],st:r[6],b:2,ibg:'',ts:0})),
@@ -10,8 +10,29 @@ const DEF=()=>({
 });
 
 /* миграция: старые ключи dom1/dom2/dom3 + tmode/tm + новые поля */
+function normalizeRecords(o){
+  if(!o||typeof o!=='object')return o;
+  o.dishes=(Array.isArray(o.dishes)?o.dishes:[]).map(d=>{
+    d={...d};d.id=d.id||uid();if(!d.n&&d.name!=null)d.n=d.name;
+    if((d.t==null||d.t==='')&&d.min!=null)d.t=d.min;if((d.k==null||d.k==='')&&d.kcal!=null)d.k=d.kcal;
+    d.n=cap(d.n);d.t=Number.isFinite(+d.t)?+d.t:0;d.k=Number.isFinite(+d.k)?+d.k:0;d.b=Math.max(1,+d.b||+d.serv||2);
+    delete d.name;delete d.min;delete d.kcal;delete d.serv;return d;
+  });
+  o.fridge=(Array.isArray(o.fridge)?o.fridge:[]).map(f=>{
+    f={...f};f.id=f.id||uid();if(!f.n&&f.name!=null)f.n=f.name;
+    if(f.q==null&&f.qty!=null)f.q=f.qty;if(f.u==null&&f.unit!=null)f.u=f.unit;
+    if(f.mx==null&&f.max!=null)f.mx=f.max;if(f.mn==null&&f.min!=null)f.mn=f.min;
+    if(f.loc==null&&f.where!=null)f.loc=f.where;if(f.x==null&&f.until!=null)f.x=f.until;
+    f.n=cap(f.n);f.q=Number.isFinite(+f.q)?+f.q:0;f.u=f.u||'г';f.mx=Math.max(+f.mx||0,f.q,1);f.mn=+f.mn||0;f.loc=f.loc||'fr';f.x=f.x||iso(7);delete f.name;delete f.qty;delete f.unit;delete f.max;delete f.min;delete f.where;delete f.until;return f;
+  }).filter(f=>f.n||f.d);
+  o.shop=(Array.isArray(o.shop)?o.shop:[]).map(x=>{
+    x=typeof x==='string'?{n:x}:{...x};x.id=x.id||uid();if(!x.n&&x.name!=null)x.n=x.name;x.n=cap(x.n);delete x.name;return x;
+  }).filter(x=>x.n||x.d); // remove blank active rows but retain tombstones
+  return o;
+}
 function mig(o){
   if(!o||typeof o!=='object')return DEF();
+  normalizeRecords(o);
   if(!o.tmode){o.tmode=o.tm||(o.dark?'indigo':'yapkg')}
   if(o.tmode=='dark')o.tmode='indigo';if(o.tmode=='light')o.tmode='yapkg';
   if(!o.hue)o.hue=262;
@@ -25,6 +46,7 @@ function mig(o){
   if(!o.stockUse||typeof o.stockUse!=='object')o.stockUse={};
   if(!o.seen||typeof o.seen!=='object')o.seen={};
   o.cu=o.cu||0;o.dis=o.dis||{};o.cats=Array.isArray(o.cats)&&o.cats.length?o.cats:DEF().cats;
+  o.digest={plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:'',...(o.digest||{})};
   o.cart=o.cart||{};
   o.rad=Math.max(6,Math.min(40,+o.rad||26));
   if(!o.catIc||typeof o.catIc!=='object')o.catIc={};
@@ -75,8 +97,13 @@ function cv(kind,obj,to){
 const toEn=(k,o)=>cv(k,o,'en'),toRu=(k,o)=>cv(k,o,'ru');
 function normSync(r){
   if(!r||typeof r!=='object')return null;
-  const g=(a,kind)=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').map(x=>toRu(kind,{...x}));
-  const d=g(r.dishes||r.d, 'dishes'), f=g(r.fridge||r.f,'fridge'), sh=g(r.shop||r.s,'shop'), o=g(r.orders||r.o,'orders');
+  const g=(a,kind)=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').map(x=>{
+    const out={...x};for(const [en,ru] of Object.entries(FM[kind]||{}))if(en!==ru&&Object.prototype.hasOwnProperty.call(x,en))out[ru]=x[en];
+    for(const [en,ru] of Object.entries(FM[kind]||{}))if(en!==ru)delete out[en];
+    out.id=out.id||uid();
+    return out;
+  });
+  const d=g(r.dishes||r.d, 'dishes').filter(x=>x.n||x.d), f=g(r.fridge||r.f,'fridge').filter(x=>x.n||x.d), sh=g(r.shop||r.s,'shop').filter(x=>x.n||x.d), o=g(r.orders||r.o,'orders');
   if(!d.length&&!f.length&&!sh.length&&!o.length&&!r.cats)return null;
   const pl=r.plan||r.p||{};
   return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats:null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,photos:r._photos||null};
@@ -103,6 +130,9 @@ const P=d=>splitIng(d.ing).map(s=>{const m=s.match(/^(.+?)\s+(\d+(?:[.,]\d+)?(?:
 const ingT=(L,k=1)=>L.length?`<table class=tb><tr><th>Продукт</th><th>Количество</th></tr>${L.map(i=>`<tr><td>${esc(i.n)}</td><td>${i.q?fm(i.q*k)+' '+esc(i.u):'по вкусу'}</td></tr>`).join('')}</table>`:'<div class=hint>Добавьте продукты — таблица появится здесь</div>';
 /* ключ продукта: полное нормализованное имя (никаких «первых 5 букв») */
 const key=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').trim();
+const foodNames=()=>{const m=new Map();[...FR().map(x=>x.n),...SH().map(x=>x.n),...DL().flatMap(d=>P(d).map(i=>i.n))].filter(Boolean).forEach(n=>{const k=key(n);if(k&&!m.has(k))m.set(k,cap(n))});return[...m.values()]};
+const foodName=s=>{const n=cap(s),k=key(n);return foodNames().find(x=>key(x)===k)||n};
+const canonicalIngredients=s=>splitIng(s).map(line=>{const m=line.match(/^(.+?)(?=\s+\d|$)/),n=m?.[1]?.trim();return n?foodName(n)+line.slice(n.length):line}).join(', ');
 const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k>1&&k<5?b:c};
 const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
@@ -132,9 +162,9 @@ async function hydrateImgs(root=document){
 function m3hsl(h,sl,shift=0){return`hsl(${(h+shift+360)%360} ${sl[0]}% ${sl[1]}%)`}
 function PAL(h,mode){
   const t=(h+38)%360;
-  if(mode==='cream')return{p:`hsl(${h},55%,36%)`,op:'#fff',pc:`hsl(${h},68%,88%)`,opc:`hsl(${h},72%,15%)`,t:`hsl(${t},48%,40%)`,tc:`hsl(${t},62%,86%)`,otc:`hsl(${t},62%,15%)`,s:'#FFFBF0',sc:'#F6EFE0',sch:'#EDE2CC',os:'#221D15',osv:'#5E5446',ol:'#B5A894',sec:'#EBE0C8',pink:'#FFD9E2',opink:'#3B0819',er:'#ba1a1a',wr:'#b36a00'};
-  if(mode==='indigo'){const ah=h===262?235:h;return{p:`hsl(${ah},78%,76%)`,op:`hsl(${ah},65%,14%)`,pc:`hsl(${ah},46%,27%)`,opc:`hsl(${ah},82%,92%)`,t:`hsl(${t},64%,74%)`,tc:`hsl(${t},38%,26%)`,otc:`hsl(${t},75%,91%)`,s:'#0E1224',sc:'#171C33',sch:'#222948',os:'#E6E9FA',osv:'#A5AED4',ol:'#58628C',sec:'#2A335C',pink:'#4A253B',opink:'#FFD9E4',er:'#ffb4ab',wr:'#ffcc80'}}
-  if(mode==='violet')return{p:`hsl(${h},76%,78%)`,op:`hsl(${h},65%,14%)`,pc:`hsl(${h},44%,28%)`,opc:`hsl(${h},84%,92%)`,t:`hsl(${t},62%,74%)`,tc:`hsl(${t},36%,27%)`,otc:`hsl(${t},75%,92%)`,s:'#140F24',sc:'#1F1835',sch:'#2B2247',os:'#EDE6FA',osv:`#B6ABD8`,ol:'#665A8C',sec:'#382C5E',pink:'#4E243D',opink:'#FFD8E6',er:'#ffb4ab',wr:'#ffcc80'};
+  if(mode==='cream'){const a=h===262?32:h;return{p:`hsl(${a},52%,34%)`,op:'#fff',pc:`hsl(${a},54%,87%)`,opc:`hsl(${a},52%,15%)`,t:`hsl(${(a+24)%360},42%,38%)`,tc:`hsl(${(a+24)%360},48%,88%)`,otc:`hsl(${(a+24)%360},50%,15%)`,s:'#FBF8F1',sc:'#F3EDE1',sch:'#E8DFCF',os:'#28241D',osv:'#62594C',ol:'#B4A995',sec:'#E8DDCA',pink:'#F6DDE0',opink:'#48242A',er:'#A63832',wr:'#8A5A14'}}
+  if(mode==='indigo'){const a=h===262?222:h,teal=(a+34)%360;return{p:`hsl(${a},82%,78%)`,op:`hsl(${a},70%,13%)`,pc:`hsl(${a},48%,29%)`,opc:`hsl(${a},82%,94%)`,t:`hsl(${teal},55%,72%)`,tc:`hsl(${teal},42%,25%)`,otc:`hsl(${teal},70%,93%)`,s:'#101725',sc:'#182235',sch:'#253249',os:'#EAF0FA',osv:'#AAB8CE',ol:'#65748D',sec:'#293B58',pink:'#493441',opink:'#FFE2E7',er:'#FFB4AB',wr:'#F4C776'}}
+  if(mode==='violet'){const a=h===262?276:h,rose=(a+38)%360;return{p:`hsl(${a},78%,80%)`,op:`hsl(${a},70%,13%)`,pc:`hsl(${a},43%,30%)`,opc:`hsl(${a},82%,95%)`,t:`hsl(${rose},52%,73%)`,tc:`hsl(${rose},38%,27%)`,otc:`hsl(${rose},75%,94%)`,s:'#171421',sc:'#211B30',sch:'#30283F',os:'#F2EDF8',osv:'#BDB3CC',ol:'#796E89',sec:'#3B2E52',pink:'#512D47',opink:'#FFE1ED',er:'#FFB4AB',wr:'#F4C776'}}
   return{p:`hsl(${h},54%,46%)`,op:'#fff',pc:`hsl(${h},78%,91%)`,opc:`hsl(${h},78%,16%)`,t:`hsl(${t},35%,42%)`,tc:`hsl(${t},60%,89%)`,otc:`hsl(${t},60%,16%)`,s:'#FDFBFF',sc:'#F2EFF9',sch:'#E7E2F3',os:'#1C1B1F',osv:'#5A5866',ol:'#ACA7BA',sec:'#E6DFF6',pink:'#FFD8E4',opink:'#370B1E',er:'#ba1a1a',wr:'#b36a00'};
 }
 const sysDark=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}};
@@ -176,6 +206,6 @@ const vis=()=>notes().filter(n=>!S.dis[n.k]),hotN=()=>vis().filter(n=>n.hot).len
 function need(){const m={};for(const id in S.cart){const d=dish(id);if(!d)continue;P(d).forEach(i=>{if(!i.q)return;const k=key(i.n)+'|'+i.u;(m[k]=m[k]||{n:cap(i.n),u:i.u,q:0}).q+=i.q*S.cart[id]/d.b})}return Object.values(m)}
 const have=(n,u)=>FR().filter(f=>key(f.n)==key(n)&&f.u==u&&dl(f.x)>=0).reduce((a,f)=>a+f.q,0);
 const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0),cids=()=>Object.keys(S.cart).filter(id=>dish(id)&&!dish(id).d);
-const addShop=n=>{const cn=cap(n),k=key(n);if(cn&&!SH().some(x=>key(x.n)==k))S.shop.push({id:uid(),n:cn,ts:now()})};
+const addShop=n=>{const cn=foodName(cap(n)),k=key(n);if(cn&&!SH().some(x=>key(x.n)==k))S.shop.push({id:uid(),n:cn,ts:now()})};
 const empty=(i,t)=>`<div class="empty"><div>${ic(i,38)}</div>${t}</div>`;
 const rb=(t,a='')=>{const isAttr=/^[a-z-]+=/i.test(a||'');return`<b class="rb${isAttr?'':' '+a}"${isAttr?' '+a:''}><span>${t}</span></b>`};
