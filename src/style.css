@@ -1211,3 +1211,75 @@ button:active,.card:active,.sumb:active,.role:active,.fab:active,.tmr:active{tra
 .pick-menu.compact{min-width:112px;flex:none}
 .pick-menu.compact>summary{height:40px;padding-left:10px;border-radius:14px;font-size:13px}
 .pick-menu.compact>summary i{right:12px}
+
+/* v7.4 — stable quantities, nav-only ripple, clearer timer and sync status */
+.card{height:112px;min-height:112px;padding:12px 14px}
+.card .ci{height:86px;min-height:86px;max-height:86px;justify-content:center;overflow:visible;gap:1px}
+.card .ci b.title{min-height:21px;max-height:21px;line-height:21px}
+.card .meta{display:flex;gap:5px 9px;align-items:center;flex-wrap:wrap;margin:1px 0 0;max-height:none;overflow:visible;white-space:normal;font-size:11px;line-height:15px}
+.card .meta .mi{white-space:nowrap;gap:3px}
+.card .meta span:last-child{flex-basis:100%;line-height:14px;white-space:nowrap}
+.card .tags{margin-top:3px;flex-wrap:nowrap;overflow:hidden;max-height:18px;min-height:18px;gap:5px}
+.card .tags span{white-space:nowrap;padding:2px 7px;font-size:10px}
+
+/* one/two/three cooking ingredient tiles center and breathe evenly */
+.cook-ing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 2px}
+.cook-ing.ci-1{display:flex;justify-content:center}
+.cook-ing.ci-1 .ci-tile{flex:0 1 180px}
+.cook-ing.ci-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ci-tile{min-width:0;align-items:center;text-align:center;padding:11px 6px;background:color-mix(in srgb,var(--p) 7%,var(--s));border:1px solid color-mix(in srgb,var(--p) 10%,transparent);border-radius:18px}
+.ci-tile b{white-space:nowrap}
+.ci-tile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* stable cart cards and rolling digits: reserve geometry so rows never bounce */
+#ctot{grid-auto-rows:minmax(96px,auto);align-items:stretch;gap:10px}
+#ctot .sumb{height:100%;min-height:96px;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;justify-content:flex-start}
+#ctot .sumb b.rb{height:38px;min-height:38px;line-height:38px;min-width:4ch;font-size:clamp(22px,6vw,29px);font-variant-numeric:tabular-nums;align-content:center}
+#ctot .sumb span.lbl{min-height:32px;margin-top:2px;line-height:16px}
+#ctot .sumb small{min-height:13px;line-height:13px}
+[data-cr].rb{width:3ch;min-width:3ch;justify-items:center;font-variant-numeric:tabular-nums}
+.fi .st{flex:none;min-width:124px;justify-content:flex-end}
+.fi .st .rb{width:3ch;min-width:3ch;font-variant-numeric:tabular-nums}
+#cneed{transition:height .24s cubic-bezier(.2,.8,.2,1)}
+
+/* timer: whole-width primary control, secondary actions share the footer row */
+dialog[data-k="tmr"] .tmr-acts{display:flex;width:100%;margin:8px 0 0}
+dialog[data-k="tmr"] .tmr-acts .tmr-go{width:100%;max-width:none;height:54px;justify-content:center}
+dialog[data-k="tmr"] .tmr-foot{display:flex;justify-content:space-between;gap:10px;width:100%;margin-top:8px}
+dialog[data-k="tmr"] .tmr-foot button{flex:1;justify-content:center}
+.ct-ring{display:grid;place-items:center;isolation:isolate}
+.ct-ring .cpw{z-index:1}
+.ct-clock{position:absolute;z-index:2;display:grid;place-items:center;color:var(--p);opacity:.64;pointer-events:none}
+.ct-clock svg{width:23px;height:23px}
+#tmrbar[hidden]{display:none!important}
+
+/* small round wave only on the bottom tab buttons, not on every .rp control */
+.nav button.rp{overflow:hidden!important;border-radius:22px;isolation:isolate}
+.nav button.rp .rip{max-width:none;max-height:none;border-radius:50%!important;background:var(--p);opacity:.10}
+
+/* faster hero response, without changing font or layout */
+.yap-seal-wrap{transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover) and (pointer:fine){.yap-seal-wrap:hover{transform:scale(1.035)}}
+.yap-seal-bg.run{animation:none;will-change:transform;transition:none}
+
+/* bigger but still soft photo fade; keep cover semantics identical in editor and card */
+.pic.big::after{height:66%;background:linear-gradient(to top,color-mix(in srgb,var(--sc) 96%,transparent) 4%,color-mix(in srgb,var(--sc) 62%,transparent) 38%,transparent 100%)}
+.pic.big img{object-fit:cover!important}
+#imgZone img#imgPrev{object-fit:cover!important}
+
+/* reference-inspired appearance tiles and quiet sync state */
+.theme-grid .tbtn{min-height:48px;border-radius:16px;transition:background .2s,border-color .2s,transform .2s}
+.theme-grid .tbtn.on{outline:1.5px solid color-mix(in srgb,var(--p) 42%,transparent);outline-offset:1px;background:color-mix(in srgb,var(--p) 9%,var(--s))}
+.sync-status{display:flex;align-items:center;gap:8px;min-height:30px;margin-top:8px;padding:5px 10px;border-radius:99px;background:var(--sch);color:var(--osv);font:600 12px/1.25 var(--fm)}
+.sync-status i{width:8px;height:8px;border-radius:50%;background:var(--osv);flex:none}
+.sync-status.ok i{background:#36a269}.sync-status.bad{color:var(--er)}.sync-status.bad i{background:var(--er)}
+.digest-config{margin-top:10px}
+.digest-config .sl>span{font:500 14px/1.25 var(--f)}
+.digest-config .row{align-items:center;flex-wrap:wrap;margin-top:10px}
+.digest-config .tg{flex:none}
+.guide-link{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;margin-top:6px;border-radius:99px;background:var(--pc);color:var(--opc);font-weight:700;text-decoration:none}
+.guide-copy{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:38px;margin-top:5px;padding:5px 10px;border:0;border-radius:12px;background:var(--sch);color:var(--os);text-align:left}
+.guide-copy.inline{display:inline-flex;width:auto;min-height:28px;vertical-align:middle;padding:2px 8px}
+.guide-copy code{overflow-wrap:anywhere;user-select:text}.guide-copy svg{flex:none;color:var(--p)}
+
+@media(max-width:360px){.cook-ing{gap:5px}.ci-tile{padding:9px 3px}.card .meta{gap:4px 6px}}

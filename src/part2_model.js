@@ -1,7 +1,7 @@
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
   role:'guest',hue:262,tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:'app:/kitchen-sync.json',
-  last:'',err:'',guest:'Анечка',me:'guest',tg:null,
+  last:'',err:'',guest:'Анечка',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
   cats:['Котлеты','Гарниры','Супы','Блюда','Допинг','Напитки'],
   catIc:{},
   dishes:R.map((r,i)=>({id:'d'+i,n:r[0],c:r[1],t:r[2],k:r[3],tg:r[4],ing:r[5],st:r[6],b:2,ibg:'',ts:0})),
@@ -10,8 +10,29 @@ const DEF=()=>({
 });
 
 /* миграция: старые ключи dom1/dom2/dom3 + tmode/tm + новые поля */
+function normalizeRecords(o){
+  if(!o||typeof o!=='object')return o;
+  o.dishes=(Array.isArray(o.dishes)?o.dishes:[]).map(d=>{
+    d={...d};d.id=d.id||uid();if(!d.n&&d.name!=null)d.n=d.name;
+    if((d.t==null||d.t==='')&&d.min!=null)d.t=d.min;if((d.k==null||d.k==='')&&d.kcal!=null)d.k=d.kcal;
+    d.n=cap(d.n);d.t=Number.isFinite(+d.t)?+d.t:0;d.k=Number.isFinite(+d.k)?+d.k:0;d.b=Math.max(1,+d.b||+d.serv||2);
+    delete d.name;delete d.min;delete d.kcal;delete d.serv;return d;
+  });
+  o.fridge=(Array.isArray(o.fridge)?o.fridge:[]).map(f=>{
+    f={...f};f.id=f.id||uid();if(!f.n&&f.name!=null)f.n=f.name;
+    if(f.q==null&&f.qty!=null)f.q=f.qty;if(f.u==null&&f.unit!=null)f.u=f.unit;
+    if(f.mx==null&&f.max!=null)f.mx=f.max;if(f.mn==null&&f.min!=null)f.mn=f.min;
+    if(f.loc==null&&f.where!=null)f.loc=f.where;if(f.x==null&&f.until!=null)f.x=f.until;
+    f.n=cap(f.n);f.q=Number.isFinite(+f.q)?+f.q:0;f.u=f.u||'г';f.mx=Math.max(+f.mx||0,f.q,1);f.mn=+f.mn||0;f.loc=f.loc||'fr';f.x=f.x||iso(7);delete f.name;delete f.qty;delete f.unit;delete f.max;delete f.min;delete f.where;delete f.until;return f;
+  }).filter(f=>f.n||f.d);
+  o.shop=(Array.isArray(o.shop)?o.shop:[]).map(x=>{
+    x=typeof x==='string'?{n:x}:{...x};x.id=x.id||uid();if(!x.n&&x.name!=null)x.n=x.name;x.n=cap(x.n);delete x.name;return x;
+  }).filter(x=>x.n||x.d); // remove blank active rows but retain tombstones
+  return o;
+}
 function mig(o){
   if(!o||typeof o!=='object')return DEF();
+  normalizeRecords(o);
   if(!o.tmode){o.tmode=o.tm||(o.dark?'indigo':'yapkg')}
   if(o.tmode=='dark')o.tmode='indigo';if(o.tmode=='light')o.tmode='yapkg';
   if(!o.hue)o.hue=262;
@@ -25,6 +46,7 @@ function mig(o){
   if(!o.stockUse||typeof o.stockUse!=='object')o.stockUse={};
   if(!o.seen||typeof o.seen!=='object')o.seen={};
   o.cu=o.cu||0;o.dis=o.dis||{};o.cats=Array.isArray(o.cats)&&o.cats.length?o.cats:DEF().cats;
+  o.digest={plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:'',...(o.digest||{})};
   o.cart=o.cart||{};
   o.rad=Math.max(6,Math.min(40,+o.rad||26));
   if(!o.catIc||typeof o.catIc!=='object')o.catIc={};
@@ -75,8 +97,13 @@ function cv(kind,obj,to){
 const toEn=(k,o)=>cv(k,o,'en'),toRu=(k,o)=>cv(k,o,'ru');
 function normSync(r){
   if(!r||typeof r!=='object')return null;
-  const g=(a,kind)=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').map(x=>toRu(kind,{...x}));
-  const d=g(r.dishes||r.d, 'dishes'), f=g(r.fridge||r.f,'fridge'), sh=g(r.shop||r.s,'shop'), o=g(r.orders||r.o,'orders');
+  const g=(a,kind)=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').map(x=>{
+    const out={...x};for(const [en,ru] of Object.entries(FM[kind]||{}))if(en!==ru&&Object.prototype.hasOwnProperty.call(x,en))out[ru]=x[en];
+    for(const [en,ru] of Object.entries(FM[kind]||{}))if(en!==ru)delete out[en];
+    out.id=out.id||uid();
+    return out;
+  });
+  const d=g(r.dishes||r.d, 'dishes').filter(x=>x.n||x.d), f=g(r.fridge||r.f,'fridge').filter(x=>x.n||x.d), sh=g(r.shop||r.s,'shop').filter(x=>x.n||x.d), o=g(r.orders||r.o,'orders');
   if(!d.length&&!f.length&&!sh.length&&!o.length&&!r.cats)return null;
   const pl=r.plan||r.p||{};
   return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats:null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,photos:r._photos||null};
