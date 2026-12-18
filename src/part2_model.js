@@ -1,7 +1,7 @@
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
-  role:'guest',hue:262,tmode:'yapkg',notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:'app:/kitchen-sync.json',
-  last:'',err:'',guest:'Анечка',me:'guest',lite:false,tg:null/*{token,chat}*/,
+  role:'guest',hue:262,tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:'app:/kitchen-sync.json',
+  last:'',err:'',guest:'Анечка',me:'guest',tg:null,
   cats:['Котлеты','Гарниры','Супы','Блюда','Допинг','Напитки'],
   dishes:R.map((r,i)=>({id:'d'+i,n:r[0],c:r[1],t:r[2],k:r[3],tg:r[4],ing:r[5],st:r[6],b:2,ibg:'',ts:0})),
   cart:{},orders:[],shop:[],history:[],plan:{},stockUse:{},tmr:null,seen:{},
@@ -25,6 +25,7 @@ function mig(o){
   if(!o.seen||typeof o.seen!=='object')o.seen={};
   o.cu=o.cu||0;o.dis=o.dis||{};o.cats=Array.isArray(o.cats)&&o.cats.length?o.cats:DEF().cats;
   o.cart=o.cart||{};
+  o.rad=Math.max(6,Math.min(40,+o.rad||26));
   return Object.assign(DEF(),o);
 }
 
@@ -53,6 +54,31 @@ S=S||DEF();
 /* cleanTok на старте: чистим токен от мусора (пробелы/кавычки/OAuth) */
 try{S.yt=(typeof cleanTok==='function'?cleanTok(S.yt):S.yt)||''}catch(e){}
 
+/* переносимый формат для файла/облака: понятные англ. ключи, без потери данных */
+const FM={
+  dishes:{id:'id',n:'n',cat:'c',min:'t',kcal:'k',taste:'tg',ing:'ing',steps:'st',serv:'b',size:'ps',icon:'ic',photo:'img',zoom:'iz',px:'ix',py:'iy',fit:'ifit',bg:'ibg',ts:'ts',del:'d'},
+  fridge:{id:'id',name:'n',qty:'q',unit:'u',max:'mx',min:'mn',until:'x',where:'loc',photo:'img',zoom:'iz',px:'ix',py:'iy',fit:'ifit',bg:'ibg',ts:'ts',del:'d'},
+  shop:{id:'id',name:'n',ts:'ts',del:'d'},
+  orders:{id:'id',items:'c',at:'at',by:'by',st:'st',ts:'ts',del:'d'}
+};
+const inv=o=>Object.fromEntries(Object.entries(o).map(([a,b])=>[b,a]));
+function cv(kind,obj,to){
+  if(!obj||typeof obj!=='object')return obj;
+  const m=to==='en'?FM[kind]:inv(FM[kind]),o={};
+  for(const k in obj)o[m[k]||k]=obj[k];
+  return o;
+}
+const toEn=(k,o)=>cv(k,o,'en'),toRu=(k,o)=>cv(k,o,'ru');
+function normSync(r){
+  if(!r||typeof r!=='object')return null;
+  const g=(a,kind)=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').map(x=>toRu(kind,{...x}));
+  const d=g(r.dishes||r.d, 'dishes'), f=g(r.fridge||r.f,'fridge'), sh=g(r.shop||r.s,'shop'), o=g(r.orders||r.o,'orders');
+  if(!d.length&&!f.length&&!sh.length&&!o.length&&!r.cats)return null;
+  const pl=r.plan||r.p||{};
+  return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats:null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,photos:r._photos||null};
+}
+/* глубокое равенство JSON-значений (для выбора свежей записи) */
+const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 let saveT=0,syncT=0,sysT=0;
 function save(now_){
   if(saveT){clearTimeout(saveT);saveT=0}
@@ -77,8 +103,17 @@ const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k
 const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>Math.max(0,S.cats.indexOf(d.c))%4;
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
 const imgSt=o=>`object-fit:${o.f||'cover'};transform:translate(${o.x||0}%,${o.y||0}%) scale(${o.z||1})`,imgOf=o=>({u:o.img||'',z:o.iz||1,x:o.ix||0,y:o.iy||0,f:o.ifit||'cover',bg:o.ibg||''}),imO=()=>({img:IM.u,iz:IM.z,ix:IM.x,iy:IM.y,ifit:IM.f,ibg:IM.bg});
-/* картинка: ref подставляем асинхронно через data-img */
-const pic=(o,k,c='',m=0)=>{const ref=o.img||'';const src=isRef(ref)?(IMGC[ref.slice(5)]||''):ref;return`<div class="pic m${m} ${c}"${o.ibg?` style="--ibg:${esc(o.ibg)}"`:''}>${fs(k)}${ref?`<img ${isRef(ref)?`data-ref="${ref.slice(5)}"`:`src="${esc(src)}"`} alt="" style="${imgSt({f:o.ifit,x:o.ix,y:o.iy,z:o.iz})}" data-fit="${esc(o.ifit||'cover')}" data-ix="${o.ix||0}" data-iy="${o.iy||0}" data-iz="${o.iz||1}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`:''}</div>`};
+/* картинка: фото из IDB подставляется асинхронно, иконка рисуется лениво (data-icon) */
+const pic=(o,k,c='',m=0,lazy='')=>{const ref=o.img||'';const src=isRef(ref)?(IMGC[ref.slice(5)]||''):ref;return`<div class="pic m${m} ${c}"${o.ibg?` style="--ibg:${esc(o.ibg)}"`:''}>${lazy?`<i class="pic-lz" data-ic="${esc(k)}"></i>`:fs(k)}${ref?`<img ${isRef(ref)?`data-ref="${ref.slice(5)}"`:`src="${esc(src)}"`} alt="" style="${imgSt({f:o.ifit,x:o.ix,y:o.iy,z:o.iz})}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`:''}</div>`};
+/* ленивая отрисовка фигур-иконок у карточек, попадающих во вьюпорт */
+let ICO=null;
+function hydrateIcons(root=document){
+  const els=[...root.querySelectorAll('.pic-lz')];
+  if(!els.length)return;
+  if(!('IntersectionObserver' in window)){els.forEach(e=>{e.outerHTML=fs(e.dataset.ic)});return}
+  if(!ICO)ICO=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const e=en.target,icn=e.dataset.ic;ICO.unobserve(e);e.outerHTML=fs(icn)}})},{rootMargin:'240px 0px'});
+  els.forEach(e=>ICO.observe(e));
+}
 /* подстановка картинок из IDB для всех data-ref в контейнере */
 async function hydrateImgs(root=document){
   const imgs=[...root.querySelectorAll('img[data-ref]')];
@@ -100,7 +135,7 @@ function theme(){
   for(const k in v)r.setProperty('--'+k,v[k]);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',v.s);
   document.documentElement.style.colorScheme=(effMode()=='indigo'||effMode()=='violet')?'dark':'light';
-  document.documentElement.classList.toggle('lite',!!S.lite);
+  document.documentElement.style.setProperty('--r',(Math.max(6,Math.min(40,+S.rad||26)))+'px');
 }
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.tmode==='auto'){theme()}})}catch(e){}
 

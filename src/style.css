@@ -352,21 +352,182 @@ details[open] summary{padding-bottom:8px}
 #camv{width:100%;border-radius:20px;background:#000;max-height:60dvh;object-fit:cover}
 
 /* ===== Performance & accessibility ===== */
-.card,.fi,.plan-day,.stk-row{contain:content}
-.card,.fi{content-visibility:auto;contain-intrinsic-size:auto 108px}
 :focus-visible{outline:3px solid var(--p);outline-offset:2px;border-radius:12px}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .yap-seal-bg{animation:none}
 }
-html.lite .yap-seal-bg{animation:none}
-html.lite header,html.lite .nav,html.lite #toast,html.lite dialog[open]::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--s)}
-html.lite .nav{background:var(--sc)}
-html.lite *{animation-duration:.01ms!important;transition-duration:.01ms!important}
-html.lite .sumb::after{display:none}
-html.lite #toast{box-shadow:none}
 
 /* 5 вкладок на узких экранах */
 .nav button{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
 .nav button i{flex:none}
 @media (max-width:420px){.nav button{font-size:9.5px;gap:2px}.nav button i{width:min(52px,15vw)}}
+
+/* ================= v3: переменные радиусов, тема-грид, прогресс, MD-компоновка ================= */
+:root{--r:26px;--r1:calc(var(--r)*.58);--r2:calc(var(--r)*.24);--r3:calc(var(--r)*.36)}
+.card{border-radius:var(--r);contain:none;content-visibility:visible}
+.sec{border-radius:var(--r)}
+.pic{border-radius:var(--r1)}
+.pic.sm{border-radius:var(--r2)}
+.pic.big{border-radius:var(--r) var(--r2) var(--r) var(--r2)!important}
+dialog{border-radius:var(--r) var(--r) 0 0;box-shadow:0 -8px 28px #0003}
+@media(min-width:600px){dialog{border-radius:var(--r)}}
+dialog.mid{border-radius:var(--r)}
+.sum .sumb{border-radius:var(--r) var(--r2) var(--r) var(--r2)}
+.sum .sumb.b2{border-radius:var(--r2) var(--r) var(--r2) var(--r)}
+.sumb{border-radius:var(--r) var(--r2) var(--r) var(--r2)}
+.sumb.b2{border-radius:var(--r2) var(--r) var(--r2) var(--r)}
+.stepc{border-radius:var(--r) var(--r2) var(--r) var(--r2)}
+.in,select.in{border-radius:var(--r3)}
+.btn,.btn2,.btn3{border-radius:99px}
+.li{border-radius:var(--r1)}
+.li-wrap{border-radius:var(--r1)}
+.yap-info-card{border-radius:var(--r)}
+.yap-info-ic{border-radius:var(--r3);-webkit-mask:none;mask:none;background:var(--pc);color:var(--opc)}
+.yap-seal-bg{-webkit-mask:none;mask:none;background:var(--pc);border-radius:50%}
+.plan-day{border-radius:var(--r1)}
+.stack{height:10px;border-radius:6px;background:var(--sch);overflow:hidden}
+.stack u{display:block;height:100%;background:var(--p);border-radius:6px;width:0;transition:width .55s cubic-bezier(.22,1,.36,1)}
+.stack.md{height:4px}
+details.dt{border-radius:var(--r1)}
+.stepc{border-radius:var(--r) var(--r2) var(--r) var(--r2)}
+/* блокировка «висящих» маск-анимаций при смене фильтра */
+.chip.on{animation:none}
+.yap-pill{animation:none}
+.yap-seal-bg{animation:none}
+.yap-seal-wrap{cursor:pointer}
+/* v3: плавность и производительность диалогов */
+.yap-pill.anim{animation:pillIn .55s var(--es) both}
+.yap-seal-bg.anim{animation:spinSlow 28s linear infinite}
+/* активные состояния и фокус */
+.btn3{color:var(--p)}
+/* разделитель в статистике */
+/* слайдер закругления */
+.rng{width:100%;accent-color:var(--p);height:34px;margin:0;touch-action:pan-y}
+.rngv{font:700 12px/1 var(--fm);color:var(--p);margin-left:6px}
+/* кнопка-иконка в шапке */
+.ib svg{transition:transform .2s var(--es)}
+.ib:active svg{transform:scale(.9)}
+/* block-level реф-число в hero */
+.yap-hero .yap-seal-wrap{display:flex}
+.yap-seal-txt b{font-variant-numeric:tabular-nums}
+
+/* ================= v3: MD-компоновка редактора блюда ================= */
+.md-tabs{display:flex;gap:6px;background:var(--sch);padding:4px;border-radius:99px;margin:12px 0 4px}
+.md-tabs button{flex:1;height:38px;border:0;border-radius:99px;background:none;font:600 13px/1 var(--f);color:var(--osv);transition:background .2s,color .2s;position:relative}
+.md-tabs button[aria-selected="true"]{background:var(--s);color:var(--os);box-shadow:0 1px 4px #0002}
+.md-ctrl{padding:2px 0 0}
+.md-ctrl[hidden]{display:none}
+.md-field{position:relative;margin:12px 0 0}
+.md-field input,.md-field textarea,.md-field select{width:100%;background:var(--s);border:1.5px solid color-mix(in srgb,var(--ol) 55%,transparent);border-radius:var(--r3);padding:22px 14px 8px;outline:none;transition:border-color .2s;display:block;font-size:15px;color:var(--os)}
+.md-field textarea{min-height:96px;resize:vertical}
+.md-field > label{position:absolute;left:12px;top:8px;font:600 11px/1.2 var(--f);color:var(--osv);pointer-events:none;transition:color .2s}
+.md-field input:focus,.md-field textarea:focus,.md-field select:focus{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 14%,transparent)}
+.md-field:focus-within > label{color:var(--p)}
+.md-field select{padding-top:20px;appearance:none}
+.md-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.md-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.md-grid .md-field{margin-top:12px}
+.md-pv{display:flex;gap:12px;align-items:center;margin:10px 0 4px}
+.md-pv-fig{width:98px;height:98px;flex:none;position:relative;display:grid;place-items:center;background:var(--ibg,var(--pc));color:var(--opc);overflow:hidden;isolation:isolate;border-radius:var(--r3)}
+.md-pv-fig svg{width:62%;height:62%}
+.md-pv-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.md-pv-fig.hasimg svg{opacity:0}
+.md-pv-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.md-file{display:flex;gap:8px;flex-wrap:wrap}
+.md-color{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.bg-sw{border-radius:8px}
+.md-rng{display:block;margin-top:10px}
+.md-rng label{display:flex;justify-content:space-between;font:600 12px/1.2 var(--f);color:var(--osv);margin-bottom:2px}
+.md-rng label b{color:var(--p);font-family:var(--fm)}
+.md-seg{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.md-actions{position:sticky;bottom:0;background:var(--sc);padding:12px 0 2px;margin-top:16px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--sch);z-index:2}
+.md-actions .btn{min-width:44%}
+.md-actions .btn2,.md-actions .btn3{flex:none}
+.md-actions .grow{flex:1}
+
+/* ================= v3: волнистое кольцо прогресса (stock) ================= */
+.stk-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--sch);opacity:0;transform:translateY(10px);animation:stkIn .42s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes stkIn{to{opacity:1;transform:none}}
+.stk-row:last-child{border:0}
+.wring{width:58px;height:58px;flex:none;display:grid;place-items:center;position:relative}
+.wring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wring b{font:700 14px/1 var(--fm);color:var(--os);z-index:1}
+.wring.ring-full b{color:var(--p)}
+.wring circle.wr-bg{fill:none;stroke:var(--sch);stroke-width:4;stroke-linecap:round}
+.wring circle.wr-fg{fill:none;stroke:var(--p);stroke-width:4;stroke-linecap:round;stroke-dasharray:0 1000;transition:stroke-dasharray .8s cubic-bezier(.22,1,.36,1);transform:rotate(-90deg);transform-origin:50% 50%}
+.stk-miss{font:500 11px/1.35 var(--fm);color:var(--wr);margin-top:3px}
+
+/* ================= v3: MD-таймер (по референсу) ================= */
+.tmr-sheet{display:flex;flex-direction:column;align-items:center;text-align:center;padding:2px 0 4px}
+.tmr-title{font:900 26px/1 var(--fd);letter-spacing:-.4px;margin:0 0 8px}
+.tmr-ring{width:min(68vw,250px);height:min(68vw,250px);position:relative;display:grid;place-items:center;margin:0 auto 6px}
+.tmr-ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tmr-ring .tr-bg{fill:none;stroke:var(--sch);stroke-width:6;stroke-linecap:round}
+.tmr-ring .tr-fg{fill:none;stroke:var(--tc);stroke-width:6;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dasharray .5s linear}
+.tmr-ring .tr-wave{fill:none;stroke:var(--p);stroke-width:6;stroke-linejoin:round;stroke-linecap:round;transition:stroke-dasharray .5s linear}
+.tmr-num{position:relative;z-index:1}
+.tmr-num b{display:block;font:900 clamp(52px,17vw,76px)/1 var(--fd);letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.tmr-num span{display:block;font:600 15px/1.2 var(--f);color:var(--osv);margin-top:2px}
+.tmr-end{display:inline-flex;align-items:center;gap:6px;background:var(--sch);border-radius:99px;padding:8px 14px;font:600 13px/1 var(--fm);color:var(--osv);margin:4px 0 10px}
+.tmr-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:340px;margin:2px auto}
+.tmr-chips button{height:42px;border:0;border-radius:var(--r3);background:var(--sch);font:600 13px/1 var(--fm);color:var(--os);transition:background .2s,color .2s,transform .15s}
+.tmr-chips button.on{background:var(--p);color:var(--op)}
+.tmr-chips button:active{transform:scale(.95)}
+.tmr-go{width:100%;max-width:340px;height:58px;border-radius:var(--r1);border:0;font:700 16px/1 var(--f);margin:14px auto 0;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--sc);color:var(--op);transition:transform .2s var(--es)}
+.tmr-go:active{transform:scale(.97)}
+.tmr-go.start{background:var(--tc);color:var(--otc)}
+.tmr-orange{--tc:#b45a34;--otc:#fff}
+
+/* идея #7: у каждого раздела своя форма бейджа-иконки */
+#v > .sec:nth-of-type(3n+1) h3 > svg{border-radius:50%}
+#v > .sec:nth-of-type(3n+2) h3 > svg{border-radius:var(--r3) var(--r3) 50% 50%}
+#v > .sec:nth-of-type(3n) h3 > svg{border-radius:var(--r3)}
+#v > .sec:nth-of-type(4n+1) h3 > svg{background:var(--pink);color:var(--opink)}
+#v > .sec:nth-of-type(4n+4) h3 > svg{background:var(--p);color:var(--op)}
+
+/* ================= v3: легкий опциональный тюнинг ================= */
+dialog[open]{animation:sheetIn .24s cubic-bezier(.2,0,0,1)}
+dialog.closing{animation:sheetOut .18s cubic-bezier(.4,0,1,1) forwards!important}
+dialog[open]::backdrop{animation:fadeIn .2s}
+dialog.closing::backdrop{animation:fadeOut .18s forwards}
+.yap-seal-wrap .yap-seal-bg{transition:transform .4s var(--es)}
+
+
+/* ================= v3-b: свитчи темы (как на референсе) + производительность модалок ================= */
+.sw{background:none;width:56px;height:56px;padding:0;display:grid;place-items:center;flex:none}
+.sw .swi{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px color-mix(in srgb,#000 8%,transparent)}
+.sw.on{transform:none}
+.sw.on::after{display:none}
+.sw.on .swi{box-shadow:0 0 0 2.5px var(--s),0 0 0 5px var(--os)}
+.theme-grid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.tbtn{border-radius:99px;padding:11px 16px;gap:6px;font-weight:600;font-size:13px;background:var(--sc);border:1.5px solid color-mix(in srgb,var(--ol) 28%,transparent);color:var(--os)}
+.tbtn.on{background:var(--pc);border-color:transparent;color:var(--opc)}
+.tbtn svg{flex:none}
+/* производительность: модалки анимируются только transform/opacity, фон без размытия */
+dialog{will-change:auto}
+dialog[open]{animation:sheetIn .26s cubic-bezier(.2,0,0,1);contain:layout paint}
+dialog.closing{animation:sheetOut .18s cubic-bezier(.4,0,1,1) forwards!important}
+dialog[open]::backdrop{background:#0009;-webkit-backdrop-filter:none;backdrop-filter:none;animation:fadeIn .2s}
+dialog.closing::backdrop{animation:fadeOut .18s forwards}
+dialog input,dialog textarea,dialog select{font-size:16px}
+.dc{content-visibility:visible}
+/* компактные подписи полей в редакторе */
+.md-field > label{font:600 11px/1.2 var(--f)}
+.md-pv-fig .m0,.md-pv-fig .m1,.md-pv-fig .m2,.md-pv-fig .m3{border-radius:var(--r3)}
+
+.pic-lz{display:block;width:62%;height:62%;margin:auto}
+.pic{background:var(--ibg,var(--pc))}
+.tmr-ring .tr-bg{stroke-width:5}
+.tmr-ring .tr-wave{stroke-width:5}
+
+/* idea #7: бейдж-пузырь у заголовков секций — своя форма и тонировка по очереди */
+.sec h3 > svg{width:36px;height:36px;padding:8px;flex:none;background:var(--pc);color:var(--opc);border-radius:var(--r3);box-shadow:0 2px 8px color-mix(in srgb,var(--p) 25%,transparent)}
+.sec:nth-of-type(3n+1) h3 > svg{background:var(--pink);color:var(--opink);border-radius:var(--r1) var(--r3) var(--r1) var(--r3)}
+.sec:nth-of-type(3n+2) h3 > svg{border-radius:var(--r3) var(--r1) var(--r3) var(--r1)}
+.sec:nth-of-type(3n) h3 > svg{border-radius:50%}
+/* таймер: тёплая карточка как в референсе */
+.tmr-sheet{background:linear-gradient(180deg,var(--sc),var(--sc));border-radius:var(--r);padding-top:6px}
+.tmr-sheet .tr-wave{stroke-width:5.5}
+.tmr-sheet .tmr-go.start{background:color-mix(in srgb,var(--p) 22%,var(--sc));color:var(--os)}
+.tmr-sheet .tmr-go.start:active{transform:scale(.97)}
