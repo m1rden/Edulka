@@ -373,7 +373,7 @@ function fform(id,nm){
   dlg.dataset.k='fform';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>${id?'Продукт':'Новый продукт'}</h2><div class="md-tabs" role="tablist" aria-label="Разделы"><button type="button" role="tab" aria-selected="true" data-a="mtab" data-id="0">Основное</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="2">Фото и форма</button></div>
   <div class="md-ctrl" data-tab="0">
-    ${mf('pn','Название',`<div class="food-auto"><input id="pn" autocomplete="off" value="${esc(cap(f.n))}"><div class="food-suggest" id="pnSug" hidden></div></div>`)}
+    <div class="md-field product-name-field"><label for="pn">Название</label><div class="food-auto"><input id="pn" autocomplete="off" value="${esc(cap(f.n))}"><div class="food-suggest" id="pnSug" hidden></div></div></div>
     <div class="md-grid">
       ${mf('pq','Количество',`<input type="number" id="pq" value="${f.q}" inputmode="decimal">`)}
       ${pickField('pu','Ед.',f.u,['г','мл','шт'].map(u=>[u,u]))}
@@ -602,7 +602,7 @@ function showCook(){
   const showTmr=!!m;
   dlg.dataset.k='cook';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips">${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}" aria-label="Пройдено ${dn} из ${tot} шагов готовки"><u style="width:${tot?dn/tot*100:0}%"></u></div>
-  <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')} · шаг ${c.s+1} из ${L.length}${c.ids.length>1?` · всего ${dn} из ${tot} шагов`:''}</div><div class="stepc"><small>Шаг ${c.s+1}</small>${esc(L[c.s]||'')}</div>
+  <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')} · шаг ${c.s+1} из ${L.length}${c.ids.length>1?` · всего ${dn} из ${tot} шагов`:''}</div><div class="stepc cook-step-card"><div class="step-number"><b>${String(c.s+1).padStart(2,'0')}</b><small>ШАГ</small></div><div class="step-copy"><small>ИНСТРУКЦИЯ · ${c.s+1} / ${L.length}</small><strong>${esc(L[c.s]||'')}</strong></div><div class="step-food" aria-hidden="true">${pic(d,icOf(d),'big',mOf(d))}</div></div>
   ${ing.length?`<div class="cook-ing ci-${Math.min(3,ing.length)}">${ing.map(i=>`<div class="ci-tile"><b>${i.q} ${esc(i.u)}</b><span>${esc(cap(i.n))}</span></div>`).join('')}</div>`:''}
   ${showTmr?`<div class="cook-timer" id="cookTimer">
     <div class="ct-ring" id="ctRing">${cpRing(act?Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1))):1,'cp-mini')}<span class="ct-clock">${ic('clock',23,1.8)}</span></div>
@@ -1028,7 +1028,7 @@ const A={
   plpick:dkid=>{const [d,k,id]=dkid.split('|');const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(d);if(tab==3)render()},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
   /* холодильник */
-  floc:(id,t)=>{fl=id;const seg=$('.fridge-switch');if(seg){seg.classList.toggle('fz',id==='fz');seg.classList.toggle('fr',id==='fr');seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}const box=$('.fridge-items');if(box){box.classList.remove('switching');void box.offsetWidth;box.classList.add('switching');const rows=FR().filter(x=>(x.loc||'fr')===id).sort((a,b)=>dl(a.x)-dl(b.x));box.innerHTML=fridgeRows(rows,id);hydrateImgs(box);setTimeout(()=>box.classList.remove('switching'),320)}},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.classList.toggle('fz',id==='fz');t.parentElement.classList.toggle('fr',id==='fr');t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
+  floc:(id,t)=>{fl=id;const seg=$('.fridge-switch');if(seg){seg.classList.toggle('fz',id==='fz');seg.classList.toggle('fr',id==='fr');seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}const box=$('.fridge-items');if(box){box.classList.remove('switching');void box.offsetWidth;box.dataset.dir=id==='fz'?'right':'left';box.classList.add('switching');const rows=FR().filter(x=>(x.loc||'fr')===id).sort((a,b)=>dl(a.x)-dl(b.x));box.innerHTML=fridgeRows(rows,id);hydrateImgs(box);setTimeout(()=>box.classList.remove('switching'),320)}},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.classList.toggle('fz',id==='fz');t.parentElement.classList.toggle('fr',id==='fr');t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
   fsave:id=>{const g=x=>$('#'+x).value,n=cap(g('pn'));if(!n)return T('Введите название');const q=+g('pq')||0,old=id?FR().find(x=>x.id==id):null,o={n:foodName(n),q,u:g('pu'),x:g('px'),mn:old?.mn||0,loc:g('pl'),...imO(),ts:now()};if(id){Object.assign(old,o);old.mx=Math.max(old.mx||0,q,1)}else S.fridge.push({id:'f'+uid(),mx:Math.max(q,1),...o});fl=o.loc;save();dlg._dirty=false;dlg.close();render()},
   fdel:id=>{const f=S.fridge.find(x=>x.id==id);f.d=1;f.ts=now();save();dlg.close();render()},
   pickdate:()=>{const x=$('#px').value,d=new Date(x+'T00:00');PD={y:d.getFullYear(),m:d.getMonth(),sel:x};cal()},
@@ -1050,7 +1050,7 @@ const A={
   pin_ok:()=>{const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){S.role='admin';save();dlg2.close();render();T('Режим повара включён')}else{T('Неверный пин-код');const i=$('#pin_inp');if(i){i.value='';i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
   hue:id=>{S.hue=+id;save(1);render()},
-  tmode:id=>{hap(8);S.tmode=id;save(1);theme();render()},
+  tmode:(id,t)=>{hap(8);const r=document.documentElement,b=t?.getBoundingClientRect?.();r.style.setProperty('--theme-x',(b?b.left+b.width/2:innerWidth/2)+'px');r.style.setProperty('--theme-y',(b?b.top+b.height/2:innerHeight/2)+'px');const apply=()=>{S.tmode=id;save(1);theme();render()};if(document.startViewTransition){try{document.startViewTransition(apply)}catch(e){apply()}}else apply()},
   notif:async(_,t)=>{
     const LN=window.Capacitor?.Plugins?.LocalNotifications;
     if(!S.notif){
@@ -1197,7 +1197,7 @@ document.addEventListener('pointerdown',e=>{
   if(e.target.type=='range'&&document.activeElement&&document.activeElement!==e.target&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName))document.activeElement.blur();
   const t=e.target.closest('.nav button.rp');if(!t)return;
   // Только нижняя панель: лёгкая круглая волна по всей кнопке вкладки.
-  const host=t;
+  const host=t.querySelector('.nav-clip')||t;
   const cs=getComputedStyle(host);
   if(cs.position==='static')host.style.position='relative';
   const b=host.getBoundingClientRect();
@@ -1415,12 +1415,10 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   const movePill=e=>{
     if(!pill)return;
     const r=pill.getBoundingClientRect();
-    const dx=(e.clientX-(r.left+r.width/2))/Math.max(60,r.width);
-    const dy=(e.clientY-(r.top+r.height/2))/Math.max(40,r.height);
-    const rx=Math.max(-1,Math.min(1,-dy))*11;
-    const ry=Math.max(-1,Math.min(1,dx))*13;
+    const dx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/Math.max(60,r.width)));
+    const angle=dx*8;
     pill.classList.add('pointer-hot');
-    pill.style.transform=`perspective(360px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px) scale(1.04)`;
+    pill.style.transform=`rotate(${angle.toFixed(2)}deg)`;
   };
   window.addEventListener('pointermove',e=>{
     if(e.pointerType==='touch')return;
