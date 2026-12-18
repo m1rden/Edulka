@@ -595,7 +595,7 @@ function stepIngs(d,stepTxt,portions){
 function showCook(){
   const c=CK,id=c.ids[c.i];if(!id||!dish(id)){dlg.close&&dlg.close();return}
   const d=dish(id),L=stp(d),n=S.cart[id]||1,tot=c.ids.reduce((a,x)=>a+stp(dish(x)).length,0),dn=c.ids.reduce((a,x,j)=>a+(j<c.i?stp(dish(x)).length:j==c.i?Math.min(stp(dish(x)).length,c.s+1):0),0),m=(L[c.s]||'').match(/(\d+)(?:[–-]\d+)?\s*мин/),last=c.i==c.ids.length-1&&c.s==L.length-1;
-  if(c.orderId){const o=OR().find(x=>x.id==c.orderId);if(o&&o.st==='cook'){const progress={dish:d.n,step:c.s+1,total:L.length,text:L[c.s]||''};if(JSON.stringify(o.cookStep)!==JSON.stringify(progress)){o.cookStep=progress;save()}}}
+  if(c.orderId){const o=OR().find(x=>x.id==c.orderId);if(o&&o.st==='cook'){const progress={dish:d.n,dishId:id,step:c.s+1,total:L.length,text:L[c.s]||''};if(JSON.stringify(o.cookStep)!==JSON.stringify(progress)){o.cookStep=progress;save();if(tab===1)render()}}}
   const act=tmrActive();
   const stepTxt=(L[c.s]||'').toLowerCase();
   const ing=stepIngs(d,stepTxt,n);
@@ -618,7 +618,7 @@ function showCook(){
   openD(dlg);
   if(act){ensureTicker();tmrBar()}
 }
-function cookStart(ids,orderId=null){if(!ids||!ids.length){T('Сначала добавьте блюда в корзину');return}CK={ids:[...ids],i:0,s:0,credit:0,orderId};showCook()}
+function cookStart(ids,orderId=null,resume=false){if(!ids||!ids.length){T('Сначала добавьте блюда в корзину');return}let i=0,s=0;if(orderId&&resume){const p=OR().find(x=>x.id==orderId)?.cookStep;if(p){const at=ids.indexOf(p.dishId);i=at>=0?at:Math.max(0,ids.findIndex(x=>dish(x)?.n===p.dish));const L=stp(dish(ids[i]));s=Math.max(0,Math.min(L.length-1,(+p.step||1)-1))}}CK={ids:[...ids],i,s,credit:0,orderId};showCook()}
 
 /* ================= Пуш-уведомления (единый канал «Едулька») ================= */
 const CH={id:'edulka_main',name:'Едулька'};
@@ -878,7 +878,7 @@ function syncCatIc(o){
 /* подтверждение выхода из редактора, если есть несохранённые изменения */
 function askDirty(d){
   dlg2.dataset.k='unsaved';
-  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Закрыть без сохранения?</h2><div class="hint" style="margin:6px 0 14px">В блюде есть несохранённые изменения — они потеряются.</div><div class="row end unsaved-actions"><button class="btn rp" data-a="askYes">Закрыть</button><button class="btn3 rp" data-a="askNo">Продолжить редактирование</button></div></div>`;
+  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Закрыть без сохранения?</h2><div class="hint" style="margin:6px 0 14px">В блюде есть несохранённые изменения — они потеряются.</div><div class="row end unsaved-actions"><button class="btn3 rp" data-a="askNo">Продолжить редактирование</button><button class="btn rp" data-a="askYes">Закрыть</button></div></div>`;
   openD(dlg2);
 }
 /* живое обновление превью фото во всех превью редактора (перетаскивание/колесо/ползунки) */
@@ -1003,6 +1003,7 @@ const A={
   oaccept:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='taken';o.ts=now();save();render();T('Заказ принят');pushNow('Заказ принят','Можно начинать готовить');tgSend(`Данечка принял заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&S.yt)setTimeout(()=>sync(),900)},
   oload:id=>{const o=OR().find(x=>x.id==id);if(!o)return;for(const k in o.c)S.cart[k]=(S.cart[k]||0)+o.c[k];o.st='taken';o.ts=now();save();tab=1;render();T('Заказ в корзине')},
   ocookit:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='cook';o.ts=now();o.cookTs=Date.now();S.cart={...o.c};save();tab=1;render();T('Готовим!');tgSend(`Данечка готовит заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&S.yt)setTimeout(()=>sync(),900);cookStart(cids(),id)},
+  ocontinue:id=>{const o=OR().find(x=>x.id==id);if(!o||o.st!=='cook')return;S.cart={...o.c};const ids=Object.keys(o.c||{}).filter(x=>dish(x));save();tab=1;render();cookStart(ids,id,true);T('Продолжаем готовить')},
   oready:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='ready';o.ts=now();save();render();T('Отмечено: готово');pushNow('Заказ готов','Ждём Анечку');tgSend(`Готово! Заказ ${o.by} готов — забирай`);if(S.auto&&S.yt)setTimeout(()=>sync(),900)},
   odone:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='done';o.ts=now();save();render();T('Заказ выполнен')},
   opicked:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='done';o.ts=now();save();render();T('Приятного аппетита!')},
@@ -1027,7 +1028,7 @@ const A={
   plpick:dkid=>{const [d,k,id]=dkid.split('|');const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(d);if(tab==3)render()},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
   /* холодильник */
-  floc:id=>{fl=id;render()},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.classList.toggle('fz',id==='fz');t.parentElement.classList.toggle('fr',id==='fr');t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
+  floc:(id,t)=>{fl=id;const seg=$('.fridge-switch');if(seg){seg.classList.toggle('fz',id==='fz');seg.classList.toggle('fr',id==='fr');seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}const box=$('.fridge-items');if(box){box.classList.remove('switching');void box.offsetWidth;box.classList.add('switching');const rows=FR().filter(x=>(x.loc||'fr')===id).sort((a,b)=>dl(a.x)-dl(b.x));box.innerHTML=fridgeRows(rows,id);hydrateImgs(box);setTimeout(()=>box.classList.remove('switching'),320)}},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.classList.toggle('fz',id==='fz');t.parentElement.classList.toggle('fr',id==='fr');t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
   fsave:id=>{const g=x=>$('#'+x).value,n=cap(g('pn'));if(!n)return T('Введите название');const q=+g('pq')||0,old=id?FR().find(x=>x.id==id):null,o={n:foodName(n),q,u:g('pu'),x:g('px'),mn:old?.mn||0,loc:g('pl'),...imO(),ts:now()};if(id){Object.assign(old,o);old.mx=Math.max(old.mx||0,q,1)}else S.fridge.push({id:'f'+uid(),mx:Math.max(q,1),...o});fl=o.loc;save();dlg._dirty=false;dlg.close();render()},
   fdel:id=>{const f=S.fridge.find(x=>x.id==id);f.d=1;f.ts=now();save();dlg.close();render()},
   pickdate:()=>{const x=$('#px').value,d=new Date(x+'T00:00');PD={y:d.getFullYear(),m:d.getMonth(),sel:x};cal()},
@@ -1423,10 +1424,10 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   };
   window.addEventListener('pointermove',e=>{
     if(e.pointerType==='touch')return;
-    const p=e.target.closest&&e.target.closest('.yap-pill');
+    const hit=document.elementFromPoint?document.elementFromPoint(e.clientX,e.clientY):e.target,p=hit&&hit.closest?hit.closest('.yap-pill'):null;
     if(p){
       pill=p;
-      if(!praff)praff=requestAnimationFrame(()=>{praff=0;movePill(e)});
+      if(!praf)praf=requestAnimationFrame(()=>{praf=0;movePill(e)});
     }else if(pill){
       pill.style.transform='';
       pill.classList.remove('pointer-hot');

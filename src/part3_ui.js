@@ -30,7 +30,7 @@ function cartTot(){const ids=cids(),kc=ids.reduce((a,id)=>a+S.cart[id]*dish(id).
 function updTot(up){
   const h=$('#ctot');if(!h||!cids().length)return;
   const t=document.createElement('div');t.innerHTML=cartTot();
-  [...t.children].forEach((c,i)=>{const cur=h.children[i];if(!cur)return;const cb=cur.querySelector('b.rb'),nb=c.querySelector('b.rb');if(cb&&nb)roll(cb,nb.lastElementChild.textContent,up)});
+  [...t.children].forEach((c,i)=>{const cur=h.children[i];if(!cur)return;const cb=cur.querySelector('b.rb'),nb=c.querySelector('b.rb');if(cb&&nb){roll(cb,nb.lastElementChild.textContent,up);cur.animate?.([{opacity:.72,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'})}});
 }
 function cartNeed(){const n=need(),miss=n.filter(i=>have(i.n,i.u)<i.q);return`<div class="sec"><h3>${ic('bag',20)}Продукты на заказ</h3><table class="tb"><tr><th>Продукт</th><th>Нужно</th><th>В наличии</th></tr>${n.map(i=>{const hv=have(i.n,i.u),ok=hv>=i.q;return`<tr><td>${esc(cap(i.n))}</td><td>${fm(i.q)} ${esc(i.u)}</td><td><span class="pl ${ok?'':'er'}">${ok?'хватает':'не хватает '+fm(i.q-hv)+' '+esc(i.u)}</span></td></tr>`}).join('')}</table></div><div class="row" style="margin-top:12px;justify-content:center">${miss.length?`<button class="btn2 rp" style="flex:1;min-width:180px" data-a="tobuy">В список покупок (${miss.length})</button>`:''}<button class="btn rp" style="flex:1;min-width:180px" data-a="cook">${ic('play',20)}Начать готовить</button></div>`}
 const rowMeta=(d,n)=>`${n} ${pl(n,'порция','порции','порций')} · ${esc(psOf(d))}`;
@@ -45,7 +45,7 @@ function ordCard(o,cook){
   if(cook){
     if(st=='new')btns=`<button class="btn rp" data-a="oaccept" data-id="${o.id}">Принять</button>`;
     else if(st=='taken')btns=`<button class="btn rp" data-a="ocookit" data-id="${o.id}">${ic('play',18)}Готовить</button>`;
-    else if(st=='cook')btns=`<button class="btn rp" data-a="oready" data-id="${o.id}">Готово</button>`;
+    else if(st=='cook')btns=`<button class="btn rp" data-a="ocontinue" data-id="${o.id}">${ic('play',18)}Продолжить готовку</button><button class="btn2 rp" data-a="oready" data-id="${o.id}">Готово</button>`;
     else if(st=='ready')btns=`<button class="btn2 rp" data-a="odone" data-id="${o.id}">Выдать</button>`;
     else btns=`<button class="btn2 rp" data-a="orepeat" data-id="${o.id}">${ic('replay',18)}Повторить</button>`;
   }else{
@@ -54,8 +54,12 @@ function ordCard(o,cook){
     else btns=`<button class="btn3 rp" data-a="ocancel" data-id="${o.id}">Отменить</button>`;
   }
   const eta=(()=>{if(cook||st=='done'||st=='ready'||!o.cookTs&&st!='cook'&&!o.cookTs)return'';const ids=Object.keys(o.c||{}).filter(id=>dish(id));const total=ids.reduce((a,id)=>a+(dish(id).t||0)*(o.c[id]||1),0);if(!total)return'';const start=o.cookTs||o.ts||0;const left=Math.max(0,total*60000-(Date.now()-start));if(!start||!left)return'';const m=Math.ceil(left/60000);return`<span class="eta">${ic('clock',13)}<span data-eta="${o.id}" data-start="${start}" data-total="${total}">~${m} ${pl(m,'минута','минуты','минут')}</span></span>`})();
-  return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${st!='done'?`<div style="margin-top:6px">${ordSteps(st)}${st=='cook'&&o.cookStep?`<div class="ord-cook-step"><b>Сейчас готовит</b><span>${esc(o.cookStep.dish||'Блюдо')} · шаг ${o.cookStep.step}/${o.cookStep.total}</span><small>${esc(o.cookStep.text||'')}</small></div>`:''}</div>`:''}${btns?`<div class="row" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
+  const cooking=st==='cook'&&cook?(()=>{const p=o.cookStep||{},pct=p.total?Math.round((p.step||1)/p.total*100):0;return`<div class="cook-digest"><div class="cook-art" aria-hidden="true"><i class="steam steam-a"></i><i class="steam steam-b"></i><i class="steam steam-c"></i><span>${ic('pot',27,1.8)}</span></div><div class="cook-digest-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b><strong>${esc(p.dish||Object.keys(o.c||{}).map(id=>dish(id)?.n).filter(Boolean)[0]||'Ваш заказ')}</strong><span class="cook-step-meta">Шаг ${p.step||1} из ${p.total||'—'}</span><div class="cook-digest-track"><i style="width:${pct}%"></i></div><small>${esc(p.text||'Нажмите «Продолжить готовку», чтобы открыть рецепт')}</small></div></div>`})():'';
+  const progress=!cook&&st!='done'?`<div class="ord-guest-progress">${ordSteps(st)}${st=='cook'&&o.cookStep?`<div class="ord-cook-step"><b>Сейчас готовит</b><span>${esc(o.cookStep.dish||'Блюдо')} · шаг ${o.cookStep.step}/${o.cookStep.total}</span><small>${esc(o.cookStep.text||'')}</small></div>`:''}</div>`:'';
+  return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${cooking||progress}${btns?`<div class="row ord-actions" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }
+
+function fridgeRows(items,loc){return items.map(i=>{const d=dl(i.x),c=d<0?'er':d<=2?'wr':'ok',s=d<0?`просрочено ${-d} дн.`:d==0?'последний день':`${d} дн. · до ${fS(i.x)}`,lv=d<0?0:d<=1?1:d<=3?2:d<=7?3:d<=14?4:5;return`<div class="fi" data-a="fopen" data-id="${i.id}" style="cursor:pointer">${pic(i,'box','sm',1)}<div class="fmid"><b class="nm">${esc(cap(i.n))}</b><div class="${c} fs">${s}</div><div class="fl"><div class="lv l${lv}">${[1,2,3,4,5].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')}</div><span class="fq">${fm(i.q)} ${esc(i.u)}${i.q<=i.mn?'<em class="lowt">мало</em>':''}</span></div></div></div>`}).join('')||empty(loc=='fz'?'snow':'fridge','Здесь пока пусто')}
 
 const sortRow=()=>{
   const btn=(k,icn,lbl)=>{
@@ -118,8 +122,8 @@ const V=[
   const all=FR(),ex=all.filter(i=>dl(i.x)<=2).length,lo=all.filter(i=>i.q<=i.mn&&dl(i.x)>=0).length,n1=all.filter(i=>i.loc!='fz').length,n2=all.length-n1;
   const it=all.filter(i=>(i.loc||'fr')==fl).sort((a,b)=>dl(a.x)-dl(b.x));
   return`<div class="sum"><button class="sumb rp" data-a="sumd" data-id="ex"><span class="lbl">скоро испортятся${ic('r',20)}</span><b>${ex}</b></button><button class="sumb b2 rp" data-a="sumd" data-id="lo"><span class="lbl">нужно докупить${ic('r',20)}</span><b>${lo}</b></button></div>
-  <div class="seg"><button class="rp ${fl=='fr'?'on':''}" data-a="floc" data-id="fr">${ic('fridge',18)}Холодильник<span class="n">${n1}</span></button><button class="rp ${fl=='fz'?'on':''}" data-a="floc" data-id="fz">${ic('snow',18)}Морозилка<span class="n">${n2}</span></button></div>
-  <div class="sec"><div class="hint" style="margin:0 0 8px">Деления — сколько осталось до конца срока: 5 — больше двух недель, 1 — последний день.</div>${it.map(i=>{const d=dl(i.x),c=d<0?'er':d<=2?'wr':'ok',s=d<0?`просрочено ${-d} дн.`:d==0?'последний день':`${d} дн. · до ${fS(i.x)}`,lv=d<0?0:d<=1?1:d<=3?2:d<=7?3:d<=14?4:5;return`<div class="fi" data-a="fopen" data-id="${i.id}" style="cursor:pointer">${pic(i,'box','sm',1)}<div class="fmid"><b class="nm">${esc(cap(i.n))}</b><div class="${c} fs">${s}</div><div class="fl"><div class="lv l${lv}">${[1,2,3,4,5].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')}</div><span class="fq">${fm(i.q)} ${esc(i.u)}${i.q<=i.mn?'<em class="lowt">мало</em>':''}</span></div></div></div>`}).join('')||empty(fl=='fz'?'snow':'fridge','Здесь пока пусто')}<div class="row" style="margin-top:12px"><button class="btn rp" style="width:100%" data-a="fadd">${ic('add',20)}<span>Добавить продукт</span></button></div></div>
+  <div class="seg fridge-switch ${fl=='fz'?'fz':'fr'}"><button class="rp ${fl=='fr'?'on':''}" data-a="floc" data-id="fr">${ic('fridge',18)}Холодильник<span class="n">${n1}</span></button><button class="rp ${fl=='fz'?'on':''}" data-a="floc" data-id="fz">${ic('snow',18)}Морозилка<span class="n">${n2}</span></button></div>
+  <div class="sec"><div class="hint" style="margin:0 0 8px">Деления — сколько осталось до конца срока: 5 — больше двух недель, 1 — последний день.</div><div class="fridge-items">${fridgeRows(it,fl)}</div><div class="row" style="margin-top:12px"><button class="btn rp" style="width:100%" data-a="fadd">${ic('add',20)}<span>Добавить продукт</span></button></div></div>
   <div class="sec"><h3>${ic('bag',20)}Список покупок</h3>${SH().map(s=>`<div class="sl"><span class="sl-name">${esc(cap(s.n))}</span><span class="sl-actions"><button class="chip rp" style="height:34px;padding:0 12px" data-a="bought" data-id="${s.id}">${ic('check',15)}Купил</button><button class="ib rp" style="width:36px;height:36px" data-a="sdel" data-id="${s.id}" aria-label="Убрать">${ic('close',18)}</button></span></div>`).join('')||'<div class="hint">Список пуст — всё есть.</div>'}<div class="row" style="margin-top:12px;flex-wrap:nowrap"><input class="in" id="sn" placeholder="Что нужно купить?" style="flex:1" enterkeyhint="done"><button class="btn2 rp" data-a="sadd2">Добавить</button></div></div>`;
 },
 /* 3: План на неделю */
@@ -207,7 +211,7 @@ function patch(id,first,up){
     const seal=$('.yap-seal-txt b');if(seal)seal.textContent=DL().length;
   }else if(tab==1){
     if(!n){render();return}
-    const b=$(`[data-cr="${id}"]`);if(b)roll(b,n,up);
+    const b=$(`[data-cr="${id}"]`);if(b){roll(b,n,up);const row=b.closest('.fi'),step=b.closest('.st');row?.animate?.([{opacity:.72,transform:'translateY(2px) scale(.992)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'});step?.animate?.([{transform:'scale(.965)'},{transform:'scale(1)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})}
     const m=$(`[data-cm="${id}"]`);if(m)m.innerHTML=rowMeta(d,n);
     updTot(up);
     const cn=$('#cneed');
