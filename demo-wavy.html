@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M3 Expressive · CircularWavyProgress · демо</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#131218;color:#e6e0e9;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:18px 20px 6px}
+  h1{font:600 18px/1.2 inherit;margin:0 0 4px}
+  p.sub{margin:0;color:#cac4d0;font-size:12.5px}
+  main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,420px);gap:16px;padding:14px 20px 28px;align-items:start}
+  @media(max-width:760px){main{grid-template-columns:1fr}}
+  .stage{background:#1c1b1f;border-radius:22px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:18px;min-height:340px;justify-content:center}
+  .stage .row{display:flex;gap:26px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .cpw,.wbp-live{display:block;overflow:visible}
+  .ctrl{background:#1c1b1f;border-radius:18px;padding:14px 16px 18px}
+  .ctrl h2{font:600 13px/1.2 inherit;margin:0 0 10px;color:#cac4d0;text-transform:uppercase;letter-spacing:.05em}
+  .f{margin:11px 0 0}
+  .f .lab{display:flex;justify-content:space-between;gap:10px;font:600 12px/1.3 inherit;color:#cac4d0;margin-bottom:4px}
+  .f .lab b{color:#d0bcff;font-family:ui-monospace,Menlo,monospace}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(to right,#d0bcff 0 var(--v,50%),#4b4655 var(--v,50%) 100%)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#d0bcff;border:3px solid #1c1b1f;margin-top:-5px}
+  input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:#4b4655}
+  input[type=range]::-moz-range-progress{height:12px;border-radius:6px;background:#d0bcff}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#d0bcff;border:3px solid #1c1b1f}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  button{border:0;border-radius:999px;padding:9px 15px;font:600 12.5px/1 inherit;background:#4a4458;color:#e6e0e9;cursor:pointer}
+  button.on{background:#d0bcff;color:#20161f}
+  .note{margin:12px 2px 0;color:#938f99;font-size:11.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>CircularWavyProgressIndicator — порт M3 Expressive</h1>
+  <p class="sub">Геометрия из AOSP: RoundedPolygon.circle / star + Morph, сегмент по длине дуги, фаза-смещение волны. Двигай ползунки.</p>
+</header>
+<main>
+  <section class="stage">
+    <div class="row">
+      <div id="big" class="cpw cp-big" data-progress="0.6"></div>
+      <div id="mid" class="cpw" data-progress="0.6"></div>
+      <div id="mini" class="cpw cp-mini" data-progress="0.6"></div>
+    </div>
+    <div class="wbp-live" id="bar" data-progress="0.6" data-wl="28" data-sw="6" style="width:100%;max-width:360px"></div>
+    <div class="row">
+      <div id="paused" class="cpw" data-progress="0.35" style="width:84px;height:84px"></div>
+      <span class="note">без анимации (progress 35%)</span>
+    </div>
+  </section>
+  <aside class="ctrl">
+    <h2>Параметры</h2>
+    <div class="f"><div class="lab"><span>Прогресс</span><b id="vProg">60%</b></div>
+      <input id="sProg" type="range" min="0" max="100" step="1" value="60"></div>
+    <div class="f"><div class="lab"><span>Амплитуда</span><b id="vAmp">1.00</b></div>
+      <input id="sAmp" type="range" min="0" max="1" step="0.01" value="1"></div>
+    <div class="f"><div class="lab"><span>Длина волны</span><b id="vWl">34 px</b></div>
+      <input id="sWl" type="range" min="12" max="90" step="1" value="34"></div>
+    <div class="f"><div class="lab"><span>Скорость волны</span><b id="vSp">10</b></div>
+      <input id="sSp" type="range" min="0" max="40" step="1" value="10"></div>
+    <div class="f"><div class="lab"><span>Толщина штриха</span><b id="vSw">9</b></div>
+      <input id="sSw" type="range" min="2" max="20" step="1" value="9"></div>
+    <div class="btns">
+      <button id="bPlay" class="on">Пауза</button>
+      <button data-p="0">0%</button>
+      <button data-p="25">25%</button>
+      <button data-p="50">50%</button>
+      <button data-p="75">75%</button>
+      <button data-p="100">100%</button>
+    </div>
+    <p class="note">Индикаторы: 216 / 120 / 56 px + линейный. Прогресс меняется плавно, как в приложении.</p>
+  </aside>
+</main>
+<script src="src/wavy.js"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const P={prog:.6,amp:1,wl:34,sp:10,sw:9,play:true};
+  const items=[];
+  // создаём контроллеры вручную, чтобы менять параметры на лету
+  const cfg=(el,size,sw,lam,animated)=>({size,strokeWidth:sw,amplitude:P.amp,wavelength:lam,waveSpeed:P.sp,color:'var(--p)',trackColor:'var(--sch)',animated});
+  const els={big:$('big'),mid:$('mid'),mini:$('mini'),bar:$('bar'),paused:$('paused')};
+  Object.values(els).forEach(e=>{e.style.width='';e.style.height=''});
+  const C=WAVY.attach(els.big,cfg(els.big,216,10,46,true));C.set(P.prog);
+  const M=WAVY.attach(els.mid,cfg(els.mid,120,7,34,true));M.set(P.prog);
+  const S=WAVY.attach(els.mini,cfg(els.mini,56,5,22,true));S.set(P.prog);
+  const PA=WAVY.attach(els.paused,cfg(els.paused,84,7,30,false));PA.set(.35);
+  // линейный
+  els.bar.style.width='100%';els.bar.style.height='';
+  const B=WAVY.attach(els.bar,{bar:1,w:360,h:16,strokeWidth:6,amplitude:P.amp,wavelength:28,waveSpeed:18,color:'var(--p)',trackColor:'var(--sch)',animated:true});B.set(P.prog);
+  const all=[C,M,S,PA,B];
+  function sync(){
+    C.o.amplitude=M.o.amplitude=S.o.amplitude=PA.o.amplitude=P.amp;
+    C.o.wavelength=P.wl*1.35;M.o.wavelength=P.wl;S.o.wavelength=P.wl*.65;PA.o.wavelength=P.wl*.9;B.o.wavelength=P.wl*.8;
+    C.o.strokeWidth=P.sw+1;M.o.strokeWidth=P.sw;S.o.strokeWidth=Math.max(2,P.sw*.6);PA.o.strokeWidth=P.sw;B.o.strokeWidth=Math.max(2,P.sw*.7);
+    all.forEach(it=>{it.o.waveSpeed=P.sp;it.o.animated=P.play&&it!==PA;it.dirty=true});
+    C.set(P.prog);M.set(P.prog);S.set(P.prog);B.set(P.prog);
+  }
+  function bind(id,key,fmt,scale){
+    const s=$(id),out=$('v'+id.slice(1));
+    const upd=()=>{const raw=+s.value;P[key]=scale?scale(raw):raw;s.style.setProperty('--v',((raw-s.min)/(s.max-s.min)*100)+'%');out.textContent=fmt(raw);sync()};
+    s.addEventListener('input',upd);upd();
+  }
+  bind('sProg','prog',v=>v+'%',v=>v/100);
+  bind('sAmp','amp',v=>(+v).toFixed(2));
+  bind('sWl','wl',v=>v+' px');
+  bind('sSp','sp',v=>String(v));
+  bind('sSw','sw',v=>String(v));
+  document.querySelectorAll('button[data-p]').forEach(b=>b.addEventListener('click',()=>{const s=$('sProg');s.value=b.dataset.p;s.dispatchEvent(new Event('input'))}));
+  $('bPlay').addEventListener('click',()=>{P.play=!P.play;$('bPlay').classList.toggle('on',P.play);$('bPlay').textContent=P.play?'Пауза':'Играть';sync()});
+  sync();
+})();
+</script>
+</body>
+</html>

@@ -2,9 +2,9 @@
 const SLOTS=[['b','Завтрак'],['l','Обед'],['d','Ужин'],['s','Перекус']];
 const STL={new:'Ждёт повара',taken:'Повар принял',cook:'Готовится',ready:'Готово — забирай!',done:'Выполнен'};
 
-function roll(b,t,up=1){if(!b)return;const c=b.lastElementChild;if(c&&c.textContent==t)return;clearTimeout(b._t);b.classList.toggle('dn',!up);b.innerHTML=`<span class="no">${c?c.textContent:''}</span><span class="ni">${t}</span>`;b._t=setTimeout(()=>{b.innerHTML=`<span>${t}</span>`},450)}
+function roll(b,t,up=1){if(!b)return;clearTimeout(b._t);const c=b.lastElementChild,prev=c?c.textContent.trim():'';if(prev===String(t))return;b.classList.toggle('dn',!up);b.innerHTML=`${prev?`<span class="no">${prev}</span>`:''}<span class="ni">${t}</span>`;b._t=setTimeout(()=>{b.innerHTML=`<span>${t}</span>`},450)}
 
-function ctl(d,f,b2){const n=S.cart[d.id]||0;return n?`<div class="st v ${f?'in':''}"><button class="rp" data-a="add" data-id="${d.id}" aria-label="Добавить">${ic('add',18)}</button>${rb(n)}<button class="rp" data-a="sub" data-id="${d.id}" aria-label="Убрать">${ic('rem',18)}</button></div>`:`<button class="plus rp ${b2?'in2':''}" data-a="add" data-id="${d.id}" aria-label="В корзину">${ic('add')}</button>`}
+function ctl(d,f,b2){const n=S.cart[d.id]||0;return n?`<div class="st v"><button class="rp" data-a="add" data-id="${d.id}" aria-label="Добавить">${ic('add',18)}</button>${rb(n)}<button class="rp" data-a="sub" data-id="${d.id}" aria-label="Убрать">${ic('rem',18)}</button></div>`:`<button class="plus rp ${b2?'in2':''}" data-a="add" data-id="${d.id}" aria-label="В корзину">${ic('add')}</button>`}
 function card(d){return`<div class="card rp" data-a="open" data-id="${d.id}">${pic(d,icOf(d),'',mOf(d),'data-icon')}<div class="ci"><b class="title">${esc(d.n)}</b><div class="meta"><span class="mi">${ic('clock',13)}${d.t} мин</span><span class="mi">${ic('fire',13)}${d.k} ккал</span><span>${esc(psOf(d))}</span></div><div class="tags">${tags(d)}</div></div><div class="ctlw" data-cid="${d.id}">${ctl(d)}</div></div>`}
 
 let rand=Math.random();
@@ -53,7 +53,8 @@ function ordCard(o,cook){
     else if(st=='done')btns=`<button class="btn2 rp" data-a="orepeat" data-id="${o.id}">${ic('replay',18)}Повторить</button>`;
     else btns=`<button class="btn3 rp" data-a="ocancel" data-id="${o.id}">Отменить</button>`;
   }
-  return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${!cook&&st!='done'?`<div style="margin-top:6px">${ordSteps(st)}</div>`:''}${btns?`<div class="row" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
+  const eta=(()=>{if(cook||st=='done'||st=='ready'||!o.cookTs&&st!='cook'&&!o.cookTs)return'';const ids=Object.keys(o.c||{}).filter(id=>dish(id));const total=ids.reduce((a,id)=>a+(dish(id).t||0)*(o.c[id]||1),0);if(!total)return'';const start=o.cookTs||o.ts||0;const left=Math.max(0,total*60000-(Date.now()-start));if(!start||!left)return'';const m=Math.ceil(left/60000);return`<span class="eta">${ic('clock',13)}<span data-eta="${o.id}" data-start="${start}" data-total="${total}">~${m} ${pl(m,'минута','минуты','минут')}</span></span>`})();
+  return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${!cook&&st!='done'?`<div style="margin-top:6px">${ordSteps(st)}</div>`:''}${btns?`<div class="row" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }
 
 const sortRow=()=>{
@@ -80,7 +81,7 @@ const V=[
       <div class="yap-seal-wrap" data-a="tab" data-id="2" role="button" tabindex="0" aria-label="Холодильник">
         <div class="yap-seal-bg"></div>
         <div class="yap-seal-txt"><b>${all.length}</b><span>${pl(all.length,'блюдо','блюда','блюд')}</span></div>
-        <div class="yap-badge-dark"><span class="role-dot"></span>${adm()?'повар':'гость'}</div>
+        <div class="yap-badge-dark"><span class="role-dot" aria-hidden="true"></span>${adm()?'повар':'гость'}</div>
       </div>
     </div>
     <div class="yap-info-card full">
@@ -146,8 +147,8 @@ const V=[
   const modes=MODES.map(([k,lbl])=>`<button class="tbtn ${S.tmode==k?'on':''}" data-a="tmode" data-id="${k}" aria-pressed="${S.tmode==k}">${S.tmode==k?ic('check',16,2.2):''}<span>${lbl}${k=='auto'?' · '+(sysDark()?'тёмная':'светлая'):''}</span></button>`).join('');
   const tg=(a,on)=>`<button class="tg ${on?'on':''}" data-a="${a}" role="switch" aria-checked="${on?'true':'false'}"></button>`,row=(i,t,s)=>`<span style="display:flex;align-items:center;gap:12px">${ic(i)}<span>${t}${s?`<small class="hint" style="display:block;margin:0">${s}</small>`:''}</span></span>`;
   const hasTg=!!(S.tg&&S.tg.token);
-  const catsBlock=cook?`<div class="sec"><h3>${ic('tag',20)}Категории</h3><div class="cat-edit">${S.cats.map(c=>`<div class="cat-row"><span class="cat-ic" data-a="caticon" data-id="${esc(c)}" title="Сменить иконку">${fs(catIc(c),22)}</span><input class="in cat-nm" data-in="catname" data-id="${esc(c)}" value="${esc(c)}" aria-label="Название категории"><input class="in cat-ln" data-in="caturl" data-id="${esc(c)}" aria-label="Ссылка на иконку для ${esc(c)}" value="${/^https?:|^data:/.test(S.catIc[c]||'')?esc(S.catIc[c]):''}"><button class="ib rp" data-a="cdel" data-id="${esc(c)}" aria-label="Удалить категорию">${ic('close',18)}</button></div>`).join('')}</div>
-  <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input class="in" id="nc" aria-label="Название новой категории" style="flex:1"><input class="in" id="ncu" aria-label="Ссылка на иконку" style="flex:1"><button class="btn2 rp" data-a="cadd">${ic('add',18)}<span>Добавить</span></button></div><div class="hint">Иконка — любая картинка по ссылке или из набора Tabler (нажмите на иконку слева). Пусто — подставится автоматически.</div></div>`:'';
+  const catsBlock=cook?`<div class="sec"><h3>${ic('tag',20)}Категории</h3><div class="cat-edit">${S.cats.map(c=>`<div class="cat-row"><span class="cat-ic" data-a="caticon" data-id="${esc(c)}" title="Сменить иконку">${fs(catIc(c),22)}</span><input class="in cat-nm" data-in="catname" data-id="${esc(c)}" value="${esc(c)}" aria-label="Название категории"><input class="in cat-ln" data-in="caturl" data-id="${esc(c)}" placeholder="ссылка на иконку" aria-label="Ссылка на иконку для ${esc(c)}" value="${/^https?:|^data:/.test(S.catIc[c]||'')?esc(S.catIc[c]):''}"><button class="ib rp" data-a="cdel" data-id="${esc(c)}" aria-label="Удалить категорию">${ic('close',18)}</button></div>`).join('')}</div>
+  <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input class="in" id="nc" placeholder="Новая категория" aria-label="Название новой категории" style="flex:1"><input class="in" id="ncu" placeholder="Ссылка на иконку" aria-label="Ссылка на иконку" style="flex:1"><button class="btn2 rp" data-a="cadd">${ic('add',18)}<span>Добавить</span></button></div><div class="hint">Иконка: нажмите слева или вставьте ссылку.</div></div>`:'';
   return`<div class="sec"><h3>${ic('user',20)}Профиль</h3><div class="seg"><button class="rp ${!cook?'on':''}" data-a="role" data-id="guest">Анечка (клиент)</button><button class="rp ${cook?'on':''}" data-a="role" data-id="admin">Данечка (повар)</button></div><div class="hint">${cook?'Рецепты, калькулятор порций, редактирование меню и холодильника, статусы заказов.':'Просмотр меню, вкуса, состава и калорий, заказ повару, продукты в холодильнике и список покупок.'}</div>${cook?'':`<label class="l">Имя для заказа</label><input class="in" id="gn" placeholder="Анечка" value="${esc(S.guest)}">`}</div>
   <div class="sec"><h3>${ic('palette',20)}Оформление</h3><div class="row sw-row">${sw}</div><label class="l">Тема фона</label><div class="theme-grid">${modes}</div><label class="l" style="display:flex;align-items:center;justify-content:space-between">Закругления <b class="rngv" id="radv">${S.rad} px</b></label><input class="rng md-slider" type="range" min="6" max="40" step="1" value="${S.rad}" data-in="rad" aria-label="Закругления" style="--v:${((S.rad-6)/34*100).toFixed(1)}%"></div>
   <div class="sec"><h3>${ic('bell',20)}Уведомления</h3><div class="sl">${row('bell','Мгновенные пуши на этом устройстве','заказы, статусы готовки, таймер и сроки годности')}${tg('notif',S.notif)}</div><div class="sl">${row('clock','Время напоминаний о сроках')}<select class="in" id="nh" style="width:auto">${[7,8,9,10,12,18,20].map(h=>`<option value="${h}" ${S.nh==h?'selected':''}>${p2(h)}:00</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button class="btn2 rp" data-a="ntest">Проверить пуш</button>${Object.keys(S.dis).length?`<button class="btn3 rp" data-a="nshow">Вернуть скрытые</button>`:''}</div>
@@ -164,11 +165,23 @@ const V=[
 
 const TT=['Меню','Корзина','Холодильник','План','Аккаунт'],NI=['menu','cart','fridge','cal','user'];
 $('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><i>${ic(NI[i])}<em class="bd" hidden></em></i>${t}</button>`).join('');
+/* фигура в шапке: своя форма и иконка для каждой страницы */
+const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:'cal'},{k:'m0',i:'user'}];
 $('#bell').innerHTML=ic('bell')+'<em class="bd" id="bb" hidden></em>';
 
 function chrome(){
   theme();
   $('#ttl').textContent=TT[tab];
+  const vv=$('#ver');if(vv)vv.textContent='ЕДУЛЬКА '+APP_VER;
+  const bi=$('#brandIc');
+  if(bi){const b=BRANDC[tab]||BRANDC[0],cls='brand-ic '+b.k;
+    if(bi.className!==cls){
+      bi.classList.add('morph');
+      bi.className=cls+' morph';
+      bi.innerHTML=ic(b.i,22,2);
+      clearTimeout(bi._mt);bi._mt=setTimeout(()=>bi.classList.remove('morph'),560);
+    }else if(!bi.firstChild)bi.innerHTML=ic(b.i,22,2);
+  }
   $('#rl').innerHTML=`<span class="role-dot"></span>`+(adm()?'Данечка':'Анечка');
   const hh=$('header');if(hh)document.documentElement.style.setProperty('--hh',hh.offsetHeight+'px');
   const hot=hotN(),bb=$('#bb');bb.textContent=hot;bb.hidden=!hot;
@@ -181,7 +194,7 @@ function chrome(){
 
 function render(an,dx){
   chrome();const m=$('#v');m.innerHTML=V[tab]();
-  hydrateImgs(m);hydrateIcons(m);
+  hydrateImgs(m);hydrateIcons(m);wavyInit&&wavyInit(m);
   if(an){m.classList.remove('enter','slidex');void m.offsetWidth;m.classList.add('enter');if(dx){m.style.setProperty('--dx',dx);m.classList.add('slidex')}m.querySelectorAll('.card,.sec,.sumb,.yap-hero').forEach((e,i)=>{if(i<12)e.style.setProperty('--i',Math.min(i,8))});clearTimeout(ET);ET=setTimeout(()=>m.classList.remove('enter','slidex'),950)}
 }
 
@@ -189,7 +202,11 @@ function patch(id,first,up){
   chrome();const d=dish(id),n=S.cart[id]||0;
   if(tab==0){
     const tag=$('.yap-code-tag');if(tag)tag.textContent=`В корзине: ${cnt()} ${pl(cnt(),'порция','порции','порций')}`;
-    $$(`[data-cid="${id}"]`).forEach(w=>{const st=w.querySelector('.st');clearTimeout(w._t);if(n){if(st){st.classList.remove('out');roll(st.querySelector('.rb'),n,up)}else w.innerHTML=ctl(d,first)}else if(st){st.classList.add('out');w._t=setTimeout(()=>w.innerHTML=ctl(d,0,1),220)}});
+    $$(`[data-cid="${id}"]`).forEach(w=>{const st=w.querySelector('.st');clearTimeout(w._t);if(n){if(st){st.classList.remove('out');roll(st.querySelector('.rb'),n,up)}else w.innerHTML=ctl(d,0)}else if(st){w._t=setTimeout(()=>w.innerHTML=ctl(d,0),0)}});
+    /* счётчик в навигации: сразу показываем правильное число, без промежуточного «пустого» кадра */
+    const navC=$('#nav button[data-id="1"] .bd');
+    if(navC){const n=cnt();if(navC.textContent!=String(n)){navC.textContent=n;navC.hidden=!n}}
+    const seal=$('.yap-seal-txt b');if(seal)seal.textContent=DL().length;
   }else if(tab==1){
     if(!n){render();return}
     const b=$(`[data-cr="${id}"]`);if(b)roll(b,n,up);
@@ -247,13 +264,13 @@ function stock(){
   rows.sort((a,b)=>b.pct-a.pct||a.d.t-b.d.t);
   const full=rows.filter(r=>r.pct==1),part=rows.filter(r=>r.pct<1&&r.pct>=.5);
   let idx=0;
-  const row=r=>`<div class="stk-row" style="--i:${Math.min(idx++,10)}"><span class="wring ${r.pct==1?'ring-full':''}">${cpRing(r.pct)}<b>${Math.round(r.pct*100)}%</b></span><div style="flex:1;min-width:0"><b>${esc(r.d.n)}</b><div class="hint" style="margin:2px 0 0">${r.d.t} мин · ${r.d.k} ккал · ${esc(r.d.c)}</div>${r.miss.length?`<div class="stk-miss">не хватает: ${esc(r.miss.join(', '))}${r.missAll>r.miss.length?' …':''}</div>`:''}</div><button class="plus rp" data-a="open" data-id="${r.d.id}" aria-label="Открыть">${ic('r')}</button></div>`;
+  const row=r=>`<div class="stk-row" style="--i:${Math.min(idx++,10)}"><span class="wring ${r.pct==1?'ring-full':''}">${cpRing(r.pct,'cp-mini')}<b>${Math.round(r.pct*100)}%</b></span><div style="flex:1;min-width:0"><b>${esc(r.d.n)}</b><div class="hint" style="margin:2px 0 0">${r.d.t} мин · ${r.d.k} ккал · ${esc(r.d.c)}</div>${r.miss.length?`<div class="stk-miss">не хватает: ${esc(r.miss.join(', '))}${r.missAll>r.miss.length?' …':''}</div>`:''}</div><button class="plus rp" data-a="open" data-id="${r.d.id}" aria-label="Открыть">${ic('r')}</button></div>`;
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Что приготовить из того, что есть</h2><div class="hint" style="margin:4px 0 2px">Одна порция · по холодильнику и морозилке</div>
   ${full.length?`<h3 style="margin:14px 0 4px">${ic('circle_check',18)}Можно готовить сейчас</h3>${full.map(row).join('')}`:''}
   ${part.length?`<h3 style="margin:16px 0 4px">${ic('pot',18)}Почти всё есть</h3>${part.map(row).join('')}`:''}
   ${!full.length&&!part.length?'<div class="hint" style="margin-top:14px">Пока не хватает продуктов ни на одно блюдо — загляните в список покупок.</div>':''}
   <div class="row end"><button class="btn2 rp" data-a="close">Закрыть</button></div></div>`;
-  dlg.dataset.k='stock';openD(dlg);
+  dlg.dataset.k='stock';openD(dlg);wavyInit&&wavyInit(dlg);
 }
 
 /* ---------- пикер блюда для плана ---------- */
