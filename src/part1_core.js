@@ -1,5 +1,5 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v6.0';
+const APP_VER='v7.0';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0'),uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3),now=()=>Date.now();
