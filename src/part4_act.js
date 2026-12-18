@@ -878,7 +878,7 @@ function syncCatIc(o){
 /* подтверждение выхода из редактора, если есть несохранённые изменения */
 function askDirty(d){
   dlg2.dataset.k='unsaved';
-  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Закрыть без сохранения?</h2><div class="hint" style="margin:6px 0 14px">В блюде есть несохранённые изменения — они потеряются.</div><div class="row end"><button class="btn3 rp" data-a="askNo">Продолжить редактирование</button><button class="btn rp" data-a="askYes">Закрыть</button></div></div>`;
+  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Закрыть без сохранения?</h2><div class="hint" style="margin:6px 0 14px">В блюде есть несохранённые изменения — они потеряются.</div><div class="row end unsaved-actions"><button class="btn rp" data-a="askYes">Закрыть</button><button class="btn3 rp" data-a="askNo">Продолжить редактирование</button></div></div>`;
   openD(dlg2);
 }
 /* живое обновление превью фото во всех превью редактора (перетаскивание/колесо/ползунки) */
@@ -1416,9 +1416,10 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
     const r=pill.getBoundingClientRect();
     const dx=(e.clientX-(r.left+r.width/2))/Math.max(60,r.width);
     const dy=(e.clientY-(r.top+r.height/2))/Math.max(40,r.height);
-    const rx=Math.max(-1,Math.min(1,-dy))*5;
-    const ry=Math.max(-1,Math.min(1,dx))*7;
-    pill.style.transform=`perspective(420px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-1px)`;
+    const rx=Math.max(-1,Math.min(1,-dy))*11;
+    const ry=Math.max(-1,Math.min(1,dx))*13;
+    pill.classList.add('pointer-hot');
+    pill.style.transform=`perspective(360px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px) scale(1.04)`;
   };
   window.addEventListener('pointermove',e=>{
     if(e.pointerType==='touch')return;
@@ -1428,8 +1429,9 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
       if(!praff)praff=requestAnimationFrame(()=>{praff=0;movePill(e)});
     }else if(pill){
       pill.style.transform='';
+      pill.classList.remove('pointer-hot');
       pill=null;
     }
   },{passive:true});
-  window.addEventListener('pointerdown',()=>{if(pill){pill.style.transform='';pill=null}},{passive:true});
+  window.addEventListener('pointerdown',()=>{if(pill){pill.style.transform='';pill.classList.remove('pointer-hot');pill=null}},{passive:true});
 })();
