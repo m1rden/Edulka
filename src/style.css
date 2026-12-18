@@ -1208,3 +1208,6 @@ details.dt > .hint,details.dt > label,details.dt > input,details.dt > div,detail
 .pick-options::-webkit-scrollbar{display:none;width:0;height:0}
 /* Keep buttons and cards steady on press; feedback remains in colour/ripple, not layout movement */
 button:active,.card:active,.sumb:active,.role:active,.fab:active,.tmr:active{transform:none!important}
+.pick-menu.compact{min-width:112px;flex:none}
+.pick-menu.compact>summary{height:40px;padding-left:10px;border-radius:14px;font-size:13px}
+.pick-menu.compact>summary i{right:12px}

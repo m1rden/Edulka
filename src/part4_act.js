@@ -194,7 +194,8 @@ function parseRecipe(text){
 const BG_OPTS=[['','Тема'],['#FFFFFF','Белый'],['#FFF8E7','Кремовый'],['#D9F250','Лайм'],['#FFD8E4','Розовый'],['#E8DEF8','Лавандовый'],['#1E2238','Индиго'],['#212121','Графит']];
 const FIGS=[['m0','Круг'],['m1','Цветок'],['m2','Клякса'],['m3','Волна'],['m4','Скруглённый']];
 const mf=(id,lbl,inner,plain)=>`<div class="md-field"${plain?' style="margin-top:10px"':''}><label for="${id}">${lbl}</label>${inner}</div>`;
-const pickField=(id,lbl,val,opts)=>mf(id,lbl,`<input type="hidden" id="${id}" value="${esc(val)}"><details class="pick-menu"><summary><span>${esc((opts.find(o=>o[0]==val)||opts[0]||['',''])[1])}</span><i aria-hidden="true"></i></summary><div class="pick-options">${opts.map(([v,t])=>`<button type="button" class="pick-option ${v==val?'on':''}" data-a="pickOpt" data-id="${esc(id)}|${esc(v)}">${esc(t)}</button>`).join('')}</div></details>`);
+const pickMenu=(id,val,opts,cls='')=>`<input type="hidden" id="${id}" value="${esc(val)}"><details class="pick-menu ${cls}"><summary><span>${esc((opts.find(o=>o[0]==val)||opts[0]||['',''])[1])}</span><i aria-hidden="true"></i></summary><div class="pick-options">${opts.map(([v,t])=>`<button type="button" class="pick-option ${v==val?'on':''}" data-a="pickOpt" data-id="${esc(id)}|${esc(v)}">${esc(t)}</button>`).join('')}</div></details>`;
+const pickField=(id,lbl,val,opts)=>mf(id,lbl,pickMenu(id,val,opts));
 const mdTabs=()=>`<div class="md-tabs" role="tablist" aria-label="Разделы"><button type="button" role="tab" aria-selected="true" data-a="mtab" data-id="0">Основное</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="1">Состав</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="2">Фото и форма</button></div>`;
 const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 /* кружки цвета фона: M3-свотчи */
@@ -403,7 +404,7 @@ function bform(sid){
   const s=S.shop.find(x=>x.id==sid);if(!s)return;
   const f=FR().find(x=>key(x.n)==key(s.n));if(!f)return;
   dlg.dataset.k='';
-  dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Купил: ${esc(cap(f.n))}</h2><div class="hint">Сейчас в запасе: ${fm(f.q)} ${f.u}</div><div class="row" style="margin:0;flex-wrap:nowrap"><div style="flex:2;min-width:0"><label class="l">Сколько добавить</label><input class="in" type="number" id="bq" value="${fm(Math.max(1,f.mx-f.q))}" inputmode="decimal"></div><div style="flex:1;min-width:0"><label class="l">Ед.</label><select class="in" id="bu">${['г','мл','шт'].map(u=>`<option ${u==f.u?'selected':''}>${u}</option>`).join('')}</select></div></div><label class="l">Новый срок годности</label>${dbtn(iso(7))}<div class="row end"><button class="btn3 rp" data-a="close">Отмена</button><button class="btn rp" data-a="bsave" data-id="${s.id}">Пополнить</button></div></div>`;
+  dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Купил: ${esc(cap(f.n))}</h2><div class="hint">Сейчас в запасе: ${fm(f.q)} ${f.u}</div><div class="row" style="margin:0;flex-wrap:nowrap"><div style="flex:2;min-width:0"><label class="l">Сколько добавить</label><input class="in" type="number" id="bq" value="${fm(Math.max(1,f.mx-f.q))}" inputmode="decimal"></div><div style="flex:1;min-width:0"><label class="l">Ед.</label>${pickMenu('bu',f.u,['г','мл','шт'].map(u=>[u,u]))}</div></div><label class="l">Новый срок годности</label>${dbtn(iso(7))}<div class="row end"><button class="btn3 rp" data-a="close">Отмена</button><button class="btn rp" data-a="bsave" data-id="${s.id}">Пополнить</button></div></div>`;
   openD(dlg);
 }
 
@@ -865,7 +866,7 @@ function paintImg(){
 /* переключение вкладок редактора (M3 tabs) */
 function switchTab(i){i=String(i);dlg.dataset.tab=i;$$('.md-tabs [role=tab]',dlg).forEach(b=>b.setAttribute('aria-selected',b.dataset.id==i?'true':'false'));$$('.md-ctrl',dlg).forEach(c=>{c.hidden=c.dataset.tab!=i});if(i=='2')prev()}
 const A={
-  pickOpt:(id,t)=>{const [field,value]=String(id||'').split('|');const input=$('#'+field),menu=t.closest('.pick-menu');if(!input||!menu)return;const changed=input.value!==value;input.value=value;menu.querySelector('summary span').textContent=t.textContent.trim();menu.querySelectorAll('.pick-option').forEach(b=>b.classList.toggle('on',b===t));menu.open=false;if(changed)dlg._dirty=true},
+  pickOpt:(id,t)=>{const [field,value]=String(id||'').split('|');const input=$('#'+field),menu=t.closest('.pick-menu');if(!input||!menu)return;const changed=input.value!==value;input.value=value;menu.querySelector('summary span').textContent=t.textContent.trim();menu.querySelectorAll('.pick-option').forEach(b=>b.classList.toggle('on',b===t));menu.open=false;if(!changed)return;if(field==='nh'){S.nh=+value;save(1);schedSys()}else if(dlg.open&&dlg.dataset.k==='form')dlg._dirty=true},
   top:()=>scrollTo({top:0,behavior:'smooth'}),
   imgDrop:()=>{},
   ipick:()=>{
