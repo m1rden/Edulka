@@ -76,7 +76,8 @@ main{padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px));max-width:10
 
 /* Cards & Masked Pictures */
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-.card{display:flex;gap:14px;align-items:center;background:var(--sc);border-radius:26px;padding:14px;min-height:112px;transition:transform .25s var(--es),background .25s;cursor:pointer}
+.card{display:flex;gap:14px;align-items:center;background:var(--sc);border-radius:26px;padding:14px;min-height:112px;transition:transform .25s var(--es),background .25s;cursor:pointer;align-items:flex-start}
+.card .pic{align-self:center}
 .card:hover{background:var(--sch)}.card:active{transform:scale(.975)}
 .pic{position:relative;overflow:hidden;flex:none;width:82px;height:82px;border-radius:22px;background:var(--ibg,var(--pc));display:grid;place-items:center;isolation:isolate}
 .pic svg{width:62%;height:62%}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
@@ -737,7 +738,6 @@ header h1{font-weight:800!important;font-size:21px!important;line-height:1.1!imp
 #dlg[data-k=""] .li-wrap,.note{background:var(--sc)!important;border:1.5px solid color-mix(in srgb,var(--os) 12%,transparent)!important;border-radius:22px!important;box-shadow:none!important}
 #toast{border-radius:22px!important;z-index:3000!important}
 /* волна нажатия: вне кнопки, но по форме её скругления; в нижнем меню и диалогах — обрезка */
-.rp .rip{left:auto;top:auto;border-radius:50%}
 .md-slider~.rip{display:none}
 #tmrbar{z-index:900!important}
 dialog[data-k="cook"],dialog[data-k="tmr"]{z-index:20}
@@ -1080,3 +1080,131 @@ dialog,.dc{scrollbar-width:none;-ms-overflow-style:none}
 
 /* ---- «потяните» окно фото: без обрезки и лишнего масштаба при вставке ---- */
 .img-zone img{will-change:auto}
+
+/* ==========================================================================
+   v7.3: фиксы по фидбэку (карточки, блик, таймер по шагам, продукты шага,
+   тосты, карусель-анимации, поля, выпадашки, фокус, ссылка на иконки)
+   ========================================================================== */
+
+/* ---- карточки блюд: одинаковая высота и ровный левый кран (скрин 1) ---- */
+.card{align-items:center;height:112px;min-height:112px;box-sizing:border-box;padding:15px 14px}
+.card .pic{align-self:center}
+.card .ci{display:flex;flex-direction:column;justify-content:center;min-height:0;max-height:82px;overflow:hidden}
+.card .ci b.title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:21px}
+.card .meta{margin:4px 0 0;flex-wrap:wrap;max-height:34px;overflow:hidden}
+.card .tags{margin-top:4px;flex-wrap:nowrap;overflow:hidden;max-height:22px}
+
+/* ---- 3: выпадающие списки в стиле сайта ---- */
+select,.in[type="text"],select.in{-webkit-appearance:none;appearance:none}
+select,.md-field select,.in select{background-image:linear-gradient(45deg,transparent 50%,var(--osv) 50%),linear-gradient(135deg,var(--osv) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px;border-radius:var(--r3)}
+.md-field select{background-position:calc(100% - 18px) 62%,calc(100% - 13px) 62%}
+
+/* ---- 1: фокус с клавиатуры — без уродливых рамок ---- */
+*:focus{outline:none}
+:focus-visible{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--p) 45%,transparent)}
+input:focus-visible,textarea:focus-visible,select:focus-visible,.in:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:none!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--p) 30%,transparent)!important}
+.card:focus-visible,.li:focus-visible,.chip:focus-visible{box-shadow:0 0 0 2px color-mix(in srgb,var(--p) 35%,transparent)}
+
+/* ---- картинка в карточке блюда: мягкое растворение к краям, без «белого квадрата» на фото (скрин 3) ---- */
+.pic.big{background:var(--ibg,var(--pc));isolation:isolate}
+.pic.big .picbg{position:absolute;inset:-10%;background-position:center;background-size:cover;filter:blur(26px) saturate(1.15);opacity:.65;transform:scale(1.12);z-index:0;mask-image:radial-gradient(120% 120% at 50% 45%,#000 30%,transparent 100%);-webkit-mask-image:radial-gradient(120% 120% at 50% 45%,#000 30%,transparent 100%)}
+.pic.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover!important;z-index:1;padding:0;-webkit-mask-image:radial-gradient(closest-side,#000 68%,transparent 100%),linear-gradient(#000,#000);-webkit-mask-composite:source-in;mask-image:radial-gradient(closest-side,#000 68%,transparent 100%),linear-gradient(#000,#000);mask-composite:intersect}
+.pic.big::after{content:'';position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,color-mix(in srgb,var(--sc) 92%,transparent) 12%,transparent);z-index:2;pointer-events:none}
+
+/* ---- редактирование фото: сдвиг и масштаб отражаются во всех превью ---- */
+.pv-ic-slot img,.md-pv-fig img,.md-pv-thumb img{transform-origin:center}
+
+/* ---- 8: скруглённые секции-«аккордеоны» ---- */
+details.dt{overflow:hidden}
+details.dt > summary{cursor:pointer;position:relative;padding-right:28px}
+details.dt > summary::after{content:'';position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--osv);border-bottom:2px solid var(--osv);transform:translateY(-70%) rotate(45deg);transition:transform .25s var(--e)}
+details.dt[open] > summary::after{transform:translateY(-30%) rotate(-135deg)}
+details.dt > .hint,details.dt > label,details.dt > input,details.dt > div,details.dt > table{animation:dtIn .32s var(--e) both}
+@keyframes dtIn{from{opacity:0;transform:translateY(-8px)}}
+
+/* ---- 9: продукты шага: мягкое появление плиток ---- */
+.cook-ing .ci-tile{animation:tileIn .32s var(--e) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes tileIn{from{opacity:0;transform:translateY(8px) scale(.97)}}
+
+/* ---- 13: уведомления: крестик уводит вправо-внутрь, свайп — в сторону свайпа ---- */
+.li-wrap.rm{transform:translateX(70px) scale(.96)!important;max-height:0!important;opacity:0!important;margin-bottom:0!important}
+.li-wrap.rm.sw{transform:translateX(var(--swx,-90px))!important}
+
+/* ---- 12: выбранное состояние кнопок в корзине анимируется как блоки ---- */
+.st .rb{transition:transform .2s var(--es)}
+.st.v{animation:qfade .22s var(--e) both}
+
+/* ---- 10: тосты — уходят вниз-внутрь, а не в сторону ---- */
+#toast[popover]{transform:translateX(-50%) translateY(26px) scale(.9)}
+#toast[popover].on{transform:translateX(-50%) translateY(0) scale(1)}
+
+/* ---- герой: плавное замедление фигуры под курсором (управляется JS, без рывка) ---- */
+.yap-seal-bg.run{animation:none;will-change:transform;transition:none}
+
+/* ---- пилюля «приготовим» наклоняется за курсором ---- */
+.yap-pill{transform-origin:50% 80%;transform-style:preserve-3d;will-change:transform;transition:transform .22s var(--e)}
+
+/* ---- реакции на курсор: подложки двигаются ---- */
+@media (hover:hover) and (pointer:fine){
+  .sec{transition:box-shadow .3s var(--e),transform .3s var(--e)}
+  .sec:hover{box-shadow:0 6px 22px color-mix(in srgb,var(--os) 6%,transparent)}
+  .sum .sumb:hover,.sl:hover{filter:brightness(1.02)}
+  .fi:hover{background:color-mix(in srgb,var(--os) 4%,transparent)}
+  .fi,.sl{transition:background .25s var(--e)}
+  .ci-tile{transition:transform .3s var(--e),background .3s var(--e)}
+  .ci-tile:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--p) 8%,var(--sch))}
+  .yap-code-tag{transition:transform .3s var(--e)}
+  .yap-code-tag:hover{transform:translateY(-1px)}
+  .ord:hover{transform:translateY(-1px);transition:transform .3s var(--e)}
+  .chip:hover,.fig-opt:hover,.tbtn:hover{transform:translateY(-1px)}
+  .yap-crumb a:hover,.hint a:hover{color:var(--p)}
+}
+
+/* ---- 14: шаги рецепта — плавное затухание сверху поля ---- */
+.md-field:has(textarea#fs){position:relative}
+.md-field:has(textarea#fs)::after{content:'';position:absolute;left:2px;right:2px;top:24px;height:18px;pointer-events:none;background:linear-gradient(to bottom,var(--s),color-mix(in srgb,var(--s) 0%,transparent));border-radius:var(--r3) var(--r3) 0 0;z-index:1}
+
+/* ---- 11: поле «Вкус» — после ввода подсказка исчезает ---- */
+.tg-box input#fg::placeholder{transition:opacity .18s var(--e)}
+
+/* ---- 4: «выбрано» в корзине: мягкие переходы блоков ---- */
+#ctot{transition:opacity .25s var(--e)}
+#ctot .sumb b.rb{transition:transform .22s var(--es)}
+
+/* Custom rounded dropdowns; no native OS menu chrome */
+.pick-menu{position:relative}
+.pick-menu>summary{list-style:none;height:52px;padding:0 42px 0 14px;border:1.5px solid color-mix(in srgb,var(--ol) 55%,transparent);border-radius:var(--r3);background:var(--s);display:flex;align-items:center;cursor:pointer;position:relative;transition:border-color .2s,background .2s}
+.pick-menu>summary::-webkit-details-marker{display:none}
+.pick-menu>summary i{position:absolute;right:17px;top:calc(50% - 4px);width:8px;height:8px;border-right:2px solid var(--osv);border-bottom:2px solid var(--osv);transform:rotate(45deg);transition:transform .2s}
+.pick-menu[open]>summary{border-color:var(--p);border-radius:var(--r3) var(--r3) 12px 12px}
+.pick-menu[open]>summary i{transform:rotate(225deg);top:calc(50% - 1px)}
+.pick-options{position:relative;z-index:5;display:grid;gap:4px;margin-top:6px;padding:6px;border:1px solid color-mix(in srgb,var(--ol) 50%,transparent);border-radius:16px;background:var(--sc);box-shadow:0 8px 24px #0002;animation:dtIn .18s var(--e) both;max-height:190px;overflow:auto}
+.pick-option{min-height:40px;border:0;border-radius:11px;background:transparent;color:var(--os);text-align:left;padding:7px 11px;font:inherit;transition:background .16s,color .16s}
+.pick-option:hover,.pick-option.on{background:var(--pc);color:var(--opc)}
+.pick-option.on::after{content:'✓';float:right;font-weight:800}
+
+/* Cook ingredient weights form a true centered three-column grid (screenshot 2) */
+.cook-ing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 2px}
+.ci-tile{min-width:0;align-items:center;text-align:center;padding:10px 6px}
+.ci-tile b{white-space:nowrap}
+.ci-tile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:360px){.cook-ing{gap:5px}.ci-tile{padding:8px 3px}}
+
+/* Cart footer cards and buttons enter together when quantities update */
+#cneed .sec{animation:rise .28s var(--e) both}
+#cneed .sec .btn,#cneed .sec .btn2{animation:tileIn .3s var(--e) both;animation-delay:80ms}
+
+/* Final refinements: no transform on ripple hosts, quiet keyboard focus, full-card image dissolve */
+.plus:active,.st button:active,.nav button:active{transform:none!important}
+:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.in:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:none!important;box-shadow:none!important}
+.md-slider:focus-visible::-webkit-slider-thumb{box-shadow:none!important}
+.pic.big img{-webkit-mask-image:radial-gradient(ellipse 80% 78% at 50% 48%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 80% 78% at 50% 48%,#000 55%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
+#cneed>.row .btn,#cneed>.row .btn2{animation:tileIn .3s var(--e) both;animation-delay:80ms}
+
+/* Intentional direction for bell dismissal: button tap folds inward; swipe exits with the finger */
+.li-wrap.rm:not(.sw){transform:scale(.9)!important;transform-origin:center}
+.li-wrap.rm.sw{transform:translateX(var(--swx,-90px))!important}
+.pick-options{scrollbar-width:none;-ms-overflow-style:none}
+.pick-options::-webkit-scrollbar{display:none;width:0;height:0}
+/* Keep buttons and cards steady on press; feedback remains in colour/ripple, not layout movement */
+button:active,.card:active,.sumb:active,.role:active,.fab:active,.tmr:active{transform:none!important}

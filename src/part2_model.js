@@ -106,8 +106,10 @@ const key=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я
 const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k>1&&k<5?b:c};
 const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
-/* фото всегда «заполнить» (cover) без унаследованного кропа/масштаба: карточка, фигура и превью одинаковы */
-const imgSt=o=>{const f=o.f||'cover';return`object-fit:${f}`},imgOf=o=>({u:o.img||'',z:1,x:0,y:0,f:'cover',bg:o.ibg||'',fig:o.ifig||'m2',ic:o.ic||''}),imO=()=>({img:IM.u,iz:1,ix:0,iy:0,ifit:'cover',ibg:IM.bg,ifig:IM.fig||'',ic:IM.ic||''});
+/* фото «заполнить»: сдвиг/масштаб из редактора видны и в превью, и в карточке, и в окне блюда */
+const imgSt=o=>{const f=o.f||'cover';const z=+o.z||1,x=+o.x||0,y=+o.y||0;return`object-fit:${f};transform:translate(${x}%,${y}%) scale(${z})`},
+imgOf=o=>({u:o.img||'',z:+o.iz||1,x:+o.ix||0,y:+o.iy||0,f:'cover',bg:o.ibg||'',fig:o.ifig||'m2',ic:o.ic||''}),
+imO=()=>({img:IM.u,iz:+IM.z||1,ix:+IM.x||0,iy:+IM.y||0,ifit:'cover',ibg:IM.bg,ifig:IM.fig||'',ic:IM.ic||''});
 /* картинка: фото из IDB подставляется асинхронно; иконка — Tabler SVG или ссылка на свою картинку */
 const pic=(o,k,c='',m=0,attrs='')=>{
   const ref=o.img||'';const cached=isRef(ref)?IMGC[ref.slice(5)]:'';
@@ -176,4 +178,4 @@ const have=(n,u)=>FR().filter(f=>key(f.n)==key(n)&&f.u==u&&dl(f.x)>=0).reduce((a
 const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0),cids=()=>Object.keys(S.cart).filter(id=>dish(id)&&!dish(id).d);
 const addShop=n=>{const cn=cap(n),k=key(n);if(cn&&!SH().some(x=>key(x.n)==k))S.shop.push({id:uid(),n:cn,ts:now()})};
 const empty=(i,t)=>`<div class="empty"><div>${ic(i,38)}</div>${t}</div>`;
-const rb=(t,a='')=>`<b class="rb ${a}"><span>${t}</span></b>`;
+const rb=(t,a='')=>{const isAttr=/^[a-z-]+=/i.test(a||'');return`<b class="rb${isAttr?'':' '+a}"${isAttr?' '+a:''}><span>${t}</span></b>`};
