@@ -163,8 +163,16 @@ function m3hsl(h,sl,shift=0){return`hsl(${(h+shift+360)%360} ${sl[0]}% ${sl[1]}%
 function PAL(h,mode){
   const t=(h+38)%360;
   if(mode==='cream'){const a=h===262?32:h;return{p:`hsl(${a},52%,34%)`,op:'#fff',pc:`hsl(${a},54%,87%)`,opc:`hsl(${a},52%,15%)`,t:`hsl(${(a+24)%360},42%,38%)`,tc:`hsl(${(a+24)%360},48%,88%)`,otc:`hsl(${(a+24)%360},50%,15%)`,s:'#FBF8F1',sc:'#F3EDE1',sch:'#E8DFCF',os:'#28241D',osv:'#62594C',ol:'#B4A995',sec:'#E8DDCA',pink:'#F6DDE0',opink:'#48242A',er:'#A63832',wr:'#8A5A14'}}
-  if(mode==='indigo'){const a=h===262?222:h,teal=(a+34)%360;return{p:`hsl(${a},82%,78%)`,op:`hsl(${a},70%,13%)`,pc:`hsl(${a},48%,29%)`,opc:`hsl(${a},82%,94%)`,t:`hsl(${teal},55%,72%)`,tc:`hsl(${teal},42%,25%)`,otc:`hsl(${teal},70%,93%)`,s:'#101725',sc:'#182235',sch:'#253249',os:'#EAF0FA',osv:'#AAB8CE',ol:'#65748D',sec:'#293B58',pink:'#493441',opink:'#FFE2E7',er:'#FFB4AB',wr:'#F4C776'}}
-  if(mode==='violet'){const a=h===262?276:h,rose=(a+38)%360;return{p:`hsl(${a},78%,80%)`,op:`hsl(${a},70%,13%)`,pc:`hsl(${a},43%,30%)`,opc:`hsl(${a},82%,95%)`,t:`hsl(${rose},52%,73%)`,tc:`hsl(${rose},38%,27%)`,otc:`hsl(${rose},75%,94%)`,s:'#171421',sc:'#211B30',sch:'#30283F',os:'#F2EDF8',osv:'#BDB3CC',ol:'#796E89',sec:'#3B2E52',pink:'#512D47',opink:'#FFE1ED',er:'#FFB4AB',wr:'#F4C776'}}
+  if(mode==='indigo'||mode==='violet'){
+    /* Material You dark tonal roles: primary 80/20, containers 30/90, surfaces 6–22. */
+    const a=mode==='indigo'?(h===262?222:h):(h===262?276:h),b=(a+(mode==='indigo'?34:38))%360,c=(a+150)%360;
+    const H=(x,s,l)=>`hsl(${(x+360)%360} ${s}% ${l}%)`,surfaceH=(a+8)%360;
+    const p=H(a,mode==='indigo'?68:62,80),op=H(a,58,20),pc=H(a,42,30),opc=H(a,72,90);
+    const t=H(b,45,80),tc=H(b,34,30),otc=H(b,68,90);
+    const srf=H(surfaceH,18,6),sc=H(surfaceH,20,10),sch=H(surfaceH,22,17),sec=H(a,28,24);
+    return{p,op,pc,opc,t,tc,otc,s:srf,sc,sch,os:H(surfaceH,12,90),osv:H(surfaceH,16,80),ol:H(surfaceH,18,62),sec,pink:H(c,34,26),opink:H(c,65,90),er:'#F2B8B5',wr:'#F1C879',
+      primary:p,onPrimary:op,primaryContainer:pc,onPrimaryContainer:opc,secondary:t,onSecondary:H(b,55,20),secondaryContainer:tc,onSecondaryContainer:otc,tertiary:H(c,55,80),tertiaryContainer:H(c,35,30),onTertiaryContainer:H(c,65,90),surface:srf,surfaceContainerLow:sc,surfaceContainer:H(surfaceH,20,12),surfaceContainerHigh:sch,surfaceContainerHighest:H(surfaceH,22,22),onSurface:H(surfaceH,12,90),onSurfaceVariant:H(surfaceH,16,80),outline:H(surfaceH,18,62),outlineVariant:H(surfaceH,18,30),error:'#F2B8B5',errorContainer:'#8C1D18',onErrorContainer:'#F9DEDC',inverseSurface:H(surfaceH,12,90),onInverseSurface:H(surfaceH,14,20),inversePrimary:H(a,62,40)}
+  }
   return{p:`hsl(${h},54%,46%)`,op:'#fff',pc:`hsl(${h},78%,91%)`,opc:`hsl(${h},78%,16%)`,t:`hsl(${t},35%,42%)`,tc:`hsl(${t},60%,89%)`,otc:`hsl(${t},60%,16%)`,s:'#FDFBFF',sc:'#F2EFF9',sch:'#E7E2F3',os:'#1C1B1F',osv:'#5A5866',ol:'#ACA7BA',sec:'#E6DFF6',pink:'#FFD8E4',opink:'#370B1E',er:'#ba1a1a',wr:'#b36a00'};
 }
 const sysDark=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}};

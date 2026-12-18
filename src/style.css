@@ -904,12 +904,14 @@ dialog[data-k="tmr"]{margin:auto;max-width:420px;width:calc(100vw - 32px);border
 :root{
   --md-sys-color-primary:var(--p); --md-sys-color-on-primary:var(--op);
   --md-sys-color-primary-container:var(--pc); --md-sys-color-on-primary-container:var(--opc);
-  --md-sys-color-secondary:var(--sec); --md-sys-color-on-secondary:var(--os);
-  --md-sys-color-secondary-container:var(--sec); --md-sys-color-on-secondary-container:var(--os);
-  --md-sys-color-surface:var(--s); --md-sys-color-on-surface:var(--os);
-  --md-sys-color-surface-container:var(--sc); --md-sys-color-surface-container-high:var(--sc);
-  --md-sys-color-on-surface-variant:var(--osv); --md-sys-color-outline:var(--ol); --md-sys-color-outline-variant:var(--sch);
-  --md-sys-color-error:var(--er); --md-sys-color-on-error:#fff;
+  --md-sys-color-secondary:var(--secondary,var(--t)); --md-sys-color-on-secondary:var(--onSecondary,var(--os));
+  --md-sys-color-secondary-container:var(--secondaryContainer,var(--tc)); --md-sys-color-on-secondary-container:var(--onSecondaryContainer,var(--otc));
+  --md-sys-color-surface:var(--surface,var(--s)); --md-sys-color-on-surface:var(--onSurface,var(--os));
+  --md-sys-color-surface-container-low:var(--surfaceContainerLow,var(--sc)); --md-sys-color-surface-container:var(--surfaceContainer,var(--sc)); --md-sys-color-surface-container-high:var(--surfaceContainerHigh,var(--sch)); --md-sys-color-surface-container-highest:var(--surfaceContainerHighest,var(--sch));
+  --md-sys-color-on-surface-variant:var(--onSurfaceVariant,var(--osv)); --md-sys-color-outline:var(--outline,var(--ol)); --md-sys-color-outline-variant:var(--outlineVariant,var(--sch));
+  --md-sys-color-inverse-surface:var(--inverseSurface,var(--os)); --md-sys-color-inverse-on-surface:var(--onInverseSurface,var(--s)); --md-sys-color-inverse-primary:var(--inversePrimary,var(--p));
+  --md-sys-color-error:var(--error,var(--er)); --md-sys-color-on-error:#fff;
+  --md-sys-color-error-container:var(--errorContainer,var(--er)); --md-sys-color-on-error-container:var(--onErrorContainer,var(--os));
   --md-sys-shape-corner-full:99px; --md-sys-shape-corner-extra-large:28px; --md-sys-shape-corner-large:16px; --md-sys-shape-corner-medium:12px; --md-sys-shape-corner-small:8px; --md-sys-shape-corner-extra-small:4px;
   --md-sys-motion-duration-short4:200ms; --md-sys-motion-duration-medium2:300ms; --md-sys-motion-duration-short2:100ms;
   --md-sys-motion-easing-emphasized-decelerate:cubic-bezier(.22,1,.36,1); --md-sys-motion-easing-emphasized-accelerate:cubic-bezier(.4,0,1,1); --md-sys-motion-easing-emphasized:cubic-bezier(.22,1,.36,1);
@@ -1357,3 +1359,53 @@ main{padding-bottom:132px}
 .yap-pill{display:inline-block;position:relative;transform-origin:center;transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .2s ease;will-change:transform}
 .yap-pill.pointer-hot{filter:saturate(1.2) drop-shadow(0 7px 10px color-mix(in srgb,var(--pink) 32%,transparent))}
 @media(max-width:460px){.unsaved-actions{flex-direction:column;align-items:stretch}.unsaved-actions button{width:100%}}
+
+/* M3 follow-up: quieter dock outline, theme badges, and uncut counters */
+.nav{border-width:1px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.nav button::before{inset:.5px;border-radius:inherit}
+.nav button.rp{overflow:visible!important}
+.nav button{overflow:visible}
+.nav .bd,.bd{background:var(--p);color:var(--op);border:1px solid color-mix(in srgb,var(--sc) 82%,var(--p));box-shadow:0 1px 3px rgba(0,0,0,.15);z-index:4}
+.nav .bd{top:-5px;right:-4px}
+
+/* Dialog actions remain a single line at phone widths. */
+.unsaved-actions{flex-direction:row!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:7px}
+.unsaved-actions button{height:44px;flex:0 0 auto;padding:0 11px;font-size:12.5px;white-space:nowrap}
+@media(max-width:460px){.unsaved-actions{flex-direction:row!important;align-items:center}.unsaved-actions button{width:auto}}
+
+/* Material You 3 dark cooking digest */
+.cook-digest{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px;padding:12px;border-radius:20px;background:color-mix(in srgb,var(--pc) 42%,var(--sc));border:1px solid color-mix(in srgb,var(--p) 18%,var(--ol));overflow:hidden}
+.cook-art{height:62px;width:58px;position:relative;display:grid;place-items:center;border-radius:18px;background:color-mix(in srgb,var(--p) 16%,var(--s));color:var(--p);isolation:isolate}
+.cook-art>span{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:grid;place-items:center}
+.cook-art .steam{position:absolute;bottom:34px;width:5px;height:17px;border-left:2px solid color-mix(in srgb,var(--p) 70%,var(--osv));border-radius:50%;opacity:0;animation:steamRise 2.1s ease-in-out infinite}
+.cook-art .steam-a{left:18px;animation-delay:0s}.cook-art .steam-b{left:28px;height:21px;animation-delay:.55s}.cook-art .steam-c{left:39px;height:15px;animation-delay:1.05s}
+@keyframes steamRise{0%{opacity:0;transform:translateY(8px) scale(.75)}30%{opacity:.75}100%{opacity:0;transform:translateY(-9px) scale(1.12)}}
+.cook-digest-copy{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:3px 8px;min-width:0}
+.cook-eyebrow{grid-column:1/-1;color:var(--p);font:700 9px/1.2 var(--fm);letter-spacing:.06em}
+.cook-digest-copy strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px/1.25 var(--f);color:var(--os)}
+.cook-step-meta{font:600 10px/1.2 var(--fm);color:var(--osv);white-space:nowrap}
+.cook-digest-track{grid-column:1/-1;height:4px;border-radius:99px;background:color-mix(in srgb,var(--osv) 18%,transparent);overflow:hidden;margin-top:3px}
+.cook-digest-track i{display:block;height:100%;border-radius:inherit;background:var(--p);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.cook-digest-copy small{grid-column:1/-1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--osv);font-size:11px;line-height:1.35}
+.ord-actions{align-items:stretch}.ord-actions [data-a="ocontinue"]{flex:1;min-width:0;height:42px;padding:0 13px;font-size:13px}.ord-actions [data-a="oready"]{height:42px;padding:0 16px}
+
+/* Segment slider for fridge / freezer without replacing the control tree. */
+.fridge-switch{position:relative;isolation:isolate;overflow:hidden;border-color:color-mix(in srgb,var(--ol) 30%,transparent);background:color-mix(in srgb,var(--sch) 76%,var(--s));gap:0}
+.fridge-switch::before{content:'';position:absolute;z-index:-1;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:999px;background:var(--sec);box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.fridge-switch.fz::before{transform:translateX(100%)}
+.fridge-switch button{position:relative;z-index:1;background:transparent!important;color:var(--osv);transition:color .28s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
+.fridge-switch button.on{color:var(--p);font-weight:700}
+.fridge-switch button .n{background:color-mix(in srgb,var(--p) 13%,var(--s));color:var(--p);transition:background .25s,color .25s}
+.fridge-switch button.on .n{background:var(--p);color:var(--op)}
+.fridge-items.switching{animation:fridgeSwap .28s ease both}
+@keyframes fridgeSwap{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Cart quantity: fade digits, animate their full row/card instead of clipping a roll. */
+.rb{overflow:visible;position:relative}
+.rb .ni{animation:qtyFadeIn .36s cubic-bezier(.2,.8,.2,1) both}
+.rb .no{animation:qtyFadeOut .28s ease both}
+.rb.dn .ni{animation-name:qtyFadeIn!important}.rb.dn .no{animation-name:qtyFadeOut!important}
+.rb.dn .ni,.rb.dn .no{animation-duration:.36s}
+@keyframes qtyFadeIn{from{opacity:0;transform:translateY(3px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes qtyFadeOut{to{opacity:0;transform:translateY(-2px) scale(1.02)}}
+@media(hover:hover) and (pointer:fine){.yap-pill:not(.pointer-hot):hover{transform:translateY(-3px) rotate(-1deg) scale(1.04);filter:saturate(1.14) drop-shadow(0 6px 9px color-mix(in srgb,var(--pink) 28%,transparent))}}
