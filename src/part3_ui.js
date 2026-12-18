@@ -11,10 +11,11 @@ let rand=Math.random();
 function filteredDishes(){
   const qq=q.trim().toLowerCase();
   let l=DL().filter(d=>(flt=='Все'||d.c==flt)&&(!qq||(d.n+d.tg+d.ing).toLowerCase().includes(qq)));
-  if(sortBy=='def'){const h=id=>{let x=0;for(let i=0;i<id.length;i++)x=(x*31+id.charCodeAt(i))%9973;return x};l=l.map(d=>({d,k:(h(d.id)+Math.floor(rand*9973))%9973})).sort((a,b)=>a.k-b.k).map(x=>x.d)}
-  else if(sortBy=='name')l=[...l].sort((a,b)=>a.n.localeCompare(b.n,'ru'));
-  else if(sortBy=='kcal')l=[...l].sort((a,b)=>a.k-b.k);
-  else if(sortBy=='time')l=[...l].sort((a,b)=>a.t-b.t);
+  const dir=sortDir<0?-1:1;
+  if(sortBy=='def'){const h=id=>{let x=0;for(let i=0;i<id.length;i++)x=(x*31+id.charCodeAt(i))%9973;return x};l=l.map(d=>({d,k:(h(d.id)+Math.floor(rand*9973))%9973})).sort((a,b)=>dir*(a.k-b.k)).map(x=>x.d)}
+  else if(sortBy=='name')l=[...l].sort((a,b)=>dir*a.n.localeCompare(b.n,'ru'));
+  else if(sortBy=='kcal')l=[...l].sort((a,b)=>dir*(a.k-b.k));
+  else if(sortBy=='time')l=[...l].sort((a,b)=>dir*(a.t-b.t));
   return l;
 }
 function list(){
@@ -22,7 +23,7 @@ function list(){
   return`<div class="count-line">${l.length} ${pl(l.length,'блюдо','блюда','блюд')} из ${allCount}</div>`+(l.length?`<div class="grid">${l.map(card).join('')}</div>`:empty('search','Ничего не найдено.<br>Измените запрос или категорию.'));
 }
 const chips=()=>{const all=DL();return chip('Все',all.length)+S.cats.map(c=>chip(c,all.filter(x=>x.c==c).length)).join('')};
-const chip=(c,count)=>`<button class="chip rp ${c==flt?'on':''}" data-a="flt" data-id="${esc(c)}">${c==flt?ic('check',16):''}${esc(c)}<b class="cnt">${count}</b></button>`;
+const chip=(c,count)=>{const ci=c=='Все'?ic('grid',16):fs(catIc(c),16);return`<button class="chip rp ${c==flt?'on':''}" data-a="flt" data-id="${esc(c)}">${ci}${esc(c)}<b class="cnt">${count}</b></button>`};
 
 const tmR=ids=>{const t=ids.map(id=>dish(id).t);return[Math.max(...t),t.reduce((a,b)=>a+b,0)]};
 function cartTot(){const ids=cids(),kc=ids.reduce((a,id)=>a+S.cart[id]*dish(id).k,0),[a,b]=tmR(ids),n=cnt();return`<div class="sumb">${rb(n)}<span class="lbl">${pl(n,'порция','порции','порций')}</span></div><div class="sumb b2">${rb(kc)}<span class="lbl">ккал на весь заказ</span></div><div class="sumb">${rb(a==b?a:a+'–'+b)}<span class="lbl">минут на готовку</span>${a==b?'':`<small>вместе ${a}, по очереди ${b}</small>`}</div><div class="sumb b2">${rb(ids.length)}<span class="lbl">${pl(ids.length,'блюдо','блюда','блюд')}</span></div>`}
@@ -55,6 +56,14 @@ function ordCard(o,cook){
   return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${!cook&&st!='done'?`<div style="margin-top:6px">${ordSteps(st)}</div>`:''}${btns?`<div class="row" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }
 
+const sortRow=()=>{
+  const btn=(k,icn,lbl)=>{
+    const on=sortBy==k;
+    const arrow=on&&k!='def'?ic(sortDir>0?'arrow_up':'arrow_down',15,2.2):'';
+    return`<button class="sort-btn rp ${on?'on':''}" data-a="sort" data-id="${k}" aria-pressed="${on}">${ic(icn,15)}<span>${lbl}</span>${arrow}</button>`;
+  };
+  return`<div class="sort-row">${btn('def','spark','Случайно')}${btn('name','list','Имя')}${btn('kcal','fire','Ккал')}${btn('time','clock','Время')}</div>`;
+};
 /* ---------- экраны ---------- */
 const V=[
 /* 0: Меню */
@@ -86,12 +95,7 @@ const V=[
   <div class="sbar">${ic('search',20)}<input id="qs" data-in="q" placeholder="Поиск по имени, вкусу и составу" value="${esc(q)}" enterkeyhint="search">${q?`<button class="ib rp" style="width:34px;height:34px" data-a="sclose" aria-label="Очистить">${ic('close',18)}</button>`:''}</div>
   <div id="stk" class="stick">
     <div class="chips" id="chips">${chips()}</div>
-    <div class="sort-row">
-      <button class="sort-btn rp ${sortBy=='def'?'on':''}" data-a="sort" data-id="def">${ic('spark',15)}Случайно</button>
-      <button class="sort-btn rp ${sortBy=='name'?'on':''}" data-a="sort" data-id="name">${ic('list',15)}По имени</button>
-      <button class="sort-btn rp ${sortBy=='kcal'?'on':''}" data-a="sort" data-id="kcal">${ic('fire',15)}По ккал</button>
-      <button class="sort-btn rp ${sortBy=='time'?'on':''}" data-a="sort" data-id="time">${ic('clock',15)}По времени</button>
-    </div>
+    ${sortRow()}
   </div>
   <div class="row" style="margin:0 0 10px"><button class="btn2 rp" style="width:100%;height:42px" data-a="stock">${ic('pot',20)}Что приготовить из того, что есть</button></div>
   <div id="lst">${list()}</div>`;
@@ -136,23 +140,26 @@ const V=[
 /* 4: Аккаунт */
 ()=>{
   const cook=adm();
-  const HUES=[[272,'Фиалковый'],[232,'Синий'],[158,'Мятный'],[24,'Терракотовый'],[348,'Малиновый'],[46,'Золотой']];
-  const sw=HUES.map(([h,nm])=>{const p=PAL(h,effMode()),on=S.hue==h;return`<button class="sw ${on?'on':''}" data-a="hue" data-id="${h}" aria-label="${nm}" title="${nm}" style="background:${p.p}"><span class="swi" style="background:${p.pc};color:${p.opc}">${on?ic('check',20):''}</span></button>`}).join('');
+  const HUES=[[262,'Фиалковый'],[225,'Синий'],[150,'Зелёный'],[24,'Терракотовый'],[340,'Малиновый'],[45,'Золотой']];
+  const sw=HUES.map(([h,nm])=>{const p=PAL(h,effMode()),on=S.hue==h;return`<button class="sw ${on?'on':''}" data-a="hue" data-id="${h}" aria-label="${nm}" title="${nm}"><span class="swi" style="background:${p.p}"><span class="swi2" style="background:${p.pc};color:${p.opc}">${on?ic('check',22,2.4):''}</span></span></button>`}).join('');
   const MODES=[['yapkg','Фиалковая YapKG'],['cream','Кремовая тёплая'],['indigo','Синяя Индиго (Тёмная)'],['violet','Фиолетовая (Тёмная)'],['auto','Как в системе']];
-  const modes=MODES.map(([k,lbl])=>`<button class="tbtn ${S.tmode==k?'on':''}" data-a="tmode" data-id="${k}" aria-pressed="${S.tmode==k}">${S.tmode==k?ic('check',16):''}<span>${lbl}${k=='auto'?' · '+(sysDark()?'тёмная':'светлая'):''}</span></button>`).join('');
+  const modes=MODES.map(([k,lbl])=>`<button class="tbtn ${S.tmode==k?'on':''}" data-a="tmode" data-id="${k}" aria-pressed="${S.tmode==k}">${S.tmode==k?ic('check',16,2.2):''}<span>${lbl}${k=='auto'?' · '+(sysDark()?'тёмная':'светлая'):''}</span></button>`).join('');
   const tg=(a,on)=>`<button class="tg ${on?'on':''}" data-a="${a}" role="switch" aria-checked="${on?'true':'false'}"></button>`,row=(i,t,s)=>`<span style="display:flex;align-items:center;gap:12px">${ic(i)}<span>${t}${s?`<small class="hint" style="display:block;margin:0">${s}</small>`:''}</span></span>`;
   const hasTg=!!(S.tg&&S.tg.token);
+  const catsBlock=cook?`<div class="sec"><h3>${ic('tag',20)}Категории</h3><div class="cat-edit">${S.cats.map(c=>`<div class="cat-row"><span class="cat-ic" data-a="caticon" data-id="${esc(c)}" title="Сменить иконку">${fs(catIc(c),22)}</span><input class="in cat-nm" data-in="catname" data-id="${esc(c)}" value="${esc(c)}" aria-label="Название категории"><input class="in cat-ln" data-in="caturl" data-id="${esc(c)}" aria-label="Ссылка на иконку для ${esc(c)}" value="${/^https?:|^data:/.test(S.catIc[c]||'')?esc(S.catIc[c]):''}"><button class="ib rp" data-a="cdel" data-id="${esc(c)}" aria-label="Удалить категорию">${ic('close',18)}</button></div>`).join('')}</div>
+  <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input class="in" id="nc" aria-label="Название новой категории" style="flex:1"><input class="in" id="ncu" aria-label="Ссылка на иконку" style="flex:1"><button class="btn2 rp" data-a="cadd">${ic('add',18)}<span>Добавить</span></button></div><div class="hint">Иконка — любая картинка по ссылке или из набора Tabler (нажмите на иконку слева). Пусто — подставится автоматически.</div></div>`:'';
   return`<div class="sec"><h3>${ic('user',20)}Профиль</h3><div class="seg"><button class="rp ${!cook?'on':''}" data-a="role" data-id="guest">Анечка (клиент)</button><button class="rp ${cook?'on':''}" data-a="role" data-id="admin">Данечка (повар)</button></div><div class="hint">${cook?'Рецепты, калькулятор порций, редактирование меню и холодильника, статусы заказов.':'Просмотр меню, вкуса, состава и калорий, заказ повару, продукты в холодильнике и список покупок.'}</div>${cook?'':`<label class="l">Имя для заказа</label><input class="in" id="gn" placeholder="Анечка" value="${esc(S.guest)}">`}</div>
-  <div class="sec"><h3>${ic('palette',20)}Оформление</h3><div class="row" style="gap:14px;margin:8px 0 4px">${sw}</div><label class="l">Тема фона</label><div class="theme-grid">${modes}</div><label class="l" style="display:flex;align-items:center;justify-content:space-between">Закругления <span class="hint" style="margin:0">формы углов карточек, окон и кнопок</span></label><input class="rng" type="range" min="6" max="40" step="1" value="${S.rad}" data-in="rad" aria-label="Закругления"><div class="hint" style="margin:0;display:flex;justify-content:space-between"><span>строгие</span><span>мягкие</span><span>капсулы</span></div></div>
+  <div class="sec"><h3>${ic('palette',20)}Оформление</h3><div class="row sw-row">${sw}</div><label class="l">Тема фона</label><div class="theme-grid">${modes}</div><label class="l" style="display:flex;align-items:center;justify-content:space-between">Закругления <b class="rngv" id="radv">${S.rad} px</b></label><input class="rng md-slider" type="range" min="6" max="40" step="1" value="${S.rad}" data-in="rad" aria-label="Закругления" style="--v:${((S.rad-6)/34*100).toFixed(1)}%"></div>
   <div class="sec"><h3>${ic('bell',20)}Уведомления</h3><div class="sl">${row('bell','Мгновенные пуши на этом устройстве','заказы, статусы готовки, таймер и сроки годности')}${tg('notif',S.notif)}</div><div class="sl">${row('clock','Время напоминаний о сроках')}<select class="in" id="nh" style="width:auto">${[7,8,9,10,12,18,20].map(h=>`<option value="${h}" ${S.nh==h?'selected':''}>${p2(h)}:00</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button class="btn2 rp" data-a="ntest">Проверить пуш</button>${Object.keys(S.dis).length?`<button class="btn3 rp" data-a="nshow">Вернуть скрытые</button>`:''}</div>
-  <details class="dt"${hasTg?' open':''}><summary>${ic('share',18)} Пуши между телефонами (Telegram)</summary><div class="hint" style="margin:0 0 8px">Данечка получает «Анечка добавила в корзину / сделала заказ», Анечка — «Повар принял / Готовится / Готово». Работает мгновенно, без своего сервера.</div><label class="l">Токен бота от @BotFather</label><input class="in" id="tgt" placeholder="123456:ABC-DEF…" value="${esc(S.tg?.token||'')}"><label class="l">Chat ID (ваш или общий чат)</label><input class="in" id="tgc" placeholder="123456789" value="${esc(S.tg?.chat||'')}"><div class="row" style="margin-top:8px"><button class="btn2 rp" data-a="tgsave">Сохранить</button><button class="btn3 rp" data-a="tgtest">Проверить</button><button class="btn3 rp" data-a="tgsend">Отправить статус</button></div></details></div>
-  <div class="sec"><h3>${ic('cloud',20)}Синхронизация (Яндекс Диск)</h3><div class="hint" style="margin:0 0 8px">Общий файл на Диске объединяет заказы, продукты, сроки и план на двух устройствах.</div>
+  <details class="dt"${hasTg?' open':''}><summary>${ic('share',18)} Пуши между телефонами (Telegram)</summary><div class="hint" style="margin:0 0 8px">Необязательно. Своего сервера не нужно: запросы идут напрямую в Bot API по токену бота от @BotFather. Данечка получает «Анечка добавила в корзину / сделала заказ», Анечка — «Повар принял / Готовится / Готово».</div><label class="l">Токен бота от @BotFather</label><input class="in" id="tgt" placeholder="123456:ABC-DEF…" value="${esc(S.tg?.token||'')}"><label class="l">Chat ID (ваш или общий чат)</label><input class="in" id="tgc" placeholder="123456789" value="${esc(S.tg?.chat||'')}"><div class="row" style="margin-top:8px"><button class="btn2 rp" data-a="tgsave">Сохранить</button><button class="btn3 rp" data-a="tgtest">Проверить</button><button class="btn2 rp" data-a="tgsend">Отправить статус</button></div></details></div>
+  <div class="sec"><h3>${ic('cloud',20)}Синхронизация (Яндекс Диск)</h3><div class="hint" style="margin:0 0 8px">Общий файл на Диске объединяет заказы, продукты, сроки, план, настройки и фото на двух устройствах.</div>
   <button class="btn2 rp" style="width:100%;margin-bottom:8px" data-a="yguide">${ic('info',18)}<span>Как получить токен без ошибки 401 (Гайд)</span></button>
   <label class="l">OAuth-токен (или ссылка целиком с access_token=...)</label><input class="in" id="yt" type="password" placeholder="y0_AgAA..." value="${esc(S.yt)}"><label class="l">Файл синхронизации</label><input class="in" id="yf" value="${esc(S.yf)}">
   <div class="sl">${row('sync','Автосинхронизация','каждую минуту и после изменений')}${tg('auto',S.auto)}</div>
   <div class="row" style="margin-top:8px"><button class="btn rp" data-a="syncnow">${ic('sync',20)}<span>Синхронизировать</span></button><button class="btn2 rp" data-a="qr">${ic('qr',20)}<span>QR-код</span></button><button class="btn2 rp" data-a="code">${ic('copy',20)}<span>Код вручную</span></button></div><div class="hint">${S.last?`Последняя синхронизация в ${esc(S.last)}. `:''}${S.err?`<span class="er">${esc(S.err)}</span>`:''}</div></div>
   <div class="sec"><h3>${ic('cube',20)}Данные</h3><div class="row"><button class="btn2 rp" data-a="export">${ic('share',18)}Экспорт в файл</button><label class="btn2 rp" for="impf" style="margin:0">${ic('cloud',18)}Импорт из файла</label><input type="file" id="impf" accept="application/json,.json" hidden></div><div class="hint">Файл со всеми блюдами, холодильником, заказами и фото.</div><div class="sl" style="margin-top:8px">${row('del','Сбросить данные','вернёт меню и холодильник к начальным')}<button class="chip rp" data-a="reset">Сбросить</button></div></div>
-  ${cook?`<div class="sec"><h3>${ic('tag',20)}Категории</h3><div class="chips" style="flex-wrap:wrap">${S.cats.map(c=>`<button class="chip rp" data-a="cdel" data-id="${esc(c)}">${esc(c)}${ic('close',16)}</button>`).join('')}</div><div class="row" style="flex-wrap:nowrap"><input class="in" id="nc" placeholder="Новая категория" style="flex:1"><button class="btn2 rp" data-a="cadd">Добавить</button></div><div class="sl">${row('pin','Пин-код повара')}<button class="chip rp" data-a="pin">Сменить</button></div></div>`:''}`;
+  ${catsBlock}
+  ${cook?`<div class="sec"><h3>${ic('pin',20)}Защита</h3><div class="sl">${row('pin','Пин-код повара','вход в режим Данечки')}<button class="chip rp" data-a="pin">Сменить</button></div></div>`:''}`;
 }];
 
 const TT=['Меню','Корзина','Холодильник','План','Аккаунт'],NI=['menu','cart','fridge','cal','user'];
@@ -229,11 +236,6 @@ function planShop(){
 }
 
 /* ---------- «Что приготовить из того, что есть» ---------- */
-const RING_C=2*Math.PI*18; /* окружность r=18 в viewBox 48 */
-function wring(pct,full){
-  const c=Math.max(.01,Math.min(1,pct));const len=c*RING_C;
-  return`<span class="wring ${full?'ring-full':''}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="wr-bg" cx="24" cy="24" r="18"/><circle class="wr-fg" cx="24" cy="24" r="18" stroke-dasharray="0 1000" data-len="${len.toFixed(1)}"/></svg><b>${Math.round(pct*100)}%</b></span>`;
-}
 function stock(){
   const rows=DL().map(d=>{
     const ing=P(d),needQ=ing.filter(i=>i.q);
@@ -245,14 +247,13 @@ function stock(){
   rows.sort((a,b)=>b.pct-a.pct||a.d.t-b.d.t);
   const full=rows.filter(r=>r.pct==1),part=rows.filter(r=>r.pct<1&&r.pct>=.5);
   let idx=0;
-  const row=r=>`<div class="stk-row" style="--i:${Math.min(idx++,10)}">${wring(r.pct,r.pct==1)}<div style="flex:1;min-width:0"><b>${esc(r.d.n)}</b><div class="hint" style="margin:2px 0 0">${r.d.t} мин · ${r.d.k} ккал · ${esc(r.d.c)}</div>${r.miss.length?`<div class="stk-miss">не хватает: ${esc(r.miss.join(', '))}${r.missAll>r.miss.length?' …':''}</div>`:''}</div><button class="plus rp" data-a="open" data-id="${r.d.id}" aria-label="Открыть">${ic('r')}</button></div>`;
-  dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Что приготовить из того, что есть</h2><div class="hint">Считается по холодильнику и морозилке (с учётом сроков). Одна порция.</div>
-  <h3 style="margin:14px 0 4px">${ic('check',18)}Можно готовить прямо сейчас</h3>${full.length?full.map(row).join(''):'<div class="hint">Пока не хватает продуктов ни на одно блюдо — загляните в список покупок.</div>'}
-  <h3 style="margin:16px 0 4px">${ic('pot',18)}Почти всё есть</h3>${part.length?part.map(row).join(''):'<div class="hint">Нет блюд с нехваткой 1–2 продуктов.</div>'}
+  const row=r=>`<div class="stk-row" style="--i:${Math.min(idx++,10)}"><span class="wring ${r.pct==1?'ring-full':''}">${cpRing(r.pct)}<b>${Math.round(r.pct*100)}%</b></span><div style="flex:1;min-width:0"><b>${esc(r.d.n)}</b><div class="hint" style="margin:2px 0 0">${r.d.t} мин · ${r.d.k} ккал · ${esc(r.d.c)}</div>${r.miss.length?`<div class="stk-miss">не хватает: ${esc(r.miss.join(', '))}${r.missAll>r.miss.length?' …':''}</div>`:''}</div><button class="plus rp" data-a="open" data-id="${r.d.id}" aria-label="Открыть">${ic('r')}</button></div>`;
+  dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Что приготовить из того, что есть</h2><div class="hint" style="margin:4px 0 2px">Одна порция · по холодильнику и морозилке</div>
+  ${full.length?`<h3 style="margin:14px 0 4px">${ic('circle_check',18)}Можно готовить сейчас</h3>${full.map(row).join('')}`:''}
+  ${part.length?`<h3 style="margin:16px 0 4px">${ic('pot',18)}Почти всё есть</h3>${part.map(row).join('')}`:''}
+  ${!full.length&&!part.length?'<div class="hint" style="margin-top:14px">Пока не хватает продуктов ни на одно блюдо — загляните в список покупок.</div>':''}
   <div class="row end"><button class="btn2 rp" data-a="close">Закрыть</button></div></div>`;
   dlg.dataset.k='stock';openD(dlg);
-  /* поэтапное появление колец */
-  requestAnimationFrame(()=>{$$('#dlg .wr-fg').forEach((el,i)=>{const l=el.dataset.len;setTimeout(()=>el.setAttribute('stroke-dasharray',`${l} ${RING_C.toFixed(1)}`),90+i*55)})});
 }
 
 /* ---------- пикер блюда для плана ---------- */

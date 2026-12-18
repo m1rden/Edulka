@@ -17,7 +17,7 @@ const html=`<!DOCTYPE html>
 <html lang="ru"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Едулька — домашнее меню</title>
+<title>Едулька v4.0 — домашнее меню</title>
 <meta name="description" content="Едулька — домашнее меню, холодильник, корзина и заказы для Данечки и Анечки.">
 <meta name="theme-color" content="#FDFBFF">
 <meta name="color-scheme" content="light dark">
@@ -26,6 +26,7 @@ const html=`<!DOCTYPE html>
 <meta name="apple-mobile-web-app-title" content="Едулька">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="app-version" content="v4.0">
 <style>
 ${fonts}
 ${css}
@@ -35,7 +36,10 @@ ${css}
 <header>
   <div class="brand" data-a="top" id="brand">
     <div class="brand-ic" id="brandIc"></div>
-    <h1 id="ttl">Меню</h1>
+    <div class="brand-tx">
+      <h1 id="ttl">Меню</h1>
+      <span class="ver" id="ver">ЕДУЛЬКА v4.0</span>
+    </div>
   </div>
   <div class="hr">
     <button class="ib rp" id="bell" data-a="bell" aria-label="Уведомления"></button>

@@ -1,28 +1,19 @@
-const K={
-  patty:'<ellipse cx="24" cy="29" rx="18" ry="10" fill="var(--p)"/><ellipse cx="24" cy="24" rx="18" ry="10" fill="var(--t)"/><circle cx="17" cy="23" r="2" fill="var(--p)"/><circle cx="26" cy="26" r="2.5" fill="var(--p)"/><circle cx="31" cy="21" r="1.8" fill="var(--p)"/>',
-  drum:'<circle cx="30" cy="18" r="11" fill="var(--t)"/><path d="M22 26 11 37" stroke="var(--p)" stroke-width="5" stroke-linecap="round"/><circle cx="9" cy="36" r="3.5" fill="var(--p)"/><circle cx="13" cy="41" r="3.5" fill="var(--p)"/><path d="M25 14c3-3 7-3 9 0" stroke="var(--p)" stroke-width="2" fill="none" stroke-linecap="round"/>',
-  balls:'<circle cx="15" cy="30" r="9" fill="var(--t)"/><circle cx="33" cy="30" r="9" fill="var(--p)"/><circle cx="24" cy="16" r="9" fill="var(--t)" stroke="var(--p)" stroke-width="2"/>',
-  shrimp:'<path d="M34 9C20 5 8 16 12 29c2 7 9 11 16 9 5-1 7-5 3-6-5-1-8-4-7-9 1-6 8-8 13-5z" fill="var(--t)"/><path d="M30 38l8 4M26 39l5 6" stroke="var(--p)" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="12" r="2" fill="var(--p)"/>',
-  fish:'<ellipse cx="21" cy="24" rx="16" ry="10" fill="var(--t)"/><path d="M35 24l11-9v18z" fill="var(--p)"/><circle cx="13" cy="21" r="2" fill="var(--p)"/><path d="M22 16c3 5 3 11 0 16" stroke="var(--p)" stroke-width="2" fill="none"/>',
-  pasta:'<path d="M5 24h38c0 11-8 19-19 19S5 35 5 24z" fill="var(--p)"/><path d="M11 24c1-8 7-13 13-13s12 5 13 13M17 24c1-4 4-7 7-7s6 3 7 7" stroke="var(--t)" stroke-width="4" fill="none" stroke-linecap="round"/>',
-  fries:'<rect x="12" y="6" width="5" height="24" rx="2.5" fill="var(--t)"/><rect x="20" y="4" width="5" height="26" rx="2.5" fill="var(--t)"/><rect x="28" y="8" width="5" height="22" rx="2.5" fill="var(--t)"/><path d="M9 24h30l-4 19H13z" fill="var(--p)"/>',
-  potato:'<path d="M7 28C6 17 15 9 26 10c10 1 16 8 15 17-1 9-9 14-18 14S8 37 7 28z" fill="var(--t)"/><circle cx="18" cy="22" r="2" fill="var(--p)"/><circle cx="29" cy="28" r="2" fill="var(--p)"/><circle cx="26" cy="17" r="1.6" fill="var(--p)"/>',
-  bowl:'<path d="M5 22h38c0 12-8 20-19 20S5 34 5 22z" fill="var(--p)"/><path d="M10 22c2-8 8-12 14-12s12 4 14 12z" fill="var(--t)"/><circle cx="19" cy="17" r="1.5" fill="var(--p)"/><circle cx="27" cy="15" r="1.5" fill="var(--p)"/><circle cx="31" cy="19" r="1.5" fill="var(--p)"/>',
-  soup:'<path d="M5 24h38c0 11-8 19-19 19S5 35 5 24z" fill="var(--p)"/><ellipse cx="24" cy="24" rx="19" ry="4" fill="var(--t)"/><path d="M16 6c-2 3 2 5 0 9M24 4c-2 3 2 5 0 10M32 6c-2 3 2 5 0 9" stroke="var(--p)" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
-  salad:'<path d="M5 22h38c0 12-8 20-19 20S5 34 5 22z" fill="var(--p)"/><circle cx="15" cy="17" r="6" fill="var(--t)"/><circle cx="25" cy="14" r="7" fill="var(--t)" opacity=".8"/><circle cx="33" cy="18" r="5" fill="var(--t)"/><circle cx="21" cy="19" r="3" fill="var(--s)"/>',
-  bun:'<path d="M5 29C5 17 13 9 24 9s19 8 19 20z" fill="var(--t)"/><rect x="5" y="31" width="38" height="9" rx="4.5" fill="var(--p)"/><path d="M15 17l3 3M24 14v4M33 17l-3 3" stroke="var(--p)" stroke-width="2" stroke-linecap="round"/>',
-  egg:'<path d="M6 26C5 15 14 7 25 8c11 1 17 9 15 18-2 9-9 14-18 13S7 36 6 26z" fill="var(--sch)" stroke="var(--p)" stroke-width="2.5"/><circle cx="24" cy="24" r="8" fill="var(--t)"/><circle cx="21" cy="21" r="2" fill="var(--s)" opacity=".7"/>',
-  sauce:'<rect x="11" y="18" width="26" height="24" rx="7" fill="var(--p)"/><rect x="16" y="7" width="16" height="12" rx="4" fill="var(--t)"/><circle cx="24" cy="30" r="5" fill="var(--t)"/>',
-  cup:'<path d="M7 13h27v14c0 8-5 14-13 14s-14-6-14-14z" fill="var(--p)"/><path d="M34 17h4a5 5 0 0 1 0 11h-4" stroke="var(--p)" stroke-width="3.5" fill="none"/><path d="M7 13h27v6H7z" fill="var(--t)"/>',
-  lasagna:'<rect x="5" y="30" width="38" height="9" rx="3" fill="var(--p)"/><rect x="7" y="23" width="34" height="7" fill="var(--t)"/><rect x="5" y="16" width="38" height="8" rx="3" fill="var(--p)"/><path d="M5 12c4-5 10-5 14 0s10 5 14 0 6-3 10 0v5H5z" fill="var(--t)"/>',
-  box:'<rect x="8" y="16" width="32" height="26" rx="5" fill="var(--p)"/><rect x="8" y="8" width="32" height="11" rx="4" fill="var(--t)"/><rect x="18" y="26" width="12" height="3" rx="1.5" fill="var(--t)"/>'
-};
-const LB={'':'Авто',patty:'Котлета',drum:'Курица',balls:'Шарики',shrimp:'Креветка',fish:'Рыба',pasta:'Паста',fries:'Фри',potato:'Картофель',bowl:'Миска',soup:'Суп',salad:'Салат',bun:'Булочка',egg:'Яйцо',sauce:'Соус',cup:'Напиток',lasagna:'Лазанья'};
+/* Фигуры блюд и продуктов — иконки Tabler (названия как в библиотеке) + можно указать ссылку на свою иконку */
+const SHAPE_LIST=[
+ ['meat','Мясо'],['grill','Гриль'],['fish','Рыба'],['egg','Яйцо'],['egg-fried','Яичница'],['cheese','Сыр'],['salad','Салат'],['soup','Суп'],
+ ['bowl-spoon','Миска'],['bowl-chopsticks','Лапша'],['bowl','Чаша'],['pizza','Пицца'],['bread','Хлеб'],['grain','Крупа'],['wheat','Пшеница'],['carrot','Овощи'],
+ ['mushroom','Грибы'],['sausage','Колбаса'],['apple','Яблоко'],['cherry','Ягоды'],['lemon','Лимон'],['banana','Банан'],['cookie','Печенье'],['cake','Торт'],
+ ['candy','Конфеты'],['ice-cream','Мороженое'],['coffee','Кофе'],['cup','Чай'],['glass-full','Стакан'],['glass-cocktail','Коктейль'],['bottle','Бутылка'],['milk','Молоко'],
+ ['chef-hat','Повар'],['blender','Блендер'],['salt','Соль'],['sugar','Сахар'],['scale','Кухонные весы'],['basket','Корзина']
+];
+const LB=Object.fromEntries([['','Авто'],...SHAPE_LIST]);
+const isUrlIc=k=>/^(https?:)?\/\//.test(k||'')||/^data:image\//.test(k||'');
+const fs=(k,s=22,sw=1.7)=>{k=k||'bowl-spoon';return isUrlIc(k)?`<img src="${esc(k)}" alt="" style="width:${s}px;height:${s}px;object-fit:contain">`:ic(k,s,sw)};
 const BG_PRESETS=[['','По умолчанию'],['#FFFFFF','Белый'],['#FFF8E7','Кремовый'],['#D9F250','Лайм Yapkg'],['#FFD8E4','Розовый Yapkg'],['#E8DEF8','Лавандовый'],['#1E2238','Индиго'],['#212121','Графит']];
-const fs=k=>`<svg viewBox="0 0 48 48">${K[k]||K.box}</svg>`;
-const IR=[[/креветк/i,'shrimp'],[/форел/i,'fish'],[/стрипс/i,'drum'],[/митбол/i,'balls'],[/паста|лапша|карбонара|болоньезе/i,'pasta'],[/лазань/i,'lasagna'],[/жарен/i,'fries'],[/картоф|картошк/i,'potato'],[/булочк/i,'bun'],[/яичниц/i,'egg'],[/оливье/i,'salad'],[/суп/i,'soup']];
-const CI={Котлеты:'patty',Гарниры:'bowl',Супы:'soup',Блюда:'bowl',Допинг:'sauce',Напитки:'cup'};
-const icOf=d=>d.ic||(IR.find(r=>r[0].test(d.n))||[])[1]||CI[d.c]||'bowl';
+const IR=[[/креветк/i,'fish'],[/форел/i,'fish'],[/стрипс/i,'meat'],[/митбол/i,'meat'],[/котлет|cutlet/i,'meat'],[/паста|лапша|карбонара|болоньезе|спагетти/i,'bowl-chopsticks'],[/лазань/i,'chef-hat'],[/жарен|фри/i,'grill'],[/картоф|картошк|пюре/i,'carrot'],[/булочк|хлеб|тост/i,'bread'],[/яичниц/i,'egg-fried'],[/оливье|салат/i,'salad'],[/суп|борщ|щи\b/i,'soup'],[/гречк|рис|круп|овсян/i,'grain'],[/чай/i,'cup'],[/кофе|какао/i,'coffee'],[/компот|морс|сок|лимонад/i,'glass-cocktail'],[/соус/i,'bottle'],[/сыр/i,'cheese'],[/торт|пирог|десерт/i,'cake'],[/блин|сырник|оладь/i,'cookie']];
+const CI={Котлеты:'meat',Гарниры:'grain',Супы:'soup',Блюда:'bowl-spoon',Допинг:'bottle',Напитки:'cup'};
+const catIc=c=>{const v=(typeof S!=='undefined'&&S.catIc&&S.catIc[c])||CI[c]||'bowl-spoon';return (typeof IP!=='undefined'&&(IP[v]||isUrlIc(v)))?v:'bowl-spoon'};
+const icOf=d=>(d.ic&&d.ic!='auto')?d.ic:(IR.find(r=>r[0].test(d.n))||[])[1]||catIc(d.c);
 
 function shp(N,a){const v=1+a;let d='';for(let i=0;i<=140;i++){const t=i/140*2*Math.PI,r=1+a*Math.cos(N*t);d+=(i?'L':'M')+(r*Math.cos(t)).toFixed(3)+','+(r*Math.sin(t)).toFixed(3)}return`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${-v} ${-v} ${2*v} ${2*v}'><path d='${d}Z'/></svg>`)}")`}
 [[4,.18],[8,.11],[6,.13],[12,.065]].forEach((s,i)=>document.documentElement.style.setProperty('--m'+i,shp(...s)));

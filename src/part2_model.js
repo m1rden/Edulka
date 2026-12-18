@@ -3,6 +3,7 @@ const DEF=()=>({
   role:'guest',hue:262,tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:'app:/kitchen-sync.json',
   last:'',err:'',guest:'Анечка',me:'guest',tg:null,
   cats:['Котлеты','Гарниры','Супы','Блюда','Допинг','Напитки'],
+  catIc:{},
   dishes:R.map((r,i)=>({id:'d'+i,n:r[0],c:r[1],t:r[2],k:r[3],tg:r[4],ing:r[5],st:r[6],b:2,ibg:'',ts:0})),
   cart:{},orders:[],shop:[],history:[],plan:{},stockUse:{},tmr:null,seen:{},
   fridge:[F('Куриное филе',800,'г',1000,300,3),F('Фарш говяжий',500,'г',800,300,2),F('Яйца',8,'шт',10,3,12),F('Молоко',1000,'мл',1000,300,1),F('Картофель',2500,'г',3000,800,20),F('Лук',5,'шт',6,2,25),F('Макароны',400,'г',900,200,300),F('Сыр',150,'г',400,100,5),F('Сливки',100,'мл',300,100,-1),F('Гречка',300,'г',900,200,300),F('Креветки',400,'г',600,200,90,'fz'),F('Стейк форели',2,'шт',4,1,60,'fz'),F('Фарш куриный',600,'г',800,250,45,'fz')].map((f,i)=>({id:'f'+i,ibg:'',ts:0,...f}))
@@ -26,6 +27,9 @@ function mig(o){
   o.cu=o.cu||0;o.dis=o.dis||{};o.cats=Array.isArray(o.cats)&&o.cats.length?o.cats:DEF().cats;
   o.cart=o.cart||{};
   o.rad=Math.max(6,Math.min(40,+o.rad||26));
+  if(!o.catIc||typeof o.catIc!=='object')o.catIc={};
+  o.cats.forEach(c=>{if(!o.catIc[c])o.catIc[c]=(typeof CI!=='undefined'&&CI[c])||'bowl-spoon'});
+  (o.dishes||[]).forEach(d=>{if(d.c&&!o.catIc[d.c])o.catIc[d.c]=(typeof CI!=='undefined'&&CI[d.c])||'bowl-spoon'});
   return Object.assign(DEF(),o);
 }
 
@@ -75,7 +79,7 @@ function normSync(r){
   const d=g(r.dishes||r.d, 'dishes'), f=g(r.fridge||r.f,'fridge'), sh=g(r.shop||r.s,'shop'), o=g(r.orders||r.o,'orders');
   if(!d.length&&!f.length&&!sh.length&&!o.length&&!r.cats)return null;
   const pl=r.plan||r.p||{};
-  return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats:null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,photos:r._photos||null};
+  return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats:null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,photos:r._photos||null};
 }
 /* глубокое равенство JSON-значений (для выбора свежей записи) */
 const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -87,7 +91,7 @@ function save(now_){
 }
 function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
-let tab=0,flt='Все',q='',sortBy='def',cur=null,sv=2,fl='fr',IM={u:'',z:1,x:0,y:0,f:'cover',bg:''},PD={},CK={ids:[],i:0,s:0,end:0},ET,TI,tmrT;
+let tab=0,flt='Все',q='',sortBy='def',sortDir=1,cur=null,sv=2,fl='fr',IM={u:'',z:1,x:0,y:0,f:'cover',bg:''},PD={},CK={ids:[],i:0,s:0,end:0},ET,TI,tmrT;
 const adm=()=>S.role=='admin',dish=id=>S.dishes.find(d=>d.id==id),DL=()=>S.dishes.filter(x=>!x.d),FR=()=>S.fridge.filter(x=>!x.d),SH=()=>S.shop.filter(x=>!x.d),OR=()=>S.orders.filter(x=>!x.d);
 
 /* ---------- парсеры (исправлены диапазоны «1–2 шт», ключи продуктов без коллизий) ---------- */
@@ -102,18 +106,16 @@ const key=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я
 const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k>1&&k<5?b:c};
 const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>Math.max(0,S.cats.indexOf(d.c))%4;
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
-const imgSt=o=>`object-fit:${o.f||'cover'};transform:translate(${o.x||0}%,${o.y||0}%) scale(${o.z||1})`,imgOf=o=>({u:o.img||'',z:o.iz||1,x:o.ix||0,y:o.iy||0,f:o.ifit||'cover',bg:o.ibg||''}),imO=()=>({img:IM.u,iz:IM.z,ix:IM.x,iy:IM.y,ifit:IM.f,ibg:IM.bg});
-/* картинка: фото из IDB подставляется асинхронно, иконка рисуется лениво (data-icon) */
-const pic=(o,k,c='',m=0,lazy='')=>{const ref=o.img||'';const src=isRef(ref)?(IMGC[ref.slice(5)]||''):ref;return`<div class="pic m${m} ${c}"${o.ibg?` style="--ibg:${esc(o.ibg)}"`:''}>${lazy?`<i class="pic-lz" data-ic="${esc(k)}"></i>`:fs(k)}${ref?`<img ${isRef(ref)?`data-ref="${ref.slice(5)}"`:`src="${esc(src)}"`} alt="" style="${imgSt({f:o.ifit,x:o.ix,y:o.iy,z:o.iz})}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`:''}</div>`};
-/* ленивая отрисовка фигур-иконок у карточек, попадающих во вьюпорт */
-let ICO=null;
-function hydrateIcons(root=document){
-  const els=[...root.querySelectorAll('.pic-lz')];
-  if(!els.length)return;
-  if(!('IntersectionObserver' in window)){els.forEach(e=>{e.outerHTML=fs(e.dataset.ic)});return}
-  if(!ICO)ICO=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const e=en.target,icn=e.dataset.ic;ICO.unobserve(e);e.outerHTML=fs(icn)}})},{rootMargin:'240px 0px'});
-  els.forEach(e=>ICO.observe(e));
-}
+const imgSt=o=>{const f=o.f||'cover';return`object-fit:${f};transform:translate(${o.x||0}%,${o.y||0}%) scale(${o.z||1})`},imgOf=o=>({u:o.img||'',z:o.iz||1,x:o.ix||0,y:o.iy||0,f:o.ifit||'cover',bg:o.ibg||''}),imO=()=>({img:IM.u,iz:IM.z,ix:IM.x,iy:IM.y,ifit:IM.f,ibg:IM.bg});
+/* картинка: фото из IDB подставляется асинхронно; иконка — Tabler SVG или ссылка на свою картинку */
+const pic=(o,k,c='',m=0)=>{
+  const ref=o.img||'';const cached=isRef(ref)?IMGC[ref.slice(5)]:'';
+  const imgTag=ref?(isRef(ref)?(cached?`<img src="${esc(cached)}" alt="" style="${imgSt(o)}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`:`<img data-ref="${ref.slice(5)}" alt="" style="${imgSt(o)}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`):`<img src="${esc(ref)}" alt="" style="${imgSt(o)}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`):'';
+  return`<div class="pic m${m} ${c}"${o.ibg?` style="--ibg:${esc(o.ibg)}"`:''}>${fs(richIcon(k))}${imgTag}</div>`};
+/* если у иконки задан цвет-ссылка, но нужно поддержать кастомные эмодзи/ссылки: richIcon отдаёт ключ/url как есть */
+const richIcon=k=>k||'bowl-spoon';
+function hydrateIcons(){/* иконки рисуются сразу — ленивая подстановка больше не нужна */}
+
 /* подстановка картинок из IDB для всех data-ref в контейнере */
 async function hydrateImgs(root=document){
   const imgs=[...root.querySelectorAll('img[data-ref]')];
@@ -155,7 +157,7 @@ function notes(){
   OR().slice(-5).reverse().forEach(o=>{
     if(adm()){if(o.st=='new')add({k:'o'+o.id,ic:'mail',t:'Новый заказ'+(o.by?' от '+o.by:''),s:ot(o),tab:4,hot:1});
       else if(o.st=='ready')add({k:'r'+o.id+o.ts,ic:'check',t:'Заказ готов: '+(o.by||'гость'),s:ot(o),tab:4});}
-    else if(o.st!='new')add({k:'s'+o.id+o.st+o.ts,ic:o.st=='ready'?'check':o.st=='done'?'box':'clock',t:o.st=='ready'?'Готово! Забирай заказ':o.st=='done'?'Заказ выполнен':'Повар '+(o.st=='taken'?'принял заказ':'готовит'),s:ot(o),tab:3,hot:o.st=='ready'?1:0});
+    else if(o.st!='new')add({k:'s'+o.id+o.st+o.ts,ic:o.st=='ready'?'check':o.st=='done'?'cube':'clock',t:o.st=='ready'?'Готово! Забирай заказ':o.st=='done'?'Заказ выполнен':'Повар '+(o.st=='taken'?'принял заказ':'готовит'),s:ot(o),tab:3,hot:o.st=='ready'?1:0});
   });
   return L;
 }

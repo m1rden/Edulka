@@ -531,3 +531,135 @@ dialog input,dialog textarea,dialog select{font-size:16px}
 .tmr-sheet .tr-wave{stroke-width:5.5}
 .tmr-sheet .tmr-go.start{background:color-mix(in srgb,var(--p) 22%,var(--sc));color:var(--os)}
 .tmr-sheet .tmr-go.start:active{transform:scale(.97)}
+
+
+/* ================= v5: редизайн по замечаниям ================= */
+/* версия в шапке */
+.brand-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ver{font:700 10px/1 var(--fm);letter-spacing:.6px;color:var(--osv);background:var(--sch);padding:3px 8px;border-radius:99px;width:max-content}
+/* кружки темы — как на референсе: средние, с толстой обводкой и внутренним светлым кругом */
+.sw-row{gap:12px;margin:10px 0 6px;flex-wrap:wrap}
+.sw{width:50px;height:50px;padding:0;background:none;display:grid;place-items:center;flex:none}
+.sw .swi{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--p);background:var(--pc);box-shadow:none;transition:transform .2s var(--es)}
+.sw .swi2{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--pc);color:var(--op)}
+.sw.on{transform:none}
+.sw.on::after{display:none}
+.sw.on .swi{box-shadow:0 0 0 3px var(--s),0 0 0 6px var(--p);transform:scale(1.04)}
+.sw:active .swi{transform:scale(.92)}
+/* MD3-слайдер (волнистый thumb не нужен: привычный круг с треком и активной частью) */
+.md-slider{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;--v:50%;touch-action:pan-y}
+.md-slider::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(to right,var(--p) 0 var(--v),var(--sch) var(--v) 100%)}
+.md-slider::-moz-range-track{height:16px;border-radius:8px;background:var(--sch)}
+.md-slider::-moz-range-progress{height:16px;border-radius:8px;background:var(--p)}
+.md-slider::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--p);border:3px solid var(--s);margin-top:-6px;box-shadow:0 1px 4px #0003}
+.md-slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--p);border:3px solid var(--s);box-shadow:0 1px 4px #0003}
+.md-slider:focus-visible{outline:none}
+.md-slider:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 22%,transparent)}
+
+/* герой: число блюд — справа, как на тёмном референсе (большой пузырь + роль-бейдж) */
+.hero-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:nowrap}
+.hero-l{flex:1;min-width:0}
+.hero-l .yap-h1{margin-bottom:8px}
+.hero-l .yap-sub{margin-bottom:6px}
+.yap-hero .yap-seal-wrap{margin-left:auto;width:clamp(126px,36vw,172px);height:clamp(126px,36vw,172px);flex:none}
+.yap-hero .yap-seal-bg{background:var(--t);border-radius:50%;-webkit-mask:none;mask:none;box-shadow:0 6px 22px color-mix(in srgb,var(--t) 35%,transparent)}
+.yap-hero .yap-seal-txt{color:var(--tc);display:grid;place-items:center}
+.yap-hero .yap-seal-txt b{font-size:clamp(42px,12vw,62px);line-height:.95}
+.yap-hero .yap-seal-txt span{font:700 13px/1.1 var(--f);margin-top:0}
+.yap-hero .yap-badge-dark{bottom:-2px;right:-4px;background:#231f29;color:#fff}
+.yap-hero .yap-crumb{margin-bottom:6px}
+@media (max-width:380px){.yap-hero .yap-seal-wrap{width:112px;height:112px}.yap-hero .yap-seal-txt b{font-size:36px}}
+
+/* сортировка: иконка + подпись + стрелка направления */
+.sort-row{gap:8px}
+.sort-btn{gap:6px}
+.sort-btn svg{flex:none}
+.sort-btn.on{background:var(--p);color:var(--op)}
+.sort-btn.on span{font-weight:700}
+
+/* категории: иконка в чипе и редактор категорий */
+.chip svg{flex:none}
+.cat-edit{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.cat-row{display:flex;align-items:center;gap:8px}
+.cat-ic{width:42px;height:42px;border-radius:13px;background:var(--pc);color:var(--opc);display:grid;place-items:center;flex:none;cursor:pointer;transition:transform .18s var(--es)}
+.cat-ic:active{transform:scale(.9)}
+.cat-nm{flex:1;min-width:0}
+.cat-ln{flex:1.2;min-width:0}
+@media (max-width:520px){.cat-row{flex-wrap:wrap}.cat-nm,.cat-ln{flex:1 1 140px}}
+
+/* фото-вкладка редактора: превью, зона перетаскивания, сетка иконок */
+.md-pv{display:block;margin:10px 0 6px}
+.md-pv-head{display:flex;justify-content:space-between;margin-bottom:6px}
+.pv-cap{font:600 11px/1.2 var(--f);color:var(--osv)}
+.md-pv-row{display:flex;align-items:center;gap:10px}
+.md-pv-fig{width:92px;height:92px;flex:none;position:relative;display:grid;place-items:center;background:var(--ibg,var(--pc));color:var(--opc);overflow:hidden;border-radius:24px;isolation:isolate}
+.md-pv-fig svg,.md-pv-fig .pv-ic{width:56%;height:56%}
+.md-pv-fig.hasimg .pv-ic{display:none}
+.md-pv-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transform-origin:center}
+.pv-card{flex:1;min-width:0;height:76px;border-radius:20px;background:var(--s);display:flex;align-items:center;gap:10px;padding:10px;overflow:hidden}
+.pv-ic-slot{width:52px;height:52px;border-radius:16px;background:var(--pc);color:var(--opc);display:grid;place-items:center;flex:none;overflow:hidden;position:relative}
+.pv-ic-slot svg{width:60%;height:60%}
+.pv-ic-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pv-lines{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.pv-lines i{display:block;height:9px;border-radius:6px;background:var(--sch)}
+.pv-lines i:last-child{width:62%}
+.md-pv-thumb{width:52px;height:52px;flex:none;border-radius:15px;overflow:hidden;background:var(--pc);color:var(--opc);position:relative;display:grid;place-items:center}
+.md-pv-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.md-pick{margin-top:12px}
+.md-file{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.img-empty{display:flex;align-items:center;gap:10px;padding:16px;border-radius:var(--r3);background:var(--s);color:var(--osv);font:500 13px/1.3 var(--f);margin-top:10px}
+.img-zone{position:relative;height:min(46vw,240px);border-radius:var(--r3);overflow:hidden;background:var(--pc);touch-action:none;cursor:grab;margin-top:10px;user-select:none;max-width:100%}
+.img-zone.dragging{cursor:grabbing}
+.img-zone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transform-origin:center;will-change:transform}
+.img-zone .zp-hint{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;background:#0009;color:#fff;border-radius:99px;padding:6px 10px;font:500 11px/1 var(--fm);pointer-events:none;opacity:.9}
+.ic-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ic-chip{width:42px;height:42px;border-radius:13px;border:1.5px solid transparent;background:var(--s);color:var(--os);display:grid;place-items:center;transition:transform .15s var(--es),background .2s}
+.ic-chip:active{transform:scale(.9)}
+.ic-chip.on{background:var(--pc);color:var(--opc);border-color:var(--p)}
+.ic-chip svg{width:24px;height:24px}
+.bg-custom{width:32px;height:32px;border:0;padding:0;background:none;cursor:pointer;border-radius:8px}
+
+/* круговой индикатор Material 3 (кольцо прогресса) */
+.cp{display:block;width:100%;height:100%}
+.cp-track{fill:none;stroke:var(--sch);stroke-width:4.5}
+.cp-ind{fill:none;stroke:var(--p);stroke-width:4.5;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .45s linear}
+.cp.cp-big .cp-track{stroke-width:5}
+.cp.cp-big .cp-ind{stroke-width:5}
+.tmr-ring .cp{position:absolute;inset:0}
+.wring .cp{position:absolute;inset:0}
+.wring{position:relative;width:56px;height:56px;flex:none;display:grid;place-items:center}
+.wring b{position:relative;font:700 12px/1 var(--fm);color:var(--os);z-index:1}
+.wring.ring-full b{color:var(--p)}
+.wring.ring-full .cp-ind{stroke:var(--p)}
+
+/* таймер: чистая MD3-карточка */
+.tmr-sheet{align-items:center}
+.tmr-ring{width:min(64vw,236px);height:min(64vw,236px);position:relative;display:grid;place-items:center;margin:4px auto 10px}
+.tmr-num b{font:900 clamp(50px,16vw,72px)/1 var(--fd);letter-spacing:-2px}
+.tmr-end{background:var(--sch);color:var(--osv);font:600 13px/1 var(--fm);padding:8px 14px;border-radius:99px;margin:0 0 12px;display:inline-flex;align-items:center;gap:6px}
+.tmr-end:empty{display:none}
+.tmr-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:340px;margin:0 auto 12px}
+.tmr-chips button{height:46px;border-radius:16px;border:0;background:var(--s);color:var(--os);font:600 13px/1 var(--fm);transition:background .2s,color .2s,transform .16s}
+.tmr-chips button.on{background:var(--p);color:var(--op)}
+.tmr-chips button:active{transform:scale(.95)}
+.tmr-go{width:100%;max-width:340px;height:56px;border-radius:99px;border:0;font:700 16px/1 var(--f);display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--pc);color:var(--op);transition:transform .18s var(--es)}
+.tmr-go.start{background:var(--p);color:var(--op)}
+.tmr-go:active{transform:scale(.97)}
+/* stock */
+.stk-row{animation:stkIn .42s cubic-bezier(.22,1,.36,1) forwards;animation-delay:calc(var(--i,0)*38ms);opacity:0}
+@keyframes stkIn{to{opacity:1;transform:none}}
+.stk-row .cp-track{stroke-width:4}
+.stk-row .cp-ind{stroke-width:4}
+
+.ic-chip.ic-auto{width:auto;padding:0 10px;display:inline-flex;gap:6px;font:600 12px/1 var(--f)}
+.ic-chip.ic-auto svg{width:18px;height:18px}
+
+/* фото-редактор: чёткий селектор добавления фото, сбалансированные ползунки */
+.md-file .btn2{flex:1;min-width:140px}
+.md-rng{margin-top:12px}
+.md-rng label{font:600 12px/1.3 var(--f);color:var(--osv);margin-bottom:0}
+.md-rng .md-slider{height:40px}
+.img-zone+.md-rng{margin-top:14px}
+.pv-card .pv-ic-slot{background:var(--pc)}
+/* заголовок редактора: вкладки компактнее */
+.md-tabs button{font-size:12.5px;padding:0 6px;white-space:nowrap}
