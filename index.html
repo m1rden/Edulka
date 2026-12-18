@@ -274,6 +274,12 @@ input[type=range]{width:100%;accent-color:var(--p);height:30px;margin:0;touch-ac
 .stepc small{display:block;font:600 12px/1 var(--fm);opacity:.8;margin-bottom:8px}
 .prog{height:8px;border-radius:4px;background:var(--sch);overflow:hidden;margin:12px 0}.prog u{display:block;height:100%;background:var(--p);border-radius:4px;transition:width .4s var(--e)}
 .tmr{display:inline-flex;align-items:center;gap:8px;background:var(--tc);color:var(--otc);border-radius:99px;padding:8px 15px;font:600 13px/1 var(--fm);margin:0 8px 8px 0;border:0}
+.cook-tmr{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin:2px 0 0}
+.cook-tmr .tmr.own{background:var(--sch);color:var(--os)}
+.cook-tmr .tmr{margin:0 8px 8px 0}
+dialog[data-k="cook"] .stepc,.cook-tmr .tmr{max-width:100%}
+dialog[data-k="cook"]{overflow-x:hidden}
+dialog[data-k="cook"] .dc{overflow:visible}
 
 /* Toast Notification with Enter & Exit Animations */
 #toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--sc) 86%,transparent);color:var(--os);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,var(--p) 25%,transparent);border-radius:99px;padding:8px 18px 8px 8px;box-shadow:0 12px 32px #0004;min-width:210px;max-width:min(92vw,430px);font-size:14px;font-weight:600;line-height:1.3;transform:translateX(-50%) translateY(36px) scale(.88);opacity:0;transition:transform .42s var(--es),opacity .26s var(--e);z-index:40;pointer-events:none}
@@ -287,7 +293,12 @@ input[type=range]{width:100%;accent-color:var(--p);height:30px;margin:0;touch-ac
 .empty div{width:86px;height:86px;background:var(--pc);color:var(--opc);display:grid;place-items:center;margin:0 auto 14px;-webkit-mask:var(--m1) center/100% 100% no-repeat;mask:var(--m1) center/100% 100% no-repeat;animation:pop .55s var(--es)}
 .hint{font-size:13px;color:var(--osv);margin-top:6px}
 textarea.code{font:12px/1.35 var(--fm);min-height:125px}
-.rp{position:relative;overflow:hidden}
+.rp{position:relative;overflow:visible}
+.nav .rp,#nav .rp,dialog .rp,.md-tabs .rp,.tmr-sheet .rp{overflow:hidden}
+/* блик нажатия не обязан жить внутри кнопки, но обрезается там, где нужна форма */
+.rp:not(.card):not(.sumb):not(.st):not(.li):not(.in):not(.pic){overflow:visible}
+.plus.rp,.st.rp,.st .rp,.card.rp,.sumb.rp,.li.rp{overflow:hidden}
+.nav .rp,#nav .rp{overflow:hidden}
 .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.15;transform:scale(0);animation:rip .55s var(--e) forwards;pointer-events:none}
 @keyframes rip{to{transform:scale(1);opacity:0}}
 .fly{position:fixed;z-index:50;width:26px;height:26px;border-radius:50%;background:var(--p);pointer-events:none;box-shadow:0 3px 12px #0004}
@@ -376,7 +387,6 @@ details[open] summary{padding-bottom:8px}
 :focus-visible{outline:3px solid var(--p);outline-offset:2px;border-radius:12px}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-  .yap-seal-bg{animation:none}
 }
 
 /* 5 вкладок на узких экранах */
@@ -405,7 +415,7 @@ dialog.mid{border-radius:var(--r)}
 .li-wrap{border-radius:var(--r1)}
 .yap-info-card{border-radius:var(--r)}
 .yap-info-ic{border-radius:var(--r3);-webkit-mask:none;mask:none;background:var(--pc);color:var(--opc)}
-.yap-seal-bg{-webkit-mask:none;mask:none;background:var(--pc);border-radius:50%}
+
 .plan-day{border-radius:var(--r1)}
 .stack{height:10px;border-radius:6px;background:var(--sch);overflow:hidden}
 .stack u{display:block;height:100%;background:var(--p);border-radius:6px;width:0;transition:width .55s cubic-bezier(.22,1,.36,1)}
@@ -415,7 +425,6 @@ details.dt{border-radius:var(--r1)}
 /* блокировка «висящих» маск-анимаций при смене фильтра */
 .chip.on{animation:none}
 .yap-pill{animation:none}
-.yap-seal-bg{animation:none}
 .yap-seal-wrap{cursor:pointer}
 /* v3: плавность и производительность диалогов */
 .yap-pill.anim{animation:pillIn .55s var(--es) both}
@@ -495,7 +504,12 @@ details.dt{border-radius:var(--r1)}
 .tmr-chips button{height:42px;border:0;border-radius:var(--r3);background:var(--sch);font:600 13px/1 var(--fm);color:var(--os);transition:background .2s,color .2s,transform .15s}
 .tmr-chips button.on{background:var(--p);color:var(--op)}
 .tmr-chips button:active{transform:scale(.95)}
-.tmr-go{width:100%;max-width:340px;height:58px;border-radius:var(--r1);border:0;font:700 16px/1 var(--f);margin:14px auto 0;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--sc);color:var(--op);transition:transform .2s var(--es)}
+.tmr-go{width:100%;max-width:340px;height:58px;border-radius:var(--r1);border:0;font:700 16px/1 var(--f);margin:14px auto 0;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--sc);color:var(--os);transition:background .2s,color .2s}
+.tmr-acts{align-items:center}
+.tmr-acts .btn,.tmr-acts .btn3{height:48px;min-width:0;white-space:nowrap}
+.tmr-foot .btn3{height:42px}
+.tmr-acts .btn3 svg,.tmr-foot .btn3 svg{flex:none}
+.tmr-acts .btn3,.tmr-foot .btn3{display:inline-flex;align-items:center;gap:8px;padding:0 16px;border:0;border-radius:99px;background:var(--sch);color:var(--os);font:600 13px/1 var(--f)}
 .tmr-go:active{transform:scale(.97)}
 .tmr-go.start{background:var(--tc);color:var(--otc)}
 .tmr-orange{--tc:#b45a34;--otc:#fff}
@@ -583,10 +597,11 @@ dialog input,dialog textarea,dialog select{font-size:16px}
 .hero-l .yap-h1{margin-bottom:8px}
 .hero-l .yap-sub{margin-bottom:6px}
 .yap-hero .yap-seal-wrap{margin-left:auto;width:clamp(126px,36vw,172px);height:clamp(126px,36vw,172px);flex:none}
-.yap-hero .yap-seal-bg{background:var(--t);border-radius:50%;-webkit-mask:none;mask:none;box-shadow:0 6px 22px color-mix(in srgb,var(--t) 35%,transparent)}
-.yap-hero .yap-seal-txt{color:var(--tc);display:grid;place-items:center}
-.yap-hero .yap-seal-txt b{font-size:clamp(42px,12vw,62px);line-height:.95}
-.yap-hero .yap-seal-txt span{font:700 13px/1.1 var(--f);margin-top:0}
+.yap-seal-wrap .yap-seal-bg{background:var(--pc);-webkit-mask:var(--m3) center/100% 100% no-repeat;mask:var(--m3) center/100% 100% no-repeat;border-radius:0;animation:spinSlow 28s linear infinite}
+.yap-seal-wrap .yap-seal-bg.anim{animation:spinSlow 28s linear infinite}
+.yap-seal-wrap .yap-seal-txt{color:var(--opc);display:grid;place-items:center}
+.yap-seal-wrap .yap-seal-txt b{font:900 clamp(34px,10vw,46px)/1 var(--fd);letter-spacing:-1px}
+.yap-seal-wrap .yap-seal-txt span{font:700 12px/1.15 var(--f);margin-top:2px}
 .yap-hero .yap-badge-dark{bottom:-2px;right:-4px;background:#231f29;color:#fff}
 .yap-hero .yap-crumb{margin-bottom:6px}
 @media (max-width:380px){.yap-hero .yap-seal-wrap{width:112px;height:112px}.yap-hero .yap-seal-txt b{font-size:36px}}
@@ -744,17 +759,19 @@ header h1{font-weight:800!important;font-size:21px!important;line-height:1.1!imp
 #toast .tt{font:600 13.5px/1.3 var(--f)!important;color:var(--os)!important}
 #toast svg{color:var(--p)}
 #dlg[data-k=""] .li-wrap,.note{background:var(--sc)!important;border:1.5px solid color-mix(in srgb,var(--os) 12%,transparent)!important;border-radius:22px!important;box-shadow:none!important}
-#toast{border-radius:22px!important}
+#toast{border-radius:22px!important;z-index:3000!important}
+/* волна нажатия: вне кнопки, но по форме её скругления; в нижнем меню и диалогах — обрезка */
+.rp .rip{left:auto;top:auto;border-radius:50%}
+.md-slider~.rip{display:none}
+#tmrbar{z-index:900!important}
+dialog[data-k="cook"],dialog[data-k="tmr"]{z-index:20}
+body:has(dialog[open]) #tmrbar{z-index:950}
+body:has(dialog[open]) #toast{z-index:3000}
 .li{background:var(--s)!important;border:0!important;border-radius:20px!important}
 .li+.li{margin-top:8px}
 
-/* --- ползунок закруглений: прежний вид (v4) --- */
-input[type=range].rng{-webkit-appearance:none;appearance:none;width:100%;height:26px!important;border-radius:99px!important;background:transparent!important;padding:0!important}
-input[type=range].rng::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--p) 0 var(--v,50%),var(--sch) var(--v,50%) 100%)}
-input[type=range].rng::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--p);border:0;box-shadow:0 1px 4px #0003}
-input[type=range].rng::-moz-range-track{height:6px;border-radius:99px;background:var(--sch)}
-input[type=range].rng::-moz-range-progress{height:6px;border-radius:99px;background:var(--p)}
-input[type=range].rng::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--p)}
+/* --- ползунок закруглений: полностью из v4.0 (.md-slider / .md-rng) --- */
+.md-rng .md-slider,.md-rng input[type=range]{height:40px}
 
 /* --- нумерация/заголовки без новых линий, отступы как в v4 --- */
 .sec{border:0!important}
@@ -785,15 +802,21 @@ input[type=range].rng::-moz-range-thumb{width:22px;height:22px;border:0;border-r
 .cpw .wcp{display:block}
 
 /* ---- Вкус: чипы-теги (как на YouTube) + призрачное автодополнение ---- */
-.tg-field .tg-wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--s);border:1.5px solid color-mix(in srgb,var(--ol) 55%,transparent);border-radius:var(--r3);padding:12px;min-height:56px;transition:border-color .2s,box-shadow .2s}
-.tg-field .tg-wrap:focus-within{border-color:var(--p);box-shadow:0 0 0 2px color-mix(in srgb,var(--p) 26%,transparent)}
+/* .tg-field — обычное поле .md-field: подпись сверху, текст внутри, без рамки вокруг чипов */
+.tg-field .tg-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--s);border:1.5px solid color-mix(in srgb,var(--ol) 55%,transparent);border-radius:var(--r3);padding:26px 14px 8px;min-height:56px;transition:border-color .2s,box-shadow .2s;cursor:text}
+.tg-field .tg-box:focus-within{border-color:var(--p);box-shadow:0 0 0 2px color-mix(in srgb,var(--p) 26%,transparent)}
+.tg-field input#fg{width:100%;background:transparent!important;border:0!important;padding:0!important;min-height:0!important;height:30px!important;box-shadow:none!important;outline:none!important;font:500 15px/30px var(--f);color:var(--os);flex:1;min-width:80px}
+.tg-field input#fg:focus{border:0!important;box-shadow:none!important;padding:0!important}
 .tg-chips{display:contents}
-.tg-chip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 6px 0 10px;border:0;border-radius:99px;background:var(--pc);color:var(--opc);font:600 12px/1 var(--f);animation:tgPop .18s var(--es)}
+.tg-chip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 6px 0 10px;border:0;border-radius:99px;background:var(--pc);color:var(--opc);font:600 12px/1 var(--f)}
 .tg-chip svg{opacity:.65}
-@keyframes tgPop{from{transform:scale(.8);opacity:0}}
-.tg-inp{position:relative;display:inline-flex;align-items:center;min-width:90px;flex:1}
-.tg-inp input{position:relative;z-index:1;background:transparent!important;border:0!important;padding:4px 0!important;min-height:0!important;height:30px;box-shadow:none!important;width:100%;outline:none}
-#tgGhost{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:0;font:inherit;color:var(--osv);opacity:.45;pointer-events:none;white-space:pre}
+.tg-inp{position:relative;display:flex;align-items:center;flex:1;min-width:96px;min-height:30px}
+.tg-inp input{position:relative;z-index:1}
+.tg-mir{position:absolute;left:0;top:0;right:0;height:30px;display:flex;align-items:center;font:500 15px/30px var(--f);white-space:pre;pointer-events:none;overflow:hidden}
+#tgTyped{visibility:hidden}
+#tgGhost{color:var(--osv);opacity:.6}
+#tgGhost:empty{display:none}
+.tg-inp input::placeholder{color:var(--osv);opacity:.75}
 .tg-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tg-opt{height:32px;padding:0 12px;border:1px solid color-mix(in srgb,var(--ol) 60%,transparent);border-radius:99px;background:transparent;font:600 12px/1 var(--f);color:var(--osv);transition:background .15s,color .15s}
 .tg-opt.on{background:var(--pc);color:var(--opc);border-color:transparent}
@@ -919,6 +942,35 @@ dialog[data-k="tmr"]{margin:auto;max-width:420px;width:calc(100vw - 32px);border
 }
 /* визуально скрытый input выбора файла (кликается из JS на ПК) */
 .vis-file{position:absolute!important;width:1px;height:1px;opacity:0;pointer-events:none;clip:rect(0 0 0 0);clip-path:inset(50%);overflow:hidden}
+
+/* ---- v7.1: вкладка «Фото и форма» — чище и компактнее ---- */
+.img-pick-top{margin-bottom:2px}
+.find-photo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;text-decoration:none;height:44px}
+.md-pick .pv-cap,.md-pv-head .pv-cap{font:700 12px/1.2 var(--f);color:var(--osv);letter-spacing:.1px}
+.fig-first{margin-top:14px}
+.fig-row{gap:6px;margin-top:8px}
+.fig-opt{height:36px;padding:0 11px 0 7px;font:600 12px/1 var(--f);border-color:color-mix(in srgb,var(--ol) 55%,transparent);background:var(--s);color:var(--os)}
+.fig-opt.on{background:var(--pc);color:var(--opc);border-color:transparent}
+.fig-dot{width:20px;height:20px}
+.md-pv{margin:14px 0 2px}
+.md-file{gap:6px}
+.md-file .btn2{min-width:0}
+.md-seg{margin-top:10px}
+.img-zone{margin-top:0}
+.img-empty{margin-top:0}
+.md-field .tg-box+.tg-sug{margin-top:6px}
+
+/* ---- v7.1: кнопки таймера — икометрически ровные, без «кривых» кружков ---- */
+.tmr-acts{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.tmr-acts .tmr-go{flex:1;min-width:0;height:48px;border-radius:99px;margin:0;font:700 14px/1 var(--f)}
+.tmr-acts .btn3{flex:none;height:48px;border-radius:99px;padding:0 18px;background:var(--sch);color:var(--os);font:600 13px/1 var(--f);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.tmr-acts .btn3 svg,.tmr-acts .tmr-go svg{flex:none}
+.tmr-foot{display:flex;justify-content:center;margin-top:2px}
+.tmr-foot .btn3{height:42px;border-radius:99px;padding:0 16px;background:var(--sch);color:var(--os);display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--f)}
+.tmr-foot .btn3 svg{flex:none}
+.tmr-go.paused{background:var(--p);color:var(--op)}
+dialog[data-k="tmr"] .tmr-go, dialog[data-k="tmr"] .btn3{transform:none}
+dialog[data-k="tmr"] .tmr-go:active, dialog[data-k="tmr"] .btn3:active{transform:none;filter:brightness(.95)}
 
 </style>
 </head><body>
@@ -1206,118 +1258,385 @@ const QR = (() => {
 if (typeof module !== 'undefined' && module.exports) module.exports = QR;
 
 /* ==========================================================================
-   Material 3 Expressive · Circular Wavy Progress Indicator (чистый JS + SVG)
-   Порт логики androidx.compose.material3.WavyProgressIndicator.kt:
-   - прогресс идёт по дуге окружности с плавным выбросом наружу (amplitude)
-   - амплитуда плавно «затухает» у концов активной дуги (envelope),
-     поэтому волна не обрывается, а переходит в круглые торцы
-   - фаза волны живёт отдельно от прогресса и течёт непрерывно
-   API: cwRing(progress, opts) -> SVG-строка; WAVY.attach(el, opts) -> контроллер
-   opts: size, strokeWidth, amplitude, wavelength, waveSpeed, color, trackColor, animated
+   Material 3 Expressive · Circular Wavy Progress Indicator
+   Порт геометрии из официальных исходников Google:
+     androidx.compose.material3.internal.CircularWavyProgressModifiers.kt
+     androidx.graphics.shapes.RoundedPolygon / RoundedCorner / Cubic / circle / star
+   Идея ровно как в оригинале:
+     • numVertices = max(5, round(2πr / wavelength)), r = size/2 − strokeWidth/2
+     • track  = RoundedPolygon.circle(numVertices).normalized()
+     • active = RoundedPolygon.star(numVertices, innerRadius .75,
+                  rounding(r .35, smooth .4), innerRounding(r .5)).normalized()
+     • Morph(track → active) по амплитуде (0 — круг, 1 — волнистая звезда)
+     • прогресс рисуется сегментом длины дуги; фаза сдвигает сегмент по кругу
+       и поворачивает его на −offset·360° — волна «бежит», не меняя прогресс
+     • дорожка (track) — остаток окружности с зазором у концов прогресса
+   API:
+     cwRing(progress, opts) → SVG-строка (статично, для разметки)
+     cwBar(progress, opts)  → SVG-строка линейного волнистого индикатора
+     WAVY.attach(el, opts)  → контроллер (rAF: плавный довод прогресса + фаза)
+     wavyInit(root)         → оживляет все .cpw[data-progress] в контейнере
    ========================================================================== */
 (function(root){
-  const NS='http://www.w3.org/2000/svg';
-  const DEF={size:120,strokeWidth:10,amplitude:4.5,wavelength:40,waveSpeed:1.6,color:'currentColor',trackColor:'',animated:true,gap:0,cap:'round'};
+  const PI=Math.PI, TAU=2*PI, EPS=1e-6;
+  const DEF={size:120,strokeWidth:8,amplitude:1,wavelength:44,waveSpeed:14,color:'var(--p)',trackColor:'var(--sch)',animated:true,gap:4,bar:0};
 
-  function opt(o){return Object.assign({},DEF,o||{})}
+  /* ---------- векторная математика (Point из graphics-shapes) ---------- */
+  const v=(x,y)=>({x,y});
+  const add=(a,b)=>({x:a.x+b.x,y:a.y+b.y});
+  const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
+  const mul=(a,s)=>({x:a.x*s,y:a.y*s});
+  const dot=(a,b)=>a.x*b.x+a.y*b.y;
+  const len=a=>Math.hypot(a.x,a.y);
+  const dir=a=>{const l=len(a);return l>EPS?{x:a.x/l,y:a.y/l}:{x:0,y:0}};
+  const rot90=a=>({x:-a.y,y:a.x});
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const lerpP=(a,b,t)=>v(lerp(a.x,b.x,t),lerp(a.y,b.y,t));
 
-  function pathFor(progress,O,phase){
-    const cx=O.size/2,cy=O.size/2,R=(O.size-O.strokeWidth)/2-O.amplitude-1;
-    const A=Math.max(0,O.amplitude), lam=Math.max(8,O.wavelength);
-    const k=(2*Math.PI*R)/Math.max(6,lam);            // длина волны в радианах на окружность
-    const p=Math.max(0,Math.min(1,+progress||0));
-    const total=2*Math.PI;
-    const span=total*Math.min(.999,p);
-    if(span<=0.0001)return '';
-    const steps=Math.max(18,Math.round(span*R/1.6));
+  /* ---------- Cubic (anchor0, control0, control1, anchor1) ---------- */
+  const cubic=(p0,c0,c1,p1)=>[p0.x,p0.y,c0.x,c0.y,c1.x,c1.y,p1.x,p1.y];
+  const straightLine=(a,b)=>cubic(a,v(lerp(a.x,b.x,1/3),lerp(a.y,b.y,1/3)),v(lerp(a.x,b.x,2/3),lerp(a.y,b.y,2/3)),b);
+  const reverseC=c=>[c[6],c[7],c[4],c[5],c[2],c[3],c[0],c[1]];
+  function circularArc(center,p0,p1){                          // Cubic.circularArc
+    const p0d=dir(sub(p0,center)),p1d=dir(sub(p1,center));
+    const rp0=rot90(p0d),rp1=rot90(p1d);
+    const clockwise=dot(rp0,sub(p1,center))>=0;
+    const cosa=dot(p0d,p1d);
+    if(cosa>0.999)return straightLine(p0,p1);
+    const k=len(sub(p0,center))*4/3*(Math.sqrt(2*(1-cosa))-Math.sqrt(1-cosa*cosa))/(1-cosa)*(clockwise?1:-1);
+    return cubic(p0,add(p0,mul(rp0,k)),sub(p1,mul(rp1,k)),p1);
+  }
+  function lineIntersection(p0,d0,p1,d1){                      // RoundedCorner.lineIntersection
+    const rd1=rot90(d1),den=dot(d0,rd1);
+    if(Math.abs(den)<EPS)return null;
+    const num=dot(sub(p1,p0),rd1);
+    if(Math.abs(den)<EPS*Math.abs(num))return null;
+    return add(p0,mul(d0,num/den));
+  }
+
+  /* ---------- RoundedCorner: скругление вершины тремя кривыми ---------- */
+  function roundedCorner(p0,p1,p2,rounding){
+    const v01=sub(p0,p1),v21=sub(p2,p1),d01=len(v01),d21=len(v21);
+    let d1=v(0,0),d2=v(0,0),cornerRadius=0,smoothing=0,cosAngle=0,sinAngle=0,expectedRoundCut=0;
+    if(d01>0&&d21>0){
+      d1=dir(v01);d2=dir(v21);
+      cornerRadius=(rounding&&rounding.radius)||0;
+      smoothing=(rounding&&rounding.smoothing)||0;
+      cosAngle=dot(d1,d2);
+      sinAngle=Math.sqrt(Math.max(0,1-cosAngle*cosAngle));
+      expectedRoundCut=sinAngle>1e-3?cornerRadius*(cosAngle+1)/sinAngle:0;
+    }
+    const expectedCut=(1+smoothing)*expectedRoundCut;
+    const actualSmoothing=allowed=>allowed>expectedCut?smoothing:allowed>expectedRoundCut?smoothing*(allowed-expectedRoundCut)/(expectedCut-expectedRoundCut):0;
+    function flanking(cut,smoothVal,corner,sideStart,csi,ocsi,cc,actualR){
+      const sd=dir(sub(sideStart,corner));
+      const curveStart=add(corner,mul(sd,cut*(1+smoothVal)));
+      const p=lerpP(csi,mul(add(csi,ocsi),.5),smoothVal);
+      const curveEnd=add(cc,mul(dir(sub(p,cc)),actualR));
+      const tangent=rot90(sub(curveEnd,cc));
+      const anchorEnd=lineIntersection(sideStart,sd,curveEnd,tangent)||csi;
+      const anchorStart=mul(add(curveStart,mul(anchorEnd,2)),1/3);
+      return cubic(curveStart,anchorStart,anchorEnd,curveEnd);
+    }
+    function getCubics(c0,c1){
+      const cut=Math.min(c0,c1);
+      if(expectedRoundCut<EPS||cut<EPS||cornerRadius<EPS)return [straightLine(p1,p1)];
+      const actualRoundCut=Math.min(cut,expectedRoundCut);
+      const sm0=actualSmoothing(c0),sm1=actualSmoothing(c1);
+      const actualR=cornerRadius*actualRoundCut/expectedRoundCut;
+      const centerDistance=Math.sqrt(actualR*actualR+actualRoundCut*actualRoundCut);
+      const center=add(p1,mul(dir(mul(add(d1,d2),.5)),centerDistance));
+      const csi0=add(p1,mul(d1,actualRoundCut)),csi2=add(p1,mul(d2,actualRoundCut));
+      const f0=flanking(actualRoundCut,sm0,p1,p0,csi0,csi2,center,actualR);
+      const f2=reverseC(flanking(actualRoundCut,sm1,p1,p2,csi2,csi0,center,actualR));
+      return [f0,circularArc(center,v(f0[6],f0[7]),v(f2[0],f2[1])),f2];
+    }
+    return {getCubics,expectedRoundCut,expectedCut};
+  }
+
+  /* ---------- RoundedPolygon: вершины + скругления → кубики ---------- */
+  function roundedPolygon(vertices, perVertexRounding){
+    const n=vertices.length;
+    const corners=[],adj=[];
+    for(let i=0;i<n;i++){
+      const prev=vertices[(i+n-1)%n],cur=vertices[i],next=vertices[(i+1)%n];
+      const rc=roundedCorner(prev,cur,next,perVertexRounding[i]);
+      corners.push(rc);
+      adj.push(rc.expectedRoundCut);
+    }
+    const cutAdjusts=[];
+    for(let i=0;i<n;i++){
+      const eR=corners[i].expectedRoundCut+corners[(i+1)%n].expectedRoundCut;
+      const eC=corners[i].expectedCut+corners[(i+1)%n].expectedCut;
+      const sideSize=len(sub(vertices[i],vertices[(i+1)%n]));
+      cutAdjusts.push(eR>sideSize?[sideSize/eR,0]:eC>sideSize?[1,(sideSize-eR)/(eC-eR)]:[1,1]);
+    }
+    const cubicLists=[];
+    for(let i=0;i<n;i++){
+      const cuts=[];
+      for(let delta=0;delta<=1;delta++){
+        const [roundRatio,cutRatio]=cutAdjusts[(i+n-1+delta)%n];
+        cuts.push(corners[i].expectedRoundCut*roundRatio+(corners[i].expectedCut-corners[i].expectedRoundCut)*cutRatio);
+      }
+      cubicLists.push(corners[i].getCubics(cuts[0],cuts[1]));
+    }
+    const out=[];
+    for(let i=0;i<n;i++){
+      for(const c of cubicLists[i])out.push(c);
+      const last=cubicLists[i][cubicLists[i].length-1];
+      const firstNext=cubicLists[(i+1)%n][0];
+      out.push(straightLine(v(last[6],last[7]),v(firstNext[0],firstNext[1])));
+    }
+    return out;
+  }
+  function circlePoly(num){                                    // RoundedPolygon.Companion.circle
+    const theta=PI/num,R=1/Math.cos(theta),verts=[],roundings=[];
+    for(let i=0;i<num;i++){const a=TAU*i/num;verts.push(v(R*Math.cos(a),R*Math.sin(a)));roundings.push({radius:1,smoothing:0})}
+    return roundedPolygon(verts,roundings);
+  }
+  function starPoly(num){                                      // RoundedPolygon.Companion.star
+    const outer=1,inner=.75,rOut={radius:.35,smoothing:.4},rIn={radius:.5,smoothing:0};
+    const verts=[],roundings=[];
+    for(let i=0;i<num;i++){
+      let a=TAU*i/num;verts.push(v(outer*Math.cos(a),outer*Math.sin(a)));roundings.push(rOut);
+      a=TAU*(i+.5)/num;verts.push(v(inner*Math.cos(a),inner*Math.sin(a)));roundings.push(rIn);
+    }
+    return roundedPolygon(verts,roundings);
+  }
+  function polyBounds(cubics){
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    for(const c of cubics)for(let i=0;i<8;i+=2){
+      if(c[i]<x0)x0=c[i];if(c[i]>x1)x1=c[i];
+      if(c[i+1]<y0)y0=c[i+1];if(c[i+1]>y1)y1=c[i+1];
+    }
+    return {x0,y0,x1,y1};
+  }
+  function normalizePoly(cubics){                              // RoundedPolygon.normalized()
+    const b=polyBounds(cubics),w=b.x1-b.x0,h=b.y1-b.y0,side=Math.max(w,h);
+    const ox=(side-w)/2-b.x0,oy=(side-h)/2-b.y0;
+    return cubics.map(c=>c.map((val,i)=>((val+(i%2?oy:ox))/side)));
+  }
+  /* сэмплирование кубиков в замкнутый полилинию одинаковой параметризации */
+  function samplePoly(cubics,count){
+    const flat=[];                                            // сырые точки по кубикам
+    const per=Math.max(6,Math.ceil(count/Math.max(1,cubics.length)));
+    for(const c of cubics){
+      for(let s=0;s<per;s++){
+        const t=s/per,mt=1-t;
+        const b0=mt*mt*mt,b1=3*mt*mt*t,b2=3*mt*t*t,b3=t*t*t;
+        flat.push(v(b0*c[0]+b1*c[2]+b2*c[4]+b3*c[6],b0*c[1]+b1*c[3]+b2*c[5]+b3*c[7]));
+      }
+    }
+    // равномерно по длине дуги
+    const cum=[0];
+    for(let i=1;i<=flat.length;i++){cum.push(cum[i-1]+len(sub(flat[i%flat.length],flat[i-1])))}
+    const total=cum[cum.length-1],pts=[];
+    let j=0;
+    for(let i=0;i<count;i++){
+      const target=total*i/count;
+      while(j<cum.length-2&&cum[j+1]<target)j++;
+      const seg=cum[j+1]-cum[j]||1,t=(target-cum[j])/seg;
+      pts.push(lerpP(flat[j],flat[(j+1)%flat.length],t));
+    }
+    return pts;
+  }
+  const SHAPES=new Map();
+  function shapesFor(num,wantMorph){
+    const key=num+(wantMorph?'m':'c');
+    if(SHAPES.has(key))return SHAPES.get(key);
+    const N=Math.max(120,Math.min(360,num*8));
+    const circle=normalizePoly(circlePoly(num));
+    let star=null;
+    if(wantMorph)star=normalizePoly(starPoly(num));
+    const sh={circle:star?samplePoly(circle,N):samplePoly(circle,N),star:star?samplePoly(star,N):null,num};
+    SHAPES.set(key,sh);
+    return sh;
+  }
+  /* Morph: интерполяция двух одинаково параметризованных контуров */
+  function morphPoints(sh,amp){
+    if(!sh.star||amp<=0)return sh.circle;
+    if(amp>=1)return sh.star;
+    return sh.circle.map((p,i)=>lerpP(p,sh.star[i],amp));
+  }
+  function cumLengths(pts){
+    const cum=[0];
+    for(let i=1;i<=pts.length;i++)cum.push(cum[i-1]+len(sub(pts[i%pts.length],pts[i-1])));
+    return cum;
+  }
+  function pointAt(pts,cum,dist){
+    const L=cum[cum.length-1];
+    let d=((dist%L)+L)%L;
+    let lo=0,hi=cum.length-1;
+    while(hi-lo>1){const mid=(lo+hi)>>1;if(cum[mid]<=d)lo=mid;else hi=mid}
+    const seg=cum[hi]-cum[lo]||1;
+    return lerpP(pts[lo%pts.length],pts[hi%pts.length],(d-cum[lo])/seg);
+  }
+  /* сегмент контура между расстояниями s..e (как PathMeasure.getSegment) */
+  function segmentPath(pts,cum,s,e,cx,cy,rotDeg){
+    const L=cum[cum.length-1];
+    if(e<=s)L;
+    const span=e-s;
+    if(span<=0.01)return '';
+    const steps=Math.max(6,Math.min(240,Math.ceil(span/Math.max(.5,L/220))));
+    const cs=Math.cos(rotDeg*PI/180),sn=Math.sin(rotDeg*PI/180);
     let d='';
     for(let i=0;i<=steps;i++){
-      const tt=i/steps, th=-Math.PI/2+span*tt;         // начинаем сверху, идём по часовой
-      // плавный «выброс»: тонкая трубка на концах и полная амплитуда в середине дуги
-      const w=Math.min(1,tt/0.10, (1-tt)/0.10);
-      const env=w*w*(3-2*w);
-      const rr=R+A*env*Math.sin(k*th-phase);
-      const x=cx+(rr-O.amplitude)*Math.cos(th);          // базовая окружность — середина волны
-      const y=cy+(rr-O.amplitude)*Math.sin(th);
-      d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2);
+      const p=pointAt(pts,cum,s+span*i/steps);
+      const x=p.x-cx,y=p.y-cy;
+      const rx=x*cs-y*sn+cx,ry=x*sn+y*cs+cy;
+      d+=(i?'L':'M')+rx.toFixed(2)+' '+ry.toFixed(2);
     }
     return d;
   }
 
-  function trackPath(O){
-    const cx=O.size/2,cy=O.size/2,R=(O.size-O.strokeWidth)/2-O.amplitude-1;
-    return `M ${cx} ${cy-R} A ${R} ${R} 0 1 1 ${cx-(0.01)} ${cy-R} `;
+  /* ---------- Отрисовка кругового индикатора ---------- */
+  function circleGeom(O){
+    const cx=O.size/2,cy=O.size/2;
+    const r=Math.max(4,O.size/2-O.strokeWidth/2);
+    const numVertices=Math.max(5,Math.round(TAU*r/Math.max(6,O.wavelength)));
+    const sh=shapesFor(numVertices,true);
+    const k=(O.size-O.strokeWidth)/Math.max(.0001,1);         // normalized 0..1 → px
+    return {cx,cy,cum:cumLengths(sh.circle),scale:k,sh,numVertices};
   }
-
-  function svg(O,progress,phase){
-    const sw=O.strokeWidth, r=(O.size/2)-sw/2;
-    const pad=sw/2+1;
-    return `<svg class="wcp" viewBox="0 0 ${O.size} ${O.size}" width="${O.size}" height="${O.size}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((progress||0)*100)}" style="overflow:visible;display:block">
-      <circle class="wcp-tr" cx="${O.size/2}" cy="${O.size/2}" r="${r-O.amplitude-1}" fill="none" stroke="${O.trackColor||'currentColor'}" stroke-opacity=".22" stroke-width="${sw}" stroke-linecap="round"/>
-      <path class="wcp-ac" d="${pathFor(progress,O,phase)}" fill="none" stroke="${O.color}" stroke-width="${sw}" stroke-linecap="${O.cap}" stroke-linejoin="round"/>
+  function scaledPts(pts,scale,off){
+    return pts.map(p=>({x:p.x*scale+off,y:p.y*scale+off}));
+  }
+  let GKEY='',GCACHE=null;
+  function geom(O){
+    const key=[O.size,O.strokeWidth,O.wavelength].join('|');
+    if(key!==GKEY){GCACHE=circleGeom(O);GKEY=key}
+    return GCACHE;
+  }
+  function ringSVG(O,progress,offset){
+    const g=geom(O),sw=O.strokeWidth,size=O.size;
+    const off=sw/2;
+    const amp=Math.max(0,Math.min(1,O.amplitude));
+    const p=Math.max(0,Math.min(1,progress));
+    const circlePts=scaledPts(g.sh.circle,g.scale,off);
+    const circleCum=cumLengths(circlePts);
+    const Lc=circleCum[circleCum.length-1];
+    /* прогресс: морф круг→звезда по амплитуде, сегмент 0..p, сдвинутый фазой и повёрнутый на −offset·360° */
+    const shapePts=scaledPts(morphPoints(g.sh,amp),g.scale,off);
+    const shapeCum=cumLengths(shapePts);
+    const Ls=shapeCum[shapeCum.length-1];
+    const stop=p*Ls,shift=offset*Ls;
+    const rot=-(offset*360)%360-90;
+    let acD='';
+    if(p>=0.999){
+      acD=segmentPath(shapePts,shapeCum,0,Ls,g.cx,g.cy,rot);
+    }else if(p>0.0005){
+      acD=segmentPath(shapePts,shapeCum,shift,stop+shift,g.cx,g.cy,rot);
+    }
+    /* дорожка: остаток окружности от конца прогресса с зазором */
+    const spacing=Math.min(stop,O.gap+sw/2);
+    const tStart=p*Lc+spacing,tStop=Lc-spacing;
+    const trD=tStop>tStart?segmentPath(circlePts,circleCum,tStart,tStop,g.cx,g.cy,-90):'';
+    return `<svg class="wcp" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p*100)}" style="overflow:visible;display:block">
+      ${trD?`<path class="wcp-tr" d="${trD}" fill="none" stroke="${O.trackColor||'currentColor'}" stroke-opacity=".35" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+      ${acD?`<path class="wcp-ac" d="${acD}" fill="none" stroke="${O.color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`:''}
     </svg>`;
   }
 
-  /* мгновенная отрисовка (без анимации): для статичных мест */
-  function cwRing(progress,o){const O=opt(o);return svg(O,progress||0,0)}
+  /* ---------- Линейный волнистый индикатор (загрузки/полосы) ---------- */
+  function cwBar(progress,opts){
+    const O=Object.assign({w:220,h:16,strokeWidth:6,amplitude:1,wavelength:28,waveSpeed:14,color:'var(--p)',trackColor:'var(--sch)'},opts||{});
+    const p=Math.max(0,Math.min(1,+progress||0));
+    const cy=O.h/2;
+    const amp=(O.h-O.strokeWidth)/2;
+    const y=cy+amp*.75;
+    let tr=`<path d="M ${O.strokeWidth/2} ${y} L ${O.w-O.strokeWidth/2} ${y}" fill="none" stroke="${O.trackColor}" stroke-opacity=".35" stroke-width="${O.strokeWidth}" stroke-linecap="round"/>`;
+    const x0=O.strokeWidth/2,x1=Math.max(x0,O.w*p);
+    if(p<=0)return`<svg class="wbp" viewBox="0 0 ${O.w} ${O.h}" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="display:block;width:100%;height:${O.h}px">${tr}</svg>`;
+    const k=TAU/O.wavelength;
+    let d='';const steps=Math.max(8,Math.ceil((x1-x0)/3));
+    for(let i=0;i<=steps;i++){
+      const t=i/steps,x=x0+(x1-x0)*t;
+      const env=Math.min(1,t/0.08,(1-t)/0.08);
+      const yy=y+amp*Math.max(0,env)*Math.sin(k*x);
+      d+=(i?'L':'M')+x.toFixed(1)+' '+yy.toFixed(2);
+    }
+    return`<svg class="wbp" viewBox="0 0 ${O.w} ${O.h}" role="progressbar" aria-valuenow="${Math.round(p*100)}" aria-valuemin="0" aria-valuemax="100" style="display:block;width:100%;height:${O.h}px">${tr}<path class="wbp-ac" d="${d}" fill="none" stroke="${O.color}" stroke-width="${O.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
 
-  /* контроллер: плавный довод прогресса + бегущая фаза, rAF, пауза вне экрана */
+  /* ---------- Контроллер: rAF, плавный прогресс, бегущая фаза ---------- */
   const C={items:new Map(),raf:0,last:0,reduce:false};
   try{C.reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
-  function ensure(){if(C.raf)return;C.last=performance.now();C.raf=requestAnimationFrame(tick)}
+  function ensure(){if(C.raf)return;C.last=(typeof performance!=='undefined'?performance.now():Date.now());C.raf=requestAnimationFrame(tick)}
   function tick(now){
-    C.raf=0;const dt=Math.min(64,now-C.last);C.last=now;let alive=false;
+    C.raf=0;
+    let alive=false;
     C.items.forEach((it,el)=>{
       if(!el.isConnected){C.items.delete(el);return}
-      const O=it.o,t=dt/1000;
-      // довод прогресса (ease-out, чтобы не «прыгало»)
+      const O=it.o;
+      const dt=Math.min(64,now-(C.last||now))||16;
+      const t=dt/1000;
+      C.cur=it;
       const diff=it.target-it.p;
-      if(Math.abs(diff)>0.0008)it.p+=diff*Math.min(1,t*10);else it.p=it.target;
-      if(O.animated)it.phase=(it.phase+O.waveSpeed*t)%(2*Math.PI);
-      const p=it.p,ph=it.phase;
-      if(!it.prev||Math.abs(p-it.prev.p)>0.0015||ph!==it.prev.ph||it.dirty){
-        const ac=el.querySelector('.wcp-ac');if(ac)ac.setAttribute('d',pathFor(p,O,ph));
-        el.setAttribute('aria-valuenow',Math.round(p*100));
-        it.prev={p,ph};it.dirty=false;
+      if(Math.abs(diff)>0.0006)it.p+=diff*Math.min(1,t*8);else it.p=it.target;
+      if(O.animated&&!C.reduce){
+        // период = (длина волны / скорость) · число вершин — как в startOffsetAnimation()
+        const g=geom(O);
+        const dur=Math.max(80,(O.wavelength/Math.max(.1,O.waveSpeed))*1000*g.numVertices)/1000;
+        it.phase=(it.phase+t/dur)%1;
+      }
+      if(!it.prev||Math.abs(it.p-it.prev.p)>0.0012||it.phase!==it.prev.ph||it.dirty){
+        paint(el,it);
+        it.prev={p:it.p,ph:it.phase};it.dirty=false;
       }
       alive=true;
     });
     if(alive)ensure();
   }
+  function paint(el,it){
+    const O=it.o;
+    if(el.dataset.bar){el.innerHTML=cwBar(it.p,{w:O.w,h:O.h,strokeWidth:O.strokeWidth,amplitude:O.amplitude,wavelength:O.wavelength,color:O.color,trackColor:O.trackColor});return}
+    el.innerHTML=ringSVG(O,it.p,it.phase);
+  }
   function attach(el,o){
-    if(typeof el==='string')el=document.querySelector(el);
+    if(typeof el==='string')el=el&&document.querySelector(el);
     if(!el)return null;
-    const O=opt(o),p=+(el.dataset.progress||0);
-    el.innerHTML=svg(O,p,0);
+    const O=Object.assign({},DEF,o||{});
+    const p=+(el.dataset.progress||0);
     el.style.width=O.size+'px';el.style.height=O.size+'px';
     const it={o:O,p,target:p,phase:0,prev:null,dirty:true};
+    paint(el,it);
     C.items.set(el,it);
-    if(O.animated&&!C.reduce&&typeof requestAnimationFrame==='function')ensure();
-    it.set=v=>{it.target=Math.max(0,Math.min(1,+v||0));it.dirty=true;ensure()};
-    it.setSpeed=v=>{it.o.waveSpeed=v};
+    if((O.animated||O.force)&&!C.reduce&&typeof requestAnimationFrame==='function')ensure();
+    it.set=x=>{it.target=Math.max(0,Math.min(1,+x||0));it.dirty=true;ensure()};
     it.stop=()=>{C.items.delete(el)};
     return it;
   }
-  root.cwRing=cwRing;
-  /* авто-оживление всех волнистых колец в контейнере (прогресс + бегущая волна) */
+  function cwRing(progress,o){
+    const O=Object.assign({},DEF,o||{});
+    if(O.bar)return cwBar(progress,O);
+    return ringSVG(O,Math.max(0,Math.min(1,+progress||0)),0);
+  }
   function wavyInit(root){
     if(!root||!root.querySelectorAll)return;
     root.querySelectorAll('.cpw[data-progress]').forEach(w=>{
       if(w._cw)return;
-      const small=w.classList.contains('cp-mini');
-      const big=w.classList.contains('cp-big');
-      const sz=small?56:120, sw=small?6:(big?7:6), amp=small?1.6:(big?4.2:2.2), lam=small?26:(big?44:40);
+      const small=w.classList.contains('cp-mini'),big=w.classList.contains('cp-big');
+      const size=small?56:(big?216:120);
+      const sw=small?5:(big?10:7);
+      const lam=small?22:(big?46:34);
       const p=+(w.dataset.progress||0);
-      w._cw=attach(w,{size:sz,strokeWidth:sw,amplitude:amp,wavelength:lam,waveSpeed:big||small?1.3:1.0,color:'var(--p)',trackColor:'var(--sch)',animated:true});
+      w._cw=attach(w,{size,strokeWidth:sw,amplitude:1,wavelength:lam,waveSpeed:big?16:small?12:10,color:'var(--p)',trackColor:'var(--sch)',animated:true});
       if(w._cw&&w._cw.set)w._cw.set(p);
     });
+    root.querySelectorAll('.wbp-live[data-progress]').forEach(w=>{
+      if(w._cw)return;
+      w.style.width='';w.style.height='';
+      const wd=Math.max(120,w.clientWidth||220);
+      w._cw=attach(w,{bar:1,w:wd,h:+w.dataset.h||16,strokeWidth:+w.dataset.sw||6,amplitude:1,wavelength:+w.dataset.wl||28,waveSpeed:18,color:'var(--p)',trackColor:'var(--sch)',animated:true});
+      w._cw.set(+(w.dataset.progress||0));
+    });
   }
-  root.wavyInit=wavyInit;
-  root.WAVY={attach,opt,pathFor,C,wavyInit};
+  root.cwRing=cwRing;root.cwBar=cwBar;root.wavyInit=wavyInit;
+  root.WAVY={attach,opt:O=>Object.assign({},DEF,O||{}),morphPoints,circlePoly,starPoly,shapesFor,C};
 })(window);
 
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.0';
+const APP_VER='v7.1';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0'),uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3),now=()=>Date.now();
@@ -1332,6 +1651,15 @@ const fS=x=>{const d=new Date(x+'T00:00');return d.toLocaleDateString('ru',d.get
 const isoD=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 const hap=(ms=8)=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const IP={
+ "refresh":'<path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />',
+ "down":'<path d="M12 5v14" /><path d="M9 15l3 3l3 -3" />',
+ "open":'<path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" />',
+ "pause":'<path d="M6 4h3v16h-3z" /><path d="M15 4h3v16h-3z" />',
+ "collapse":'<path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h10" />',
+ "yandex":'<path d="M12 3a9 9 0 1 0 9 9" /><path d="M12 12l7 -7" /><path d="M19 5v6h-6" />',
+ "camera":'<path d="M5 7h2l1 -2h8l1 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2" /><circle cx="12" cy="13" r="3" />',
+ "drop":'<path d="M12 3l5 7.5a5 5 0 1 1 -10 0z" />',
+
  "home":'<path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />',
  "cart":'<path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M17 17h-11v-14h-2" /><path d="M6 5l14 1l-1 7h-13" />',
  "user":'<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />',
@@ -1687,7 +2015,7 @@ const key=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я
 const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k>1&&k<5?b:c};
 const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
-const imgSt=o=>{const f=o.f||'cover';return`object-fit:${f};transform:translate(${o.x||0}%,${o.y||0}%) scale(${o.z||1})`},imgOf=o=>({u:o.img||'',z:o.iz||1,x:o.ix||0,y:o.iy||0,f:o.ifit||'cover',bg:o.ibg||'',fig:o.ifig||'m2',ic:o.ic||''}),imO=()=>({img:IM.u,iz:IM.z,ix:IM.x,iy:IM.y,ifit:IM.f,ibg:IM.bg,ifig:IM.fig||'',ic:IM.ic||''});
+const imgSt=o=>{const f=o.f||'cover';return`object-fit:${f};transform:translate(${o.x||0}%,${o.y||0}%) scale(${o.z||1})`},imgOf=o=>({u:o.img||'',z:o.iz||1,x:o.ix||0,y:o.iy||0,f:'cover',bg:o.ibg||'',fig:o.ifig||'m2',ic:o.ic||''}),imO=()=>({img:IM.u,iz:IM.z,ix:IM.x,iy:IM.y,ifit:'cover',ibg:IM.bg,ifig:IM.fig||'',ic:IM.ic||''});
 /* картинка: фото из IDB подставляется асинхронно; иконка — Tabler SVG или ссылка на свою картинку */
 const pic=(o,k,c='',m=0)=>{
   const ref=o.img||'';const cached=isRef(ref)?IMGC[ref.slice(5)]:'';
@@ -1905,7 +2233,7 @@ const V=[
   const tg=(a,on)=>`<button class="tg ${on?'on':''}" data-a="${a}" role="switch" aria-checked="${on?'true':'false'}"></button>`,row=(i,t,s)=>`<span style="display:flex;align-items:center;gap:12px">${ic(i)}<span>${t}${s?`<small class="hint" style="display:block;margin:0">${s}</small>`:''}</span></span>`;
   const hasTg=!!(S.tg&&S.tg.token);
   const catsBlock=cook?`<div class="sec"><h3>${ic('tag',20)}Категории</h3><div class="cat-edit">${S.cats.map(c=>`<div class="cat-row"><span class="cat-ic" data-a="caticon" data-id="${esc(c)}" title="Сменить иконку">${fs(catIc(c),22)}</span><input class="in cat-nm" data-in="catname" data-id="${esc(c)}" value="${esc(c)}" aria-label="Название категории"><input class="in cat-ln" data-in="caturl" data-id="${esc(c)}" placeholder="ссылка на иконку" aria-label="Ссылка на иконку для ${esc(c)}" value="${/^https?:|^data:/.test(S.catIc[c]||'')?esc(S.catIc[c]):''}"><button class="ib rp" data-a="cdel" data-id="${esc(c)}" aria-label="Удалить категорию">${ic('close',18)}</button></div>`).join('')}</div>
-  <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input class="in" id="nc" placeholder="Новая категория" aria-label="Название новой категории" style="flex:1"><input class="in" id="ncu" placeholder="Ссылка на иконку" aria-label="Ссылка на иконку" style="flex:1"><button class="btn2 rp" data-a="cadd">${ic('add',18)}<span>Добавить</span></button></div><div class="hint">Иконка — любая картинка по ссылке или из набора <a href="https://tabler.io/icons" target="_blank" rel="noopener">tabler.io/icons</a> (нажмите на иконку слева). Пусто — подставится автоматически.</div></div>`:'';
+  <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input class="in" id="nc" placeholder="Новая категория" aria-label="Название новой категории" style="flex:1"><input class="in" id="ncu" placeholder="Ссылка на иконку" aria-label="Ссылка на иконку" style="flex:1"><button class="btn2 rp" data-a="cadd">${ic('add',18)}<span>Добавить</span></button></div><div class="hint">Иконка: нажмите слева или вставьте ссылку.</div></div>`:'';
   return`<div class="sec"><h3>${ic('user',20)}Профиль</h3><div class="seg"><button class="rp ${!cook?'on':''}" data-a="role" data-id="guest">Анечка (клиент)</button><button class="rp ${cook?'on':''}" data-a="role" data-id="admin">Данечка (повар)</button></div><div class="hint">${cook?'Рецепты, калькулятор порций, редактирование меню и холодильника, статусы заказов.':'Просмотр меню, вкуса, состава и калорий, заказ повару, продукты в холодильнике и список покупок.'}</div>${cook?'':`<label class="l">Имя для заказа</label><input class="in" id="gn" placeholder="Анечка" value="${esc(S.guest)}">`}</div>
   <div class="sec"><h3>${ic('palette',20)}Оформление</h3><div class="row sw-row">${sw}</div><label class="l">Тема фона</label><div class="theme-grid">${modes}</div><label class="l" style="display:flex;align-items:center;justify-content:space-between">Закругления <b class="rngv" id="radv">${S.rad} px</b></label><input class="rng md-slider" type="range" min="6" max="40" step="1" value="${S.rad}" data-in="rad" aria-label="Закругления" style="--v:${((S.rad-6)/34*100).toFixed(1)}%"></div>
   <div class="sec"><h3>${ic('bell',20)}Уведомления</h3><div class="sl">${row('bell','Мгновенные пуши на этом устройстве','заказы, статусы готовки, таймер и сроки годности')}${tg('notif',S.notif)}</div><div class="sl">${row('clock','Время напоминаний о сроках')}<select class="in" id="nh" style="width:auto">${[7,8,9,10,12,18,20].map(h=>`<option value="${h}" ${S.nh==h?'selected':''}>${p2(h)}:00</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button class="btn2 rp" data-a="ntest">Проверить пуш</button>${Object.keys(S.dis).length?`<button class="btn3 rp" data-a="nshow">Вернуть скрытые</button>`:''}</div>
@@ -2021,7 +2349,7 @@ function stock(){
   rows.sort((a,b)=>b.pct-a.pct||a.d.t-b.d.t);
   const full=rows.filter(r=>r.pct==1),part=rows.filter(r=>r.pct<1&&r.pct>=.5);
   let idx=0;
-  const row=r=>`<div class="stk-row" style="--i:${Math.min(idx++,10)}"><span class="wring ${r.pct==1?'ring-full':''}">${cpRing(r.pct)}<b>${Math.round(r.pct*100)}%</b></span><div style="flex:1;min-width:0"><b>${esc(r.d.n)}</b><div class="hint" style="margin:2px 0 0">${r.d.t} мин · ${r.d.k} ккал · ${esc(r.d.c)}</div>${r.miss.length?`<div class="stk-miss">не хватает: ${esc(r.miss.join(', '))}${r.missAll>r.miss.length?' …':''}</div>`:''}</div><button class="plus rp" data-a="open" data-id="${r.d.id}" aria-label="Открыть">${ic('r')}</button></div>`;
+  const row=r=>`<div class="stk-row" style="--i:${Math.min(idx++,10)}"><span class="wring ${r.pct==1?'ring-full':''}">${cpRing(r.pct,'cp-mini')}<b>${Math.round(r.pct*100)}%</b></span><div style="flex:1;min-width:0"><b>${esc(r.d.n)}</b><div class="hint" style="margin:2px 0 0">${r.d.t} мин · ${r.d.k} ккал · ${esc(r.d.c)}</div>${r.miss.length?`<div class="stk-miss">не хватает: ${esc(r.miss.join(', '))}${r.missAll>r.miss.length?' …':''}</div>`:''}</div><button class="plus rp" data-a="open" data-id="${r.d.id}" aria-label="Открыть">${ic('r')}</button></div>`;
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Что приготовить из того, что есть</h2><div class="hint" style="margin:4px 0 2px">Одна порция · по холодильнику и морозилке</div>
   ${full.length?`<h3 style="margin:14px 0 4px">${ic('circle_check',18)}Можно готовить сейчас</h3>${full.map(row).join('')}`:''}
   ${part.length?`<h3 style="margin:16px 0 4px">${ic('pot',18)}Почти всё есть</h3>${part.map(row).join('')}`:''}
@@ -2098,33 +2426,145 @@ function suggestBase(d){
   const have0=FR().find(f=>key(f.n)==key(main));
   return all.slice(0,3).map(n=>({n,q:have0&&key(have0.n)==key(n)?have0.q:0,u:(P(d).find(i=>i.n==n)||{}).u||''}));
 }
-/* ---- умная вставка рецепта: текст из заметок/интернета -> состав и шаги ---- */
+/* ---- умная вставка рецепта: текст из заметок/интернета -> состав и шаги ----
+   Отличия от прежнего парсера:
+   • количество может стоять и перед продуктом («500 мл молока»), и после («Мука 500 г»)
+   • единицы: г/гр/кг/мл/л/шт/ст.л./ч.л./зуб./щеп./стакан/по вкусу/долька/пучок
+   • дроби (1/2, ½) и диапазоны (1–2) понимаются и превращаются в число
+   • строки без количества НЕ становятся «по вкусу», если это похоже на инструкцию
+   • длинные абзацы и предложения уходят в шаги, а не в таблицу продуктов
+   • в одном абзаце могут быть и продукты, и инструкция — строка режется по предложениям
+*/
 function parseRecipe(text){
-  const raw=String(text||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/^[\s•·*\-–—]+/,'').replace(/^\d+[).]\s*/,'').trim()).filter(Boolean);
+  const FRAC=/\d+\s*\/\s*\d+|½|¼|¾|⅓|⅔/g;
+  const frac=s=>String(s).replace(/(\d+)\s*\/\s*(\d+)/g,(_,a,b)=>String(+((( +a)/(+b)).toFixed(2)))).replace(/½/g,'0.5').replace(/¼/g,'0.25').replace(/¾/g,'0.75').replace(/⅓/g,'0.33').replace(/⅔/g,'0.67');
+  const U='(кг|гр|г|грамм(?:ов|а)?|мл|литр(?:а|ов)?|л|штук[иа]?|шт|ст\\.?\\s*л\\.?|столов(?:ая|ые)\\s+ложк[аи]?|ч\\.?\\s*л\\.?|чайн(?:ая|ые)\\s+ложк[аи]?|зубчик(?:а|ов)?|зуб\\.?|щепотк[аи]?|щеп\\.?|стакан(?:а|ов)?|дольк[аи]?|пуч(?:ок|ка|ков)?|банк[аи]?|упаковк[аи]?|кус(?:ок|ка|ков)?|веточк[аи]?|лист(?:а|ов|ьев)?|ломтик(?:а|ов)?)';
+  const reBefore=new RegExp('^(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*'+U+'?\\s+(.+)$','i');
+  const reAfter=new RegExp('^(.+?)\\s+(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*'+U+'?\\s*$','i');
+  const reQty=new RegExp('(?:^|\\s)(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*'+U+'(?=[\\s.,;)]|$)','i');
+  const VERB=/^(смеш|взбей|взбить|нарез|нарезать|обжар|обжарить|варить|отварить|туш|запек|запечь|добав|вылож|посол|поперч|перемеш|довед|сними|снять|подава|подать|сформ|разогрей|разогреть|просей|растоп|очист|помой|промой|закипят|вскипят|залей|налей|полож|убав|прибав|накрой|дай|остав|постав|жарь|пеки|мешай|готовь|соедин|распредел|смажь|приправ|украс|охлад|остудить|протри|раздел|раскат|заверн|слегка|затем|после|теперь|когда|пока|чтобы|если|взять|возьмите|влейте|замесите|смешайте|добавьте|выложите|обжарьте|тушите|варите|доведите|подавайте)/i;
+  const ING_HEAD=/^(состав|ингредиент|продукты|нам понадоб|понадобит|для этого|что нужно|что понадобит)/i;
+  const STEP_HEAD=/^(приготовлен|инструкц|шаги|способ|как готов|процесс)/i;
+  const HEAD_JUNK=/^(продукт|наименование|количество|кол-во|№)$/i;
+  const titleCase=s=>s&&s.split(/\s+/).every(w=>/^[А-ЯЁA-Z]/.test(w)||!w);
+  const clean=s=>s.replace(/^[\s•·*\-–—]+/,'').replace(/^\(?\d+[).:]\s+/,'').replace(/^\d+\)\s+/,'').replace(/\s+/g,' ').trim();
+  const normUnit=u=>{
+    if(!u)return'';
+    const x=u.toLowerCase().replace(/\./g,' ').replace(/\s+/g,' ').trim();
+    if(/^(г|гр|грамм|грамма|граммов)$/.test(x))return'г';
+    if(/^(мл|л|литр|литра|литров)$/.test(x))return /^(л|литр)/.test(x)?'л':'мл';
+    if(/^кг$/.test(x))return'кг';
+    if(/^(шт|штук|штуки|штука)$/.test(x))return'шт';
+    if(/^(ст л|столов|столовая|столовые)/.test(x))return'ст. л.';
+    if(/^(ч л|чайн)/.test(x))return'ч. л.';
+    if(/^зуб/.test(x))return'зуб.';
+    if(/^щеп/.test(x))return'щеп.';
+    return x.replace(/\s+/g,' ');
+  };
+  const toNum=s=>{const parts=String(s).split(/[-–—]/);return +(parts[parts.length-1].replace(',','.'))||0};
+  // «800 г» → одно число: диапазоны берём по нижней границе, чтобы не плодить лишние порции
+  const asIngredient=(raw)=>{
+    let L=frac(raw);
+    L=L.replace(/^.*?(?:возьмите|возьми|понадобится|понадобятся|нужно|нужны|берите|берём|берем)\s+/i,'');
+    L=L.replace(/\s+(и|или|а|плюс)\s*$/i,'');
+    let qty=0,unit='',name='';
+    let m=L.match(reBefore);
+    if(m){qty=toNum(m[1]);unit=normUnit(m[3]);name=(m[4]||'').trim()}
+    else{
+      m=L.match(reAfter);
+      if(m){name=(m[1]||'').trim();qty=toNum(m[2]);unit=normUnit(m[4])}
+    }
+    // «масла плюс немного масла …» — берём вариант до «плюс/или», это продукт, а не совет
+    if(/\b(плюс|немного|для смазывания|по желанию|для подачи)\b/i.test(name)&&name.split(/\s+/).length>4){
+      const cut=name.split(/\s+(?:плюс|или|либо)\s+/i)[0].trim();
+      if(cut&&cut.split(/\s+/).length<=4)name=cut;else return null;
+    }
+    if(!m||!name||!qty)return null;
+    name=name.replace(/^[-–—\s]+|[-–—\s]+$/g,'').replace(/\s{2,}/g,' ');
+    // «растительного или растопленного сливочного масла плюс …» → берём вариант до «или/плюс»
+    name=name.split(/\s+(?:или|плюс|либо)\s+/i)[0].trim();
+    if(!name||name.split(/\s+/).length>7)return null;
+    let extra='';
+    if(/\bпо вкусу\b/i.test(name)){name=name.replace(/\bпо вкусу\b/gi,'').trim();extra=' по вкусу'}
+    if(!name)return null;
+    if(!unit&&/^(яйц|яблок|лук|морков|картоф|помидор|огурец|зубчик|банан|лимон|апельсин|перц|лавров|кабач|баклажан)/i.test(name))unit='шт';
+    return name+' '+qty+(unit?' '+unit:'')+extra;
+  };
+  // строка-продукт без количества: «соль», «перец чёрный молотый»
+  const bareIng=s=>{
+    const L=frac(s).replace(/\s+(и|или)\s*$/i,'').trim();
+    if(!L||L.split(/\s+/).length>3||reQty.test(L)||VERB.test(L)||/[.!?]/.test(L))return null;
+    if(/^(соль|перец|сахар|мука|вода|масло|специи|приправ|сода|разрыхлител|ванил|корица)/i.test(L))
+      return /по вкусу/i.test(L)?L.replace(/\s+/g,' ').trim():L+' по вкусу';
+    return null;
+  };
+  const pp=textParts=>{
+    // делим по заголовкам и предложениям; продукты в строке через запятую держим вместе
+    const raw=String(textParts||'').replace(/\r/g,'').split(/\n+/).map(clean).filter(Boolean);
+    const out=[];
+    for(const ln of raw){
+      if(ING_HEAD.test(ln)){out.push({head:'ing'});continue}
+      if(STEP_HEAD.test(ln)){out.push({head:'st'});continue}
+      if(HEAD_JUNK.test(ln)||/^(продукт|количество)\b.*(продукт|количество)/i.test(ln))continue;
+      // «… масла, соль и сахар …»: режем по запятым, если каждая часть выглядит как продукт/количество
+      const commaParts=ln.split(/,(?![^()]*\))/).map(x=>x.trim()).filter(Boolean);
+      if(commaParts.length>1&&commaParts.every(p=>/(?:^|\s)\d/.test(frac(p))||/по вкусу/i.test(p)||p.split(/\s+/).length<=3)){
+        commaParts.forEach(p=>out.push({line:p}));continue;
+      }
+      const parts=ln.split(/[;,](?![^()]*\))/).map(x=>x.trim()).filter(Boolean);
+      if(parts.length>1&&parts.filter(p=>/(?:^|\s)\d/.test(frac(p))).length>=Math.ceil(parts.length/2)){
+        parts.forEach(p=>out.push({line:p}));continue;
+      }
+      if(/[.!?]\s+[А-ЯЁA-Z]/.test(ln)&&ln.length>80){
+        const sents=ln.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z])/);
+        // если первая «фраза» всё ещё начинается с количества — это продукт, режем только её хвост
+        const firstQ=/^\d/.test(sents[0])&&reQty.test(frac(sents[0]));
+        if(firstQ){out.push({line:ln.split(/\.\s+(?=[А-ЯЁA-Z])/)[0]});ln.split(/\.\s+(?=[А-ЯЁA-Z])/).slice(1).forEach(x=>out.push({line:x}));continue}
+        sents.forEach(sn=>out.push({line:sn}));continue;
+      }
+      out.push({line:ln});
+    }
+    return out;
+  };
   const ing=[],steps=[];let mode='';
-  const unitRe=/(\d+(?:[.,]\d+)?)\s*(кг|г|гр|мл|л|шт|ч\.?\s?л\.?|ст\.?\s?л\.?|зуб\.?|щеп\.?|по вкусу)?/i;
-  for(const line of raw){
-    const l=line.toLowerCase();
-    if(/^(состав|ингредиенты|продукты|нам понадобится|для этого)/.test(l)){mode='ing';continue}
-    if(/^(приготовление|шаги|рецепт|способ|как готовить|инструкция)/.test(l)){mode='st';continue}
-    const hasQty=/\d+(?:[.,]\d+)?\s*(кг|г|гр|мл|л|шт|ч\.?\s?л|ст\.?\s?л|зуб|щеп|по вкусу)/i.test(line);
-    const isStep=/^\d+[).]/.test(line)||/^шаг\s*\d/i.test(line)||(mode==='st');
-    const looksStep=line.length>60||/\b(смеш|нарез|обжар|вари|туш|запек|добав|вылож|посол|перемеш|довед|сними|подава|сформ|разогрей|взбей|просей)/i.test(l);
-    if(mode==='st'||(isStep&&!hasQty)||(looksStep&&!hasQty&&!/\d/.test(line.slice(0,6)))){steps.push(line.replace(/^шаг\s*\d+[:.\s-]*/i,''))}
-    else if(hasQty||mode==='ing'&&line.length<80){ing.push(line)}
-    else if(steps.length)steps.push(line);else ing.push(line);
+  // «2 ст. л. масла плюс немного масла для смазывания» — это одна фраза-продукт, а не шаг
+  const ingLine=/^(?:\d+(?:[.,]\d+)?(?:\s*[-–—]\s*\d+(?:[.,]\d+)?)?)\s*(?:' + U + ')?\s+[а-яёa-z]+(?:\s+[а-яёa-z]+){0,3}/i;
+  for(const u of pp(text)){
+    if(u.head){mode=u.head;continue}
+    let ln=u.line;
+    const numbered=/^(?:\d+[).:]|шаг\s*\d+)/i.test(ln);
+    const body=ln.replace(/^шаг\s*\d+[:.\s-]*/i,'');
+    const verbStart=VERB.test(body);
+    const longStep=body.length>64||(/[.!?]/.test(body)&&body.split(/\s+/).length>8);
+    const cand=asIngredient(body);
+    const bare=bareIng(body);
+    const hasQty=reQty.test(frac(body));
+    if(mode==='st'){steps.push(body);continue}
+    const startsQty=/^\d/.test(body);
+    if(cand&&!verbStart&&(!longStep||startsQty)){ing.push(cand);continue}
+    if(bare&&!verbStart){ing.push(bare);continue}
+    if(mode==='ing'&&hasQty&&!verbStart&&!longStep){ing.push(body);continue}
+    if(mode!=='st'&&/^\d/.test(body)&&reQty.test(frac(body))&&!numbered){ing.push(body.trim());continue}
+    if(mode==='ing'&&!numbered&&!verbStart&&!longStep&&body.split(/\s+/).length<=7){ing.push(body.replace(/\s*[-–—].*$/,'').trim()||body);continue}
+    // иначе это шаг
+    if(verbStart||longStep||numbered||mode==='ing'){mode='st';steps.push(body);continue}
+    if(titleCase(body)&&body.split(/\s+/).length<=2)continue;   // «Блины» — заголовок
+    steps.push(body);
   }
-  const cleanIng=ing.map(s=>s.replace(/\s+[—–-]\s+/,' ').replace(/\s{2,}/g,' '));
-  return{ing:cleanIng.join(','),steps:steps.map(s=>s.replace(/^[•·*\-–—]+\s*/,'')).join('|')};
+  const merged=[];
+  for(const st of steps){
+    if(!st||HEAD_JUNK.test(st))continue;
+    if(merged.length&&(/^[а-яё]/.test(st)||/^(чтобы|если|когда|пока|затем|потом|после|далее|и|а|но)\b/i.test(st)))merged[merged.length-1]+=' '+st;
+    else merged.push(st);
+  }
+  const uniq=[...new Set(ing.map(x=>x.replace(/\s{2,}/g,' ').trim()).filter(Boolean))];
+  return{ing:uniq.join(','),steps:merged.map(x=>x.trim()).filter(Boolean).join('|')};
 }
 /* ============ Редактор блюда (M3: вкладки, outlined-поля, форма-фигура, перетаскивание фото) ============ */
 const BG_OPTS=[['','Тема'],['#FFFFFF','Белый'],['#FFF8E7','Кремовый'],['#D9F250','Лайм'],['#FFD8E4','Розовый'],['#E8DEF8','Лавандовый'],['#1E2238','Индиго'],['#212121','Графит']];
 const FIGS=[['m0','Круг'],['m1','Цветок'],['m2','Клякса'],['m3','Волна'],['m4','Скруглённый']];
 const mf=(id,lbl,inner,plain)=>`<div class="md-field"${plain?' style="margin-top:10px"':''}><label for="${id}">${lbl}</label>${inner}</div>`;
 const mdTabs=()=>`<div class="md-tabs" role="tablist" aria-label="Разделы"><button type="button" role="tab" aria-selected="true" data-a="mtab" data-id="0">Основное</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="1">Состав</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="2">Фото и форма</button></div>`;
-const DISH_ICONS=['bowl-spoon','bowl-chopsticks','soup','meat','fish','grill','chef-hat','bread','carrot','cup','bottle','egg','cheese','salad','pizza','cake','dessert','grain','apple','pepper','mushroom','ice-cream','corporate-fare'];
-const iconChips=(cur)=>`<button type="button" class="ic-chip ic-auto ${!cur?'on':''}" data-a="picIcon" data-id="" title="По категории" aria-label="По категории">${icOf0('spark')}<span>Авто</span></button>`+DISH_ICONS.filter(k=>IP[k]).map(k=>`<button type="button" class="ic-chip ${cur==k?'on':''}" data-a="picIcon" data-id="${k}" title="${k}" aria-label="${k}">${ic(k,22)}</button>`).join('');
-const icOf0=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>`;
 const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 /* кружки цвета фона: M3-свотчи */
 const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c||'var(--md-sys-color-primary-container)'}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<label class="bg-custom" title="Свой цвет"><input type="color" id="ibg_custom" value="${IM.bg&&IM.bg.startsWith('#')?IM.bg:'#ffffff'}" aria-label="Свой цвет"><span>${ic('palette',18)}</span></label></div>`;
@@ -2135,7 +2575,7 @@ const imgZone=()=>{
   <div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="3" step=".02" value="${IM.z}" style="--v:${((IM.z-.5)/2.5*100).toFixed(1)}%"></div>
   <div class="md-rng"><label>Сдвиг по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-60" max="60" step="1" value="${IM.x}" style="--v:${((IM.x+60)/120*100).toFixed(1)}%"></div>
   <div class="md-rng"><label>Сдвиг по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-60" max="60" step="1" value="${IM.y}" style="--v:${((IM.y+60)/120*100).toFixed(1)}%"></div>
-  <div class="md-seg"><button type="button" class="chip rp ${IM.f=='cover'?'on':''}" data-a="ifit" data-id="cover">${ic('crop',15)}Заполнить</button><button type="button" class="chip rp ${IM.f=='contain'?'on':''}" data-a="ifit" data-id="contain">${ic('focus',15)}Вписать</button><button type="button" class="btn3 rp" data-a="ireset">${ic('ref',15)}Сбросить</button></div>`;
+  <div class="md-seg"><button type="button" class="btn3 rp" data-a="ireset">${ic('ref',15)}<span>Сбросить</span></button></div>`;
 };
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
 function prev(){
@@ -2162,9 +2602,7 @@ function prev(){
     }
   }
   const fg=$('#figRow');if(fg)fg.innerHTML=figRowFn();
-  const icb=$('#icGrid');if(icb)$$('.ic-chip',icb).forEach(b=>b.classList.toggle('on',b.dataset.id==(IM.ic||'')));
-  const lbl=$('#icLbl');if(lbl)lbl.textContent=IM.ic?'':' (по категории)';
-  const fsl=$('#fsearch');if(fsl){const nm=(($('#fn')?.value||'')+'').trim()||'блюдо';fsl.href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(nm+' готовое блюдо фото')}
+  const fsl=$('#fsearch');if(fsl){const nm=photoQuery();fsl.href=photoUrl(nm)}
 }
 /* Фото → JPEG 0.72, не больше 720px, с учётом EXIF-поворота, в IDB */
 function readImg(f,cb){
@@ -2174,8 +2612,24 @@ function readImg(f,cb){
   if(window.createImageBitmap){createImageBitmap(f,{imageOrientation:'from-image'}).then(b=>{draw(b,b.width,b.height);b.close&&b.close()}).catch(()=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>draw(i,i.width,i.height);i.src=r.result};r.readAsDataURL(f)});return}
   const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>draw(i,i.width,i.height);i.src=r.result};r.readAsDataURL(f);
 }
+/* поиск фото: Яндекс.Картинки, запрос с «белый фон» — чтобы в кадре было блюдо, а не обои */
+const photoQuery=()=>((($('#fn')?.value||'')+'').trim()||'блюдо');
+const photoUrl=nm=>'https://yandex.ru/images/search?text='+encodeURIComponent(nm+' готовое блюдо белый фон');
 function imgTab(){
-  return`<div class="md-pv">
+  const has=isUrlPhoto(IM.u);
+  return`<div class="md-pick img-pick-top">
+      <div class="md-file">
+        <button type="button" class="btn2 rp" data-a="ipick">${ic('photo',18)}<span>Из галереи</span></button>
+        <button type="button" class="btn2 rp" data-a="iuPaste">${ic('link',18)}<span>Ссылка</span></button>
+        ${has?`<button type="button" class="btn3 rp" data-a="iclear">${ic('close',18)}<span>Убрать</span></button>`:''}
+      </div>
+      <a class="btn2 rp find-photo" id="fsearch" href="${photoUrl(photoQuery())}" target="_blank" rel="noopener" data-a="findphoto">${ic('search',18)}<span>Найти фото</span></a>
+      <input type="file" id="ffile" accept="image/*" class="vis-file" tabindex="-1" aria-hidden="true">
+      <div id="iuWrap"${has&&!isRef(IM.u)?'':' hidden'} style="margin-top:8px">${mf('iu','Ссылка на фото',`<input id="iu" data-in="iu" type="url" inputmode="url" autocomplete="off">`,1)}</div>
+    </div>
+    <div id="figRow" class="md-pick fig-first"><div class="pv-cap">Форма</div>${figRowFn()}</div>
+    <div id="iuZone">${imgZone()}</div>
+    <div class="md-pv">
       <div class="md-pv-head"><span class="pv-cap">В фигуре</span><span class="pv-cap">В карточке</span></div>
       <div class="md-pv-row">
         <div class="md-pv-fig m2" id="prev_fig"></div>
@@ -2183,19 +2637,6 @@ function imgTab(){
         <div class="md-pv-thumb" id="prev_rect"></div>
       </div>
     </div>
-    <div class="md-pick">
-      <div class="pv-cap">Фото</div>
-      <div class="md-file">
-        <button type="button" class="btn2 rp" data-a="ipick">${ic('photo',18)}<span>Из галереи</span></button>
-        <button type="button" class="btn2 rp" data-a="iuPaste">${ic('link',18)}<span>Ссылка на фото</span></button>
-        ${isUrlPhoto(IM.u)?`<button type="button" class="btn3 rp" data-a="iclear">${ic('close',18)}<span>Убрать</span></button>`:''}
-      </div>
-      <a class="btn2 rp" id="fsearch" href="https://www.google.com/search?tbm=isch&q=%D1%84%D0%BE%D1%82%D0%BE" target="_blank" rel="noopener" data-a="findphoto">${ic('search',18)}<span>Найти фото</span></a>
-      <input type="file" id="ffile" accept="image/*" class="vis-file" tabindex="-1" aria-hidden="true">
-      <div id="iuWrap"${isUrlPhoto(IM.u)&&!isRef(IM.u)?'':' hidden'} style="margin-top:8px">${mf('iu','Ссылка на фото',`<input id="iu" data-in="iu" type="url" inputmode="url" autocomplete="off">`,1)}</div>
-    </div>
-    <div id="iuZone">${imgZone()}</div>
-    <div id="figRow" class="md-pick"><div class="pv-cap">Форма фигуры</div>${figRowFn()}</div>
     <div id="ied"></div>`;
 }
 function form(d){
@@ -2217,7 +2658,9 @@ function form(d){
       ${mf('fb','Порций',`<input type="number" id="fb" value="${d.b}" inputmode="numeric">`)}
     </div>
     <button type="button" class="btn3 rp" style="margin:4px 0 0;padding:0 12px;height:36px" data-a="calcB">${ic('scale',16)}<span>Посчитать порции из состава</span></button>
-    <div class="md-field tg-field"><label for="fg">Вкус</label><div id="tgWrap" class="tg-wrap"><span id="tgChips" class="tg-chips"></span><span class="tg-inp"><span id="tgGhost" aria-hidden="true"></span><input id="fg" value="" autocomplete="off" spellcheck="false"><input type="hidden" id="fgTags" value="${esc(d.tg)}"></span></div><div id="tgSug" class="tg-sug" hidden></div></div>
+    <div class="md-field tg-field" id="tgField"><label for="fg">Вкус</label>
+      <div class="tg-box"><span id="tgChips" class="tg-chips"></span><span class="tg-inp"><span class="tg-mir" aria-hidden="true"><span id="tgTyped"></span><span id="tgGhost"></span></span><input id="fg" value="" autocomplete="off" spellcheck="false" placeholder="например: сытное, острое"><input type="hidden" id="fgTags" value="${esc(d.tg)}"></span></div>
+      <div id="tgSug" class="tg-sug" hidden></div></div>
   </div>
   <div class="md-ctrl" data-tab="1" hidden>
     <button type="button" class="btn2 rp" style="margin:0 0 4px" data-a="pasteOpen">${ic('list',18)}<span>Вставить рецепт текстом</span></button>
@@ -2225,13 +2668,7 @@ function form(d){
     <div id="ingp" style="margin-top:8px">${ingT(P(d))}</div>
     ${mf('fs','Шаги рецепта, каждый с новой строки',`<textarea id="fs" rows="4">${esc(d.st.replace(/\|/g,'\n'))}</textarea>`)}
   </div>
-  <div class="md-ctrl" data-tab="2" hidden>${imgTab()}
-    <div class="md-pick">
-      <div class="pv-cap">Иконка блюда<span id="icLbl">${IM.ic?'':' (по категории)'}</span></div>
-      <div class="ic-grid" id="icGrid">${iconChips(IM.ic||'')}</div>
-      <div class="hint" style="margin-top:6px">Иконки — <a href="https://tabler.io/icons" target="_blank" rel="noopener">tabler.io/icons</a></div>
-    </div>
-  </div>
+  <div class="md-ctrl" data-tab="2" hidden>${imgTab()}</div>
   <div class="md-actions"><button class="btn3 rp" data-a="close">Отмена</button><button class="btn rp grow" data-a="save" data-id="${d.id||''}">Сохранить</button></div></div>`;
   dlg.dataset.tab='0';
   tasteRender();
@@ -2251,9 +2688,15 @@ let TASTE_SEL=0;
 function tasteRender(){
   const inp=$('#fg'),chips=$('#tgChips');if(!inp||!chips)return;
   const list=tasteList();
-  chips.innerHTML=list.map(t=>`<button type="button" class="tg-chip" data-a="tgdel" data-id="${esc(t)}"><span>${esc(t)}</span>${ic('close',14,2)}</button>`).join('');
+  // чипы — только если состав изменился: новая метка не перезапускает анимацию остальных
+  const sig=list.join('\u0001');
+  if(chips.dataset.sig!==sig){
+    chips.dataset.sig=sig;
+    chips.innerHTML=list.map(t=>`<button type="button" class="tg-chip" data-a="tgdel" data-id="${esc(t)}"><span>${esc(t)}</span>${ic('close',14,2)}</button>`).join('');
+  }
   const sug=$('#tgSug');
-  const tail=(inp.value||'').trim().toLowerCase();
+  const val=(inp.value||'');
+  const tail=val.trim().toLowerCase();
   if(!sug)return;
   const pool=tastePool().filter(t=>!list.includes(t));
   const hits=tail?pool.filter(t=>t.startsWith(tail)&&t!==tail):pool.slice(0,8);
@@ -2261,11 +2704,13 @@ function tasteRender(){
     if(TASTE_SEL>=hits.length)TASTE_SEL=0;
     sug.hidden=false;
     sug.innerHTML=hits.slice(0,8).map((t,i)=>`<button type="button" class="tg-opt ${i===TASTE_SEL?'on':''}" data-a="tgtake" data-id="${esc(t)}">${esc(t)}</button>`).join('');
-    // «призрачное» дописывание прямо в поле: хрус|тящее
+    // «призрачное» дописывание: только хвост прямо в строке ввода, а не поверх набранного
+    const g=$('#tgGhost'),ty=$('#tgTyped');
     const ghost=tail&&hits[TASTE_SEL]&&hits[TASTE_SEL].startsWith(tail)?hits[TASTE_SEL].slice(tail.length):'';
-    const g=$('#tgGhost');if(g)g.textContent=ghost;
+    if(ty)ty.textContent=val;
+    if(g)g.textContent=ghost;
   }else{
-    sug.hidden=true;const g=$('#tgGhost');if(g)g.textContent='';
+    sug.hidden=true;const g=$('#tgGhost');if(g)g.textContent='';const ty=$('#tgTyped');if(ty)ty.textContent='';
   }
 }
 function tasteAdd(tag){
@@ -2274,7 +2719,7 @@ function tasteAdd(tag){
   dlg._tags=dlg._tags||[];
   if(t&&!dlg._tags.includes(t))dlg._tags.push(t);
   inp.value='';TASTE_SEL=0;dlg._dirty=true;
-  const g=$('#tgGhost');if(g)g.textContent='';
+  const g=$('#tgGhost');if(g)g.textContent='';const ty=$('#tgTyped');if(ty)ty.textContent='';
   const sug=$('#tgSug');if(sug)sug.hidden=true;
   inp.focus();tasteRender();
 }
@@ -2283,7 +2728,7 @@ const dbtn=x=>`<button type="button" class="in dtb rp" id="pxb" data-a="pickdate
 function fform(id,nm){
   const f=id?FR().find(x=>x.id==id):{n:cap(nm||''),q:0,u:'г',mn:0,x:iso(7),loc:fl,img:'',ibg:''};IM=imgOf(f);dlg._dirty=false;
   dlg.dataset.k='fform';
-  dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>${id?'Продукт':'Новый продукт'}</h2>${mdTabs()}
+  dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>${id?'Продукт':'Новый продукт'}</h2><div class="md-tabs" role="tablist" aria-label="Разделы"><button type="button" role="tab" aria-selected="true" data-a="mtab" data-id="0">Основное</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="2">Фото и форма</button></div>
   <div class="md-ctrl" data-tab="0">
     ${mf('pn','Название',`<input id="pn" value="${esc(cap(f.n))}">`)}
     <div class="md-grid">
@@ -2376,7 +2821,6 @@ function tmrTick(){
   const bt=$('#tmrBarTxt');if(bt)bt.textContent=tmrFmt(left);
   if(dlg.open&&dlg.dataset.k=='cook'){
     const e=$('#tmr');if(e)e.textContent=tmrFmt(left);
-    const r=$('#ctRing');if(r)cpSet(r,Math.max(0,Math.min(1,left/(S.tmr.total||1))));
   }
   if(dlg.open&&dlg.dataset.k=='tmr')timerPaint(left);
   if(!S.tmr.paused&&left<=0){
@@ -2391,7 +2835,8 @@ function tmrTick(){
 const CP={r:20,C:+(2*Math.PI*20).toFixed(2)};
 const cpRing=(pct,cls='')=>{
   const f=Math.max(0,Math.min(1,pct));
-  const O={size:120,strokeWidth:7,amplitude:cls.includes('cp-big')?4.2:2.4,wavelength:cls.includes('cp-big')?44:46,color:'var(--p)',trackColor:'var(--sch)',animated:false};
+  const big=cls.includes('cp-big'),mini=cls.includes('cp-mini');
+  const O={size:big?216:(mini?56:120),strokeWidth:big?10:(mini?5:7),amplitude:1,wavelength:big?46:(mini?22:34),color:'var(--p)',trackColor:'var(--sch)',animated:false};
   return`<span class="cpw ${cls}" data-progress="${f}" aria-hidden="true">${cwRing(f,O)}</span>`;
 };
 /* довод значения без перерисовки разметки: анимируем через WAVY (плавно + волна) */
@@ -2403,8 +2848,8 @@ function cpSet(el,pct){
   if(ip){ip.style.strokeDashoffset=(CP.C*(1-f)).toFixed(1);return}
   if(w&&w.dataset.progress!==undefined){
     if(!w._cw){
-      const big=w.classList.contains('cp-big');
-      w._cw=WAVY.attach(w,{size:120,strokeWidth:7,amplitude:big?4.2:2.4,wavelength:big?44:46,color:'var(--p)',trackColor:'var(--sch)',animated:true});
+      const big=w.classList.contains('cp-big'),mini=w.classList.contains('cp-mini');
+      w._cw=WAVY.attach(w,{size:big?216:(mini?56:120),strokeWidth:big?10:(mini?5:7),amplitude:1,wavelength:big?46:(mini?22:34),waveSpeed:big?16:10,color:'var(--p)',trackColor:'var(--sch)',animated:true});
     }
     if(w._cw)w._cw.set(f);
   }
@@ -2422,11 +2867,11 @@ function showTimer(){
     <div class="tmr-end" id="tmrEnd">${ic('clock',16)}<span>${t?(paused?'Пауза':tmrEndLabel(t)):'—'}</span></div>
     <div class="tmr-chips" id="tmrChips" role="radiogroup" aria-label="Время таймера">${chips}</div>
     <div class="tmr-acts">
-      <button class="btn ${running?'tonal':''} rp tmr-go" id="tmrGo" data-a="${running?'tmrPause':(paused?'tmrResume':'tmrStart')}">${ic(running?'pause':(paused?'play':'play'),20,2.1)}<span>${running?'Пауза':(paused?'Продолжить':'Старт')}</span></button>
+      <button class="btn ${running?'tonal':''} rp tmr-go${paused?' paused':''}" id="tmrGo" data-a="${running?'tmrPause':(paused?'tmrResume':'tmrStart')}">${ic(running?'pause':(paused?'play':'play'),20,2.1)}<span>${running?'Пауза':(paused?'Продолжить':'Старт')}</span></button>
       <input type="hidden" id="tmrSel" value="${mins}">
-      ${t?`<button class="btn3 rp" data-a="tmrReset">${ic('refresh',18)}<span>Сброс</span></button>`:''}
+      ${t?`<button class="btn3 rp" data-a="tmrReset">${ic('minus',18)}<span>Сброс</span></button>`:''}
     </div>
-    <div class="tmr-foot"><button class="btn3 rp" data-a="close">${ic('down',18)}<span>Свернуть</span></button></div>
+    <div class="tmr-foot"><button class="btn3 rp" data-a="close">${ic('collapse',18)}<span>Свернуть</span></button></div>
   </div>`;
   openD(dlg);
   timerPaint(tmrLeft(),true);
@@ -2476,23 +2921,14 @@ function scaleIngs(d,portions){
 }
 function showCook(){
   const c=CK,id=c.ids[c.i];if(!id||!dish(id)){dlg.close&&dlg.close();return}
-  const d=dish(id),L=stp(d),n=S.cart[id]||1,tot=c.ids.reduce((a,x)=>a+stp(dish(x)).length,0),dn=c.ids.reduce((a,x,j)=>a+(j<c.i?stp(dish(x)).length:j==c.i?Math.min(stp(dish(x)).length,c.s+(c.credit?1:0)):0),0),m=(L[c.s]||'').match(/(\d+)(?:[–-]\d+)?\s*мин/),last=c.i==c.ids.length-1&&c.s==L.length-1;
+  const d=dish(id),L=stp(d),n=S.cart[id]||1,tot=c.ids.reduce((a,x)=>a+stp(dish(x)).length,0),dn=c.ids.reduce((a,x,j)=>a+(j<c.i?stp(dish(x)).length:j==c.i?Math.min(stp(dish(x)).length,c.s+1):0),0),m=(L[c.s]||'').match(/(\d+)(?:[–-]\d+)?\s*мин/),last=c.i==c.ids.length-1&&c.s==L.length-1;
   const act=tmrActive();
   const ing=scaleIngs(d,n).slice(0,3);
   dlg.dataset.k='cook';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips">${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="prog"><u style="width:${tot?dn/tot*100:0}%"></u></div>
   <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')} · шаг ${c.s+1} из ${L.length}</div><div class="stepc"><small>Шаг ${c.s+1}</small>${esc(L[c.s]||'')}</div>
   ${ing.length?`<div class="cook-ing">${ing.map(i=>`<div class="ci-tile"><b>${i.q} ${esc(i.u)}</b><span>${esc(cap(i.n))}</span></div>`).join('')}</div>`:''}
-  <div class="cook-timer" id="cookTimer">
-    <div class="ct-ring" id="ctRing">${cpRing(act?Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1))):1,'cp-mini')}</div>
-    <div class="ct-meta"><b id="tmr">${act?tmrFmt(tmrLeft()):'Таймер'}</b><span id="ctLbl">${act?(S.tmr.paused?'пауза':(S.tmr.name||'идёт')):'не запущен'}</span></div>
-    <div class="ct-acts">
-      ${act?`<button class="ct-btn rp" id="ctMain" data-a="${S.tmr.paused?'tmrResumeInline':'tmrPauseInline'}" aria-label="Пауза">${ic(S.tmr.paused?'play':'pause',20,2)}</button>`
-           :`<button class="ct-btn rp" id="ctMain" data-a="tmrInline" data-id="${m?m[1]:S.tmrMin||25}" aria-label="Запустить таймер">${ic('play',20,2)}</button>`}
-      <button class="ct-btn rp" data-a="tmropen" aria-label="Открыть таймер">${ic('open',18)}</button>
-    </div>
-  </div>
-  ${act?'':`<div class="tmr-chips ct-chips" id="ctMin">${[5,10,15,25,30,45].map(x=>`<button type="button" class="chip rp ${x==(m?+m[1]:25)?'on':''}" data-a="tmrInlinePick" data-id="${x}">${x} мин</button>`).join('')}</div>`}
+  <div class="cook-tmr">${act?`<button class="tmr rp" data-a="tmropen">${ic('timer',18)}<span id="tmr">${tmrFmt(tmrLeft())}</span><span>${S.tmr.paused?'пауза':''}</span></button>`:''}${m?`<button class="tmr rp" data-a="tm" data-id="${m[1]}">${ic('timer',18)}Таймер на ${m[1]} мин</button>`:''}<button class="tmr own rp" data-a="timer">${ic('clock',18)}Свой таймер</button></div>
   <details class="dt" style="background:var(--s);border-radius:18px;padding:4px 14px;margin:12px 0"><summary style="padding:10px 0;font-weight:700;cursor:pointer">Продукты на ${n} ${pl(n,'порцию','порции','порций')}</summary>${ingT(P(d),n/d.b)}</details>
   <div class="row end"><button class="btn2 rp" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp" data-a="cn"><span>${last?'Всё готово':c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
   openD(dlg);
@@ -2744,7 +3180,6 @@ function paintImg(){
 function switchTab(i){i=String(i);dlg.dataset.tab=i;$$('.md-tabs [role=tab]',dlg).forEach(b=>b.setAttribute('aria-selected',b.dataset.id==i?'true':'false'));$$('.md-ctrl',dlg).forEach(c=>{c.hidden=c.dataset.tab!=i});if(i=='2')prev()}
 const A={
   top:()=>scrollTo({top:0,behavior:'smooth'}),
-  picIcon:k=>{if(document.activeElement)document.activeElement.blur();IM.ic=IM.ic==k?'':k;dlg._dirty=true;prev()},
   imgDrop:()=>{},
   ipick:()=>{
     const f=$('#ffile');if(!f)return;
@@ -2819,8 +3254,7 @@ const A={
     T(`Порций: ${b} — по составу (${fm(tot)} ${tot?'г/мл':''})`.replace('  ',' '));
   },
   findphoto:(id,t)=>{
-    const nm=($('#fn')?.value||'').trim()||'блюдо';
-    const url='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(nm+' готовое блюдо фото');
+    const url=photoUrl(photoQuery());
     if(t)t.href=url;else window.open(url,'_blank','noopener');
   },
   save:id=>{
@@ -3019,7 +3453,7 @@ document.addEventListener('input',e=>{
   if(k=='q'){q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){const x=sb.querySelector('[data-a="sclose"]');if(!!x!==!!q){render()}}},120)}
   if(k=='iu'){
     const had=isUrlPhoto(IM.u),wasRef=isRef(IM.u);
-    IM.u=e.target.value.trim();
+    IM.u=e.target.value.trim();if(IM.u)IM.f='cover';
     if(isUrlPhoto(IM.u)!==had||isRef(IM.u)!==wasRef)refreshImgTab();
     else prev();
   }
@@ -3041,7 +3475,7 @@ document.addEventListener('change',e=>{
   if(e.target.id=='ffile'){dlg._picking=0;dlg._pickAt=Date.now();
     if(document.activeElement)document.activeElement.blur();
     const inp=e.target;
-    if(inp.files&&inp.files[0]){readImg(inp.files[0],ref=>{IM.u=ref;IM.z=1;IM.x=0;IM.y=0;const iu=$('#iu');if(iu)iu.value='';refreshImgTab();T('Фото добавлено')});dlg._dirty=true}
+    if(inp.files&&inp.files[0]){readImg(inp.files[0],ref=>{IM.u=ref;IM.z=1;IM.x=0;IM.y=0;IM.f='cover';const iu=$('#iu');if(iu)iu.value='';refreshImgTab();T('Фото добавлено')});dlg._dirty=true}
     inp.value='';
   }
   if(e.target.id=='iu'){const v=e.target.value.trim();if(v!==IM.u)IM.u=v;refreshImgTab()}
@@ -3086,7 +3520,7 @@ document.addEventListener('wheel',e=>{
 function photoZoneDrop(files){
   const f=files&&files[0];if(!f||!/^image\//.test(f.type)){if(f)T('Это не изображение');return}
   dlg._dirty=true;dlg._picking=1;dlg._pickAt=Date.now();
-  readImg(f,ref=>{IM.u=ref;IM.z=1;IM.x=0;IM.y=0;const iu=$('#iu');if(iu)iu.value='';dlg._picking=0;refreshImgTab();T('Фото добавлено')});
+  readImg(f,ref=>{IM.u=ref;IM.z=1;IM.x=0;IM.y=0;IM.f='cover';const iu=$('#iu');if(iu)iu.value='';dlg._picking=0;refreshImgTab();T('Фото добавлено')});
 }
 document.addEventListener('dragover',e=>{
   if(!dlg.open||!['form','fform'].includes(dlg.dataset.k))return;
