@@ -1268,8 +1268,6 @@ dialog[data-k="tmr"] .tmr-foot button{flex:1;justify-content:center}
 #imgZone img#imgPrev{object-fit:cover!important}
 
 /* reference-inspired appearance tiles and quiet sync state */
-.theme-grid .tbtn{min-height:48px;border-radius:16px;transition:background .2s,border-color .2s,transform .2s}
-.theme-grid .tbtn.on{outline:1.5px solid color-mix(in srgb,var(--p) 42%,transparent);outline-offset:1px;background:color-mix(in srgb,var(--p) 9%,var(--s))}
 .sync-status{display:flex;align-items:center;gap:8px;min-height:30px;margin-top:8px;padding:5px 10px;border-radius:99px;background:var(--sch);color:var(--osv);font:600 12px/1.25 var(--fm)}
 .sync-status i{width:8px;height:8px;border-radius:50%;background:var(--osv);flex:none}
 .sync-status.ok i{background:#36a269}.sync-status.bad{color:var(--er)}.sync-status.bad i{background:var(--er)}
@@ -1283,3 +1281,42 @@ dialog[data-k="tmr"] .tmr-foot button{flex:1;justify-content:center}
 .guide-copy code{overflow-wrap:anywhere;user-select:text}.guide-copy svg{flex:none;color:var(--p)}
 
 @media(max-width:360px){.cook-ing{gap:5px}.ci-tile{padding:9px 3px}.card .meta{gap:4px 6px}}
+
+/* v7.4 feedback: dock-like navigation, readable order stage, food suggestions */
+main{padding-bottom:132px}
+.nav{left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(700px,calc(100% - 28px));height:82px;padding:8px 12px;align-items:center;justify-content:space-between;border:1px solid rgba(220,228,255,.15);border-radius:999px;background:color-mix(in srgb,#111521 88%,transparent);box-shadow:0 12px 38px rgba(0,0,0,.32);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.nav button{height:64px;min-width:0;gap:4px;border-radius:999px;color:#AEB6C9;font-size:11px;overflow:hidden}
+.nav button.rp{border-radius:999px!important}
+.nav i{width:76px;height:42px;border-radius:999px}
+.nav i::before{background:color-mix(in srgb,var(--p) 35%,#26314b);border-radius:999px}
+.nav .on{color:color-mix(in srgb,var(--p) 40%,#AFC2FF)}
+.nav .on i::before{transform:scaleX(1);opacity:1}
+.nav .on svg{transform:scale(1.06)}
+.nav button.rp .rip{max-width:none;max-height:none;border-radius:50%!important;background:currentColor;opacity:.12}
+#tmrbar{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.ord-progress{margin-top:8px;padding:0 1px}
+.ord-track{height:5px;border-radius:99px;background:var(--sch);overflow:hidden}
+.ord-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--p),color-mix(in srgb,var(--p) 65%,#88A6FF));transition:width .45s var(--e)}
+.ord-progress-foot{display:flex;justify-content:space-between;margin-top:5px;font:500 10px/1.2 var(--fm);color:var(--osv)}
+.food-auto{position:relative;width:100%;min-width:0}
+.food-suggest{position:absolute;z-index:15;top:calc(100% + 5px);left:0;right:0;display:grid;gap:3px;padding:5px;border:1px solid color-mix(in srgb,var(--ol) 30%,transparent);border-radius:16px;background:var(--sc);box-shadow:0 10px 28px #0003;max-height:220px;overflow:auto}
+.food-suggest[hidden]{display:none}
+.food-option{min-height:40px;padding:8px 12px;border:0;border-radius:11px;background:transparent;text-align:left;color:var(--os);font:600 14px/1.25 var(--f)}
+.food-option.on,.food-option:hover{background:var(--sec);color:var(--p)}
+.shop-auto{flex:1}
+.food-loc{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border-radius:16px;background:var(--sch)}
+.food-loc button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:6px 8px;border:0;border-radius:12px;background:transparent;color:var(--osv);font:600 12px/1.15 var(--f)}
+.food-loc button.on{background:var(--p);color:var(--op);box-shadow:0 2px 8px color-mix(in srgb,var(--p) 25%,transparent)}
+.theme-grid .tbtn{min-height:48px;align-items:center}
+.theme-sample{width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--sample-bg);border:1px solid color-mix(in srgb,var(--ol) 25%,transparent)}
+.theme-sample b{width:11px;height:11px;border-radius:50%;background:var(--sample-accent)}
+.theme-grid .tbtn>span:not(.theme-sample){flex:1}
+.theme-grid .tbtn[aria-pressed=true]{border-color:color-mix(in srgb,var(--p) 55%,var(--ol));background:color-mix(in srgb,var(--p) 10%,var(--s))}
+@media(max-width:420px){
+  main{padding-bottom:120px}
+  .nav{width:calc(100% - 18px);height:74px;bottom:calc(7px + env(safe-area-inset-bottom,0px));padding:5px 5px}
+  .nav button{height:62px;gap:2px;font-size:9.5px}
+  .nav i{width:min(48px,13vw);height:36px}
+  #tmrbar{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  .food-loc button{font-size:11px;gap:5px}
+}

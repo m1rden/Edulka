@@ -305,7 +305,7 @@ function form(d){
   </div>
   <div class="md-ctrl" data-tab="1" hidden>
     <button type="button" class="btn2 rp" style="margin:0 0 4px" data-a="pasteOpen">${ic('list',18)}<span>Вставить рецепт текстом</span></button>
-    ${mf('fi','Состав: продукт, количество, единица',`<textarea id="fi" data-in="ing" rows="5">${esc(d.ing.replace(/,(?!\d) ?/g,'\n'))}</textarea>`)}
+    ${mf('fi','Состав: продукт, количество, единица',`<div class="food-auto"><textarea id="fi" data-in="ing" rows="5">${esc(d.ing.replace(/,(?!\d) ?/g,'\n'))}</textarea><div class="food-suggest" id="fiSug" hidden></div></div>`)}
     <div id="ingp" style="margin-top:8px">${ingT(P(d))}</div>
     ${mf('fs','Шаги рецепта, каждый с новой строки',`<textarea id="fs" rows="4">${esc(d.st.replace(/\|/g,'\n'))}</textarea>`)}
   </div>
@@ -373,14 +373,13 @@ function fform(id,nm){
   dlg.dataset.k='fform';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>${id?'Продукт':'Новый продукт'}</h2><div class="md-tabs" role="tablist" aria-label="Разделы"><button type="button" role="tab" aria-selected="true" data-a="mtab" data-id="0">Основное</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="2">Фото и форма</button></div>
   <div class="md-ctrl" data-tab="0">
-    ${mf('pn','Название',`<input id="pn" value="${esc(cap(f.n))}">`)}
+    ${mf('pn','Название',`<div class="food-auto"><input id="pn" autocomplete="off" value="${esc(cap(f.n))}"><div class="food-suggest" id="pnSug" hidden></div></div>`)}
     <div class="md-grid">
       ${mf('pq','Количество',`<input type="number" id="pq" value="${f.q}" inputmode="decimal">`)}
       ${pickField('pu','Ед.',f.u,['г','мл','шт'].map(u=>[u,u]))}
     </div>
     <div class="md-grid">
-      ${pickField('pl','Где хранится',f.loc||'fr',[['fr','Холодильник'],['fz','Морозилка']])}
-      ${mf('pm','Докупать меньше',`<input type="number" id="pm" value="${f.mn}" inputmode="decimal">`)}
+      ${mf('pl','Где хранится',`<input type="hidden" id="pl" value="${f.loc||'fr'}"><div class="food-loc"><button type="button" class="${(f.loc||'fr')=='fr'?'on':''}" data-a="fLocSelect" data-id="fr">${ic('fridge',17)}<span>Холодильник</span></button><button type="button" class="${f.loc=='fz'?'on':''}" data-a="fLocSelect" data-id="fz">${ic('snow',17)}<span>Морозилка</span></button></div>`)}
     </div>
     ${mf('pxb','Годен до',dbtn(f.x))}
   </div>
@@ -649,20 +648,32 @@ function tgOK(){return !!(S.tg&&S.tg.token&&S.tg.chat)}
 async function tgSend(text){
   if(!tgOK())return false;
   try{
-    const r=await fetch(`https://api.telegram.org/bot${S.tg.token}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:S.tg.chat,text:'Едулька · '+text,disable_notification:false})});
+    const r=await fetch(`https://api.telegram.org/bot${S.tg.token}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:S.tg.chat,text,disable_notification:false})});
     return r.ok;
   }catch(e){return false}
 }
 const who=()=>adm()?'Данечка':'Анечка';
 function digestText(){
   const opts=S.digest||{plan:true,shop:true,expiry:true},parts=[];
-  if(opts.plan){const day=iso(1),P0=S.plan[day]||{},slots=[['b','Завтрак'],['l','Обед'],['d','Ужин'],['s','Перекус']];const meals=slots.flatMap(([k,label])=>(P0[k]||[]).map(id=>`${label}: ${dish(id)?.n||'блюдо удалено'}`));parts.push('Завтра ('+fD(day)+')\n'+(meals.length?meals.join('\n'):'план пока пуст'))}
-  if(opts.shop){const items=SH().map(x=>x.n).filter(Boolean);parts.push('Купить\n'+(items.length?items.slice(0,30).map(x=>'• '+x).join('\n'):'список покупок пуст'))}
-  if(opts.expiry){const items=FR().filter(f=>dl(f.x)<=2).sort((a,b)=>dl(a.x)-dl(b.x)).slice(0,20);parts.push('Сроки\n'+(items.length?items.map(f=>{const d=dl(f.x);return`• ${f.n}: ${d<0?`просрочено ${-d} дн.`:d===0?'сегодня':d===1?'завтра':`через ${d} дн.`}`}).join('\n'):'в ближайшие дни ничего не истекает'))}
-  return parts.join('\n\n');
+  if(opts.plan){
+    const day=iso(1),d=new Date(day+'T00:00:00'),date=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}),label=date.charAt(0).toUpperCase()+date.slice(1),P0=S.plan[day]||{},slots=[['b','Завтрак'],['l','Обед'],['d','Ужин'],['s','Перекус']];
+    const lines=slots.flatMap(([k,name])=>(P0[k]||[]).map(id=>`• ${name}: ${dish(id)?.n||'блюдо удалено'}`));
+    parts.push(`🍽 ПЛАН НА ЗАВТРА · ${label}:\n${lines.length?lines.join('\n'):'План пока не заполнен'}`);
+  }
+  if(opts.shop){
+    const items=SH().map(x=>String(x.n||'').trim()).filter(Boolean),shown=items.slice(0,24).map(x=>'• '+x);
+    if(items.length>shown.length)shown.push(`• и ещё ${items.length-shown.length} поз.`);
+    parts.push(`🛒 НУЖНО КУПИТЬ · ${items.length}:\n${shown.length?shown.join('\n'):'Список покупок пуст'}`);
+  }
+  if(opts.expiry){
+    const all=FR().filter(f=>dl(f.x)<=2).sort((a,b)=>dl(a.x)-dl(b.x)),shown=all.slice(0,16).map(f=>{const d=dl(f.x),when=d<0?`просрочено на ${-d} дн.`:d===0?'сегодня':d===1?'завтра':`через ${d} дн.`,where=f.loc==='fz'?'морозилка':'холодильник';return`• ${f.n} — ${when} · ${fm(f.q)} ${f.u} · ${where}`});
+    if(all.length>shown.length)shown.push(`• и ещё ${all.length-shown.length} поз.`);
+    parts.push(`⏳ СРОКИ · ${all.length}:\n${shown.length?shown.join('\n'):'Ближайшие сроки в порядке'}`);
+  }
+  const text=parts.join('\n\n');return text.length>3850?text.slice(0,3845).trimEnd()+'\n…':text;
 }
 let digestBusy=0;
-async function digestSend(){if(!tgOK()||digestBusy)return false;digestBusy=1;const ok=await tgSend('Сводка на завтра\n\n'+digestText());if(ok&&S.digest){S.digest.last=iso(0);save(1)}digestBusy=0;return ok}
+async function digestSend(){if(!tgOK()||digestBusy)return false;const body=digestText();if(!body)return false;digestBusy=1;try{const ok=await tgSend('• Сводка на завтра: •\n\n'+body);if(ok&&S.digest){S.digest.last=iso(0);save(1)}return ok}finally{digestBusy=0}}
 function digestTick(){const d=S.digest;if(!d?.enabled||!tgOK()||digestBusy)return;const day=iso(0),nowD=new Date(),[hh,mm]=String(d.time||'08:00').split(':').map(Number);if(d.last===day||nowD.getHours()<hh||(nowD.getHours()===hh&&nowD.getMinutes()<mm))return;digestSend()}
 setInterval(digestTick,60*1000);setTimeout(digestTick,7000);
 
@@ -881,6 +892,7 @@ function paintImg(){
 function switchTab(i){i=String(i);dlg.dataset.tab=i;$$('.md-tabs [role=tab]',dlg).forEach(b=>b.setAttribute('aria-selected',b.dataset.id==i?'true':'false'));$$('.md-ctrl',dlg).forEach(c=>{c.hidden=c.dataset.tab!=i});if(i=='2')prev()}
 const A={
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
+  foodPick:(name,t)=>foodAutoPick(name,t),
   digestToggle:(id,t)=>{S.digest=S.digest||{plan:true,shop:true,expiry:true,enabled:false,time:'08:00'};S.digest[id]=!S.digest[id];t.classList.toggle('on',S.digest[id]);t.setAttribute('aria-checked',String(S.digest[id]));save(1)},
   digestEnabled:(_,t)=>{S.digest=S.digest||{plan:true,shop:true,expiry:true,enabled:false,time:'08:00'};S.digest.enabled=!S.digest.enabled;t.classList.toggle('on',S.digest.enabled);t.setAttribute('aria-checked',String(S.digest.enabled));save(1);T(S.digest.enabled?'Сводка будет отправляться ежедневно, пока Едулька открыта':'Ежедневная сводка выключена')},
   digestSend:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID Telegram');const ok=await digestSend();T(ok?'Сводка отправлена в Telegram':'Не удалось отправить сводку — проверьте соединение и Chat ID')},
@@ -952,7 +964,7 @@ const A={
   },
   pasteBtn:()=>A.pasteOpen(),
   calcB:()=>{
-    const ing=normIng($('#fi').value);if(!ing){T('Сначала заполните состав');switchTab(1);return}
+    const ing=canonicalIngredients($('#fi').value);if(!ing){T('Сначала заполните состав');switchTab(1);return}
     const parts=P({ing,b:1}).filter(x=>x.q);
     const tot=parts.reduce((a,x)=>a+(x.u==='г'||x.u==='мл'?x.q:0),0);
     const b=Math.max(1,Math.min(12,Math.round(tot?tot/220:(parts.length||2))));
@@ -969,7 +981,7 @@ const A={
     if(!n)return bad('fn','Без названия блюдо не сохранить');
     const dupName=(S.dishes||[]).find(x=>x.id!=id&&!x.d&&key(x.n)==key(n));
     if(dupName)return bad('fn',`Блюдо «${dupName.n}» уже есть в меню — добавьте к названию цифру`);
-    const ing=normIng($('#fi').value);
+    const ing=canonicalIngredients($('#fi').value);
     if(!ing)return bad('fi','Нужен состав: продукт и количество, например «мука 300 г»');
     const st=v('fs').split('\n').map(s=>s.trim()).filter(Boolean).join('|')||'Приготовить по вкусу';
     const tgTags=[...(dlg._tags||[])];v('fg').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).forEach(x=>{if(!tgTags.includes(x))tgTags.push(x)});
@@ -1014,8 +1026,8 @@ const A={
   plpick:dkid=>{const [d,k,id]=dkid.split('|');const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(d);if(tab==3)render()},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
   /* холодильник */
-  floc:id=>{fl=id;render()},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
-  fsave:id=>{const g=x=>$('#'+x).value,n=cap(g('pn'));if(!n)return T('Введите название');const q=+g('pq')||0,o={n,q,u:g('pu'),x:g('px'),mn:+g('pm')||0,loc:g('pl'),...imO(),ts:now()};if(id){const f=FR().find(x=>x.id==id);Object.assign(f,o);f.mx=Math.max(f.mx||0,q,1)}else S.fridge.push({id:'f'+uid(),mx:Math.max(q,1),...o});fl=o.loc;save();dlg._dirty=false;dlg.close();render()},
+  floc:id=>{fl=id;render()},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
+  fsave:id=>{const g=x=>$('#'+x).value,n=cap(g('pn'));if(!n)return T('Введите название');const q=+g('pq')||0,old=id?FR().find(x=>x.id==id):null,o={n:foodName(n),q,u:g('pu'),x:g('px'),mn:old?.mn||0,loc:g('pl'),...imO(),ts:now()};if(id){Object.assign(old,o);old.mx=Math.max(old.mx||0,q,1)}else S.fridge.push({id:'f'+uid(),mx:Math.max(q,1),...o});fl=o.loc;save();dlg._dirty=false;dlg.close();render()},
   fdel:id=>{const f=S.fridge.find(x=>x.id==id);f.d=1;f.ts=now();save();dlg.close();render()},
   pickdate:()=>{const x=$('#px').value,d=new Date(x+'T00:00');PD={y:d.getFullYear(),m:d.getMonth(),sel:x};cal()},
   cm:id=>{PD.m+=+id;if(PD.m<0){PD.m=11;PD.y--}if(PD.m>11){PD.m=0;PD.y++}cal()},cpick:id=>{PD.sel=id;cal()},
@@ -1111,6 +1123,34 @@ function showEnd(){
 }
 function deduct(){need().forEach(i=>{let r=i.q;FR().filter(f=>key(f.n)==key(i.n)&&f.u==i.u&&dl(f.x)>=0).sort((a,b)=>dl(a.x)-dl(b.x)).forEach(f=>{const t=Math.min(f.q,r);f.q=fm(f.q-t);f.ts=now();r-=t})})}
 
+/* Автоподсказки продукта: общий каталог названий из рецептов, холодильника и покупок. */
+function foodAutoUpdate(el){
+  if(!el||!['pn','sn','fi'].includes(el.id))return;
+  const box=$('#'+el.id+'Sug');if(!box)return;
+  const val=el.value||'',pos=el.selectionStart??val.length;let query='',start=0,end=pos;
+  if(el.id==='fi'){
+    start=val.lastIndexOf('\n',Math.max(0,pos-1))+1;
+    const nl=val.indexOf('\n',pos),lineEnd=nl<0?val.length:nl,line=val.slice(start,lineEnd);
+    const m=line.match(/^(.+?)(?=\s+\d|$)/),name=(m?.[1]||'').trim();
+    query=name;start+=((m?.[1]||'').length-(m?.[1]||'').trimStart().length);end=start+name.length;
+  }else{query=val.trim();start=0;end=pos}
+  const qk=key(query);
+  if(qk.length<2){box.hidden=true;box.innerHTML='';return}
+  const hits=foodNames().filter(n=>key(n).startsWith(qk)&&key(n)!==qk).slice(0,6);
+  box.dataset.field=el.id;box.dataset.start=String(start);box.dataset.end=String(end);
+  box.innerHTML=hits.map((n,i)=>`<button type="button" class="food-option ${i===0?'on':''}" data-a="foodPick" data-id="${esc(n)}">${esc(n)}</button>`).join('');
+  box.hidden=!hits.length;
+}
+function foodAutoClose(el){const box=$('#'+el.id+'Sug');if(box)box.hidden=true}
+function foodAutoPick(name,t){
+  const box=t.closest('.food-suggest'),field=box?.dataset.field,el=$('#'+field);if(!box||!el)return;
+  if(field==='fi'){
+    const v=el.value,start=+box.dataset.start||0,end=+box.dataset.end||0;
+    el.value=v.slice(0,start)+name+v.slice(end);const p=start+name.length;el.setSelectionRange(p,p);
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  }else{el.value=name;el.dispatchEvent(new Event('input',{bubbles:true}))}
+  box.hidden=true;el.focus();
+}
 /* клики */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t)return;
@@ -1138,6 +1178,11 @@ document.addEventListener('keydown',e=>{
       const l=tasteList();if(l.length){e.preventDefault();A.tgdel(l[l.length-1])}
       return;
     }
+  }
+  if(['pn','sn','fi'].includes(e.target.id)){
+    const box=$('#'+e.target.id+'Sug'),opts=box&&!box.hidden?[...box.querySelectorAll('.food-option')]:[];
+    if(opts.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const i=opts.findIndex(b=>b.classList.contains('on')),n=(i+(e.key==='ArrowDown'?1:opts.length-1))%opts.length;opts.forEach((b,j)=>b.classList.toggle('on',j===n));return}
+    if(opts.length&&e.key==='Enter'){e.preventDefault();const b=opts.find(x=>x.classList.contains('on'))||opts[0];foodAutoPick(b.dataset.id,b);return}
   }
   if(e.key!=='Enter')return;
   if(e.target.id==='sn'){e.preventDefault();A.sadd2()}
@@ -1168,6 +1213,7 @@ document.addEventListener('pointerdown',e=>{
 /* поиск с дебаунсом — чтобы не тормозило на ПК */
 let qT=0;
 document.addEventListener('input',e=>{
+  if(['pn','sn','fi'].includes(e.target.id))foodAutoUpdate(e.target);
   if(dlg.open&&['form','fform'].includes(dlg.dataset.k)&&e.target.closest('.md-ctrl')&&e.target.type!='range')dlg._dirty=true;
   const k=e.target.dataset.in;
   if(k=='q'){q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){const x=sb.querySelector('[data-a="sclose"]');if(!!x!==!!q){render()}}},120)}
@@ -1190,7 +1236,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='fg'){dlg._dirty=true;TASTE_SEL=0;tasteRender()}
   if(k=='ing'){$('#ingp').innerHTML=ingT(splitIng(e.target.value).map(s=>(P({ing:s})[0])))}
 });
-document.addEventListener('focusout',e=>{if(e.target.id==='fg')setTimeout(()=>tasteRender(),120)});
+document.addEventListener('focusout',e=>{if(e.target.id==='fg')setTimeout(()=>tasteRender(),120);if(['pn','sn','fi'].includes(e.target.id))setTimeout(()=>foodAutoClose(e.target),180)});
 document.addEventListener('change',e=>{
   if(e.target.id=='ffile'){dlg._picking=0;dlg._pickAt=Date.now();
     if(document.activeElement)document.activeElement.blur();
@@ -1316,7 +1362,7 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
 /* ================= v7.3: плавное вращение фигуры героя + наклон пилюли ================= */
 (function sealMotion(){
   if(typeof window==='undefined')return;
-  let el=null,wrap=null,ang=0,speed=1,raf=0,last=0,hover=false,down=0;
+  let el=null,wrap=null,ang=0,tilt=0,speed=1,raf=0,last=0,hover=false,down=0;
   const BASE=360/19000; /* более заметное, но спокойное вращение */
   function find(){
     const w=document.querySelector('.yap-seal-wrap');
@@ -1329,12 +1375,14 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
     if(!e||!e.isConnected){if(wrap&&!wrap.isConnected){wrap=null;el=null}return}
     const dt=Math.min(80,now-(last||now))||16;last=now;
     /* Быстрый, заметный отклик: экспоненциальный разгон/торможение ~1.3 c. */
-    const target=hover?0:1;
+    const target=hover?0:1,tiltTarget=hover?7:0;
     speed+=(target-speed)*(1-Math.exp(-dt/430));
+    tilt+=(tiltTarget-tilt)*(1-Math.exp(-dt/260));
     if(Math.abs(speed-target)<.002)speed=target;
+    if(Math.abs(tilt-tiltTarget)<.02)tilt=tiltTarget;
     ang=(ang+BASE*dt*speed)%360;
-    e.style.transform=`rotate(${ang.toFixed(3)}deg)`;
-    if(hover||speed>0.001||Math.abs(speed-target)>0.001)raf=requestAnimationFrame(tick);
+    e.style.transform=`rotate(${(ang+tilt).toFixed(3)}deg)`;
+    if(hover||speed>0.001||Math.abs(speed-target)>0.001||Math.abs(tilt-tiltTarget)>.02)raf=requestAnimationFrame(tick);
     else e.classList.add('idle');
   }
   function kick(){
