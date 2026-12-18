@@ -80,7 +80,7 @@ const V=[
       <div class="yap-seal-wrap" data-a="tab" data-id="2" role="button" tabindex="0" aria-label="Холодильник">
         <div class="yap-seal-bg"></div>
         <div class="yap-seal-txt"><b>${all.length}</b><span>${pl(all.length,'блюдо','блюда','блюд')}</span></div>
-        <div class="yap-badge-dark"><span class="role-dot"></span>${adm()?'повар':'гость'}</div>
+        <div class="yap-badge-dark"><span class="role-dot" aria-hidden="true"></span>${adm()?'повар':'гость'}</div>
       </div>
     </div>
     <div class="yap-info-card full">
@@ -141,13 +141,13 @@ const V=[
 ()=>{
   const cook=adm();
   const HUES=[[262,'Фиалковый'],[225,'Синий'],[150,'Зелёный'],[24,'Терракотовый'],[340,'Малиновый'],[45,'Золотой']];
-  const sw=HUES.map(([h,nm])=>{const p=PAL(h,effMode()),on=S.hue==h;return`<button class="sw ${on?'on':''}" data-a="hue" data-id="${h}" aria-label="${nm}" title="${nm}"><span class="swi" style="background:${p.p}"><span class="swi2" style="background:${p.pc};color:${p.opc}">${on?ic('check',22,2.4):''}</span></span></button>`}).join('');
+  const sw=HUES.map(([h,nm])=>{const p=PAL(h,effMode()),on=S.hue==h,P=k=>p['--md-sys-color-'+k];return`<button class="sw rp ${on?'on':''}" data-a="hue" data-id="${h}" aria-label="${nm}" title="${nm}"><span class="swi" style="background:${P('primary')}"><span class="swi2" style="background:${P('primary-container')};color:${P('on-primary-container')}">${on?ic('check',22,2.4):''}</span></span></button>`}).join('');
   const MODES=[['yapkg','Фиалковая YapKG'],['cream','Кремовая тёплая'],['indigo','Синяя Индиго (Тёмная)'],['violet','Фиолетовая (Тёмная)'],['auto','Как в системе']];
   const modes=MODES.map(([k,lbl])=>`<button class="tbtn ${S.tmode==k?'on':''}" data-a="tmode" data-id="${k}" aria-pressed="${S.tmode==k}">${S.tmode==k?ic('check',16,2.2):''}<span>${lbl}${k=='auto'?' · '+(sysDark()?'тёмная':'светлая'):''}</span></button>`).join('');
   const tg=(a,on)=>`<button class="tg ${on?'on':''}" data-a="${a}" role="switch" aria-checked="${on?'true':'false'}"></button>`,row=(i,t,s)=>`<span style="display:flex;align-items:center;gap:12px">${ic(i)}<span>${t}${s?`<small class="hint" style="display:block;margin:0">${s}</small>`:''}</span></span>`;
   const hasTg=!!(S.tg&&S.tg.token);
   const catsBlock=cook?`<div class="sec"><h3>${ic('tag',20)}Категории</h3><div class="cat-edit">${S.cats.map(c=>`<div class="cat-row"><span class="cat-ic" data-a="caticon" data-id="${esc(c)}" title="Сменить иконку">${fs(catIc(c),22)}</span><input class="in cat-nm" data-in="catname" data-id="${esc(c)}" value="${esc(c)}" aria-label="Название категории"><input class="in cat-ln" data-in="caturl" data-id="${esc(c)}" aria-label="Ссылка на иконку для ${esc(c)}" value="${/^https?:|^data:/.test(S.catIc[c]||'')?esc(S.catIc[c]):''}"><button class="ib rp" data-a="cdel" data-id="${esc(c)}" aria-label="Удалить категорию">${ic('close',18)}</button></div>`).join('')}</div>
-  <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input class="in" id="nc" aria-label="Название новой категории" style="flex:1"><input class="in" id="ncu" aria-label="Ссылка на иконку" style="flex:1"><button class="btn2 rp" data-a="cadd">${ic('add',18)}<span>Добавить</span></button></div><div class="hint">Иконка — любая картинка по ссылке или из набора Tabler (нажмите на иконку слева). Пусто — подставится автоматически.</div></div>`:'';
+  <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input class="in" id="nc" placeholder="Новая категория" aria-label="Название новой категории" style="flex:1"><input class="in" id="ncu" placeholder="Ссылка на иконку" aria-label="Ссылка на иконку" style="flex:1"><button class="btn2 rp" data-a="cadd">${ic('add',18)}<span>Добавить</span></button></div><div class="hint">Иконка — любая картинка по ссылке или из набора <a href="https://tabler.io/icons" target="_blank" rel="noopener">tabler.io/icons</a> (нажмите на иконку слева). Пусто — подставится автоматически.</div></div>`:'';
   return`<div class="sec"><h3>${ic('user',20)}Профиль</h3><div class="seg"><button class="rp ${!cook?'on':''}" data-a="role" data-id="guest">Анечка (клиент)</button><button class="rp ${cook?'on':''}" data-a="role" data-id="admin">Данечка (повар)</button></div><div class="hint">${cook?'Рецепты, калькулятор порций, редактирование меню и холодильника, статусы заказов.':'Просмотр меню, вкуса, состава и калорий, заказ повару, продукты в холодильнике и список покупок.'}</div>${cook?'':`<label class="l">Имя для заказа</label><input class="in" id="gn" placeholder="Анечка" value="${esc(S.guest)}">`}</div>
   <div class="sec"><h3>${ic('palette',20)}Оформление</h3><div class="row sw-row">${sw}</div><label class="l">Тема фона</label><div class="theme-grid">${modes}</div><label class="l" style="display:flex;align-items:center;justify-content:space-between">Закругления <b class="rngv" id="radv">${S.rad} px</b></label><input class="rng md-slider" type="range" min="6" max="40" step="1" value="${S.rad}" data-in="rad" aria-label="Закругления" style="--v:${((S.rad-6)/34*100).toFixed(1)}%"></div>
   <div class="sec"><h3>${ic('bell',20)}Уведомления</h3><div class="sl">${row('bell','Мгновенные пуши на этом устройстве','заказы, статусы готовки, таймер и сроки годности')}${tg('notif',S.notif)}</div><div class="sl">${row('clock','Время напоминаний о сроках')}<select class="in" id="nh" style="width:auto">${[7,8,9,10,12,18,20].map(h=>`<option value="${h}" ${S.nh==h?'selected':''}>${p2(h)}:00</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button class="btn2 rp" data-a="ntest">Проверить пуш</button>${Object.keys(S.dis).length?`<button class="btn3 rp" data-a="nshow">Вернуть скрытые</button>`:''}</div>
@@ -164,11 +164,15 @@ const V=[
 
 const TT=['Меню','Корзина','Холодильник','План','Аккаунт'],NI=['menu','cart','fridge','cal','user'];
 $('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><i>${ic(NI[i])}<em class="bd" hidden></em></i>${t}</button>`).join('');
+/* фигура в шапке: своя форма и иконка для каждой страницы */
+const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:'cal'},{k:'m0',i:'user'}];
 $('#bell').innerHTML=ic('bell')+'<em class="bd" id="bb" hidden></em>';
 
 function chrome(){
   theme();
   $('#ttl').textContent=TT[tab];
+  const vv=$('#ver');if(vv)vv.textContent='ЕДУЛЬКА '+APP_VER;
+  const bi=$('#brandIc');if(bi){const b=BRANDC[tab]||BRANDC[0];bi.className='brand-ic '+b.k;bi.innerHTML=ic(b.i,22,2)}
   $('#rl').innerHTML=`<span class="role-dot"></span>`+(adm()?'Данечка':'Анечка');
   const hh=$('header');if(hh)document.documentElement.style.setProperty('--hh',hh.offsetHeight+'px');
   const hot=hotN(),bb=$('#bb');bb.textContent=hot;bb.hidden=!hot;

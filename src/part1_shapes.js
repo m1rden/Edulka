@@ -17,6 +17,8 @@ const icOf=d=>(d.ic&&d.ic!='auto')?d.ic:(IR.find(r=>r[0].test(d.n))||[])[1]||cat
 
 function shp(N,a){const v=1+a;let d='';for(let i=0;i<=140;i++){const t=i/140*2*Math.PI,r=1+a*Math.cos(N*t);d+=(i?'L':'M')+(r*Math.cos(t)).toFixed(3)+','+(r*Math.sin(t)).toFixed(3)}return`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${-v} ${-v} ${2*v} ${2*v}'><path d='${d}Z'/></svg>`)}")`}
 [[4,.18],[8,.11],[6,.13],[12,.065]].forEach((s,i)=>document.documentElement.style.setProperty('--m'+i,shp(...s)));
+/* m4 — скруглённый квадрат (superellipse) для фигур-контейнеров */
+document.documentElement.style.setProperty('--m4',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='3' y='3' width='94' height='94' rx='30'/></svg>`)}")`);
 
 const R=[
 ['Мясная котлета','Котлеты',35,290,'сытное,нежное','фарш говяжий 400 г,лук 1 шт,яйца 1 шт,хлеб белый 50 г,соль','Лук измельчить, смешать с фаршем, яйцом и размоченным хлебом|Сформировать котлеты|Обжарить по 5 минут с каждой стороны, довести под крышкой 10 минут'],
