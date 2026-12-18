@@ -1,7 +1,8 @@
 // Сборка одностраничного index.html «Едулька» (шрифты и стили инлайном)
 import fs from 'node:fs';
 import path from 'node:path';
-const R='/home/user/HomeMenu', S=p=>fs.readFileSync(path.join(R,p),'utf8');
+import {fileURLToPath} from 'node:url';
+const R=path.dirname(fileURLToPath(import.meta.url)), S=p=>fs.readFileSync(path.join(R,p),'utf8');
 const b64=f=>fs.readFileSync(path.join(R,'src/fonts/'+f)).toString('base64');
 const fontFace=(fam,file,weight,ur)=>`@font-face{font-family:'${fam}';font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${b64(file)}) format('woff2');${ur?`unicode-range:${ur};`:''}}`;
 const CYR='U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116';
