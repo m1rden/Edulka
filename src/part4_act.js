@@ -145,7 +145,7 @@ function parseRecipe(text){
       if(parts.length>1&&parts.filter(p=>/(?:^|\s)\d/.test(frac(p))).length>=Math.ceil(parts.length/2)){
         parts.forEach(p=>out.push({line:p}));continue;
       }
-      if(/[.!?]\s+[А-ЯЁA-Z]/.test(ln)&&ln.length>80){
+      if(/[.!?]\s+[А-ЯЁA-Z]/.test(ln)&&ln.length>24){
         const sents=ln.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z])/);
         // если первая «фраза» всё ещё начинается с количества — это продукт, режем только её хвост
         const firstQ=/^\d/.test(sents[0])&&reQty.test(frac(sents[0]));
@@ -201,7 +201,8 @@ const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="b
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
 const imgZone=()=>{
   if(!isUrlPhoto(IM.u))return`<div class="img-empty">${ic('photo',26)}<span>Фото не добавлено</span></div>`;
-  return`<div class="img-zone" id="imgZone" tabindex="0" aria-label="Фото: потяните, чтобы двигать"><img id="imgPrev" src="${esc(isRef(IM.u)?(IMGC[IM.u.slice(5)]||''):IM.u)}" alt="" style="${imgSt(IM)}"><span class="zp-hint">${ic('drag',16)}<span>Потяните фото · колесо — масштаб</span></span></div>
+  const zSt=`transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`;
+  return`<div class="img-zone" id="imgZone" tabindex="0" aria-label="Фото: потяните, чтобы двигать"><img id="imgPrev" src="${esc(isRef(IM.u)?(IMGC[IM.u.slice(5)]||''):IM.u)}" alt="" style="object-fit:contain;${zSt}" onerror="this.classList.add('err')"><span class="zp-hint">${ic('drag',16)}<span>Потяните фото · колесо — масштаб</span></span></div>
   <div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="3" step=".02" value="${IM.z}" style="--v:${((IM.z-.5)/2.5*100).toFixed(1)}%"></div>
   <div class="md-rng"><label>Сдвиг по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-60" max="60" step="1" value="${IM.x}" style="--v:${((IM.x+60)/120*100).toFixed(1)}%"></div>
   <div class="md-rng"><label>Сдвиг по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-60" max="60" step="1" value="${IM.y}" style="--v:${((IM.y+60)/120*100).toFixed(1)}%"></div>
@@ -212,6 +213,8 @@ function prev(){
   const pf=$('#prev_fig'),pr=$('#prev_rect'),pk=$('#prev_card');
   const curIc=IM.ic||(cur&&dish(cur)?icOf(dish(cur)):'');
   const src=isRef(IM.u)?(IMGC[IM.u.slice(5)]||''):IM.u;
+  const pc=$('#prev_card');
+  if(pc){pc.style.background=IM.bg||'';pc.classList.toggle('hasimg',!!isUrlPhoto(IM.u))}
   [pf,pr].forEach((p,idx)=>{
     if(!p)return;
     p.style.background=IM.bg||'';
@@ -221,8 +224,14 @@ function prev(){
       ?`<img src="${esc(src||'data:,')}" alt="" style="${imgSt(IM)}" onerror="this.parentNode.innerHTML='<small>не удалось загрузить</small>'">`
       :`<span class="pv-ic">${fs(curIc||'bowl-spoon',idx==0?40:26)}</span>`;
   });
-  if(pk)pk.querySelector('.pv-ic-slot').innerHTML=isUrlPhoto(IM.u)?`<img src="${esc(src||'data:,')}" alt="" style="${imgSt(IM)}">`:fs(curIc||'bowl-spoon',24);
-  const z=$('#imgZone');if(z&&IM.u){const im=$('#imgPrev');if(im)im.style.cssText=imgSt(IM)}
+  if(pk){
+    const slot=pk.querySelector('.pv-ic-slot');
+    if(slot){
+      slot.innerHTML=isUrlPhoto(IM.u)?`<img src="${esc(src||'data:,')}" alt="" style="${imgSt(IM)}">`:fs(curIc||'bowl-spoon',24);
+      slot.style.background=IM.bg||'';slot.classList.toggle('hasimg',isUrlPhoto(IM.u));
+    }
+  }
+  const z=$('#imgZone');if(z&&IM.u){const im=$('#imgPrev');if(im)im.style.cssText=`object-fit:contain;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`}
   const dz=$('#ied');
   if(dz){
     if(!dz.children.length)dz.innerHTML=ied();
@@ -255,9 +264,8 @@ function imgTab(){
       </div>
       <a class="btn2 rp find-photo" id="fsearch" href="${photoUrl(photoQuery())}" target="_blank" rel="noopener" data-a="findphoto">${ic('search',18)}<span>Найти фото</span></a>
       <input type="file" id="ffile" accept="image/*" class="vis-file" tabindex="-1" aria-hidden="true">
-      <div id="iuWrap"${has&&!isRef(IM.u)?'':' hidden'} style="margin-top:8px">${mf('iu','Ссылка на фото',`<input id="iu" data-in="iu" type="url" inputmode="url" autocomplete="off">`,1)}</div>
+      <div id="iuWrap"${has&&!isRef(IM.u)?'':' hidden'} style="margin-top:8px">${mf('iu','Ссылка на фото',`<input id="iu" data-in="iu" type="url" inputmode="url" autocomplete="off" value="${esc(!isRef(IM.u)?(IM.u||''):'')}">`,1)}</div>
     </div>
-    <div id="figRow" class="md-pick fig-first"><div class="pv-cap">Форма</div>${figRowFn()}</div>
     <div id="iuZone">${imgZone()}</div>
     <div class="md-pv">
       <div class="md-pv-head"><span class="pv-cap">В фигуре</span><span class="pv-cap">В карточке</span></div>
@@ -267,6 +275,7 @@ function imgTab(){
         <div class="md-pv-thumb" id="prev_rect"></div>
       </div>
     </div>
+    <div id="figRow" class="md-pick"><div class="pv-cap">Форма</div>${figRowFn()}</div>
     <div id="ied"></div>`;
 }
 function form(d){
@@ -289,7 +298,7 @@ function form(d){
     </div>
     <button type="button" class="btn3 rp" style="margin:4px 0 0;padding:0 12px;height:36px" data-a="calcB">${ic('scale',16)}<span>Посчитать порции из состава</span></button>
     <div class="md-field tg-field" id="tgField"><label for="fg">Вкус</label>
-      <div class="tg-box"><span id="tgChips" class="tg-chips"></span><span class="tg-inp"><span class="tg-mir" aria-hidden="true"><span id="tgTyped"></span><span id="tgGhost"></span></span><input id="fg" value="" autocomplete="off" spellcheck="false" placeholder="например: сытное, острое"><input type="hidden" id="fgTags" value="${esc(d.tg)}"></span></div>
+      <div class="tg-box"><span id="tgChips" class="tg-chips"></span><span class="tg-inp"><span class="tg-mir" aria-hidden="true"><span id="tgTyped"></span><span id="tgGhost"></span></span><input id="fg" value="" autocomplete="off" spellcheck="false" placeholder="например: сытное, острое" data-ph="например: сытное, острое"><input type="hidden" id="fgTags" value="${esc(d.tg)}"></span></div>
       <div id="tgSug" class="tg-sug" hidden></div></div>
   </div>
   <div class="md-ctrl" data-tab="1" hidden>
@@ -327,6 +336,8 @@ function tasteRender(){
   const sug=$('#tgSug');
   const val=(inp.value||'');
   const tail=val.trim().toLowerCase();
+  // как только в поле что-то набрано — подсказка-плейсхолдер исчезает полностью
+  if(inp.placeholder){if(val.length){inp.placeholder=''}else if(inp.dataset.ph){inp.placeholder=inp.dataset.ph}}
   if(!sug)return;
   const pool=tastePool().filter(t=>!list.includes(t));
   const hits=tail?pool.filter(t=>t.startsWith(tail)&&t!==tail):pool.slice(0,8);
@@ -440,8 +451,19 @@ function wrRing(){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(
 function tmrBar(){
   let b=$('#tmrbar');
   if(!tmrActive()){if(b)b.hidden=true;return}
-  if(!b){b=document.createElement('button');b.id='tmrbar';b.className='rp';b.dataset.a='timer';document.body.appendChild(b)}
-  b.hidden=false;b.innerHTML=`${ic('timer',16)}<span id="tmrBarTxt">${tmrFmt(tmrLeft())}</span><span style="opacity:.85;max-width:40vw;overflow:hidden;text-overflow:ellipsis">${esc(S.tmr.name||'Таймер')}${S.tmr.paused?' · пауза':''}</span>`;
+  if(!b){
+    b=document.createElement('button');b.id='tmrbar';b.dataset.a='timer';b.setAttribute('popover','manual');
+    b.setAttribute('aria-label','Открыть таймер');document.body.appendChild(b);
+  }
+  b.hidden=false;
+  const pct=Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1)));
+  const sig=[tmrFmt(tmrLeft()),S.tmr?.name||'',S.tmr?.paused?1:0].join('|');
+  if(b._sig!==sig||!b.firstChild){
+    b._sig=sig;
+    const ring=b.querySelector('.tb-ring');
+    b.innerHTML=`<span class="tb-ring">${ring?ring.innerHTML:cwRing(pct,{size:34,strokeWidth:3.5,amplitude:.85,wavelength:15,trackColor:'var(--sch)',color:'var(--p)',animated:false})}</span><span class="tb-txt"><b id="tmrBarTxt">${tmrFmt(tmrLeft())}</b><i>${esc(S.tmr.name||'Таймер')}${S.tmr.paused?' · пауза':''}</i></span><span class="tb-ic">${ic('timer',17)}</span>`;
+  }
+  if(b.showPopover){try{if(!b.matches(':popover-open'))b.showPopover()}catch(e){}}
 }
 function ensureTicker(){if(TI)return;TI=setInterval(tmrTick,250)}
 function stopTicker(){if(TI){clearInterval(TI);TI=0}}
@@ -449,8 +471,10 @@ function tmrTick(){
   if(!tmrActive()){stopTicker();tmrBar();return}
   const left=tmrLeft();
   const bt=$('#tmrBarTxt');if(bt)bt.textContent=tmrFmt(left);
+  const bb=$('#tmrbar');if(bb&&bb._sig){const bt2=$('#tmrBarTxt');if(bt2&&bt2.textContent!==tmrFmt(left)){bt2.textContent=tmrFmt(left);const ring=bb.querySelector('.tb-ring');if(ring)ring.innerHTML=cwRing(Math.max(0,Math.min(1,left/(S.tmr?.total||1))),{size:34,strokeWidth:3.5,amplitude:.85,wavelength:15,trackColor:'var(--sch)',color:'var(--p)',animated:false})}}
   if(dlg.open&&dlg.dataset.k=='cook'){
     const e=$('#tmr');if(e)e.textContent=tmrFmt(left);
+    const r=$('#ctRing');if(r)cpSet(r,Math.max(0,Math.min(1,left/(S.tmr.total||1))));
   }
   if(dlg.open&&dlg.dataset.k=='tmr')timerPaint(left);
   if(!S.tmr.paused&&left<=0){
@@ -465,9 +489,10 @@ function tmrTick(){
 const CP={r:20,C:+(2*Math.PI*20).toFixed(2)};
 const cpRing=(pct,cls='')=>{
   const f=Math.max(0,Math.min(1,pct));
-  const big=cls.includes('cp-big'),mini=cls.includes('cp-mini');
-  const O={size:big?216:(mini?56:120),strokeWidth:big?10:(mini?5:7),amplitude:1,wavelength:big?46:(mini?22:34),color:'var(--p)',trackColor:'var(--sch)',animated:false};
-  return`<span class="cpw ${cls}" data-progress="${f}" aria-hidden="true">${cwRing(f,O)}</span>`;
+  const big=cls.includes('cp-big'),mini=cls.includes('cp-mini'),stk=cls.includes('cp-mini-stk'),full=stk||cls.includes('cp-big-full');
+  const O={size:big?216:(mini?56:120),strokeWidth:big?10:(mini?5:7),amplitude:1,wavelength:big?46:(mini?22:34),color:'var(--p)',trackColor:'var(--sch)',animated:false,fullTrack:full};
+  const attrs=`data-progress="${f}"${stk?' data-settle="2.2" data-track="full"':''}`;
+  return`<span class="cpw ${cls}" ${attrs} aria-hidden="true">${cwRing(f,O)}</span>`;
 };
 /* довод значения без перерисовки разметки: анимируем через WAVY (плавно + волна) */
 function cpSet(el,pct){
@@ -478,8 +503,8 @@ function cpSet(el,pct){
   if(ip){ip.style.strokeDashoffset=(CP.C*(1-f)).toFixed(1);return}
   if(w&&w.dataset.progress!==undefined){
     if(!w._cw){
-      const big=w.classList.contains('cp-big'),mini=w.classList.contains('cp-mini');
-      w._cw=WAVY.attach(w,{size:big?216:(mini?56:120),strokeWidth:big?10:(mini?5:7),amplitude:1,wavelength:big?46:(mini?22:34),waveSpeed:big?16:10,color:'var(--p)',trackColor:'var(--sch)',animated:true});
+      const big=w.classList.contains('cp-big'),mini=w.classList.contains('cp-mini'),stk=w.classList.contains('cp-mini-stk'),full=stk||w.classList.contains('cp-big-full');
+      w._cw=WAVY.attach(w,{size:big?216:(mini?56:120),strokeWidth:big?10:(mini?5:7),amplitude:1,wavelength:big?46:(mini?22:34),waveSpeed:big?16:10,color:'var(--p)',trackColor:'var(--sch)',animated:!stk,settle:stk?2.2:0,fullTrack:full});
     }
     if(w._cw)w._cw.set(f);
   }
@@ -493,13 +518,13 @@ function showTimer(){
   dlg.innerHTML=`<div class="dc tmr-sheet">
     <div class="hd"></div>
     <div class="tmr-head"><h2 class="tmr-title">Таймер</h2><span class="tmr-sub">${t?esc(t.name||''):'Выберите время'}</span></div>
-    <div class="tmr-ring" id="tmrRing">${cpRing(1,'cp-big')}<div class="tmr-num"><b id="tmrBig">${mins}</b><span id="tmrUnit">${pl(mins,'минута','минуты','минут')}</span></div></div>
+    <div class="tmr-ring" id="tmrRing">${cpRing(1,'cp-big-full')}<div class="tmr-num"><b id="tmrBig">${mins}</b><i class="tmr-sec" id="tmrSec">${t?tmrFmt(tmrLeft()):''}</i><span id="tmrUnit">${pl(mins,'минута','минуты','минут')}</span></div></div>
     <div class="tmr-end" id="tmrEnd">${ic('clock',16)}<span>${t?(paused?'Пауза':tmrEndLabel(t)):'—'}</span></div>
     <div class="tmr-chips" id="tmrChips" role="radiogroup" aria-label="Время таймера">${chips}</div>
     <div class="tmr-acts">
       <button class="btn ${running?'tonal':''} rp tmr-go${paused?' paused':''}" id="tmrGo" data-a="${running?'tmrPause':(paused?'tmrResume':'tmrStart')}">${ic(running?'pause':(paused?'play':'play'),20,2.1)}<span>${running?'Пауза':(paused?'Продолжить':'Старт')}</span></button>
       <input type="hidden" id="tmrSel" value="${mins}">
-      ${t?`<button class="btn3 rp" data-a="tmrReset">${ic('minus',18)}<span>Сброс</span></button>`:''}
+      ${t?`<button class="btn3 rp" data-a="tmrReset">${ic('reset',18)}<span>Сброс</span></button>`:''}
     </div>
     <div class="tmr-foot"><button class="btn3 rp" data-a="close">${ic('collapse',18)}<span>Свернуть</span></button></div>
   </div>`;
@@ -525,6 +550,7 @@ function timerPaint(left,fresh){
   if(big)big.textContent=showMin?String(m):`${p2(m)}:${p2(s)}`;
   if(un)un.textContent=pl(showMin?Math.max(1,m):Math.max(1,Math.ceil(sec/60)),'минута','минуты','минут');
   if(e)e.textContent=t.paused?'Пауза':tmrEndLabel(t);
+  const secEl=$('#tmrSec');if(secEl)secEl.textContent=tmrFmt(left);
   ring?.classList.toggle('done',sec<=0&&!t.paused);
   ring?.classList.toggle('paused',!!t.paused);
 }
@@ -555,10 +581,19 @@ function showCook(){
   const act=tmrActive();
   const ing=scaleIngs(d,n).slice(0,3);
   dlg.dataset.k='cook';
-  dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips">${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="prog"><u style="width:${tot?dn/tot*100:0}%"></u></div>
-  <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')} · шаг ${c.s+1} из ${L.length}</div><div class="stepc"><small>Шаг ${c.s+1}</small>${esc(L[c.s]||'')}</div>
+  dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips">${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}" aria-label="Пройдено ${dn} из ${tot} шагов готовки"><u style="width:${tot?dn/tot*100:0}%"></u></div>
+  <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')} · шаг ${c.s+1} из ${L.length}${c.ids.length>1?` · всего ${dn} из ${tot} шагов`:''}</div><div class="stepc"><small>Шаг ${c.s+1}</small>${esc(L[c.s]||'')}</div>
   ${ing.length?`<div class="cook-ing">${ing.map(i=>`<div class="ci-tile"><b>${i.q} ${esc(i.u)}</b><span>${esc(cap(i.n))}</span></div>`).join('')}</div>`:''}
-  <div class="cook-tmr">${act?`<button class="tmr rp" data-a="tmropen">${ic('timer',18)}<span id="tmr">${tmrFmt(tmrLeft())}</span><span>${S.tmr.paused?'пауза':''}</span></button>`:''}${m?`<button class="tmr rp" data-a="tm" data-id="${m[1]}">${ic('timer',18)}Таймер на ${m[1]} мин</button>`:''}<button class="tmr own rp" data-a="timer">${ic('clock',18)}Свой таймер</button></div>
+  <div class="cook-timer" id="cookTimer">
+    <div class="ct-ring" id="ctRing">${cpRing(act?Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1))):1,'cp-mini')}</div>
+    <div class="ct-meta"><b id="tmr">${act?tmrFmt(tmrLeft()):'Таймер'}</b><span id="ctLbl">${act?(S.tmr.paused?'пауза':(S.tmr.name||'идёт')):'не запущен'}</span></div>
+    <div class="ct-acts">
+      ${act?`<button class="ct-btn rp" id="ctMain" data-a="${S.tmr.paused?'tmrResumeInline':'tmrPauseInline'}" aria-label="${S.tmr.paused?'Продолжить':'Пауза'}">${ic(S.tmr.paused?'play':'pause',20,2)}</button>`
+           :`<button class="ct-btn rp" id="ctMain" data-a="tmrInline" data-id="${m?m[1]:S.tmrMin||25}" aria-label="Запустить таймер">${ic('play',20,2)}</button>`}
+      <button class="ct-btn rp" data-a="tmropen" aria-label="Открыть таймер">${ic('open',18)}</button>
+    </div>
+  </div>
+  ${act?'':`<div class="tmr-chips ct-chips" id="ctMin">${[5,10,15,25,30,45].map(x=>`<button type="button" class="chip rp ${x==(m?+m[1]:25)?'on':''}" data-a="tmrInlinePick" data-id="${x}">${x} мин</button>`).join('')}</div>`}
   <details class="dt" style="background:var(--s);border-radius:18px;padding:4px 14px;margin:12px 0"><summary style="padding:10px 0;font-weight:700;cursor:pointer">Продукты на ${n} ${pl(n,'порцию','порции','порций')}</summary>${ingT(P(d),n/d.b)}</details>
   <div class="row end"><button class="btn2 rp" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp" data-a="cn"><span>${last?'Всё готово':c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
   openD(dlg);
@@ -780,7 +815,9 @@ async function importJSON(file){
 /* редактор: перерисовать блок фото/формы (после выбора файла, ссылки, сброса) */
 function refreshImgTab(){
   const z=$('#iuZone');if(z)z.innerHTML=imgZone();
+  if(z)wavyInit&&wavyInit(z);
   const w=$('#iuWrap');if(w)w.hidden=!isUrlPhoto(IM.u)||isRef(IM.u);
+  const iu=$('#iu');if(iu&&!isRef(IM.u)&&document.activeElement!==iu&&iu.value!==(IM.u||''))iu.value=IM.u||'';
   const f=$('#ffile');if(f&&f.files&&f.files.length)f.value='';
   const cl=$('[data-a="iclear"]');const fileRow=$('.md-file');
   if(fileRow){const has=isUrlPhoto(IM.u);const btn=cl||fileRow.querySelector('[data-a="iclear"]');if(has&&!btn){const b=document.createElement('button');b.type='button';b.className='btn3 rp';b.dataset.a='iclear';b.innerHTML=ic('close',18)+'<span>Убрать</span>';fileRow.appendChild(b)}else if(!has&&btn)btn.remove()}
@@ -802,8 +839,9 @@ function askDirty(d){
 /* живое обновление превью фото во всех превью редактора (перетаскивание/колесо/ползунки) */
 function paintImg(){
   const css=imgSt(IM);
-  const ip=$('#imgPrev');if(ip)ip.style.cssText=css;
+  const ip=$('#imgPrev');if(ip)ip.style.cssText=`object-fit:contain;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`;
   ['#prev_fig','#prev_rect'].forEach(sel=>{const el=$(sel);if(!el)return;const im=el.querySelector('img');if(im)im.style.cssText=css;});
+  const zb=$('#imgPrev');if(zb)zb.style.cssText=`object-fit:contain;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`;
   const pk=$('#prev_card .pv-ic-slot img');if(pk)pk.style.cssText=css;
 }
 /* переключение вкладок редактора (M3 tabs) */
@@ -820,7 +858,7 @@ const A={
     if(document.activeElement)document.activeElement.blur();
     f.click();
   },
-  iuPaste:()=>{const w=$('#iuWrap');if(w){w.hidden=!w.hidden;const iu=$('#iu');if(!w.hidden){if(iu&&!iu.value)iu.value='';setTimeout(()=>iu?.focus(),40)}else if(iu){if(iu.value.trim()){IM.u=iu.value.trim();IM.z=1;IM.x=0;IM.y=0}refreshImgTab()}}} ,
+  iuPaste:()=>{const w=$('#iuWrap');if(w){w.hidden=!w.hidden;const iu=$('#iu');if(!w.hidden){if(iu&&!iu.value)iu.value=IM.u&&!isRef(IM.u)?IM.u:'';setTimeout(()=>iu?.focus(),40)}else if(iu){if(iu.value.trim()){IM.u=iu.value.trim();IM.z=1;IM.x=0;IM.y=0}refreshImgTab()}}} ,
   iclear:()=>{if(document.activeElement)document.activeElement.blur();IM.u='';IM.z=1;IM.x=0;IM.y=0;refreshImgTab()} ,
   ifig:k=>{if(document.activeElement)document.activeElement.blur();IM.fig=k;prev()},
   caticon:id=>{const L=SHAPE_LIST.map(x=>x[0]);const i=L.indexOf(S.catIc[id]);S.catIc[id]=L[(i+1)%L.length];save();render()},
@@ -831,7 +869,7 @@ const A={
   ireset:()=>{if(document.activeElement)document.activeElement.blur();IM.z=1;IM.x=0;IM.y=0;IM.f='cover';IM.bg='';prev()},
   tmrStart:()=>tmrStart(),
   tmrInlinePick:x=>{S.tmrMin=+x;$$('#ctMin .chip').forEach(c=>c.classList.toggle('on',+c.dataset.id==+x));if(document.activeElement)document.activeElement.blur()},
-  tmrInline:x=>tmrStartInline(+x||S.tmrMin||25),
+  tmrInline:x=>{if(CK.ids&&CK.ids.length)tmrStartInline(+x||S.tmrMin||25);else showTimer()},
   tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();showCook()},
   tmrResumeInline:()=>{const t=S.tmr;if(!t||!t.paused)return;t.end=Date.now()+Math.max(0,t.left||0);delete t.paused;tmrSave();ensureTicker();tmrBar();showCook()},
   tmrClose:()=>dlg.close(),
@@ -919,7 +957,8 @@ const A={
   orepeat:id=>{const o=OR().find(x=>x.id==id);if(!o)return;for(const k in o.c){if(dish(k))S.cart[k]=(S.cart[k]||0)+o.c[k]}save();tab=1;render();T('Заказ добавлен в корзину')},
   tobuy:()=>{need().filter(i=>have(i.n,i.u)<i.q).forEach(i=>addShop(i.n));save();tab=2;render(1);T('Добавлено в список покупок')},
   cook:()=>cookStart(cids()),
-  tmropen:()=>{if(!S.tmr||!S.tmr.ids)return;showTimer()},
+  tmropen:()=>{showTimer()},
+  ctmrOpen:()=>{showTimer()},
   cn:()=>{const cd=dish(CK.ids[CK.i]);if(!cd){showEnd();return}const L=stp(cd);CK.credit=1;if(CK.s<L.length-1)CK.s++;else if(CK.i<CK.ids.length-1){CK.i++;CK.s=0}else return showEnd();showCook()},
   cdone:()=>{/* отметить шаг выполненным без перехода */CK.credit=1;showCook()},
   cp:()=>{if(!dish(CK.ids[CK.i]))return;CK.credit=0;if(CK.s>0)CK.s--;else if(CK.i>0){CK.i--;CK.s=stp(dish(CK.ids[CK.i])).length-1}showCook()},
@@ -1071,9 +1110,17 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerdown',e=>{
   if(e.target.type=='range'&&document.activeElement&&document.activeElement!==e.target&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName))document.activeElement.blur();
   const t=e.target.closest('.rp');if(!t)return;
-  const b=t.getBoundingClientRect(),s=Math.max(b.width,b.height)*2,r=document.createElement('span');
-  r.className='rip';r.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-b.left-s/2}px;top:${e.clientY-b.top-s/2}px`;
-  t.appendChild(r);setTimeout(()=>r.remove(),600);
+  // в нижнем меню блик живёт внутри пилюли иконки, а не на всю кнопку с подписью
+  const host=t.closest('.nav')?(t.querySelector('i')||t):t;
+  if(host!==t&&getComputedStyle(host).position==='static')host.style.position='relative';
+  const b=host.getBoundingClientRect();
+  if(!b.width||!b.height)return;
+  // радиус блика = радиус кнопки: size берём по большей стороне, но не больше диагонали
+  const diag=Math.hypot(b.width,b.height),s=diag*2,r=document.createElement('span');
+  r.className='rip';
+  r.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-b.left-s/2}px;top:${e.clientY-b.top-s/2}px;border-radius:inherit`;
+  const cs=getComputedStyle(host);if(cs.borderRadius!=='0px')r.style.borderRadius=cs.borderRadius;
+  host.appendChild(r);setTimeout(()=>r.remove(),600);
 },{passive:true});
 /* поиск с дебаунсом — чтобы не тормозило на ПК */
 let qT=0;
@@ -1163,7 +1210,7 @@ document.addEventListener('drop',e=>{
   const zone=e.target.closest('#prev_fig,.md-pv-fig,#prev_card,.img-zone');if(!zone)return;
   e.preventDefault();zone.classList.remove('dropping');
   if(e.dataTransfer?.files?.length)photoZoneDrop(e.dataTransfer.files);
-  else{const url=(e.dataTransfer?.getData('text/uri-list')||e.dataTransfer?.getData('text/plain')||'').trim();if(/^https?:/.test(url)){IM.u=url;IM.z=1;IM.x=0;IM.y=0;refreshImgTab();T('Фото по ссылке добавлено')}}
+  else{const url=(e.dataTransfer?.getData('text/uri-list')||e.dataTransfer?.getData('text/plain')||'').trim();if(/^https?:/.test(url)){IM.u=url;IM.z=1;IM.x=0;IM.y=0;refreshImgTab();const iu=$('#iu');if(iu)iu.value=url;T('Фото по ссылке добавлено')}}
 });
 document.addEventListener('paste',e=>{
   if(!dlg.open||!['form','fform'].includes(dlg.dataset.k))return;
@@ -1171,7 +1218,7 @@ document.addEventListener('paste',e=>{
   const items=[...(e.clipboardData?.files||[])];const img=items.find(f=>/^image\//.test(f.type));
   if(img){e.preventDefault();photoZoneDrop([img]);return}
   const txt=(e.clipboardData?.getData('text')||'').trim();
-  if(/^https?:\/\/\S+$/.test(txt)&&/photo|image|\.(jpe?g|png|webp|gif|avif)/i.test(txt)){e.preventDefault();IM.u=txt;IM.z=1;IM.x=0;IM.y=0;refreshImgTab();T('Фото по ссылке добавлено')}
+  if(/^https?:\/\/\S+$/.test(txt)&&/photo|image|\.(jpe?g|png|webp|gif|avif)/i.test(txt)){e.preventDefault();IM.u=txt;IM.z=1;IM.x=0;IM.y=0;refreshImgTab();const iu=$('#iu');if(iu){iu.value=txt}const wrap=$('#iuWrap');if(wrap)wrap.hidden=false;T('Фото по ссылке добавлено')}
 });
 /* свайп влево по уведомлению */
 let swN=null;

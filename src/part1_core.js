@@ -1,5 +1,5 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.1';
+const APP_VER='v7.2';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0'),uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3),now=()=>Date.now();
@@ -17,6 +17,7 @@ const IP={
  "refresh":'<path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />',
  "down":'<path d="M12 5v14" /><path d="M9 15l3 3l3 -3" />',
  "open":'<path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" /><path d="M11 13l9 -9" /><path d="M15 4h5v5" />',
+ "reset":'<path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />',
  "pause":'<path d="M6 4h3v16h-3z" /><path d="M15 4h3v16h-3z" />',
  "collapse":'<path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h10" />',
  "yandex":'<path d="M12 3a9 9 0 1 0 9 9" /><path d="M12 12l7 -7" /><path d="M19 5v6h-6" />',

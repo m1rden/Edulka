@@ -194,7 +194,7 @@ main{padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px));max-width:10
 .sl-actions{flex:none;display:flex;align-items:center;gap:6px;flex-wrap:nowrap!important;white-space:nowrap}
 
 /* Dialogs & Bottom Sheets with Smooth Enter & Exit Animations */
-dialog{border:0;padding:0;background:var(--sc);color:var(--os);width:100%;max-width:560px;margin:auto auto 0;border-radius:30px 30px 0 0;max-height:92dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 -10px 40px #0005}
+dialog{border:0;padding:0;background:var(--sc);color:var(--os);width:100%;max-width:560px;margin:auto auto 0;border-radius:30px 30px 0 0;max-height:92dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none;box-shadow:0 -10px 40px #0005}
 dialog[open]{animation:sheetIn .38s var(--e)}
 dialog[open]::backdrop{background:#0007;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:fadeIn .3s}
 dialog.closing{animation:sheetOut .26s var(--e) forwards!important}
@@ -272,12 +272,9 @@ dialog[data-k="cook"] .dc{overflow:visible}
 .empty div{width:86px;height:86px;background:var(--pc);color:var(--opc);display:grid;place-items:center;margin:0 auto 14px;-webkit-mask:var(--m1) center/100% 100% no-repeat;mask:var(--m1) center/100% 100% no-repeat;animation:pop .55s var(--es)}
 .hint{font-size:13px;color:var(--osv);margin-top:6px}
 textarea.code{font:12px/1.35 var(--fm);min-height:125px}
-.rp{position:relative;overflow:visible}
-.nav .rp,#nav .rp,dialog .rp,.md-tabs .rp,.tmr-sheet .rp{overflow:hidden}
-/* блик нажатия не обязан жить внутри кнопки, но обрезается там, где нужна форма */
-.rp:not(.card):not(.sumb):not(.st):not(.li):not(.in):not(.pic){overflow:visible}
-.plus.rp,.st.rp,.st .rp,.card.rp,.sumb.rp,.li.rp{overflow:hidden}
-.nav .rp,#nav .rp{overflow:hidden}
+.rp{position:relative;overflow:hidden}
+#bell.rp,.fab.rp,.sw.rp{overflow:visible}
+.nav button.rp{overflow:visible}
 .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.15;transform:scale(0);animation:rip .55s var(--e) forwards;pointer-events:none}
 @keyframes rip{to{transform:scale(1);opacity:0}}
 .fly{position:fixed;z-index:50;width:26px;height:26px;border-radius:50%;background:var(--p);pointer-events:none;box-shadow:0 3px 12px #0004}
@@ -851,7 +848,7 @@ input.err,textarea.err{border-color:var(--er)!important;box-shadow:0 0 0 2px col
 .md-pv-fig.m2{-webkit-mask:var(--m2) center/100% 100% no-repeat;mask:var(--m2) center/100% 100% no-repeat}
 .md-pv-fig.m3{-webkit-mask:var(--m3) center/100% 100% no-repeat;mask:var(--m3) center/100% 100% no-repeat}
 .md-pv-fig.m4{-webkit-mask:var(--m4) center/100% 100% no-repeat;mask:var(--m4) center/100% 100% no-repeat}
-.md-pv-fig,.md-pv-thumb{border-radius:0}
+.md-pv-fig{border-radius:0}
 .md-pv-thumb.m0{border-radius:50%}
 .md-pv-thumb img{transform-origin:center}
 .md-field textarea{resize:none;line-height:1.5}
@@ -950,3 +947,136 @@ dialog[data-k="tmr"]{margin:auto;max-width:420px;width:calc(100vw - 32px);border
 .tmr-go.paused{background:var(--p);color:var(--op)}
 dialog[data-k="tmr"] .tmr-go, dialog[data-k="tmr"] .btn3{transform:none}
 dialog[data-k="tmr"] .tmr-go:active, dialog[data-k="tmr"] .btn3:active{transform:none;filter:brightness(.95)}
+
+/* ==========================================================================
+   v7.2: правки по замечаниям (герой, курсор, блик, прогресс, таймер,
+   «что приготовить», тосты поверх затемнения, поля, фото, иконки)
+   ========================================================================== */
+
+/* ---- 1. герой: пузырь просторнее, число по центру, гайд убран ---- */
+.yap-hero .hero-row{align-items:center;gap:18px}
+.yap-hero .yap-seal-wrap{margin-left:auto;width:clamp(148px,40vw,196px);height:clamp(148px,40vw,196px);flex:none}
+.yap-seal-wrap .yap-seal-bg{border-radius:0}
+.yap-seal-wrap .yap-seal-txt{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:2px;line-height:1}
+.yap-seal-wrap .yap-seal-txt b{font:900 clamp(40px,12vw,60px)/.95 var(--fd);letter-spacing:-1.5px;font-variant-numeric:tabular-nums;display:block}
+.yap-seal-wrap .yap-seal-txt span{font:700 clamp(11px,3vw,14px)/1.1 var(--f);display:block;margin:0}
+.yap-hero .yap-badge-dark{bottom:4px;right:-2px}
+.yap-hero .yap-info-card{display:none}
+.yap-hero .yap-h1{margin-bottom:6px}
+.yap-hero .yap-sub{margin-bottom:0}
+@media (max-width:380px){.yap-hero .yap-seal-wrap{width:132px;height:132px}.yap-seal-wrap .yap-seal-txt b{font-size:38px}}
+
+/* ---- 2. лёгкая реакция на курсор (только там, где есть мышь) ---- */
+@media (hover:hover) and (pointer:fine){
+  button,.card,.chip,.sort-btn,.li,.fig-opt,.sw,.sumb,.tbtn,.bg-sw,.ct-btn,.tmr,.plus,.st button{transition:background .22s var(--e),color .22s var(--e),box-shadow .22s var(--e),border-color .22s var(--e),opacity .22s var(--e),transform .28s var(--e)}
+  .card:hover{background:var(--sch);transform:translateY(-2px);box-shadow:0 8px 22px color-mix(in srgb,var(--os) 8%,transparent)}
+  .btn:hover,.btn2:hover,.btn3:hover,.sort-btn:hover,.chip:hover,.fig-opt:hover{filter:brightness(1.04);transform:translateY(-1px)}
+  .nav button:hover i::before{opacity:.55;transform:scaleX(.82)}
+  .nav button.on:hover i::before{transform:scaleX(1);opacity:1}
+  .yap-seal-wrap:hover .yap-seal-bg{transform:scale(1.03)}
+  .yap-seal-wrap:active .yap-seal-bg{transform:scale(.96)}
+  .sw:hover,.bg-sw:hover,.ct-btn:hover,.plus:hover,.st button:hover,.tmr:hover,.sumb:hover,.li:hover{filter:brightness(1.03)}
+  .sumb:hover{transform:translateY(-2px)}
+}
+.yap-seal-wrap .yap-seal-bg{transition:transform .4s var(--es)}
+
+/* ---- 3/7. блик нажатия: по форме кнопки, без прямоугольника в меню ---- */
+.rp{position:relative;overflow:hidden}
+.rip{max-width:100%;max-height:100%}
+#bell.rp,.fab.rp,.sw.rp{overflow:visible}
+
+/* ---- 4. полоса прогресса: спокойное живое движение в простое ---- */
+.prog{position:relative;overflow:hidden}
+.prog u{position:relative;overflow:hidden}
+.prog u::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,#fff 36%,transparent),transparent);transform:translateX(-100%);animation:progFlow 2.4s ease-in-out infinite}
+@keyframes progFlow{0%{transform:translateX(-100%)}60%,100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.prog u::after{animation:none;display:none}}
+
+/* ---- 5. виджет таймера в окне готовки (как в v7.0, но ровный) ---- */
+.cook-timer{display:flex;align-items:center;gap:12px;background:var(--sch);border-radius:22px;padding:10px 12px 10px 10px;margin:12px 0 4px}
+.ct-ring{width:56px;height:56px;flex:none;position:relative;display:grid;place-items:center}
+.ct-ring .cpw{width:56px;height:56px}
+.ct-ring .cpw svg{width:100%;height:100%;overflow:visible}
+.ct-meta{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}
+.ct-meta b{font:800 21px/1.1 var(--fm);font-variant-numeric:tabular-nums;color:var(--os);display:inline-flex;align-items:baseline;gap:4px}
+.ct-meta b i{font:700 11px/1 var(--fm);font-style:normal;color:var(--osv)}
+.ct-meta span{font:600 11px/1.25 var(--f);color:var(--osv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ct-acts{display:flex;gap:8px;flex:none}
+.ct-btn{width:44px;height:44px;border-radius:15px;border:0;background:var(--p);color:var(--op);display:grid;place-items:center;transition:background .2s,filter .2s}
+.ct-btn+.ct-btn{background:var(--s);color:var(--os)}
+.ct-btn:active{filter:brightness(.94)}
+.ct-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-width:none;margin:8px 0 2px;overflow:visible}
+.ct-chips .chip{height:40px;border-radius:14px;background:var(--sc);border:1.5px solid color-mix(in srgb,var(--ol) 26%,transparent);font:600 12.5px/1 var(--f);color:var(--osv);padding:0;justify-content:center;overflow:hidden}
+.ct-chips .chip.on{background:var(--pc);border-color:transparent;color:var(--opc)}
+.ct-chips .chip .rip{background:var(--os)}
+.cook-tmr{display:none}
+
+/* ---- 6. таймер: секунды у минут ---- */
+.tmr-num{position:relative;display:inline-grid;place-items:center}
+.tmr-sec{position:absolute;right:-30px;top:6px;font:700 13px/1 var(--fm);font-style:normal;color:var(--p);font-variant-numeric:tabular-nums;opacity:.9}
+.tmr-ring .cpw{width:100%;height:100%;position:absolute;inset:0}
+.tmr-ring .cpw svg{width:100%;height:100%;overflow:visible}
+
+/* ---- 8. «Что приготовить»: проценты по центру, кольцо с полным фоном ---- */
+.wring{display:grid;place-items:center;position:relative}
+.wring b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 12px/1 var(--fm);color:var(--os);z-index:2;pointer-events:none}
+.wring .cpw{position:absolute;inset:0;width:100%!important;height:100%!important}
+.wring .cpw svg{width:100%;height:100%;overflow:visible}
+.stk-row{animation:stkIn .34s var(--e) forwards;animation-delay:calc(var(--i,0)*70ms)}
+.stk-row .cpw{opacity:1}
+.stk-miss{margin-top:4px;font-size:12px;color:var(--osv)}
+
+/* ---- 9. уведомления и плашка таймера поверх затемнения (top layer) ---- */
+#toast[popover]{position:fixed;inset:auto;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));margin:0;overflow:visible;transform:translateX(-50%) translateY(36px) scale(.88)}
+#toast[popover]:not(:popover-open),#tmrbar[popover]:not(:popover-open){display:none}
+#toast[popover].on{transform:translateX(-50%) translateY(0) scale(1)}
+body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(152px + env(safe-area-inset-bottom,0px))}
+#tmrbar[popover]{position:fixed;inset:auto;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0;display:inline-flex;align-items:center;gap:10px;background:var(--sc);color:var(--os);border:1.5px solid color-mix(in srgb,var(--os) 12%,transparent);border-radius:22px;padding:8px 14px 8px 8px;font:700 14px/1 var(--fm);box-shadow:0 10px 28px #0003;max-width:92vw;white-space:nowrap}
+#tmrbar .tb-ring{width:34px;height:34px;flex:none;display:grid;place-items:center;position:relative}
+#tmrbar .tb-ring .cpw{width:34px!important;height:34px!important}
+#tmrbar .tb-ring svg{width:100%;height:100%;overflow:visible}
+#tmrbar .tb-txt{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+#tmrbar .tb-txt b{font:700 14px/1.1 var(--fm);color:var(--os);font-variant-numeric:tabular-nums}
+#tmrbar .tb-txt i{font:600 10.5px/1.2 var(--f);font-style:normal;color:var(--osv);max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+#tmrbar .tb-ic{margin-left:2px;width:32px;height:32px;border-radius:11px;background:var(--p);color:var(--op);display:grid;place-items:center;flex:none}
+#tmrbar .tb-ic svg{width:17px;height:17px}
+#tmrbar[hidden]{display:none!important}
+
+/* ---- 11. текстовые поля: подпись не наезжает на прокручиваемый текст ---- */
+.md-field:has(textarea) > label{background:var(--s);padding:1px 5px;border-radius:6px;z-index:2;left:10px;top:7px}
+.md-field textarea{padding-top:28px!important;line-height:1.5;overflow-wrap:break-word;word-break:break-word}
+.md-field textarea::placeholder{display:block!important;color:var(--osv);opacity:.7}
+.md-field textarea{resize:vertical;max-height:46dvh}
+
+/* ---- 12-13. фото-вкладка: предпросмотр, фон и скругления ---- */
+.pv-ic-slot{border-radius:16px;overflow:hidden}
+.pv-card{border-radius:20px;overflow:hidden}
+.md-pv-thumb{border-radius:15px!important;overflow:hidden;background:var(--pc)}
+.md-pv-fig{overflow:hidden}
+.md-pv-fig img,.pv-ic-slot img,.md-pv-thumb img{object-fit:cover}
+.img-zone{display:grid;place-items:center;background:var(--sch)}
+.img-zone img{object-fit:cover;border-radius:0}
+.md-pv-fig.hasimg,.pv-ic-slot.hasimg,.md-pv-thumb.hasimg{background:var(--ibg,var(--pc))}
+
+/* большая фотография в карточке блюда: без «отрезанного» кадра */
+.pic.big{position:relative;overflow:hidden}
+.pic.big .picbg{position:absolute;inset:-8%;background-position:center;background-size:cover;filter:blur(22px) saturate(1.1);opacity:.55;transform:scale(1.08);z-index:0}
+.pic.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain!important;z-index:1;padding:6px 0}
+.pic.big::after{content:'';position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(to top,color-mix(in srgb,var(--sc) 78%,transparent),transparent);z-index:2;pointer-events:none}
+.pic.big svg{position:relative;z-index:1}
+
+/* ---- иконки: чуть плотнее сетка выбора ---- */
+.ic-grid{gap:7px}
+
+/* ---- аккаунт: у details своя стрелка вместо стандартного треугольника ---- */
+details.dt > summary{list-style:none;display:flex;align-items:center;gap:10px}
+details.dt > summary::-webkit-details-marker{display:none}
+details.dt > summary::marker{content:'';display:none}
+details.dt > summary{background:none}
+details.dt{border-radius:var(--r1)}
+
+dialog::-webkit-scrollbar,.dc::-webkit-scrollbar{width:0;height:0;display:none}
+dialog,.dc{scrollbar-width:none;-ms-overflow-style:none}
+
+/* ---- «потяните» окно фото: без обрезки и лишнего масштаба при вставке ---- */
+.img-zone img{will-change:auto}

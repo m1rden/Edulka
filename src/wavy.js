@@ -20,7 +20,7 @@
    ========================================================================== */
 (function(root){
   const PI=Math.PI, TAU=2*PI, EPS=1e-6;
-  const DEF={size:120,strokeWidth:8,amplitude:1,wavelength:44,waveSpeed:14,color:'var(--p)',trackColor:'var(--sch)',animated:true,gap:4,bar:0};
+  const DEF={size:120,strokeWidth:8,amplitude:1,wavelength:44,waveSpeed:14,color:'var(--p)',trackColor:'var(--sch)',animated:true,gap:4,bar:0,fullTrack:false,settle:0};
 
   /* ---------- векторная математика (Point из graphics-shapes) ---------- */
   const v=(x,y)=>({x,y});
@@ -268,12 +268,17 @@
     }else if(p>0.0005){
       acD=segmentPath(shapePts,shapeCum,shift,stop+shift,g.cx,g.cy,rot);
     }
-    /* дорожка: остаток окружности от конца прогресса с зазором */
-    const spacing=Math.min(stop,O.gap+sw/2);
-    const tStart=p*Lc+spacing,tStop=Lc-spacing;
-    const trD=tStop>tStart?segmentPath(circlePts,circleCum,tStart,tStop,g.cx,g.cy,-90):'';
+    /* дорожка: полное полупрозрачное кольцо (полный круг) или остаток с зазором */
+    let trD='';
+    if(O.fullTrack){
+      trD=segmentPath(circlePts,circleCum,0,Lc,g.cx,g.cy,-90);
+    }else{
+      const spacing=Math.min(stop,O.gap+sw/2);
+      const tStart=p*Lc+spacing,tStop=Lc-spacing;
+      trD=tStop>tStart?segmentPath(circlePts,circleCum,tStart,tStop,g.cx,g.cy,-90):'';
+    }
     return `<svg class="wcp" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p*100)}" style="overflow:visible;display:block">
-      ${trD?`<path class="wcp-tr" d="${trD}" fill="none" stroke="${O.trackColor||'currentColor'}" stroke-opacity=".35" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+      ${trD?`<path class="wcp-tr" d="${trD}" fill="none" stroke="${O.trackColor||'currentColor'}" stroke-opacity="${O.fullTrack?'.5':'.35'}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`:''}
       ${acD?`<path class="wcp-ac" d="${acD}" fill="none" stroke="${O.color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`:''}
     </svg>`;
   }
@@ -314,17 +319,27 @@
       C.cur=it;
       const diff=it.target-it.p;
       if(Math.abs(diff)>0.0006)it.p+=diff*Math.min(1,t*8);else it.p=it.target;
-      if(O.animated&&!C.reduce){
+      if(O.settle){
+        // один проход: волна бежит, пока полоса заполняется, затем замедляется и замирает
+        if(it.spin===undefined)it.spin=1;
+        if(it.p>=it.target-0.001)it.spin=Math.max(0,it.spin-t/Math.max(.4,O.settle));
+        if(it.spin>0){
+          const g=geom(O);
+          const dur=Math.max(80,(O.wavelength/Math.max(.1,O.waveSpeed))*1000*g.numVertices)/1000;
+          it.phase=(it.phase+t/dur*it.spin)%1;
+        }
+      }else if(O.animated&&!C.reduce){
         // период = (длина волны / скорость) · число вершин — как в startOffsetAnimation()
         const g=geom(O);
         const dur=Math.max(80,(O.wavelength/Math.max(.1,O.waveSpeed))*1000*g.numVertices)/1000;
         it.phase=(it.phase+t/dur)%1;
       }
-      if(!it.prev||Math.abs(it.p-it.prev.p)>0.0012||it.phase!==it.prev.ph||it.dirty){
+      if(!it.prev||Math.abs(it.p-it.prev.p)>0.0012||it.phase!==it.prev.ph||it.dirty||(O.settle&&it.spin>0&&it.spin<1)){
         paint(el,it);
         it.prev={p:it.p,ph:it.phase};it.dirty=false;
       }
-      alive=true;
+      const still=O.settle&&it.spin<=0&&Math.abs(it.target-it.p)<0.001&&!it.dirty;
+      if(!still)alive=true;
     });
     if(alive)ensure();
   }
@@ -339,10 +354,10 @@
     const O=Object.assign({},DEF,o||{});
     const p=+(el.dataset.progress||0);
     el.style.width=O.size+'px';el.style.height=O.size+'px';
-    const it={o:O,p,target:p,phase:0,prev:null,dirty:true};
+    const it={o:O,p:O.settle?0:p,target:p,phase:0,prev:null,dirty:true,spin:O.settle?1:undefined};
     paint(el,it);
     C.items.set(el,it);
-    if((O.animated||O.force)&&!C.reduce&&typeof requestAnimationFrame==='function')ensure();
+    if((O.animated||O.force||O.settle)&&!C.reduce&&typeof requestAnimationFrame==='function')ensure();
     it.set=x=>{it.target=Math.max(0,Math.min(1,+x||0));it.dirty=true;ensure()};
     it.stop=()=>{C.items.delete(el)};
     return it;
@@ -361,7 +376,9 @@
       const sw=small?5:(big?10:7);
       const lam=small?22:(big?46:34);
       const p=+(w.dataset.progress||0);
-      w._cw=attach(w,{size,strokeWidth:sw,amplitude:1,wavelength:lam,waveSpeed:big?16:small?12:10,color:'var(--p)',trackColor:'var(--sch)',animated:true});
+      const settle=w.dataset.settle?+w.dataset.settle:0;
+      w._cw=attach(w,{size,strokeWidth:sw,amplitude:1,wavelength:lam,waveSpeed:big?16:small?12:10,color:'var(--p)',trackColor:'var(--sch)',
+        animated:!settle,settle:settle,fullTrack:w.dataset.track==='full'});
       if(w._cw&&w._cw.set)w._cw.set(p);
     });
     root.querySelectorAll('.wbp-live[data-progress]').forEach(w=>{
