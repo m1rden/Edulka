@@ -10,13 +10,13 @@
     })).filter(x=>x.name);
     const steps=(Array.isArray(r.steps)?r.steps:[]).slice(0,100).map(x=>({
       text:text(x?.text,2000),durationMinutes:x?.durationMinutes!=null&&x.durationMinutes!==''&&Number.isFinite(+x.durationMinutes)?Math.max(0,+x.durationMinutes):null,
-      ingredientRefs:(Array.isArray(x?.ingredientRefs)?x.ingredientRefs:[]).slice(0,40).map(v=>Math.max(0,Math.min(199,+v||0))),image:imageUrl(x?.image)
+      ingredientRefs:(Array.isArray(x?.ingredientRefs)?x.ingredientRefs:[]).slice(0,40).map(v=>Math.max(0,Math.min(199,+v||0)))
     })).filter(x=>x.text);
-    const equipment=(Array.isArray(r.equipment)?r.equipment:[]).slice(0,50).map(x=>text(x,120)).filter(Boolean);
     const num=v=>v==null||v===''||!Number.isFinite(+v)?null:Math.max(0,+v);
     const image=imageUrl(r.image);
     if(!text(r.title,250)||!ingredients.length||!steps.length)return null;
-    return {source:text(r.source,80),url:imageUrl(r.url),title:text(r.title,250),description:text(r.description,2000),image,servings:num(r.servings),prepMinutes:num(r.prepMinutes),cookMinutes:num(r.cookMinutes),totalMinutes:num(r.totalMinutes),calories:num(r.calories),ingredients,steps,equipment};
+    const title=text(r.title,250).replace(/\s*[—–-]\s*классический рецепт в домашних условиях с фото\s*$/i,'').trim();
+    return {source:text(r.source,80),url:imageUrl(r.url),title,description:text(r.description,2000),image,servings:num(r.servings),cookMinutes:num(r.cookMinutes),calories:num(r.calories),ingredients,steps};
   };
   window.addEventListener('message',e=>{
     if(e.source!==window||e.origin!==location.origin)return;

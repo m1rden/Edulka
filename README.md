@@ -7,7 +7,7 @@
 
 
 <p align="center"><img src="icon.svg" alt="Едулька" width="92"></p>
-<p align="center"><strong>Бета-версия · v7.5.2</strong><br><a href="https://m1rden.github.io/Edulka/beta/">Открыть Едульку</a></p>
+<p align="center"><strong>Бета-версия · v7.5.3</strong><br><a href="https://m1rden.github.io/Edulka/beta/">Открыть Едульку</a></p>
 
 ## Домашняя кухня для двоих
 

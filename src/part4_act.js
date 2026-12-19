@@ -17,8 +17,8 @@ function dismissDialog(d){
     d.classList.add('closing');
     d._ct=setTimeout(()=>{d.classList.remove('closing');oc();if(![dlg,dlg2].some(x=>x.open))document.documentElement.classList.remove('lock');if(scanQR.stop)scanQR.stop()},190);
   };
-  d.addEventListener('cancel',e=>{e.preventDefault();if(d._picking||Date.now()-(d._pickAt||0)<800)return;if(d._dirty){askDirty(d);return}dismissDialog(d)});
-  d.addEventListener('click',e=>{if(e.target!=d||d._picking)return;if(d._dirty){askDirty(d);return}dismissDialog(d)});
+  d.addEventListener('cancel',e=>{e.preventDefault();if(d._picking||Date.now()-(d._pickAt||0)<800)return;if(d===dlg2&&d.dataset.k==='external-recipe'&&d._externalRecipe)window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:d._externalRecipe.id,imported:false},location.origin);if(d._dirty){askDirty(d);return}dismissDialog(d)});
+  d.addEventListener('click',e=>{if(e.target!=d||d._picking)return;if(d===dlg2&&['external-recipe','recipe-import'].includes(d.dataset.k))return;if(d._dirty){askDirty(d);return}dismissDialog(d)});
 });
 /* пока открыт системный выбор файла, Esc/клик по фону не должны закрывать редактор */
 window.addEventListener('blur',()=>{if(dlg._picking)dlg._lostFocus=1});
@@ -375,7 +375,6 @@ function form(d){
       <div id="tgSug" class="tg-sug" hidden></div></div>
   </div>
   <div class="md-ctrl" data-tab="1" hidden>
-    <button type="button" class="btn2 rp" style="margin:0 0 4px" data-a="recipeImport">${ic('link',18)}<span>Импорт HTML / по ссылке</span></button>
     <button type="button" class="btn2 rp" style="margin:0 0 4px" data-a="pasteOpen">${ic('list',18)}<span>Вставить рецепт текстом</span></button>
     ${mf('fi','Состав: продукт, количество, единица',`<div class="food-auto"><textarea id="fi" data-in="ing" rows="5">${esc(d.ing.replace(/,(?!\d) ?/g,'\n'))}</textarea><div class="food-suggest" id="fiSug" hidden></div></div>`)}
     <div id="ingp" style="margin-top:8px">${ingT(P(d))}</div>
@@ -1172,6 +1171,7 @@ const A={
   tgdel:t=>{dlg._tags=(dlg._tags||[]).filter(x=>x!==t);dlg._dirty=true;tasteRender();const i=$('#fg');if(i)i.focus()} ,
   tgtake:t=>tasteAdd(t),
   recipeImport:()=>showRecipeImporter(),
+  legacyRecipeImport:()=>{form();setTimeout(()=>showRecipeImporter(),90)},
   recipeImportFetch:async()=>{
     const button=$('[data-a="recipeImportFetch"]',dlg2),url=$('#recipe_import_url')?.value.trim()||'',err=$('#recipe_import_error');
     if(!url){if(err){err.textContent='Вставьте ссылку на рецепт.';err.hidden=false}return}
@@ -1348,31 +1348,31 @@ const A={
   reset:()=>{if(confirm('Вернуть меню и холодильник к начальным?')){localStorage.removeItem(KEY);if(APP_CHANNEL!=='beta')try{localStorage.removeItem('dom3')}catch(e){}S=DEF();render();T('Сброшено')}}
 };
 
+const cleanRecipeTitle=v=>cap(v).replace(/\s*[—–-]\s*классический рецепт в домашних условиях с фото\s*$/i,'').trim();
 window.__EDULKA_IMPORT_HANDLER__=payload=>{
   if(!payload||!payload.id||!payload.recipe)return;
-  const r=payload.recipe;dlg2.dataset.k='external-recipe';dlg2._externalRecipe=payload;
+  const r=payload.recipe;dlg2.dataset.k='external-recipe';dlg2._externalRecipe=payload;dlg2._dirty=false;
   const lines=(r.ingredients||[]).map(x=>[x.amount,x.unit,x.name].filter(Boolean).join(' ')).join('\n');
   const steps=(r.steps||[]).map(x=>x.text||'').filter(Boolean).join('\n');
   const ingredientsPreview=(r.ingredients||[]).map(x=>`<li>${x.image?`<img src="${esc(x.image)}" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:7px">`:''}${esc([x.amount,x.unit,x.name].filter(Boolean).join(' '))}</li>`).join('');
-  const stepsPreview=(r.steps||[]).map(x=>`<li>${esc(x.text||'')}${x.durationMinutes!=null?` <small>· ${esc(x.durationMinutes)} мин</small>`:''}${x.image?`<br><img src="${esc(x.image)}" alt="Фото шага" style="max-width:100%;max-height:120px;border-radius:10px;margin-top:6px">`:''}</li>`).join('');
-  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Импорт рецепта</h2><p class="hint">Проверьте и при необходимости отредактируйте данные перед добавлением.</p>${r.description?`<p class="recipe-import-note">${esc(r.description)}</p>`:''}${r.image?`<img class="recipe-preview-photo" src="${esc(r.image)}" alt="Фото рецепта">`:''}<label class="l">Название<input class="in" id="bridge_title" value="${esc(r.title||'')}"></label><div class="recipe-preview-grid"><label>Подготовка, мин<input class="in" id="bridge_prep" type="number" min="0" value="${r.prepMinutes??''}"></label><label>Готовка, мин<input class="in" id="bridge_cook" type="number" min="0" value="${r.cookMinutes??''}"></label><label>Всего, мин<input class="in" id="bridge_total" type="number" min="0" value="${r.totalMinutes??''}"></label><label>Порций<input class="in" id="bridge_servings" type="number" min="1" value="${r.servings??''}"></label><label>Ккал<input class="in" id="bridge_calories" type="number" min="0" value="${r.calories??''}"></label></div><details class="recipe-import-preview" open><summary>Ингредиенты (${(r.ingredients||[]).length})</summary><ul>${ingredientsPreview}</ul><summary>Шаги (${(r.steps||[]).length})</summary><ol>${stepsPreview}</ol></details><label class="l">Оборудование, через запятую<textarea class="in" id="bridge_equipment" rows="2">${esc((r.equipment||[]).join(', '))}</textarea></label><label class="l">Редактировать состав<textarea class="in" id="bridge_ingredients" rows="5">${esc(lines)}</textarea></label><label class="l">Редактировать шаги<textarea class="in" id="bridge_steps" rows="5">${esc(steps)}</textarea></label><div class="row end"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn rp" data-a="recipeBridgeApply">Импортировать рецепт</button></div></div>`;
+  const stepsPreview=(r.steps||[]).map(x=>`<li>${esc(x.text||'')}${x.durationMinutes!=null?` <small>· ${esc(x.durationMinutes)} мин</small>`:''}</li>`).join('');
+  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Импорт рецепта</h2><p class="hint">Проверьте и при необходимости отредактируйте данные перед добавлением.</p>${r.description?`<p class="recipe-import-note">${esc(r.description)}</p>`:''}${r.image?`<img class="recipe-preview-photo" src="${esc(r.image)}" alt="Фото рецепта">`:''}<label class="l">Название<input class="in" id="bridge_title" value="${esc(cleanRecipeTitle(r.title||''))}"></label><div class="recipe-preview-grid"><label>Время готовки, мин<input class="in" id="bridge_cook" type="number" min="0" value="${r.cookMinutes??''}"></label><label>Порций<input class="in" id="bridge_servings" type="number" min="1" value="${r.servings??''}"></label><label>Ккал<input class="in" id="bridge_calories" type="number" min="0" value="${r.calories??''}"></label></div><details class="recipe-import-preview" open><summary>Ингредиенты (${(r.ingredients||[]).length})</summary><ul>${ingredientsPreview}</ul><summary>Шаги (${(r.steps||[]).length})</summary><ol>${stepsPreview}</ol></details><label class="l">Редактировать состав<textarea class="in" id="bridge_ingredients" rows="5">${esc(lines)}</textarea></label><label class="l">Редактировать шаги<textarea class="in" id="bridge_steps" rows="5">${esc(steps)}</textarea></label><div class="row end"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn rp" data-a="recipeBridgeApply">Импортировать рецепт</button></div></div>`;
   openD(dlg2);
 };
 A.recipeBridgeApply=async()=>{
   const p=dlg2._externalRecipe;if(!p)return;const r=p.recipe;
-  const title=$('#bridge_title')?.value.trim()||'';
+  const title=cleanRecipeTitle($('#bridge_title')?.value.trim()||'');
   const ingredientLines=($('#bridge_ingredients')?.value||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
   const stepLines=($('#bridge_steps')?.value||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
   const numeric=id=>{const v=$('#'+id)?.value.trim()||'';return v===''?null:Math.max(0,Number(v)||0)};
-  const prepMinutes=numeric('bridge_prep'),cookMinutes=numeric('bridge_cook'),totalMinutes=numeric('bridge_total'),servings=numeric('bridge_servings'),calories=numeric('bridge_calories');
-  const equipment=($('#bridge_equipment')?.value||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const cookMinutes=numeric('bridge_cook'),servings=numeric('bridge_servings'),calories=numeric('bridge_calories');
   if(!title||!ingredientLines.length||!stepLines.length){T('Добавьте название, состав и шаги');return}
   let image=r.image||'';
   if(image)try{const res=await fetch(image,{mode:'cors',credentials:'omit'});if(!res.ok)throw 0;const blob=await res.blob();if(!blob.type.startsWith('image/')||blob.size>8*1024*1024)throw 0;image=await new Promise((ok,no)=>readImg(blob,ok,no))}catch(e){/* keep remote URL if CORS blocks local storage */}
   const ing=ingredientLines.join('\n'),st=stepLines.join('|');
-  const data={...r,title,prepMinutes,cookMinutes,totalMinutes,servings,calories,equipment,ingredients:ingredientLines.map((line,i)=>{const old=(r.ingredients||[])[i]||{},m=line.match(/^([\d½¼¾⅓⅔.,/–-]+)\s*([^\s]+)?\s+(.+)$/u);return {...old,name:m?m[3]:line,amount:m?m[1]:'',unit:m?(m[2]||''):''}})};
-  const o={id:'d'+uid(),n:cap(title),c:S.cats[0],t:totalMinutes||0,k:calories||0,b:Math.max(1,servings||2),ps:'',tg:'',ing,st,img:image,ibg:'',ts:now(),recipeData:data};
-  S.dishes.unshift(o);save();dlg2.close();render();const remotePhotos=image.startsWith('http')||(r.ingredients||[]).some(x=>x.image)||(r.steps||[]).some(x=>x.image);T(remotePhotos?'Рецепт добавлен; некоторые фото останутся ссылками и могут требовать сети':'Рецепт импортирован');
+  const data={...r,title,cookMinutes,servings,calories,ingredients:ingredientLines.map((line,i)=>{const old=(r.ingredients||[])[i]||{},m=line.match(/^([\d½¼¾⅓⅔.,/–-]+)\s*([^\s]+)?\s+(.+)$/u);return {...old,name:m?m[3]:line,amount:m?m[1]:'',unit:m?(m[2]||''):''}})};
+  const o={id:'d'+uid(),n:cap(title),c:S.cats[0],t:cookMinutes||0,k:calories||0,b:Math.max(1,servings||2),ps:'',tg:'',ing,st,img:image,ibg:'',ts:now(),recipeData:data};
+  S.dishes.unshift(o);save();dlg2.close();render();const remotePhotos=image.startsWith('http')||(r.ingredients||[]).some(x=>x.image);T(remotePhotos?'Рецепт добавлен; некоторые фото останутся ссылками и могут требовать сети':'Рецепт импортирован');
   window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:p.id,imported:true},location.origin);
 };
 
@@ -1658,7 +1658,7 @@ document.addEventListener('pointerup',()=>{
 let dg=null;
 const dragBlocked=t=>!!t.closest('button,a,input,textarea,select,[contenteditable="true"],[data-fade-scroll],.pick-options,.food-suggest,.plan-picker-list');
 function beginDialogDrag(d,target,y,id=null){
-  if(!d||d.scrollTop>1||dragBlocked(target))return false;
+  if(!d||['external-recipe','recipe-import'].includes(d.dataset.k)||d.scrollTop>1||dragBlocked(target))return false;
   dg={d,target,y,dy:0,id};d.style.transition='none';d.style.willChange='transform';
   if(id!=null)try{target.setPointerCapture(id)}catch(_){ }
   return true;
