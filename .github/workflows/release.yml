@@ -38,6 +38,15 @@ jobs:
           echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
           test -d "$sdk_root" || { echo "Android SDK not found at $sdk_root"; exit 1; }
           "$sdk_root/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0"
+      - name: Probe Android dependency repositories
+        run: |
+          : > "$RUNNER_TEMP/android-build-context.txt"
+          for url in \
+            https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.20/kotlin-stdlib-jdk8-1.9.20.pom \
+            https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.7.2/gradle-8.7.2.pom; do
+            echo "URL: $url" >> "$RUNNER_TEMP/android-build-context.txt"
+            curl -sSIL --max-time 15 "$url" >> "$RUNNER_TEMP/android-build-context.txt" 2>&1 || true
+          done
       - name: Build the single-file web app
         run: node build.mjs
       - name: Prepare Capacitor project
@@ -61,7 +70,12 @@ jobs:
         if: failure()
         run: |
           if [ -f "$RUNNER_TEMP/gradle-build.log" ]; then
-            { awk '/\\* What went wrong:/{show=1;left=18} show&&left-->0{print}' "$RUNNER_TEMP/gradle-build.log"; tail -n 14 "$RUNNER_TEMP/gradle-build.log"; } > "$RUNNER_TEMP/gradle-summary.txt"
+            {
+              awk '/What went wrong:/{show=1;left=18} show&&left-->0{print}' "$RUNNER_TEMP/gradle-build.log"
+              awk '/Caused by:/{show=1;left=8} show&&left-->0{print}' "$RUNNER_TEMP/gradle-build.log"
+              cat "$RUNNER_TEMP/android-build-context.txt" 2>/dev/null || true
+              tail -n 14 "$RUNNER_TEMP/gradle-build.log"
+            } > "$RUNNER_TEMP/gradle-summary.txt"
             message=$(sed -e 's/%/%25/g' -e 's/::/%3A%3A/g' -e ':a;N;$!ba;s/\n/%0A/g' "$RUNNER_TEMP/gradle-summary.txt")
             echo "::error title=Gradle failure::$message"
           fi
