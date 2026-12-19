@@ -284,12 +284,7 @@ const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 /* кружки цвета фона: M3-свотчи */
 const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c||'var(--md-sys-color-primary-container)'}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<label class="bg-custom" title="Свой цвет"><input type="color" id="ibg_custom" value="${IM.bg&&IM.bg.startsWith('#')?IM.bg:'#ffffff'}" aria-label="Свой цвет"><span>${ic('palette',18)}</span></label></div>`;
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
-const imgControls=()=>{
-  if(!isUrlPhoto(IM.u))return'';
-  return`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="3" step=".02" value="${IM.z}" style="--v:${((IM.z-.5)/2.5*100).toFixed(1)}%"></div>
-  <div class="md-rng"><label>Сдвиг по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-60" max="60" step="1" value="${IM.x}" style="--v:${((IM.x+60)/120*100).toFixed(1)}%"></div>
-  <div class="md-rng"><label>Сдвиг по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-60" max="60" step="1" value="${IM.y}" style="--v:${((IM.y+60)/120*100).toFixed(1)}%"></div>`;
-};
+const imgControls=()=>'';
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
 function prev(){
   const pf=$('#prev_fig'),pk=$('#prev_card');
@@ -324,15 +319,11 @@ function prev(){
   const fg=$('#figRow');if(fg)fg.innerHTML=figRowFn();
   const fsl=$('#fsearch');if(fsl){const nm=photoQuery();fsl.href=photoUrl(nm)}
 }
-/* Фото → JPEG 0.72, не больше 720px, с учётом EXIF-поворота, в IDB */
+/* Сохраняем исходный Blob без перекодирования: PNG-альфа, размер и пропорции остаются нетронутыми. */
 function readImg(f,cb,fail=()=>{}){
-  const done=async(canvas)=>{try{let url=canvas.toDataURL('image/jpeg',.72);if(url.length>350000)url=canvas.toDataURL('image/jpeg',.6);
-    const ref=storeImg(url);IMGC[ref.slice(5)]=url;await PH.set(ref.slice(5),url);cb(ref)}catch(e){fail(e)}};
-  const draw=(src,w,h)=>{try{const k=Math.min(1,720/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);done(c)}catch(e){fail(e)}};
-  const fromData=data=>{const i=new Image();i.onload=()=>draw(i,i.width,i.height);i.onerror=()=>fail(new Error('Не удалось декодировать изображение'));i.src=data};
-  const fromFile=()=>{const r=new FileReader();r.onload=()=>fromData(r.result);r.onerror=()=>fail(r.error||new Error('Не удалось прочитать изображение'));r.readAsDataURL(f)};
-  if(window.createImageBitmap){createImageBitmap(f,{imageOrientation:'from-image'}).then(b=>{draw(b,b.width,b.height);b.close&&b.close()}).catch(fromFile);return}
-  fromFile();
+  if(!(f instanceof Blob)||!/^image\//i.test(f.type)){fail(new Error('Выберите файл изображения'));return}
+  const key=uid(),ref='@idb:'+key;
+  PH.set(key,f).then(()=>{IMGC[key]=URL.createObjectURL(f);cb(ref)}).catch(fail);
 }
 /* поиск фото: Яндекс.Картинки, запрос с «белый фон» — чтобы в кадре было блюдо, а не обои */
 const photoQuery=()=>((($('#fn')?.value||'')+'').trim()||'блюдо');
@@ -832,7 +823,7 @@ function cleanTok(raw){
 const SYNC_V=2;
 const pack=()=>({v:SYNC_V,ts:now(),
   dishes:S.dishes.map(x=>toEn('dishes',x)),fridge:S.fridge.map(x=>toEn('fridge',x)),shop:S.shop.map(x=>toEn('shop',x)),orders:S.orders.map(x=>toEn('orders',x)),
-  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>[d,{ts:P.ts||0,...(['b','l','d','s'].reduce((a,k)=>{if(P[k])a[k]=P[k];return a},{}) )}]))});
+  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>[d,{ts:P.ts||0,empty:!!P.empty,...(['b','l','d','s'].reduce((a,k)=>{if(P[k])a[k]=P[k];return a},{}) )}]))});
 const stableValue=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(stableValue):Object.fromEntries(Object.keys(x).sort().map(k=>[k,stableValue(x[k])])):x;const stableJSON=x=>JSON.stringify(stableValue(x));
 const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=m.get(x.id),ot=o?.ts||0,xt=x.ts||0;if(!o||xt>ot||(xt===ot&&stableJSON(x)>stableJSON(o)))m.set(x.id,x)});return[...m.values()]};
 /* merge: LWW + уведомления о новых заказах и смене статусов; tombstones остаются записями */
@@ -925,7 +916,7 @@ async function diskPut(tok,path,body,type='application/octet-stream'){
   const {href}=await meta.json();if(typeof href!=='string'||!/^https:\/\//i.test(href))throw syncErr(`Ответ API без ссылки для загрузки (${label})`);
   try{return await transport(href,{method:'PUT',body,headers:{'Content-Type':type}},'text',`Передача файла (${label})`)}catch(e){if(!IS_NATIVE){const webErr=new Error('Браузер не смог загрузить файл по временной ссылке Яндекс.Диска: вероятно, ограничение CORS. Попробуйте APK.');webErr.code='WEB_CORS';throw webErr}throw e}
 }
-const dataUrlToBlob=u=>{const m=u.match(/^data:([^;]+);base64,(.*)$/);if(!m)return null;return new Blob([b64bytes(m[2])],{type:m[1]})};
+const dataUrlToBlob=u=>{if(u instanceof Blob)return u;if(typeof u!=='string')return null;const m=u.match(/^data:([^;]+);base64,(.*)$/);if(!m)return null;return new Blob([b64bytes(m[2])],{type:m[1]})};
 const blobToDataUrl=async(b)=>'data:'+(b.type||'image/jpeg')+';base64,'+await bytesToB64(b);
 const dirOf=path=>{const i=path.lastIndexOf('/');return i<0?'app:/':path.slice(0,i+1)};
 const pathName=p=>p.split('/').pop()||p;
@@ -990,7 +981,7 @@ async function syncPhotos(tok,root,id,deviceFiles,legacyPath){
   }
   for(const k of wanted){if(IMGC[k]||await PH.get(k))continue;const entry=candidates.get(k);if(!entry)continue;
     if(!await diskStat(tok,entry.path))throw syncErr(`Фотография отсутствует на Диске (${pathName(entry.path)})`,{status:404});
-    const f=await diskGet(tok,entry.path),blob=await f.blob(),data=await blobToDataUrl(blob),hash=await dataUrlToHash(data);if(entry.hash&&hash!==entry.hash)throw syncErr(`Проверка целостности фотографии (${pathName(entry.path)})`,{body:'Содержимое не совпало с манифестом устройства'});IMGC[k]=data;await PH.set(k,data);if(!manifest[k]){manifest[k]={path:entry.path,hash,type:blob.type||entry.type||'image/jpeg',ts:entry.ts||now()};changed=true}downloaded++;
+    const f=await diskGet(tok,entry.path),blob=await f.blob(),hash=await dataUrlToHash(blob);if(entry.hash&&hash!==entry.hash)throw syncErr(`Проверка целостности фотографии (${pathName(entry.path)})`,{body:'Содержимое не совпало с манифестом устройства'});await PH.set(k,blob);IMGC[k]=URL.createObjectURL(blob);if(!manifest[k]){manifest[k]={path:entry.path,hash,type:blob.type||entry.type||'image/jpeg',ts:entry.ts||now()};changed=true}downloaded++;
   }
   if(changed)await diskPut(tok,ownPath,JSON.stringify(manifest),'application/json');
   return{uploaded,downloaded};
@@ -1096,7 +1087,7 @@ async function gdWriteFile(token,fileId,name,payload){
 }
 async function gdSnapshot(){
   const p=pack(),photos={};
-  for(const x of [...S.dishes,...S.fridge])if(isRef(x.img)){const k=x.img.slice(5),v=await resolveImg(x.img);if(v)photos[k]=v}
+  for(const x of [...S.dishes,...S.fridge])if(isRef(x.img)){const k=x.img.slice(5),raw=await PH.get(k),v=raw instanceof Blob?await blobToDataUrl(raw):raw||await resolveImg(x.img);if(v)photos[k]=v}
   return{...p,_photos:photos};
 }
 async function gdApplySnapshot(data){
@@ -1123,7 +1114,7 @@ async function sync(man){return IS_NATIVE?syncYandex(man):syncGoogleDrive(man)}
 async function exportJSON(){
   const out={...pack(),exportedAt:new Date().toISOString(),settings:{tmode:S.tmode,hue:S.hue,rad:S.rad}};
   const photos={};
-  for(const arr of [S.dishes,S.fridge])for(const x of arr){if(isRef(x.img)){const k=x.img.slice(5);const d=await resolveImg(x.img);if(d)photos[k]=d}}
+  for(const arr of [S.dishes,S.fridge])for(const x of arr){if(isRef(x.img)){const k=x.img.slice(5),raw=await PH.get(k),d=raw instanceof Blob?await blobToDataUrl(raw):raw||await resolveImg(x.img);if(d)photos[k]=d}}
   out._photos=photos;
   const txt=JSON.stringify(out);
   try{
@@ -1455,7 +1446,7 @@ const A={
   /* план */
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
-  planClear:async()=>{if(await appConfirm({title:'Очистить план?',message:'Все блюда, запланированные на неделю, будут удалены из плана.',accept:'Очистить'})){S.plan={};S.cu=now();save();render();T('План очищен')}},
+  planClear:async()=>{if(await appConfirm({title:'Очистить план?',message:'Все блюда, запланированные на неделю, будут удалены из плана.',accept:'Очистить'})){const ts=now();S.plan=Object.fromEntries(Object.keys(S.plan).map(d=>[d,{ts:Math.max(ts,(+S.plan[d]?.ts||0)+1),empty:true}]));S.cu=now();save();render();T('План очищен')}},
   pladd:d=>{dlg2.dataset.pick=d;picker(d)},
   plpick:dkid=>{const [d,k,id]=dkid.split('|');const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(d);if(tab==3)render()},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},

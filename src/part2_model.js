@@ -67,9 +67,9 @@ const PH={db:null,mem:new Map(),
   async set(k,v){PH.mem.set(k,v);if(!PH.db)return;return new Promise(res=>{try{const t=PH.db.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})},
   async del(k){PH.mem.delete(k);if(!PH.db)return;return new Promise(res=>{const t=PH.db.transaction('p','readwrite');t.objectStore('p').delete(k);t.oncomplete=()=>res();t.onerror=()=>res()})}
 };
-const IMGC={}; /* кэш разрешённых data-URL: ключ -> src */
+const IMGC={}; /* кэш локальных src (Blob URL или legacy data URL) по ключу IDB */
 const isRef=s=>typeof s=='string'&&s.startsWith('@idb:');
-async function resolveImg(ref){if(!isRef(ref))return ref||'';const k=ref.slice(5);if(IMGC[k]!==undefined)return IMGC[k];const v=await PH.get(k);IMGC[k]=v||'';return IMGC[k]}
+async function resolveImg(ref){if(!isRef(ref))return ref||'';const k=ref.slice(5);if(IMGC[k]!==undefined)return IMGC[k];const v=await PH.get(k);IMGC[k]=v instanceof Blob?URL.createObjectURL(v):v||'';return IMGC[k]}
 function storeImg(dataUrl){const k=uid();PH.set(k,dataUrl);return '@idb:'+k}
 async function migratePhotos(){ /* перенос data:URL из любых мест в IDB */
   let n=0,o;
@@ -109,7 +109,7 @@ function normSync(r){
     return out;
   });
   const d=g(r.dishes||r.d, 'dishes').filter(x=>x.n||x.d), f=g(r.fridge||r.f,'fridge').filter(x=>x.n||x.d), sh=g(r.shop||r.s,'shop').filter(x=>x.n||x.d), o=g(r.orders||r.o,'orders');
-  if(!d.length&&!f.length&&!sh.length&&!o.length&&!r.cats)return null;
+  if(!d.length&&!f.length&&!sh.length&&!o.length&&!r.cats&&!r.plan&&!r.p)return null;
   const pl=r.plan||r.p||{};
   return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats:null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,photos:r._photos||null};
 }
@@ -157,8 +157,8 @@ const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k
 const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
 /* Сдвиг и масштаб применяются в редакторе и рецепте; карточка меню показывает фото целиком в своём контейнере. */
-const imgSt=o=>{const f=o.f||o.ifit||'cover';const z=+(o.z??o.iz)||1,x=+(o.x??o.ix)||0,y=+(o.y??o.iy)||0;return`object-fit:${f};transform:translate(${x}%,${y}%) scale(${z})`},
-imgOf=o=>({u:o.img||'',z:+o.iz||1,x:+o.ix||0,y:+o.iy||0,f:o.ifit||'cover',bg:o.ibg||'',fig:o.ifig||'m2',ic:o.ic||''}),
+const imgSt=()=>`object-fit:contain;object-position:center;transform:none`,
+imgOf=o=>({u:o.img||'',z:1,x:0,y:0,f:'contain',bg:o.ibg||'',fig:o.ifig||'m2',ic:o.ic||''}),
 imO=()=>({img:IM.u,iz:+IM.z||1,ix:+IM.x||0,iy:+IM.y||0,ifit:IM.f||'cover',ibg:IM.bg,ifig:IM.fig||'',ic:IM.ic||''});
 /* картинка: фото из IDB подставляется асинхронно; иконка — Tabler SVG или ссылка на свою картинку */
 const pic=(o,k,c='',m=0,attrs='')=>{

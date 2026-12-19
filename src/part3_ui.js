@@ -263,7 +263,7 @@ function fly(t){
 
 /* ---------- планировщик: 7 дней от сегодня ---------- */
 function planDays(){const a=[],t=new Date();t.setHours(0,0,0,0);for(let i=0;i<7;i++){const d=new Date(t);d.setDate(d.getDate()+i);a.push(isoD(d))}return a}
-function planSet(d,k,ids){S.plan[d]=S.plan[d]||{};S.plan[d].ts=now();if(ids&&ids.length)S.plan[d][k]=ids;else delete S.plan[d][k];if(!SLOTS.some(([kk])=>S.plan[d][kk]))delete S.plan[d];}
+function planSet(d,k,ids){S.plan[d]=S.plan[d]||{};S.plan[d].ts=Math.max(now(),(+S.plan[d].ts||0)+1);if(ids&&ids.length){S.plan[d][k]=ids;delete S.plan[d].empty}else delete S.plan[d][k];if(!SLOTS.some(([kk])=>S.plan[d][kk]))S.plan[d].empty=true;}
 function planAuto(){
   const days=planDays(),used=new Set();
   const byCat=c=>DL().filter(d=>d.c==c);
@@ -314,7 +314,7 @@ function picker(dk){
   const [d,k]=dk.split('|');
   const cur=S.plan[d]?.[k]||[];
   const list=DL().map(x=>`<button class="chip rp ${cur.includes(x.id)?'on':''}" data-a="plpick" data-id="${d}|${k}|${x.id}">${cur.includes(x.id)?ic('check',14):''}<span class="picker-name">${esc(x.n)}</span></button>`).join('');
-  dlg2.dataset.k='picker';
+  dlg2.dataset.k='picker';dlg2.dataset.dk=dk;
   dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>${SLOTS.find(s=>s[0]==k)?.[1]||''} · ${fS(d)}</h2><div class="hint">Нажмите на блюдо, чтобы добавить или убрать</div><div class="chips plan-picker-list">${list}</div><div class="row end"><button class="btn rp" data-a="cclose">Готово</button></div></div>`;
   openD(dlg2);
 }

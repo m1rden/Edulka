@@ -54,21 +54,49 @@ const SB={
         });
     });
   },
+  photoPath(key){const prefix=`sb-${APP_CHANNEL}-`;return `${APP_CHANNEL}/${key.startsWith(prefix)?key.slice(prefix.length):key}`},
+  async uploadPhoto(key){
+    const path=this.photoPath(key),remoteKey=key.startsWith(`sb-${APP_CHANNEL}-`);
+    if(remoteKey||await PH.get('sb-uploaded-'+key))return `@sb:${path}`;
+    let body=await PH.get(key);if(!body)throw new Error('Исходный файл фотографии не найден в локальном хранилище');
+    if(typeof body==='string'&&body.startsWith('data:'))body=await(await fetch(body)).blob();
+    if(!(body instanceof Blob))throw new Error('Локальная фотография имеет неизвестный формат');
+    const {error}=await this.client.storage.from('edulka-photos').upload(path,body,{contentType:body.type||'application/octet-stream',upsert:true});
+    if(error)throw error;await PH.set('sb-uploaded-'+key,true);return `@sb:${path}`;
+  },
+  async localizePhotos(snapshot){
+    const copy=JSON.parse(JSON.stringify(snapshot)),seen=new Map();
+    const visit=async obj=>{if(!obj||typeof obj!=='object')return;
+      if(Array.isArray(obj)){for(let i=0;i<obj.length;i++)obj[i]=await visit(obj[i]);return obj}
+      for(const k of Object.keys(obj)){const v=obj[k];if(k==='photo'&&typeof v==='string'&&v.startsWith('@sb:')){
+          const path=v.slice(4);let ref=seen.get(path);if(!ref){const id='sb-'+path.replace(/[^a-z0-9-]/gi,'-');let blob=await PH.get(id);if(!(blob instanceof Blob)){const {data,error}=await this.client.storage.from('edulka-photos').download(path);if(error)throw error;blob=data;await PH.set(id,blob)}if(!IMGC[id])IMGC[id]=URL.createObjectURL(blob);ref='@idb:'+id;seen.set(path,ref)}obj[k]=ref;
+        }else if(v&&typeof v==='object')obj[k]=await visit(v)}return obj};
+    return visit(copy);
+  },
+  async snapshotForCloud(){
+    const snapshot=pack(),cache=new Map();
+    const visit=async obj=>{if(!obj||typeof obj!=='object')return;
+      if(Array.isArray(obj)){for(let i=0;i<obj.length;i++)obj[i]=await visit(obj[i]);return obj}
+      for(const k of Object.keys(obj)){const v=obj[k];if(k==='photo'&&isRef(v)){const key=v.slice(5);let remote=cache.get(key);if(!remote){if(!await PH.get(key)){obj[k]='';continue}remote=await this.uploadPhoto(key);cache.set(key,remote)}obj[k]=remote}else if(v&&typeof v==='object')obj[k]=await visit(v)}return obj};
+    return visit(snapshot);
+  },
   async fullSync(writeBack=true){
     this.requireReady();
     const {data,error}=await this.client.from('edulka_device_snapshots').select('device_id,snapshot,updated_at').eq('channel',APP_CHANNEL).order('updated_at',{ascending:true});
     if(error)throw error;
     const before=this.signature();
-    for(const row of data||[])if(row?.snapshot&&typeof row.snapshot==='object')merge(row.snapshot,'supabase');
-    if(this.signature()!==before){save(1);if(!dlg.open)render();else chrome()}
+    for(const row of data||[])if(row?.snapshot&&typeof row.snapshot==='object')merge(await this.localizePhotos(row.snapshot),'supabase');
+    if(this.signature()!==before){save(1);this.refreshView()}
     if(writeBack)await this.writeSnapshot();
     S.sbLast=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});S.sbErr='';save(1);
     return true;
   },
   signature(){return stableJSON({...pack(),ts:0})},
+  refreshView(){if(!dlg.open||tab===3)render();else chrome();if(dlg2.open&&dlg2.dataset.k==='picker'&&dlg2.dataset.dk)picker(dlg2.dataset.dk)},
   async writeSnapshot(){
     this.requireReady();
-    const {error}=await this.client.from('edulka_device_snapshots').upsert({channel:APP_CHANNEL,device_id:this.deviceId(),owner_id:this.user.id,snapshot:pack(),updated_at:new Date().toISOString()},{onConflict:'channel,device_id'});
+    const snapshot=await this.snapshotForCloud();
+    const {error}=await this.client.from('edulka_device_snapshots').upsert({channel:APP_CHANNEL,device_id:this.deviceId(),owner_id:this.user.id,snapshot,updated_at:new Date().toISOString()},{onConflict:'channel,device_id'});
     if(error)throw error;
     S.sbLast=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});S.sbErr='';save(1);
   },
@@ -79,11 +107,11 @@ const SB={
     S.sbPilot=true;S.sbErr='';save(1);
     return true;
   },
-  onRemote(payload){
+  async onRemote(payload){
     const row=payload?.new;if(!row||row.device_id===this.deviceId()||!row.snapshot)return;
     try{
-      const before=this.signature();merge(row.snapshot,'supabase');
-      if(this.signature()!==before){save(1);if(!dlg.open)render();else chrome();if(S.sbPilot)this.scheduleWrite()}
+      const before=this.signature();merge(await this.localizePhotos(row.snapshot),'supabase');
+      if(this.signature()!==before){save(1);this.refreshView();if(S.sbPilot)this.scheduleWrite()}
     }catch(e){this.fail(e)}
   },
   scheduleWrite(){
