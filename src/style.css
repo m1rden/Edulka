@@ -75,9 +75,6 @@ main{padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px));max-width:10
 /* Cards & Masked Pictures */
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .card{display:flex;gap:14px;align-items:center;background:var(--sc);border-radius:26px;padding:14px;min-height:112px;transition:transform .25s var(--es),background .25s;cursor:pointer;align-items:flex-start}
-.grid .card{animation:menu-card-in .46s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--card-index,0)*38ms)}
-@keyframes menu-card-in{from{opacity:0;transform:translateY(12px) scale(.965);clip-path:inset(0 0 30% 0 round 24px)}to{opacity:1;transform:translateY(0) scale(1);clip-path:inset(0 0 0 0 round 24px)}}
-@media(prefers-reduced-motion:reduce){.grid .card{animation:none}}
 .card .pic{align-self:center}
 .card:hover{background:var(--sch)}.card:active{transform:scale(.975)}
 .pic{position:relative;overflow:hidden;flex:none;width:82px;height:82px;border-radius:22px;background:var(--ibg,var(--pc));display:grid;place-items:center;isolation:isolate}
@@ -2148,3 +2145,67 @@ dialog.sb-setup-dialog{width:min(480px,calc(100vw - 24px))!important;max-width:4
 @keyframes sbSyncSpin{0%{transform:rotate(-75deg) scale(.76);opacity:.55}65%{transform:rotate(305deg) scale(1.18);opacity:1}100%{transform:rotate(360deg) scale(1)}}
 @keyframes sbBadgePulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--p) 17%,transparent);transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.sb-status-actions .sb-action-stop .sb-action-icon svg,.sb-status-actions .sb-action-play .sb-action-icon svg,.sb-status-actions .sb-anim-write .sb-action-icon svg,.sb-status-actions .sb-anim-wrench .sb-action-icon svg,.sb-status-actions .sb-anim-write .sb-action-icon,.sb-status-actions .sb-anim-wrench .sb-action-icon{animation:none!important}}
+
+/* v7.5.28: stable viewport width and distinct, morphing M3-style header silhouettes. */
+html{scrollbar-gutter:stable}
+.brand-ic{mask:none!important;-webkit-mask:none!important;border-radius:0!important;clip-path:polygon(50% 0%,69% 4%,85% 15%,96% 31%,100% 50%,96% 69%,85% 85%,69% 96%,50% 100%,31% 96%,15% 85%,4% 69%,0% 50%,4% 31%,15% 15%,31% 4%);transition:clip-path .58s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1),background .25s}
+.brand-ic.m0{clip-path:polygon(50% 0%,69% 4%,85% 15%,96% 31%,100% 50%,96% 69%,85% 85%,69% 96%,50% 100%,31% 96%,15% 85%,4% 69%,0% 50%,4% 31%,15% 15%,31% 4%)}
+.brand-ic.m1{clip-path:polygon(50% 0%,69% 0%,84% 6%,95% 18%,100% 35%,100% 58%,96% 75%,84% 91%,69% 100%,50% 100%,31% 100%,16% 91%,4% 75%,0% 58%,0% 35%,16% 6%)}
+.brand-ic.m2{clip-path:polygon(17% 0%,83% 0%,94% 5%,100% 17%,100% 83%,94% 95%,83% 100%,17% 100%,6% 95%,0% 83%,0% 17%,6% 5%,25% 0%,38% 0%,62% 0%,75% 0%)}
+.brand-ic.m3{clip-path:polygon(50% 0%,62% 20%,82% 8%,80% 30%,100% 50%,80% 62%,92% 82%,70% 80%,50% 100%,38% 80%,18% 92%,20% 70%,0% 50%,20% 38%,8% 18%,30% 20%)}
+.brand-ic.m4{clip-path:polygon(50% 0%,62% 8%,74% 16%,86% 28%,100% 50%,86% 72%,74% 84%,62% 92%,50% 100%,38% 92%,26% 84%,14% 72%,0% 50%,14% 28%,26% 16%,38% 8%)}
+.nav i::before{display:block;content:"";position:absolute;inset:2px;z-index:0;opacity:.12;background:var(--p);clip-path:polygon(50% 0%,69% 4%,85% 15%,96% 31%,100% 50%,96% 69%,85% 85%,69% 96%,50% 100%,31% 96%,15% 85%,4% 69%,0% 50%,4% 31%,15% 15%,31% 4%);transition:clip-path .5s cubic-bezier(.2,.8,.2,1),opacity .25s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.nav button:nth-child(2) i::before{clip-path:polygon(17% 0%,83% 0%,94% 5%,100% 17%,100% 83%,94% 95%,83% 100%,17% 100%,6% 95%,0% 83%,0% 17%,6% 5%,25% 0%,38% 0%,62% 0%,75% 0%)}
+.nav button:nth-child(3) i::before{clip-path:polygon(50% 0%,69% 4%,85% 15%,96% 31%,100% 50%,96% 69%,85% 85%,69% 96%,50% 100%,31% 96%,15% 85%,4% 69%,0% 50%,4% 31%,15% 15%,31% 4%)}
+.nav button:nth-child(4) i::before{clip-path:polygon(50% 0%,62% 20%,82% 8%,80% 30%,100% 50%,80% 62%,92% 82%,70% 80%,50% 100%,38% 80%,18% 92%,20% 70%,0% 50%,20% 38%,8% 18%,30% 20%)}
+.nav button:nth-child(5) i::before{clip-path:polygon(50% 0%,62% 8%,74% 16%,86% 28%,100% 50%,86% 72%,74% 84%,62% 92%,50% 100%,38% 92%,26% 84%,14% 72%,0% 50%,14% 28%,26% 16%,38% 8%)}
+.nav .on i::before{opacity:.25;transform:scale(1.08) rotate(8deg)}
+.nav .nav-glyph{position:relative;z-index:1}
+.nav:not(.nav-ready) i::before{transition:none!important}
+
+.brand-ic.morph{animation:brandMorph .64s cubic-bezier(.2,.8,.2,1)}
+@keyframes brandMorph{0%{transform:rotate(-16deg) scale(.78)}58%{transform:rotate(7deg) scale(1.09)}100%{transform:none}}
+
+/* Inline Material You hue/saturation panel; the preset swatches remain visible. */
+.photo-color-panel{max-height:0;margin:0 0 0 0;overflow:hidden;opacity:0;transition:max-height .38s cubic-bezier(.2,.8,.2,1),opacity .25s ease,margin .25s ease}
+.photo-color-panel.open{max-height:230px;margin:9px 0 2px;opacity:1}
+.photo-color-panel-inner{padding:14px;border-radius:22px;background:color-mix(in srgb,var(--sc) 82%,var(--pc));box-shadow:inset 0 1px 0 color-mix(in srgb,var(--os) 5%,transparent)}
+.md-pv-fig,.pv-ic-slot{transition:background-color .2s ease}
+.photo-slider-label{display:flex;align-items:center;justify-content:space-between;margin:0 2px 3px;color:var(--osv);font:700 11px/1.2 var(--f)}
+.photo-slider-label output{color:var(--osv);font:700 9px/1 var(--fm);letter-spacing:.08em}
+.photo-color-panel input[type=range]{display:block;width:100%;height:26px;margin:0 0 8px;padding:0;appearance:none;-webkit-appearance:none;background:transparent;touch-action:pan-y}
+.photo-color-panel input[type=range]::-webkit-slider-runnable-track{height:9px;border-radius:99px;box-shadow:inset 0 0 0 1px #0001}
+.photo-color-panel input[type=range]::-moz-range-track{height:9px;border-radius:99px;box-shadow:inset 0 0 0 1px #0001}
+.photo-hue-slider::-webkit-slider-runnable-track{background:linear-gradient(90deg,#f44336 0%,#ff9800 16%,#ffeb3b 32%,#4caf50 48%,#00bcd4 64%,#3f51b5 80%,#e91e63 93%,#f44336 100%)}
+.photo-hue-slider::-moz-range-track{background:linear-gradient(90deg,#f44336 0%,#ff9800 16%,#ffeb3b 32%,#4caf50 48%,#00bcd4 64%,#3f51b5 80%,#e91e63 93%,#f44336 100%)}
+.photo-sat-slider::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--sat-muted,#eee),var(--sat-vivid,#5b78ef))}
+.photo-sat-slider::-moz-range-track{background:linear-gradient(90deg,var(--sat-muted,#eee),var(--sat-vivid,#5b78ef))}
+.photo-color-panel input[type=range]::-webkit-slider-thumb{width:21px;height:21px;margin-top:-6px;appearance:none;-webkit-appearance:none;border:3px solid var(--sc);border-radius:50%;background:hsl(var(--hue,210deg) 78% 48%);box-shadow:0 1px 5px #0004}
+.photo-color-panel input[type=range]::-moz-range-thumb{width:16px;height:16px;border:3px solid var(--sc);border-radius:50%;background:hsl(var(--hue,210deg) 78% 48%);box-shadow:0 1px 5px #0004}
+.photo-hue-slider::-webkit-slider-thumb{background:hsl(var(--hue,210deg) 82% 48%)!important}
+.photo-hue-slider::-moz-range-thumb{background:hsl(var(--hue,210deg) 82% 48%)!important}
+.photo-rgb-module{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:4px;padding:9px 10px;border-radius:15px;background:color-mix(in srgb,var(--s) 76%,transparent);color:var(--osv);font:600 11px/1 var(--fm)}
+.photo-rgb-module>b{color:var(--p);font-size:10px;letter-spacing:.08em;margin-right:auto}
+.photo-rgb-module span{padding:6px 7px;border-radius:9px;background:var(--sc);font-size:10px}
+.photo-rgb-module strong{color:var(--os);font-weight:800}
+.bg-custom{background:conic-gradient(from 0deg,#ff5252,#ffb300,#4caf50,#00bcd4,#3f51b5,#e91e63,#ff5252)!important;color:#fff!important;border:2px solid var(--sc)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--p) 25%,transparent),0 2px 8px #0002!important}
+.bg-custom svg{filter:drop-shadow(0 1px 1px #0005)}
+.photo-color-panel:not(.open){pointer-events:none}
+.photo-color-panel.open{pointer-events:auto}
+
+/* Load feedback also covers editor previews (not only menu thumbnails). */
+.md-pv-fig.img-loading::before,.pv-ic-slot.img-loading::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(105deg,transparent 23%,color-mix(in srgb,var(--s) 75%,white) 48%,transparent 72%);transform:translateX(-120%);animation:pic-loading 1.15s ease-in-out infinite}
+.md-pv-fig.photo-error::before{content:"Фото не загрузилось";position:absolute;z-index:4;inset:auto 0 0;padding:4px;background:color-mix(in srgb,var(--sc) 88%,transparent);color:var(--osv);font:600 9px/1.2 var(--f);text-align:center}
+@media(prefers-reduced-motion:reduce){.md-pv-fig.img-loading::before,.pv-ic-slot.img-loading::before{animation:none;transform:none;opacity:.28}}
+
+/* Cloud setup cards: clearer vertical room and equal, aligned navigation buttons. */
+.sb-wizard-card{min-height:360px!important;padding:22px!important}
+.sb-wizard-card .sb-wizard-label{display:none!important}
+.sb-guide-nav{gap:9px!important;margin-top:16px!important;align-items:stretch!important}
+.sb-guide-nav>button,.sb-guide-nav .cook-back,.sb-guide-nav .cook-next{box-sizing:border-box!important;display:flex!important;flex:1 1 0!important;min-width:0!important;height:58px!important;align-items:center!important;justify-content:center!important;gap:8px!important;margin:0!important;line-height:1!important}
+.sb-guide-nav>button svg{width:20px;height:20px;flex:none}
+.sb-status-actions .sb-action-icon{width:32px!important;height:32px!important;flex:none;border-radius:11px!important;background:color-mix(in srgb,currentColor 13%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 19%,transparent)!important}
+.sb-status-actions .sb-action-icon svg{width:19px!important;height:19px!important}
+@keyframes sbStopTap{0%{transform:scale(.58) rotate(-28deg);opacity:.3}55%{transform:scale(1.2) rotate(10deg);opacity:1}78%{transform:scale(.94) rotate(-4deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@media(max-width:520px){.sb-wizard-card{min-height:390px!important}.sb-guide-nav>button,.sb-guide-nav .cook-back,.sb-guide-nav .cook-next{height:56px!important}}
+@media(prefers-reduced-motion:reduce){.sb-status-actions .sb-action-stop .sb-action-icon svg,.sb-status-actions .sb-anim-write .sb-action-icon svg,.sb-status-actions .sb-anim-wrench .sb-action-icon svg{animation:none!important}}
