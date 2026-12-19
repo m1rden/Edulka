@@ -31,10 +31,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install Android build platform
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+      - name: Configure Android SDK
+        run: |
+          sdk_root="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
+          test -d "$sdk_root" || { echo "Android SDK not found at $sdk_root"; exit 1; }
+          "$sdk_root/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0"
       - name: Build the single-file web app
         run: node build.mjs
       - name: Prepare Capacitor project
@@ -54,6 +57,13 @@ jobs:
           result=$?
           cat "$RUNNER_TEMP/gradle-build.log"
           exit "$result"
+      - name: Report Gradle failure details
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/gradle-build.log" ]; then
+            message=$(tail -n 35 "$RUNNER_TEMP/gradle-build.log" | sed -e 's/%/%25/g' -e 's/::/%3A%3A/g' -e ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=Gradle failure::$message"
+          fi
       - name: Upload Gradle diagnostic log
         if: always()
         uses: actions/upload-artifact@v4
