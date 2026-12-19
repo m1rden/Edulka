@@ -836,7 +836,7 @@ const pack=()=>({v:SYNC_V,ts:now(),
 const stableValue=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(stableValue):Object.fromEntries(Object.keys(x).sort().map(k=>[k,stableValue(x[k])])):x;const stableJSON=x=>JSON.stringify(stableValue(x));
 const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=m.get(x.id),ot=o?.ts||0,xt=x.ts||0;if(!o||xt>ot||(xt===ot&&stableJSON(x)>stableJSON(o)))m.set(x.id,x)});return[...m.values()]};
 /* merge: LWW + уведомления о новых заказах и смене статусов; tombstones остаются записями */
-function merge(raw){
+function merge(raw,source='local'){
   const r=normSync(raw);if(!r)throw Error('Данные синхронизации не распознаны');
   normalizeRecords(S);
   const before=new Map(S.orders.map(o=>[o.id,o.st]));
@@ -856,6 +856,7 @@ function merge(raw){
       pushNow('Едулька · заказ',txt+': '+ordItems(o).slice(0,100));
     }
   });
+  if(source!=='supabase'&&S.sbPilot&&typeof SB!=='undefined')SB.scheduleWrite();
 }
 let busy=0;
 const YB='https://cloud-api.yandex.net/v1/disk/resources/';
@@ -1505,6 +1506,11 @@ const A={
   auto:(_,t)=>{t.classList.toggle('on');S.auto=!S.auto;if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);S.yf=$('#yf')?.value.trim()||S.yf}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);S.auto&&syncConfigured()&&sync(1)},
   gconnect:async()=>{S.gcid=($('#gcid')?.value||S.gcid||'').trim();if(!S.gcid)return T('Введите Google OAuth Web Client ID');save(1);try{if(!googleIdentityReady()){const loaded=await loadGoogleIdentity();if(loaded!=='ready'){const reason=loaded==='network-error'?'Браузер не смог получить файл: возможны DNS, прокси, сеть или блокировщик.':loaded==='timeout'?'Загрузка не завершилась за 9 секунд: проверьте соединение, прокси и блокировщики.':'Файл пришёл, но API входа не появился; возможно, скрипт фильтруется или изменяется расширением.';throw new Error(`Google Identity Services (${reason}) · accounts.google.com/gsi/client. Это до OAuth Client ID и не связано с Authorized JavaScript origins.`)}T('Модуль входа Google готов. Нажмите «Подключить Google Drive» ещё раз.');return}await googleAccessToken(true);T('Google Drive подключён. Нажмите «Синхронизировать» для обмена данными')}catch(e){S.gErr=String(e?.message||e);if(tab===4)render();T(S.gErr)} },
   syncnow:async()=>{const b=document.querySelector('[data-a=syncnow]');if(!b||b.disabled)return;setSyncButtonBusy(true);if($('#sync-status-text'))$('#sync-status-text').textContent='Синхронизация…';if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);if($('#yt'))$('#yt').value=S.yt;S.yf=($('#yf')?.value.trim())||S.yf||'app:/kitchen-sync.json'}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);let ok=false;try{ok=await sync(1)}finally{setSyncButtonBusy(false);const btn=document.querySelector('[data-a=syncnow]');if(btn){btn.classList.toggle('sync-done',!!ok);setTimeout(()=>btn.classList.remove('sync-done'),2600)}}},
+  sbLogin:async()=>{const url=$('#sbUrl')?.value||'',key=$('#sbKey')?.value||'',email=$('#sbEmail')?.value||'',password=$('#sbPassword')?.value||'';S.sbUrl=String(url).trim();S.sbKey=String(key).trim();save(1);try{await SB.signIn(S.sbUrl,S.sbKey,email,password);if(S.sbPilot){await SB.attachChannel();await SB.fullSync(true)}S.sbErr='';if($('#sbPassword'))$('#sbPassword').value='';render();T('Вход в Supabase выполнен')}catch(e){SB.fail(e);T(String(e?.message||e).slice(0,180))}},
+  sbStart:async()=>{if(!SB.user)return T('Сначала войдите в Supabase');if(!await appConfirm({title:'Запустить пилот Supabase?',message:'Текущие данные на этом устройстве объединятся с базой, затем включатся автоматическая запись и realtime-обновления. Яндекс.Диск и Google Drive останутся включены. Перед продолжением убедитесь, что настроены таблица и RLS-политики.',accept:'Запустить пилот'}))return;try{await SB.startPilot();render();T('Пилот Supabase запущен')}catch(e){SB.fail(e);T(String(e?.message||e).slice(0,180))}},
+  sbSync:async()=>{try{await SB.syncNow();render();T('Supabase сверена с этим устройством')}catch(e){SB.fail(e);T(String(e?.message||e).slice(0,180))}},
+  sbPause:async()=>{await SB.pause();render();T('Пилот Supabase приостановлен')},
+  sbLogout:async()=>{try{await SB.signOut();S.sbErr='';render();T('Из Supabase вышли; старые синхронизации не затронуты')}catch(e){SB.fail(e)}},
   code:()=>{dlg.dataset.k='';dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Код синхронизации</h2><div class="hint">Скопируйте код на другом устройстве, вставьте сюда и нажмите «Объединить».</div><textarea class="in code" id="sc">${esc(JSON.stringify(pack()))}</textarea><div class="row end"><button class="btn2 rp" data-a="ccopy">${ic('copy',20)}<span>Копировать</span></button><button class="btn rp" data-a="cmerge"><span>Объединить</span></button></div></div>`;openD(dlg)},
   ccopy:()=>{$('#sc').select();try{navigator.clipboard.writeText($('#sc').value)}catch(e){document.execCommand('copy')}T('Скопировано')},
   cmerge:()=>{try{merge(JSON.parse($('#sc').value));save(1);dlg.close();render();T('Данные объединены')}catch(e){T('Код не распознан')}},
@@ -1882,6 +1888,7 @@ document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifi
   hydrateImgs(document);
   if(tmrActive()){ensureTicker();tmrBar()}
   schedSys();
+  if(typeof SB!=='undefined')SB.resume();
   if(S.auto&&syncConfigured())sync();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{/* после шрифтов пересчитать --hh */try{chrome()}catch(e){}});
   setTimeout(()=>{const v=vis().filter(n=>n.hot);if(v.length){T(v.length==1?v[0].t:`${v.length} ${pl(v.length,'уведомление','уведомления','уведомлений')}: ${v[0].t}`,'Открыть','bell');if(S.notif)pushNow('Едулька',v.slice(0,3).map(x=>x.t).join('\n'))}},900);

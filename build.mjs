@@ -14,7 +14,7 @@ const fonts=[
  fontFace('JetBrains Mono','jbmono-cyr.woff2','400 700',CYR),fontFace('JetBrains Mono','jbmono-lat.woff2','400 700',LAT)
 ].join('\n');
 const css=S('src/style.css');
-const js=['src/wavy.js','src/part1_core.js','src/part1_shapes.js','src/part2_model.js','src/part3_ui.js','src/part4_act.js','src/recipe_import_bridge.js'].map(S).join('\n');
+const js=['src/vendor/supabase-js-2.120.1.js','src/wavy.js','src/part1_core.js','src/part1_shapes.js','src/part2_model.js','src/part3_ui.js','src/part4_act.js','src/supabase_pilot.js','src/recipe_import_bridge.js'].map(S).join('\n');
 const html=`<!DOCTYPE html>
 <html lang="ru"><head>
 <meta charset="utf-8">
