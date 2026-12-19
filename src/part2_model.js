@@ -164,16 +164,19 @@ function PAL(h,mode){
   const t=(h+38)%360;
   if(mode==='cream'){const a=h===262?32:h;return{p:`hsl(${a},52%,34%)`,op:'#fff',pc:`hsl(${a},54%,87%)`,opc:`hsl(${a},52%,15%)`,t:`hsl(${(a+24)%360},42%,38%)`,tc:`hsl(${(a+24)%360},48%,88%)`,otc:`hsl(${(a+24)%360},50%,15%)`,s:'#FBF8F1',sc:'#F3EDE1',sch:'#E8DFCF',os:'#28241D',osv:'#62594C',ol:'#B4A995',sec:'#E8DDCA',pink:'#F6DDE0',opink:'#48242A',er:'#A63832',wr:'#8A5A14'}}
   if(mode==='indigo'||mode==='violet'){
-    /* Material You dark tonal roles: primary 80/20, containers 30/90, surfaces 6–22. */
-    const a=mode==='indigo'?(h===262?222:h):(h===262?276:h),b=(a+(mode==='indigo'?34:38))%360,c=(a+150)%360;
-    const H=(x,s,l)=>`hsl(${(x+360)%360} ${s}% ${l}%)`,surfaceH=(a+8)%360;
-    const p=H(a,mode==='indigo'?68:62,80),op=H(a,58,20),pc=H(a,42,30),opc=H(a,72,90);
-    const t=H(b,45,80),tc=H(b,34,30),otc=H(b,68,90);
+    const ind=mode==='indigo';
+    /* indigo: синий + приглушённый сине-серый вторичный + розово-коралловый третичный; violet: фиалка + пурпур + золото */
+    const a=ind?(h===262?228:h):(h===262?276:h),b=(a+(ind?-22:38)+360)%360,c=(a+(ind?122:150))%360;
+    const H=(x,s,l)=>`hsl(${(x+360)%360} ${s}% ${l}%)`,surfaceH=ind?a:(a+8)%360;
+    const p=H(a,ind?86:62,80),op=H(a,58,20),pc=H(a,ind?52:42,30),opc=H(a,72,90);
+    const tt=H(b,ind?30:45,80),tc=H(b,ind?24:34,30),otc=H(b,68,90);
     const srf=H(surfaceH,18,6),sc=H(surfaceH,20,10),sch=H(surfaceH,22,17),sec=H(a,28,24);
-    return{p,op,pc,opc,t,tc,otc,s:srf,sc,sch,os:H(surfaceH,12,90),osv:H(surfaceH,16,80),ol:H(surfaceH,18,62),sec,pink:H(c,34,26),opink:H(c,65,90),er:'#F2B8B5',wr:'#F1C879',
-      primary:p,onPrimary:op,primaryContainer:pc,onPrimaryContainer:opc,secondary:t,onSecondary:H(b,55,20),secondaryContainer:tc,onSecondaryContainer:otc,tertiary:H(c,55,80),tertiaryContainer:H(c,35,30),onTertiaryContainer:H(c,65,90),surface:srf,surfaceContainerLow:sc,surfaceContainer:H(surfaceH,20,12),surfaceContainerHigh:sch,surfaceContainerHighest:H(surfaceH,22,22),onSurface:H(surfaceH,12,90),onSurfaceVariant:H(surfaceH,16,80),outline:H(surfaceH,18,62),outlineVariant:H(surfaceH,18,30),error:'#F2B8B5',errorContainer:'#8C1D18',onErrorContainer:'#F9DEDC',inverseSurface:H(surfaceH,12,90),onInverseSurface:H(surfaceH,14,20),inversePrimary:H(a,62,40)}
+    return{p,op,pc,opc,t:tt,tc,otc,s:srf,sc,sch,os:H(surfaceH,12,90),osv:H(surfaceH,16,80),ol:H(surfaceH,18,62),sec,pink:H(c,34,26),opink:H(c,65,90),er:'#F2B8B5',wr:'#F1C879',
+      primary:p,onPrimary:op,primaryContainer:pc,onPrimaryContainer:opc,secondary:tt,onSecondary:H(b,55,20),secondaryContainer:tc,onSecondaryContainer:otc,tertiary:H(c,55,80),tertiaryContainer:H(c,35,30),onTertiaryContainer:H(c,65,90),surface:srf,surfaceContainerLow:sc,surfaceContainer:H(surfaceH,20,12),surfaceContainerHigh:sch,surfaceContainerHighest:H(surfaceH,22,22),onSurface:H(surfaceH,12,90),onSurfaceVariant:H(surfaceH,16,80),outline:H(surfaceH,18,62),outlineVariant:H(surfaceH,18,30),error:'#F2B8B5',errorContainer:'#8C1D18',onErrorContainer:'#F9DEDC',inverseSurface:H(surfaceH,12,90),onInverseSurface:H(surfaceH,14,20),inversePrimary:H(a,62,40)}
   }
-  return{p:`hsl(${h},54%,46%)`,op:'#fff',pc:`hsl(${h},78%,91%)`,opc:`hsl(${h},78%,16%)`,t:`hsl(${t},35%,42%)`,tc:`hsl(${t},60%,89%)`,otc:`hsl(${t},60%,16%)`,s:'#FDFBFF',sc:'#F2EFF9',sch:'#E7E2F3',os:'#1C1B1F',osv:'#5A5866',ol:'#ACA7BA',sec:'#E6DFF6',pink:'#FFD8E4',opink:'#370B1E',er:'#ba1a1a',wr:'#b36a00'};
+  /* светлая: свежий зелёный + оливково-серый вторичный + тёпло-розовый третичный (по тонам M3: primary 30–40, контейнеры 88–90) */
+  const a=h===262?152:h,b=(a+30)%360,c=(a+175)%360;
+  return{p:`hsl(${a} 54% 31%)`,op:'#fff',pc:`hsl(${a} 62% 88%)`,opc:`hsl(${a} 70% 10%)`,t:`hsl(${b} 30% 36%)`,tc:`hsl(${b} 40% 88%)`,otc:`hsl(${b} 50% 12%)`,s:`hsl(${a} 30% 98%)`,sc:`hsl(${a} 24% 94%)`,sch:`hsl(${a} 20% 90%)`,os:`hsl(${a} 16% 10%)`,osv:`hsl(${a} 10% 30%)`,ol:`hsl(${a} 8% 56%)`,sec:`hsl(${a} 38% 85%)`,pink:`hsl(${c} 78% 91%)`,opink:`hsl(${c} 62% 18%)`,er:'#ba1a1a',wr:'#b36a00'};
 }
 const sysDark=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}};
 function effMode(){return S.tmode==='auto'?(sysDark()?'indigo':'yapkg'):S.tmode}
@@ -217,3 +220,14 @@ const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0),cids=()=>Object.keys(S.
 const addShop=n=>{const cn=foodName(cap(n)),k=key(n);if(cn&&!SH().some(x=>key(x.n)==k))S.shop.push({id:uid(),n:cn,ts:now()})};
 const empty=(i,t)=>`<div class="empty"><div>${ic(i,38)}</div>${t}</div>`;
 const rb=(t,a='')=>{const isAttr=/^[a-z-]+=/i.test(a||'');return`<b class="rb${isAttr?'':' '+a}"${isAttr?' '+a:''}><span>${t}</span></b>`};
+const NF_REEL=[...'0123456789'].map(d=>`<i>${d}</i>`).join('');
+const nfHTML=(t,z)=>[...String(t)].map((c,i)=>/\d/.test(c)?`<span class="nf-d" aria-hidden="true" style="--i:${i}"><span class="nf-r" style="--d:${z?0:c}">${NF_REEL}</span></span>`:`<span class="nf-s" aria-hidden="true">${c}</span>`).join('');
+const nb=t=>`<b class="nf" data-nf="${t}" role="text" aria-label="${t}">${nfHTML(t)}</b>`;
+function nfApply(el,s){const ds=[...String(s)].filter(c=>/\d/.test(c));el.querySelectorAll('.nf-r').forEach((r,i)=>r.style.setProperty('--d',ds[i]))}
+function nfSet(el,t){
+  const s=String(t),old=String(el.dataset.nf);if(old===s)return;
+  el.dataset.nf=s;el.setAttribute('aria-label',s);
+  if(old.replace(/\d/g,'0')===s.replace(/\d/g,'0')){nfApply(el,s);return}
+  el.innerHTML=nfHTML(s,1);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>nfApply(el,s)));
+}

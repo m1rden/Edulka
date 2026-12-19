@@ -130,12 +130,14 @@ function parseRecipe(text){
   };
   const pp=textParts=>{
     // делим по заголовкам и предложениям; продукты в строке через запятую держим вместе
-    const raw=String(textParts||'').replace(/\r/g,'').split(/\n+/).map(clean).filter(Boolean);
+    const raw=String(textParts||'').replace(/\r/g,'').split(/\n+/).flatMap(line=>line.split(/(?<!^)\s+(?=\d+[).:]\s+)/)).map(line=>({line:clean(line),numbered:/^\s*\d+[).:]\s+/.test(line)})).filter(x=>x.line);
     const out=[];
-    for(const ln of raw){
+    for(const entry of raw){
+      const ln=entry.line;
       if(ING_HEAD.test(ln)){out.push({head:'ing'});continue}
       if(STEP_HEAD.test(ln)){out.push({head:'st'});continue}
       if(HEAD_JUNK.test(ln)||/^(продукт|количество)\b.*(продукт|количество)/i.test(ln))continue;
+      if(entry.numbered){out.push({line:ln,numbered:true});continue}
       // «… масла, соль и сахар …»: режем по запятым, если каждая часть выглядит как продукт/количество
       const commaParts=ln.split(/,(?![^()]*\))/).map(x=>x.trim()).filter(Boolean);
       if(commaParts.length>1&&commaParts.every(p=>/(?:^|\s)\d/.test(frac(p))||/по вкусу/i.test(p)||p.split(/\s+/).length<=3)){
@@ -152,7 +154,7 @@ function parseRecipe(text){
         if(firstQ){out.push({line:ln.split(/\.\s+(?=[А-ЯЁA-Z])/)[0]});ln.split(/\.\s+(?=[А-ЯЁA-Z])/).slice(1).forEach(x=>out.push({line:x}));continue}
         sents.forEach(sn=>out.push({line:sn}));continue;
       }
-      out.push({line:ln});
+      out.push({line:ln,numbered:entry.numbered});
     }
     return out;
   };
@@ -162,14 +164,14 @@ function parseRecipe(text){
   for(const u of pp(text)){
     if(u.head){mode=u.head;continue}
     let ln=u.line;
-    const numbered=/^(?:\d+[).:]|шаг\s*\d+)/i.test(ln);
+    const numbered=!!u.numbered||/^(?:\d+[).:]|шаг\s*\d+)/i.test(ln);
     const body=ln.replace(/^шаг\s*\d+[:.\s-]*/i,'');
     const verbStart=VERB.test(body);
     const longStep=body.length>64||(/[.!?]/.test(body)&&body.split(/\s+/).length>8);
     const cand=asIngredient(body);
     const bare=bareIng(body);
     const hasQty=reQty.test(frac(body));
-    if(mode==='st'){steps.push(body);continue}
+    if(mode==='st'){steps.push((numbered?'\u0001':'')+body);continue}
     const startsQty=/^\d/.test(body);
     if(cand&&!verbStart&&(!longStep||startsQty)){ing.push(cand);continue}
     if(bare&&!verbStart){ing.push(bare);continue}
@@ -177,14 +179,15 @@ function parseRecipe(text){
     if(mode!=='st'&&/^\d/.test(body)&&reQty.test(frac(body))&&!numbered){ing.push(body.trim());continue}
     if(mode==='ing'&&!numbered&&!verbStart&&!longStep&&body.split(/\s+/).length<=7){ing.push(body.replace(/\s*[-–—].*$/,'').trim()||body);continue}
     // иначе это шаг
-    if(verbStart||longStep||numbered||mode==='ing'){mode='st';steps.push(body);continue}
+    if(verbStart||longStep||numbered||mode==='ing'){mode='st';steps.push((numbered?'\u0001':'')+body);continue}
     if(titleCase(body)&&body.split(/\s+/).length<=2)continue;   // «Блины» — заголовок
     steps.push(body);
   }
   const merged=[];
-  for(const st of steps){
+  for(let st of steps){
+    const forceNew=st.charCodeAt(0)===1;if(forceNew)st=st.slice(1);
     if(!st||HEAD_JUNK.test(st))continue;
-    if(merged.length&&(/^[а-яё]/.test(st)||/^(чтобы|если|когда|пока|затем|потом|после|далее|и|а|но)\b/i.test(st)))merged[merged.length-1]+=' '+st;
+    if(merged.length&&!forceNew&&(/^[а-яё]/.test(st)||/^(чтобы|если|когда|пока|затем|потом|после|далее|и|а|но)\b/i.test(st)))merged[merged.length-1]+=' '+st;
     else merged.push(st);
   }
   const uniq=[...new Set(ing.map(x=>x.replace(/\s{2,}/g,' ').trim()).filter(Boolean))];
@@ -373,7 +376,7 @@ function fform(id,nm){
   dlg.dataset.k='fform';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>${id?'Продукт':'Новый продукт'}</h2><div class="md-tabs" role="tablist" aria-label="Разделы"><button type="button" role="tab" aria-selected="true" data-a="mtab" data-id="0">Основное</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="2">Фото и форма</button></div>
   <div class="md-ctrl" data-tab="0">
-    <div class="md-field product-name-field"><label for="pn">Название</label><div class="food-auto"><input id="pn" autocomplete="off" value="${esc(cap(f.n))}"><div class="food-suggest" id="pnSug" hidden></div></div></div>
+    <div class="md-field product-name-field"><label class="pn-caption" for="pn">Название</label><div class="food-auto"><input id="pn" autocomplete="off" value="${esc(cap(f.n))}"><div class="food-suggest" id="pnSug" hidden></div></div></div>
     <div class="md-grid">
       ${mf('pq','Количество',`<input type="number" id="pq" value="${f.q}" inputmode="decimal">`)}
       ${pickField('pu','Ед.',f.u,['г','мл','шт'].map(u=>[u,u]))}
@@ -602,7 +605,7 @@ function showCook(){
   const showTmr=!!m;
   dlg.dataset.k='cook';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips">${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}" aria-label="Пройдено ${dn} из ${tot} шагов готовки"><u style="width:${tot?dn/tot*100:0}%"></u></div>
-  <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')} · шаг ${c.s+1} из ${L.length}${c.ids.length>1?` · всего ${dn} из ${tot} шагов`:''}</div><div class="stepc cook-step-card"><div class="step-number"><b>${String(c.s+1).padStart(2,'0')}</b><small>ШАГ</small></div><div class="step-copy"><small>ИНСТРУКЦИЯ · ${c.s+1} / ${L.length}</small><strong>${esc(L[c.s]||'')}</strong></div><div class="step-food" aria-hidden="true">${pic(d,icOf(d),'big',mOf(d))}</div></div>
+  <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')}${c.ids.length>1?` · ${dn}/${tot}`:''}</div><div class="stepc cook-step-card"><div class="step-number"><span class="step-tag">ШАГ</span><b>${c.s+1}<small>из ${L.length}</small></b></div><div class="step-copy"><strong>${esc(L[c.s]||'')}</strong></div></div>
   ${ing.length?`<div class="cook-ing ci-${Math.min(3,ing.length)}">${ing.map(i=>`<div class="ci-tile"><b>${i.q} ${esc(i.u)}</b><span>${esc(cap(i.n))}</span></div>`).join('')}</div>`:''}
   ${showTmr?`<div class="cook-timer" id="cookTimer">
     <div class="ct-ring" id="ctRing">${cpRing(act?Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1))):1,'cp-mini')}<span class="ct-clock">${ic('clock',23,1.8)}</span></div>
@@ -614,7 +617,7 @@ function showCook(){
     </div>
   </div>`:''}
   <details class="dt" style="background:var(--s);border-radius:18px;padding:4px 14px;margin:12px 0"><summary style="padding:10px 0;font-weight:700;cursor:pointer">Продукты на ${n} ${pl(n,'порцию','порции','порций')}</summary>${ingT(P(d),n/d.b)}</details>
-  <div class="row end"><button class="btn2 rp" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp" data-a="cn"><span>${last?'Всё готово':c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
+  <div class="cook-nav"><button class="btn2 rp cook-back" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp cook-next" data-a="cn"><span>${last?'Всё готово':c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
   openD(dlg);
   if(act){ensureTicker();tmrBar()}
 }
@@ -891,6 +894,16 @@ function paintImg(){
 }
 /* переключение вкладок редактора (M3 tabs) */
 function switchTab(i){i=String(i);dlg.dataset.tab=i;$$('.md-tabs [role=tab]',dlg).forEach(b=>b.setAttribute('aria-selected',b.dataset.id==i?'true':'false'));$$('.md-ctrl',dlg).forEach(c=>{c.hidden=c.dataset.tab!=i});if(i=='2')prev()}
+function themeSwap(apply,t){
+  const r=document.documentElement,b=t?.getBoundingClientRect?.();
+  r.style.setProperty('--theme-x',(b?b.left+b.width/2:innerWidth/2)+'px');
+  r.style.setProperty('--theme-y',(b?b.top+b.height/2:innerHeight/2)+'px');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){apply();return}
+  if(document.startViewTransition){try{document.startViewTransition(apply);return}catch(e){}}
+  r.classList.add('theme-fade');apply();setTimeout(()=>r.classList.remove('theme-fade'),700);
+}
+
 const A={
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
   foodPick:(name,t)=>foodAutoPick(name,t),
@@ -936,7 +949,7 @@ const A={
   askYes:()=>{dlg2.close();dlg._dirty=false;dlg.close()},
   askNo:()=>dlg2.close(),
   bell:showBell,yguide:showYGuide,stock,
-  flt:id=>{flt=id;hap(4);const L=$('#lst');if(L){L.innerHTML=list();hydrateImgs(L)}const C=$('#chips');if(C)C.innerHTML=chips()} ,
+  flt:id=>{flt=id;hap(4);const L=$('#lst');if(L){L.innerHTML=list();hydrateImgs(L);hydrateIcons(L);L.classList.remove('category-swap');void L.offsetWidth;L.classList.add('category-swap')}const C=$('#chips');if(C)C.innerHTML=chips()} ,
   sort:id=>{if(sortBy==id){sortDir=(sortDir<0?1:-1);if(id=='def')rand=Math.random()}else{sortBy=id;sortDir=1;if(id=='def')rand=Math.random()}hap(6);const SR=$('#stk .sort-row');if(SR){SR.outerHTML=sortRow()}const L=$('#lst');L.innerHTML=list();hydrateImgs(L)},
   sclose:()=>{q='';if($('#qs'))$('#qs').value='';$('#lst').innerHTML=list();hydrateImgs($('#lst'));hydrateIcons($('#lst'));render()},
   open:id=>{if(!dish(id))return;cur=id;sv=dish(id).b||2;showDish()},
@@ -1028,7 +1041,15 @@ const A={
   plpick:dkid=>{const [d,k,id]=dkid.split('|');const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(d);if(tab==3)render()},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
   /* холодильник */
-  floc:(id,t)=>{fl=id;const seg=$('.fridge-switch');if(seg){seg.classList.toggle('fz',id==='fz');seg.classList.toggle('fr',id==='fr');seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}const box=$('.fridge-items');if(box){box.classList.remove('switching');void box.offsetWidth;box.dataset.dir=id==='fz'?'right':'left';box.classList.add('switching');const rows=FR().filter(x=>(x.loc||'fr')===id).sort((a,b)=>dl(a.x)-dl(b.x));box.innerHTML=fridgeRows(rows,id);hydrateImgs(box);setTimeout(()=>box.classList.remove('switching'),320)}},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.classList.toggle('fz',id==='fz');t.parentElement.classList.toggle('fr',id==='fr');t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
+  floc:(id,t)=>{fl=id;const card=$('.fridge-card'),seg=$('.fridge-switch'),box=$('.fridge-items');
+    if(card){card.classList.toggle('fz',id==='fz');card.classList.toggle('fr',id==='fr')}
+    if(seg){seg.classList.toggle('fz',id==='fz');seg.classList.toggle('fr',id==='fr');seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
+    if(box){const panes=box.querySelectorAll('.fridge-pane'),to=panes[id==='fz'?1:0];
+      box.style.height=box.offsetHeight+'px';
+      panes.forEach(p=>p.toggleAttribute('inert',p!==to));
+      cancelAnimationFrame(box._raf);box._raf=requestAnimationFrame(()=>{box.style.height=to.offsetHeight+'px'});
+      clearTimeout(box._t);box._t=setTimeout(()=>{box.style.height=''},520)}
+    hap(4)},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.classList.toggle('fz',id==='fz');t.parentElement.classList.toggle('fr',id==='fr');t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
   fsave:id=>{const g=x=>$('#'+x).value,n=cap(g('pn'));if(!n)return T('Введите название');const q=+g('pq')||0,old=id?FR().find(x=>x.id==id):null,o={n:foodName(n),q,u:g('pu'),x:g('px'),mn:old?.mn||0,loc:g('pl'),...imO(),ts:now()};if(id){Object.assign(old,o);old.mx=Math.max(old.mx||0,q,1)}else S.fridge.push({id:'f'+uid(),mx:Math.max(q,1),...o});fl=o.loc;save();dlg._dirty=false;dlg.close();render()},
   fdel:id=>{const f=S.fridge.find(x=>x.id==id);f.d=1;f.ts=now();save();dlg.close();render()},
   pickdate:()=>{const x=$('#px').value,d=new Date(x+'T00:00');PD={y:d.getFullYear(),m:d.getMonth(),sel:x};cal()},
@@ -1049,8 +1070,8 @@ const A={
   pin:()=>showPinModal('change'),
   pin_ok:()=>{const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){S.role='admin';save();dlg2.close();render();T('Режим повара включён')}else{T('Неверный пин-код');const i=$('#pin_inp');if(i){i.value='';i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
-  hue:id=>{S.hue=+id;save(1);render()},
-  tmode:(id,t)=>{hap(8);const r=document.documentElement,b=t?.getBoundingClientRect?.();r.style.setProperty('--theme-x',(b?b.left+b.width/2:innerWidth/2)+'px');r.style.setProperty('--theme-y',(b?b.top+b.height/2:innerHeight/2)+'px');const apply=()=>{S.tmode=id;save(1);theme();render()};if(document.startViewTransition){try{document.startViewTransition(apply)}catch(e){apply()}}else apply()},
+  hue:(id,t)=>themeSwap(()=>{S.hue=+id;save(1);theme();render()},t),
+  tmode:(id,t)=>{hap(8);themeSwap(()=>{S.tmode=id;save(1);theme();render()},t)},
   notif:async(_,t)=>{
     const LN=window.Capacitor?.Plugins?.LocalNotifications;
     if(!S.notif){
@@ -1218,7 +1239,7 @@ document.addEventListener('input',e=>{
   if(['pn','sn','fi'].includes(e.target.id))foodAutoUpdate(e.target);
   if(dlg.open&&['form','fform'].includes(dlg.dataset.k)&&e.target.closest('.md-ctrl')&&e.target.type!='range')dlg._dirty=true;
   const k=e.target.dataset.in;
-  if(k=='q'){q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){const x=sb.querySelector('[data-a="sclose"]');if(!!x!==!!q){render()}}},120)}
+  if(k=='q'){q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){let x=sb.querySelector('[data-a="sclose"]');if(q&&!x){x=document.createElement('button');x.className='ib rp';x.style.cssText='width:34px;height:34px';x.dataset.a='sclose';x.setAttribute('aria-label','Очистить');x.innerHTML=ic('close',18);sb.appendChild(x)}else if(!q&&x)x.remove()}},120)}
   if(k=='iu'){
     const had=isUrlPhoto(IM.u),wasRef=isRef(IM.u);
     IM.u=e.target.value.trim();if(IM.u)IM.f='cover';
@@ -1416,7 +1437,7 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
     if(!pill)return;
     const r=pill.getBoundingClientRect();
     const dx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/Math.max(60,r.width)));
-    const angle=dx*8;
+    const angle=dx*2;
     pill.classList.add('pointer-hot');
     pill.style.transform=`rotate(${angle.toFixed(2)}deg)`;
   };
