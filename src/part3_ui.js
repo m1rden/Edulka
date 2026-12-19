@@ -172,7 +172,7 @@ const V=[
   <div class="row" style="margin-top:8px"><button class="btn rp" data-a="syncnow">${ic('sync',20)}<span>Синхронизировать</span></button><button class="btn2 rp" data-a="qr">${ic('qr',20)}<span>QR-код</span></button><button class="btn2 rp" data-a="code">${ic('copy',20)}<span>Код вручную</span></button></div><div class="sync-status ${S.err?'bad':S.last?'ok':''}"><i></i><span>${S.err?`Синхронизация: ${esc(S.err)}`:S.last?`Обновлено сегодня в ${esc(S.last)}`:'Синхронизация ещё не запускалась'}</span></div></div>
   <div class="sec"><h3>${ic('cube',20)}Данные</h3><div class="row"><button class="btn2 rp" data-a="export">${ic('share',18)}Экспорт в файл</button><label class="btn2 rp" for="impf" style="margin:0">${ic('cloud',18)}Импорт из файла</label><input type="file" id="impf" accept="application/json,.json" hidden></div><div class="hint">Файл включает блюда, холодильник, заказы и фото. Секретные токены Яндекса и Telegram в JSON не попадают — настройте их отдельно на каждом устройстве.</div><div class="sl" style="margin-top:8px">${row('del','Сбросить данные','вернёт меню и холодильник к начальным')}<button class="chip rp" data-a="reset">Сбросить</button></div></div>
   ${catsBlock}
-  ${cook?`<div class="sec"><h3>${ic('pin',20)}Защита</h3><div class="sl">${row('pin','Пин-код повара','вход в режим Данечки')}<button class="chip rp" data-a="pin">Сменить</button></div></div>`:''}`;
+  ${cook?`<div class="sec"><h3>${ic('pin',20)}Защита</h3><div class="sl">${row('pin','Пин-код повара')}<button class="chip rp" data-a="pin">Сменить</button></div></div>`:''}`;
 }];
 
 const TT=['Меню','Корзина','Холодильник','План','Аккаунт'];

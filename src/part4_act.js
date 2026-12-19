@@ -273,8 +273,7 @@ const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="b
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
 const imgZone=()=>{
   if(!isUrlPhoto(IM.u))return`<div class="img-empty">${ic('photo',26)}<span>Фото не добавлено</span></div>`;
-  const zSt=`object-fit:cover;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`;
-  return`<div class="img-zone" id="imgZone" tabindex="0" aria-label="Фото: потяните, чтобы двигать"><img id="imgPrev" src="${esc(isRef(IM.u)?(IMGC[IM.u.slice(5)]||''):IM.u)}" alt="" style="object-fit:contain;${zSt}" onerror="this.classList.add('err')"><span class="zp-hint">${ic('drag',16)}<span>Потяните фото · колесо — масштаб</span></span></div>
+  return`<div class="img-zone ${IM.fig||'m2'}" id="imgZone" tabindex="0" aria-label="Кадр фото как в карточке меню: потяните, чтобы двигать"><img id="imgPrev" src="${esc(isRef(IM.u)?(IMGC[IM.u.slice(5)]||''):IM.u)}" alt="" style="${imgSt(IM)}" onerror="this.classList.add('err')"><span class="zp-hint">${ic('drag',16)}<span>Потяните фото · колесо — масштаб</span></span></div>
   <div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="3" step=".02" value="${IM.z}" style="--v:${((IM.z-.5)/2.5*100).toFixed(1)}%"></div>
   <div class="md-rng"><label>Сдвиг по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-60" max="60" step="1" value="${IM.x}" style="--v:${((IM.x+60)/120*100).toFixed(1)}%"></div>
   <div class="md-rng"><label>Сдвиг по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-60" max="60" step="1" value="${IM.y}" style="--v:${((IM.y+60)/120*100).toFixed(1)}%"></div>
@@ -303,7 +302,7 @@ function prev(){
       slot.style.background=IM.bg||'';slot.classList.toggle('hasimg',isUrlPhoto(IM.u));
     }
   }
-  const z=$('#imgZone');if(z&&IM.u){const im=$('#imgPrev');if(im)im.style.cssText=`object-fit:cover;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`}
+  const z=$('#imgZone');if(z){z.classList.remove('m0','m1','m2','m3','m4');z.classList.add(IM.fig||'m2');const im=$('#imgPrev');if(im)im.style.cssText=imgSt(IM)}
   const dz=$('#ied');
   if(dz){
     if(!dz.children.length)dz.innerHTML=ied();
@@ -392,9 +391,43 @@ function form(d){
   openD(dlg);
 }
 function showRecipeImporter(){
-  const url=$('#recipe_url')?.value?.trim()||'';dlg2.dataset.k='recipe-import';dlg2._recipeDraft=null;
-  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Импорт рецепта</h2><div class="hint recipe-import-guide">Автозагрузка страницы из веб-версии ограничена CORS. Откройте рецепт, выберите «Просмотр кода страницы», скопируйте HTML и вставьте ниже. JSON-LD Recipe и типовые itemprop-поля будут распознаны автоматически.</div><label class="l" for="recipe_import_url">Ссылка на страницу</label><input class="in" id="recipe_import_url" type="url" inputmode="url" value="${esc(url)}" placeholder="https://…"><label class="l" for="recipe_import_html">HTML-исходник страницы</label><textarea class="in" id="recipe_import_html" rows="7" placeholder="Вставьте исходный код страницы целиком"></textarea><div class="recipe-import-error" id="recipe_import_error" role="alert" hidden></div><div class="recipe-import-preview" id="recipe_import_preview" hidden></div><div class="row end recipe-import-actions"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn2 rp" data-a="recipeImportParse">Разобрать HTML</button><button class="btn rp" data-a="recipeImportApply" hidden>Заполнить форму</button></div></div>`;
+  const url=$('#recipe_url')?.value?.trim()||'';dlg2.dataset.k='recipe-import';dlg2._recipeDraft=null;dlg2._recipeImportUrl='';
+  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Импорт рецепта</h2><div class="hint recipe-import-guide">Вставьте ссылку на рецепт — попробуем загрузить страницу и распознать состав, шаги и фото.</div><label class="l" for="recipe_import_url">Ссылка на страницу</label><div class="recipe-link-row"><input id="recipe_import_url" type="url" inputmode="url" autocomplete="url" value="${esc(url)}" placeholder="https://кухня.рф/recipes/…"><button type="button" class="btn2 rp" data-a="recipeImportFetch">Загрузить</button></div><div class="recipe-import-note">Если сайт разрешает загрузку, рецепт разберётся автоматически.</div><details class="recipe-manual"><summary>Не загрузилось? Вставить HTML вручную</summary><div class="recipe-manual-body"><label class="l" for="recipe_import_html">HTML-код страницы</label><textarea class="in" id="recipe_import_html" rows="5" placeholder="Вставьте исходный код страницы целиком"></textarea><button type="button" class="btn2 rp" data-a="recipeImportParse">Разобрать HTML</button></div></details><div class="recipe-import-error" id="recipe_import_error" role="alert" hidden></div><div class="recipe-import-preview" id="recipe_import_preview" hidden></div><div class="row end recipe-import-actions"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn rp" data-a="recipeImportApply" hidden>Заполнить форму</button></div></div>`;
   openD(dlg2);
+}
+function recipeDraftFromHtml(html,url){
+  const r=parseRecipeHtml(html,url);
+  if(!r.ingredients.length&&!r.steps.length)throw new Error('Не удалось найти в странице ингредиенты или шаги рецепта.');
+  return r;
+}
+function showRecipeImportPreview(r){
+  const preview=$('#recipe_import_preview'),apply=$('[data-a="recipeImportApply"]',dlg2);
+  dlg2._recipeDraft=r;dlg2._recipeImportUrl=r.url||$('#recipe_import_url')?.value.trim()||'';
+  const err=$('#recipe_import_error');if(err)err.hidden=true;
+  if(preview){preview.hidden=false;preview.innerHTML=`<b>${esc(r.name||'Название не найдено')}</b>${r.image?`<img class="recipe-preview-photo" src="${esc(r.image)}" alt="Фото рецепта">`:''}<div class="recipe-preview-grid">${r.minutes?`<span>Время: ${r.minutes} мин</span>`:''}${r.servings?`<span>Порций: ${r.servings}</span>`:''}${r.calories?`<span>Ккал: ${r.calories}</span>`:''}</div><small>Ингредиенты: ${r.ingredients.length} · Шаги: ${r.steps.length}</small><ul>${r.ingredients.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${r.steps.length?`<p>${esc(r.steps[0])}</p>`:''}`}
+  if(apply)apply.hidden=false;
+}
+async function fetchRecipePage(raw){
+  let url;try{url=new URL(raw)}catch(e){throw new Error('Введите корректную ссылку на рецепт.')}
+  const host=url.hostname.toLowerCase(),ip=host.replace(/^\[|\]$/g,'').split('.').map(Number),ipv4=ip.length===4&&ip.every(n=>Number.isInteger(n)&&n>=0&&n<=255),privateIp=ipv4&&(ip[0]===0||ip[0]===10||ip[0]===127||ip[0]===192&&ip[1]===168||ip[0]===172&&ip[1]>=16&&ip[1]<=31||ip[0]===169&&ip[1]===254);
+  if(!/^https?:$/.test(url.protocol)||host==='localhost'||host.endsWith('.localhost')||host==='[::1]'||privateIp)throw new Error('Нужна публичная ссылка http или https.');
+  const cap=window.Capacitor,native=!!cap?.isNativePlatform?.(),http=cap?.Plugins?.CapacitorHttp;
+  if(native&&http?.get){
+    const res=await http.get({url:url.href,headers:{Accept:'text/html,application/xhtml+xml'},responseType:'text',connectTimeout:10000,readTimeout:15000});
+    if(+res.status>=400)throw new Error(`Сайт ответил кодом ${res.status}.`);
+    const html=typeof res.data==='string'?res.data:(typeof res.data?.html==='string'?res.data.html:'');
+    if(html){if(html.length>5_000_000)throw new Error('Страница слишком большая для импорта.');return html}
+  }
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    const res=await fetch(url.href,{mode:'cors',credentials:'omit',redirect:'follow',signal:controller.signal,headers:{Accept:'text/html,application/xhtml+xml'}});
+    if(!res.ok)throw new Error(`Сайт ответил кодом ${res.status}.`);
+    const html=await res.text();if(html.length>5_000_000)throw new Error('Страница слишком большая для импорта.');return html;
+  }catch(e){
+    if(e.name==='AbortError')throw new Error('Сайт не ответил за 15 секунд.');
+    if(/Failed to fetch|NetworkError|Load failed/i.test(e.message||''))throw new Error('Браузер не получил доступ к странице (обычно это CORS). В APK поможет нативный HTTP-плагин; в веб-версии нужен небольшой серверный прокси. Можно раскрыть ручной способ ниже.');
+    throw e;
+  }finally{clearTimeout(timer)}
 }
 /* ---- Вкус: теги как на YouTube (чипы + призрачное автодополнение по Enter/клику) ---- */
 const TASTE_DEF=['сытное','нежное','хрустящее','солёное','сладкое','острое','кислое','свежее','сливочное','пряное','лёгкое','диетическое','мясное','рыбное','вегетарианское','быстрое','праздничное','домашнее','ароматное','сочное','мягкое','золотистое','тёплое','холодное'];
@@ -985,9 +1018,8 @@ function askDirty(d){
 /* живое обновление превью фото во всех превью редактора (перетаскивание/колесо/ползунки) */
 function paintImg(){
   const css=imgSt(IM);
-  const ip=$('#imgPrev');if(ip)ip.style.cssText=`object-fit:cover;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`;
+  const ip=$('#imgPrev');if(ip)ip.style.cssText=css;
   ['#prev_fig','#prev_rect'].forEach(sel=>{const el=$(sel);if(!el)return;const im=el.querySelector('img');if(im)im.style.cssText=css;});
-  const zb=$('#imgPrev');if(zb)zb.style.cssText=`object-fit:cover;transform:translate(${IM.x||0}%,${IM.y||0}%) scale(${IM.z||1})`;
   const pk=$('#prev_card .pv-ic-slot img');if(pk)pk.style.cssText=css;
 }
 /* переключение вкладок редактора (M3 tabs) */
@@ -1141,17 +1173,22 @@ const A={
   tgdel:t=>{dlg._tags=(dlg._tags||[]).filter(x=>x!==t);dlg._dirty=true;tasteRender();const i=$('#fg');if(i)i.focus()} ,
   tgtake:t=>tasteAdd(t),
   recipeImport:()=>showRecipeImporter(),
+  recipeImportFetch:async()=>{
+    const button=$('[data-a="recipeImportFetch"]',dlg2),url=$('#recipe_import_url')?.value.trim()||'',err=$('#recipe_import_error');
+    if(!url){if(err){err.textContent='Вставьте ссылку на рецепт.';err.hidden=false}return}
+    if(button){button.disabled=true;button.textContent='Загружаем…'}
+    if(err)err.hidden=true;dlg2._recipeDraft=null;
+    try{const html=await fetchRecipePage(url),r=recipeDraftFromHtml(html,url);showRecipeImportPreview(r)}
+    catch(e){
+      dlg2._recipeDraft=null;
+      const manual=$('.recipe-manual',dlg2);if(manual&&/CORS|прокси|веб-версии/i.test(e.message||''))manual.open=true;
+      if(err){err.textContent=e.message||'Не удалось загрузить страницу.';err.hidden=false}
+    }finally{if(button){button.disabled=false;button.textContent='Загрузить'}}
+  },
   recipeImportParse:()=>{
-    const html=$('#recipe_import_html')?.value||'',url=$('#recipe_import_url')?.value.trim()||'';
-    const err=$('#recipe_import_error'),preview=$('#recipe_import_preview'),apply=$('[data-a="recipeImportApply"]',dlg2);
-    try{
-      const r=parseRecipeHtml(html,url);
-      if(!r.ingredients.length&&!r.steps.length)throw new Error('В HTML не найдены ингредиенты или шаги рецепта. Проверьте, что вставлен исходный код страницы, а не обычный текст.');
-      dlg2._recipeDraft=r;
-      if(err)err.hidden=true;
-      if(preview){preview.hidden=false;preview.innerHTML=`<b>${esc(r.name||'Название не найдено')}</b>${r.image?`<img class="recipe-preview-photo" src="${esc(r.image)}" alt="Фото рецепта">`:''}<div class="recipe-preview-grid">${r.minutes?`<span>Время: ${r.minutes} мин</span>`:''}${r.servings?`<span>Порций: ${r.servings}</span>`:''}${r.calories?`<span>Ккал: ${r.calories}</span>`:''}</div><small>Ингредиенты: ${r.ingredients.length} · Шаги: ${r.steps.length}</small><ul>${r.ingredients.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${r.steps.length?`<p>${esc(r.steps[0])}</p>`:''}`}
-      if(apply)apply.hidden=false;
-    }catch(e){dlg2._recipeDraft=null;if(err){err.textContent=e.message||'Не удалось разобрать страницу';err.hidden=false}if(preview)preview.hidden=true;if(apply)apply.hidden=true}
+    const html=$('#recipe_import_html')?.value||'',url=$('#recipe_import_url')?.value.trim()||'',err=$('#recipe_import_error'),preview=$('#recipe_import_preview'),apply=$('[data-a="recipeImportApply"]',dlg2);
+    try{showRecipeImportPreview(recipeDraftFromHtml(html,url))}
+    catch(e){dlg2._recipeDraft=null;if(err){err.textContent=e.message||'Не удалось разобрать страницу';err.hidden=false}if(preview)preview.hidden=true;if(apply)apply.hidden=true}
   },
   recipeImportApply:async()=>{
     const r=dlg2._recipeDraft;if(!r)return;
@@ -1278,7 +1315,7 @@ const A={
   /* профиль */
   role:id=>{if(id=='admin'&&S.role!='admin'){showPinModal('login');return}if(id=='guest')S.guest=($('#gn')?.value||S.guest);applyRole(id)},
   pin:()=>showPinModal('change'),
-  pin_ok:()=>{const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){dlg2.close();applyRole('admin');T('Режим повара включён')}else{const i=$('#pin_inp'),m=$('#pinError');if(m){m.textContent='Неверный PIN-код';m.hidden=false}if(i){i.value='';i.classList.remove('pin-invalid');void i.offsetWidth;i.classList.add('pin-invalid');i.focus()}}},
+  pin_ok:()=>{if(Date.now()<(dlg2._pinRejectUntil||0))return;const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){dlg2._pinRejectUntil=0;dlg2.close();applyRole('admin');T('Режим повара включён')}else{dlg2._pinRejectUntil=Date.now()+500;const i=$('#pin_inp'),m=$('#pinError');if(m){m.textContent='Неверный PIN-код';m.hidden=false;requestAnimationFrame(()=>{if(!m.hidden&&m.textContent)m.classList.add('show')})}if(i){i.value='';i.classList.remove('pin-invalid');void i.offsetWidth;i.classList.add('pin-invalid');i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
   hue:(id,t)=>{themeBlend(()=>{S.hue=+id;save(1);theme();render()})},
   tmode:(id,t)=>{hap(8);const dark=m=>m==='indigo'||m==='violet',prev=effMode(),next=id==='auto'?(sysDark()?'indigo':'yapkg'):id,apply=()=>{S.tmode=id;save(1);theme();render()};if(prev===next){apply();return}if(dark(prev)!==dark(next))themeSwap(apply,t);else themeBlend(apply)},
@@ -1323,8 +1360,8 @@ function setQty(id,dv){const p=S.cart[id]||0,n=p+dv;if(n>0)S.cart[id]=n;else del
 
 function showPinModal(mode='login'){
   const isLogin=mode=='login';
-  dlg2.dataset.k='pin';
-  dlg2.innerHTML=`<div class="dc"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="width:40px;height:40px;background:var(--pc);color:var(--opc);display:grid;place-items:center;-webkit-mask:var(--m0) center/100% no-repeat;mask:var(--m0) center/100% no-repeat">${ic('pin',20)}</div><div><h2 style="font-size:18px">${isLogin?'Вход для повара':'Новый пин-код'}</h2><div class="hint" style="margin:0">${isLogin?'Введите пин-код Данечки':'Придумайте новый код (3–8 цифр)'}</div></div></div>
+  dlg2.dataset.k='pin';dlg2._pinRejectUntil=0;
+  dlg2.innerHTML=`<div class="dc"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="width:40px;height:40px;background:var(--pc);color:var(--opc);display:grid;place-items:center;-webkit-mask:var(--m0) center/100% no-repeat;mask:var(--m0) center/100% no-repeat">${ic('pin',20)}</div><div><h2 style="font-size:18px">${isLogin?'Вход для повара':'Новый пин-код'}</h2>${isLogin?'':`<div class="hint" style="margin:0">Придумайте новый код (3–8 цифр)</div>`}</div></div>
   <input class="in pin-in" id="pin_inp" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" aria-describedby="pinError">
   <div class="pin-error" id="pinError" role="alert" hidden></div>
   <div class="row center pin-actions" style="margin-top:16px"><button type="button" class="btn3 rp" data-a="cclose">Отмена</button><button type="button" class="btn rp pin-submit" data-a="${isLogin?'pin_ok':'pin_save'}">${isLogin?'Войти':'Сохранить'}</button></div></div>`;
@@ -1447,8 +1484,8 @@ document.addEventListener('pointerdown',e=>{
 let qT=0;
 document.addEventListener('input',e=>{
   if(e.target.id==='pin_inp'&&dlg2.dataset.k==='pin'&&dlg2.querySelector('[data-a="pin_ok"]')){
-    $('#pinError').hidden=true;e.target.classList.remove('pin-invalid');
-    if(e.target.value.length===String(S.pin).length){A.pin_ok();return}
+    dlg2._pinRejectUntil=0;e.target.classList.remove('pin-invalid');
+    const msg=$('#pinError');if(msg&&!msg.hidden){msg.classList.remove('show');msg.textContent='';setTimeout(()=>{if(msg.isConnected&&!msg.classList.contains('show'))msg.hidden=true},250)}
   }
   if(['pn','sn','fi'].includes(e.target.id))foodAutoUpdate(e.target);
   if(dlg.open&&['form','fform'].includes(dlg.dataset.k)&&e.target.closest('.md-ctrl')&&e.target.type!='range')dlg._dirty=true;
@@ -1578,32 +1615,46 @@ document.addEventListener('pointerup',()=>{
   li.style.transition='transform .22s var(--e), opacity .22s var(--e)';
   if(dx<-72)removeNoteAnimated(k,wrap,dx);else{li.style.transform='';li.style.opacity=''}
 });
-/* Свайп вниз за широкую ручку: жест получает pointer capture и не спорит со скроллом содержимого. */
+/* Свайп вниз всей верхней поверхности диалога; скролл списков и нажатия на controls не перехватываем. */
 let dg=null;
-document.addEventListener('pointerdown',e=>{
-  const grip=e.target.closest('dialog[open] .hd'),d=grip?.closest('dialog');
-  if(!grip||!d||d.scrollTop>1)return;
-  dg={d,grip,id:e.pointerId,y:e.clientY,dy:0};d.style.transition='none';d.style.willChange='transform';
-  try{grip.setPointerCapture(e.pointerId)}catch(_){ }
-},{passive:true});
-document.addEventListener('pointermove',e=>{
-  if(!dg||e.pointerId!==dg.id)return;
-  dg.dy=Math.max(0,e.clientY-dg.y);
-  if(dg.dy>3){e.preventDefault();dg.d.style.transform=`translate3d(0,${dg.dy}px,0)`}
-},{passive:false});
-document.addEventListener('pointerup',e=>{
-  if(!dg||e.pointerId!==dg.id)return;const{d,dy}=dg;dg=null;
-  if(dy>72){
+const dragBlocked=t=>!!t.closest('button,a,input,textarea,select,[contenteditable="true"],[data-fade-scroll],.pick-options,.food-suggest,.plan-picker-list');
+function beginDialogDrag(d,target,y,id=null){
+  if(!d||d.scrollTop>1||dragBlocked(target))return false;
+  dg={d,target,y,dy:0,id};d.style.transition='none';d.style.willChange='transform';
+  if(id!=null)try{target.setPointerCapture(id)}catch(_){ }
+  return true;
+}
+function moveDialogDrag(y,e,id=null){
+  if(!dg||(dg.id!=null&&id!==dg.id))return;
+  const delta=y-dg.y;if(delta<-8){dg=null;return}
+  dg.dy=Math.max(0,delta);
+  if(dg.dy>4){e.preventDefault?.();dg.d.style.transform=`translate3d(0,${dg.dy}px,0)`}
+}
+function finishDialogDrag(cancel=false){
+  if(!dg)return;const{d,dy}=dg;dg=null;
+  if(!cancel&&dy>58){
     const returnCook=d===dlg&&d.dataset.k==='tmr'&&d._tmrReturnCook;
-    d.style.transition='transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s ease';
-    d.style.transform=`translate3d(0,${Math.max(dy+64,innerHeight*.7)}px,0)`;d.style.opacity='0';
-    setTimeout(()=>{d.style.transition='';d.style.transform='';d.style.opacity='';d.style.willChange='';if(returnCook){showCook();return}d._oc();if(scanQR.stop)scanQR.stop();if(![dlg,dlg2].some(x=>x.open))document.documentElement.classList.remove('lock')},230);
+    d.style.transition='transform .2s cubic-bezier(.2,.8,.2,1),opacity .18s ease';
+    d.style.transform=`translate3d(0,${Math.max(dy+56,innerHeight*.7)}px,0)`;d.style.opacity='0';
+    setTimeout(()=>{d.style.transition='';d.style.transform='';d.style.opacity='';d.style.willChange='';if(returnCook){showCook();return}d._oc();if(scanQR.stop)scanQR.stop();if(![dlg,dlg2].some(x=>x.open))document.documentElement.classList.remove('lock')},215);
   }else{
-    d.style.transition='transform .2s ease';d.style.transform='translate3d(0,0,0)';
-    setTimeout(()=>{if(d.open){d.style.transition='';d.style.transform='';d.style.willChange=''}},220);
+    d.style.transition='transform .18s ease';d.style.transform='translate3d(0,0,0)';
+    setTimeout(()=>{if(d.open){d.style.transition='';d.style.transform='';d.style.willChange=''}},200);
   }
-});
-document.addEventListener('pointercancel',e=>{if(!dg||e.pointerId!==dg.id)return;const d=dg.d;dg=null;d.style.transition='transform .18s ease';d.style.transform='';d.style.willChange='';setTimeout(()=>{if(d.open)d.style.transition=''},200)});
+}
+document.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch')return;
+  const d=e.target.closest('dialog[open]');if(d)beginDialogDrag(d,e.target,e.clientY,e.pointerId);
+},{passive:true});
+document.addEventListener('pointermove',e=>moveDialogDrag(e.clientY,e,e.pointerId),{passive:false});
+document.addEventListener('pointerup',e=>{if(dg&&(dg.id==null||e.pointerId===dg.id))finishDialogDrag()});
+document.addEventListener('pointercancel',e=>{if(dg&&(dg.id==null||e.pointerId===dg.id))finishDialogDrag(true)});
+document.addEventListener('touchstart',e=>{
+  const t=e.changedTouches[0],d=e.target.closest('dialog[open]');if(t&&d)beginDialogDrag(d,e.target,t.clientY,t.identifier);
+},{passive:true});
+document.addEventListener('touchmove',e=>{if(dg&&dg.id!=null){const t=[...e.touches].find(x=>x.identifier===dg.id);if(t)moveDialogDrag(t.clientY,e,dg.id)}},{passive:false});
+document.addEventListener('touchend',e=>{if(dg&&e.changedTouches[0]?.identifier===dg.id)finishDialogDrag()},{passive:true});
+document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifier===dg.id)finishDialogDrag(true)},{passive:true});
 
 /* ================= Бутстрап ================= */
 (async function init(){

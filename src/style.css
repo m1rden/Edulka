@@ -546,7 +546,7 @@ dialog input,dialog textarea,dialog select{font-size:16px}
 /* версия в шапке */
 .brand-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ver{position:relative;font:700 10px/1 var(--fm);letter-spacing:.6px;color:var(--osv);background:var(--sch);padding:3px 42px 3px 8px;border-radius:99px;width:max-content}
-.ver::after{content:"БЕТА";position:absolute;right:3px;top:-6px;padding:3px 5px;border:1px solid color-mix(in srgb,var(--p) 28%,transparent);border-radius:999px;background:var(--p);color:var(--op);font:800 8px/1 var(--fm);letter-spacing:.55px;box-shadow:0 2px 5px color-mix(in srgb,var(--os) 16%,transparent)}
+.ver::after{content:"БЕТА";position:absolute;right:3px;top:50%;transform:translateY(-50%);padding:3px 5px;border:1px solid color-mix(in srgb,var(--p) 28%,transparent);border-radius:999px;background:var(--p);color:var(--op);font:800 8px/1 var(--fm);letter-spacing:.55px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--op) 18%,transparent)}
 /* кружки темы — как на референсе: средние, с толстой обводкой и внутренним светлым кругом */
 .sw-row{gap:12px;margin:10px 0 6px;flex-wrap:wrap}
 .sw{width:50px;height:50px;padding:0;background:none;display:grid;place-items:center;flex:none}
@@ -1656,9 +1656,28 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(162px + env(safe-are
 .role-switch button{min-width:0;background:transparent!important;border:0!important;padding:0 8px;gap:7px;font-size:13px;transition:color .42s cubic-bezier(.2,.8,.2,1)}
 .role-switch button svg{flex:none}
 
-.recipe-link-row{display:flex;align-items:center;gap:8px}
-.recipe-link-row input{flex:1;min-width:0;height:46px;border:1px solid var(--ol);border-radius:14px;padding:0 12px;background:var(--s);color:var(--os);font:500 14px/1 var(--f)}
-.recipe-link-row .btn2{flex:none;height:46px;padding:0 14px}
+.recipe-link-row{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
+.recipe-link-row input{box-sizing:border-box;display:block;flex:1 1 0;width:0;min-width:0;height:46px;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--ol);border-radius:14px;padding:0 12px;background:var(--s);color:var(--os);font:500 14px/1 var(--f)}
+.recipe-link-row .btn2{flex:none;height:46px;max-width:110px;padding:0 14px;white-space:nowrap}
+.recipe-manual{margin-top:10px;border-radius:14px;background:var(--sch);overflow:hidden}
+.recipe-manual>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:10px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.recipe-manual>summary::-webkit-details-marker{display:none}
+.recipe-manual>summary::after{content:"";width:8px;height:8px;margin-left:10px;border-right:2px solid var(--osv);border-bottom:2px solid var(--osv);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.recipe-manual[open]>summary::after{transform:rotate(225deg) translate(-2px,-1px)}
+.recipe-manual-body{padding:0 12px 12px}
+.recipe-manual-body .l{margin:4px 0 6px}
+.recipe-manual-body textarea{width:100%;min-height:110px;font-size:13px}
+.recipe-manual-body button{margin-top:8px}
+.pin-error{max-height:0;margin:0;overflow:hidden;opacity:0;transform:translateY(-4px);transition:max-height .24s ease,margin .24s ease,opacity .2s ease,transform .2s ease}
+.pin-error.show{max-height:32px;margin:6px 0 0;opacity:1;transform:translateY(0)}
+/* The editor's crop viewport mirrors the square figure used by menu cards. */
+#imgZone.img-zone{width:min(100%,240px);height:auto;aspect-ratio:1;margin:10px auto 0;border-radius:var(--r3)}
+#imgZone.m0{border-radius:50%!important;-webkit-mask:none!important;mask:none!important}
+#imgZone.m1{-webkit-mask:var(--m1) center/100% 100% no-repeat;mask:var(--m1) center/100% 100% no-repeat}
+#imgZone.m2{-webkit-mask:var(--m2) center/100% 100% no-repeat;mask:var(--m2) center/100% 100% no-repeat}
+#imgZone.m3{-webkit-mask:var(--m3) center/100% 100% no-repeat;mask:var(--m3) center/100% 100% no-repeat}
+#imgZone.m4{-webkit-mask:var(--m4) center/100% 100% no-repeat;mask:var(--m4) center/100% 100% no-repeat}
+@media(hover:hover) and (pointer:fine){.fi:hover .lv i:not(.on){background:color-mix(in srgb,var(--ol) 52%,var(--sc))}}
 .recipe-import-note{margin:4px 0 10px;font-size:11px;line-height:1.35}
 .recipe-import-guide{margin:6px 0 10px;font-size:12px;line-height:1.4}
 .recipe-import-preview{margin-top:10px;padding:12px;border-radius:16px;background:var(--sch);overflow-wrap:anywhere}
@@ -1676,7 +1695,7 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(162px + env(safe-are
 /* PIN errors stay inside the dialog and visibly reject the entered code. */
 .pin-error{min-height:0;margin:6px 0 0;text-align:center;color:var(--er);font:700 12px/1.25 var(--f)}
 .pin-error[hidden]{display:none}
-.pin-in.pin-invalid{border-color:var(--er)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--er) 22%,transparent)!important;color:var(--er)!important}
+.pin-in.pin-invalid{background:color-mix(in srgb,var(--er) 9%,var(--s))!important;border-color:var(--er)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--er) 22%,transparent)!important;color:var(--er)!important}
 .pin-in.pin-invalid{animation:pinReject .44s cubic-bezier(.36,.07,.19,.97) both}
 @keyframes pinReject{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
 @media(prefers-reduced-motion:reduce){.pin-in.pin-invalid{animation:none}}
