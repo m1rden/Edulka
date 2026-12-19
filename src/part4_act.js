@@ -195,7 +195,7 @@ function parseRecipe(text){
     if(merged.length&&!forceNew&&(/^[а-яё]/.test(st)||/^(чтобы|если|когда|пока|затем|потом|после|далее|и|а|но)\b/i.test(st)))merged[merged.length-1]+=' '+st;
     else merged.push(st);
   }
-  const uniq=[...new Set(ing.map(x=>x.replace(/\s{2,}/g,' ').trim()).filter(Boolean))];
+  const uniq=[...new Set(ing.map(x=>x.replace(/\s*[–—-]\s*по\s+вкусу\s*$/i,'').replace(/\s{2,}/g,' ').trim()).filter(Boolean))];
   return{ing:uniq.join(','),steps:merged.map(x=>x.trim()).filter(Boolean).join('|')};
 }
 function recipePlain(value){
@@ -812,7 +812,7 @@ function digestTick(){const d=S.digest;if(!d?.enabled||!tgOK()||digestBusy)retur
 setInterval(digestTick,60*1000);setTimeout(digestTick,7000);
 
 
-/* ================= Яндекс Диск: данные (JSON) + фото (JPEG-файлы) ================= */
+/* ================= Яндекс Диск: device snapshots + photo manifests ================= */
 function cleanTok(raw){
   let s=String(raw||'').trim().replace(/^["']|["']$/g,'');
   const m=s.match(/access_token=([^&#\s]+)/i);if(m)s=decodeURIComponent(m[1]);
@@ -822,17 +822,18 @@ const SYNC_V=2;
 const pack=()=>({v:SYNC_V,ts:now(),
   dishes:S.dishes.map(x=>toEn('dishes',x)),fridge:S.fridge.map(x=>toEn('fridge',x)),shop:S.shop.map(x=>toEn('shop',x)),orders:S.orders.map(x=>toEn('orders',x)),
   cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>[d,{ts:P.ts||0,...(['b','l','d','s'].reduce((a,k)=>{if(P[k])a[k]=P[k];return a},{}) )}]))});
-const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=m.get(x.id);if(!o||(x.ts||0)>(o.ts||0)||((x.ts||0)==(o.ts||0)&&!jeq(o,x)))m.set(x.id,x)});return[...m.values()]};
-/* merge: LWW + уведомления о новых заказах и смене статусов */
+const stableValue=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(stableValue):Object.fromEntries(Object.keys(x).sort().map(k=>[k,stableValue(x[k])])):x;const stableJSON=x=>JSON.stringify(stableValue(x));
+const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=m.get(x.id),ot=o?.ts||0,xt=x.ts||0;if(!o||xt>ot||(xt===ot&&stableJSON(x)>stableJSON(o)))m.set(x.id,x)});return[...m.values()]};
+/* merge: LWW + уведомления о новых заказах и смене статусов; tombstones остаются записями */
 function merge(raw){
-  const r=normSync(raw);if(!r)throw Error('данные не распознаны');
-  normalizeRecords(S); // assign stable IDs before LWW maps; legacy rows may have no id
+  const r=normSync(raw);if(!r)throw Error('Данные синхронизации не распознаны');
+  normalizeRecords(S);
   const before=new Map(S.orders.map(o=>[o.id,o.st]));
   S.dishes=lwwList(S.dishes,r.dishes);S.fridge=lwwList(S.fridge,r.fridge);S.shop=lwwList(S.shop,r.shop);S.orders=lwwList(S.orders,r.orders);
   normalizeRecords(S);
   S.orders.forEach(o=>{if(o.c&&typeof o.c==='object')o.c=Object.fromEntries(Object.entries(o.c).filter(([id,n])=>dish(id)&&Number.isFinite(+n)&&+n>0))});
   if(r.cats&&r.cu>S.cu){S.cats=r.cats;S.cu=r.cu}
-  if(r.plan)Object.entries(r.plan).forEach(([d,P])=>{if(!S.plan[d]||(P.ts||0)>(S.plan[d].ts||0))S.plan[d]=P});
+  if(r.plan)Object.entries(r.plan).forEach(([d,P])=>{if(!S.plan[d]||(P.ts||0)>(S.plan[d].ts||0)||((P.ts||0)===(S.plan[d].ts||0)&&stableJSON(P)>stableJSON(S.plan[d])))S.plan[d]=P});
   if(r.rad)S.rad=Math.max(6,Math.min(40,Math.round(+r.rad)||26));
   if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
   if(r.hue)S.hue=+r.hue;
@@ -848,91 +849,162 @@ function merge(raw){
 let busy=0;
 const YB='https://cloud-api.yandex.net/v1/disk/resources/';
 const yH=tok=>({Authorization:'OAuth '+tok,Accept:'application/json'});
-const nativeHttp=()=>{const c=window.Capacitor,h=c?.Plugins?.CapacitorHttp;return c?.isNativePlatform?.()&&h?.request?h:null};
+const nativeHttp=()=>{
+  const c=window.Capacitor;if(!c?.isNativePlatform?.())return null;
+  const p=c.Plugins?.CapacitorHttp||c.CapacitorHttp;
+  if(p?.request)return p;
+  // Capacitor 7.4.x registers CapacitorHttp in the Android Bridge; use its standard bridge call if proxy export is absent.
+  if(typeof c.nativePromise==='function')return{request:o=>c.nativePromise('CapacitorHttp','request',o)};
+  throw new Error('CapacitorHttp недоступен: проверьте регистрацию нативного плагина в APK');
+};
+const b64bytes=s=>{const clean=String(s||'').replace(/^data:[^,]*;base64,/i,'');const bin=atob(clean),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out};
 function nativeReply(r,type){
-  const data=r.data;
-  return{status:r.status,ok:r.status>=200&&r.status<300,json:async()=>typeof data==='string'?JSON.parse(data):data,text:async()=>typeof data==='string'?data:JSON.stringify(data),blob:async()=>{
+  const data=r.data;return{status:r.status,ok:r.status>=200&&r.status<300,headers:r.headers||{},json:async()=>{if(data&&typeof data==='object')return data;try{return JSON.parse(String(data||''))}catch{throw new Error('Ответ Яндекс Диска содержит некорректный JSON')}},text:async()=>typeof data==='string'?data:JSON.stringify(data),blob:async()=>{
     if(data instanceof Blob)return data;if(data instanceof ArrayBuffer)return new Blob([data]);if(ArrayBuffer.isView(data))return new Blob([data]);
-    if(typeof data==='string'&&type==='blob'){try{const b=atob(data.replace(/^data:[^,]*;base64,/i,'')),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a])}catch(e){return new Blob([data])}}
+    if(type==='arraybuffer'||type==='blob')return new Blob([b64bytes(data)],{type:r.headers?.['content-type']||'application/octet-stream'});
     return new Blob([String(data??'')]);
   }};
 }
-async function yFetch(url,options={},responseType='json'){
+const bytesToB64=async b=>{const a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode(...a.subarray(i,i+0x8000));return btoa(s)};
+async function yFetch(url,options={},responseType='json',stage='Яндекс Диск'){
   const h=nativeHttp();if(!h)return fetch(url,options);
-  const r=await h.request({url,method:options.method||'GET',headers:options.headers||{},...(options.body==null?{}:{data:options.body}),responseType,connectTimeout:15000,readTimeout:30000});
+  const body=options.body;let data=body,dataType;
+  if(body instanceof Blob){data=await bytesToB64(body);dataType='file'}
+  const r=await h.request({url,method:options.method||'GET',headers:options.headers||{},...(data==null?{}:{data}),...(dataType?{dataType}:{}),responseType:responseType==='blob'?'arraybuffer':responseType,connectTimeout:20000,readTimeout:45000});
   return nativeReply(r,responseType);
 }
+const safeBody=s=>{let v=String(s||'');try{const j=JSON.parse(v);if(j&&typeof j==='object')v=['description','message','error_description','error','reason'].map(k=>typeof j[k]==='string'?j[k]:'').filter(Boolean).join(' · ')}catch{}return v.replace(/https?:\/\/\S+/gi,'[ссылка скрыта]').replace(/(?:OAuth|Bearer)\s+[^\s"']+/gi,'[токен скрыт]').replace(/access_token=[^&\s]+/gi,'access_token=[скрыт]').replace(/[\r\n\t]+/g,' ').replace(/\s{2,}/g,' ').trim().slice(0,220)};
+function syncErr(stage,{status=0,body='',cause=null}={}){
+  const desc=safeBody(body),tail=desc?` Ответ Диска: ${desc}`:'';
+  let label='';if(status===401)label='Токен отклонён (HTTP 401)';else if(status===403)label='Нет доступа к указанному файлу или каталогу (HTTP 403)';else if(status===404)label='Файл или каталог не найден (HTTP 404)';else if(status)label=`HTTP ${status}`;
+  else{
+    const m=String(cause?.message||cause||'');
+    if(/UnknownHost|ENOTFOUND|EAI_AGAIN|DNS/i.test(m))label='Ошибка DNS: имя узла не разрешилось';
+    else if(/timeout|timed out|ETIMEDOUT/i.test(m))label='Истекло время ожидания сети';
+    else if(/Failed to fetch|NetworkError|Load failed|fetch/i.test(m))label=window.Capacitor?.isNativePlatform?.()?'Сетевая ошибка запроса':'Браузер не раскрыл причину отказа (возможны CORS, DNS или отсутствие сети)';
+    else label=safeBody(m)||'неизвестная сетевая ошибка';
+  }
+  const e=new Error(`${stage}: ${label}${tail}`);e.status=status;e.code=status;return e;
+}
+async function transport(url,options={},type='json',stage='Запрос к Яндекс Диску'){
+  const method=(options.method||'GET').toUpperCase();let last;
+  for(let attempt=0;attempt<(method==='GET'?3:1);attempt++){
+    try{
+      const r=await yFetch(url,options,type,stage);
+      if(!r.ok){let body='';if(type!=='blob')try{body=await r.text()}catch{};throw syncErr(stage,{status:r.status,body})}
+      return r;
+    }catch(e){
+      if(e.status){if(e.status>=500&&attempt<2){last=e;await new Promise(r=>setTimeout(r,400*(attempt+1)));continue}throw e}last=syncErr(stage,{cause:e});if(attempt<2)await new Promise(r=>setTimeout(r,350*(attempt+1)));
+    }
+  }
+  throw last;
+}
 async function diskGet(tok,path){
-  const r=await yFetch(`${YB}download?path=${encodeURIComponent(path)}`,{headers:yH(tok)},'json');
-  if(r.status==401)throw Error('401: Недействительный токен. Получите свежий токен по гайду');
-  if(r.status==403){const e=Error('403');e.code=403;throw e}
-  if(r.status==404){const e=Error('404');e.code=404;throw e}
-  if(!r.ok)throw Error('Яндекс Диск ответил '+r.status);
-  const{href}=await r.json(),type=path.toLowerCase().endsWith('.json')?'json':'blob',f=await yFetch(href,{},type);
-  if(!f.ok)throw Error('Не удалось скачать файл с Яндекс Диска ('+f.status+')');return f;
+  const meta=await transport(`${YB}download?path=${encodeURIComponent(path)}`,{headers:yH(tok)},'json',`Получение ссылки для скачивания (${path.split('/').pop()||path})`);
+  const {href}=await meta.json();if(typeof href!=='string'||!/^https:\/\//i.test(href))throw syncErr(`Ответ API без ссылки для скачивания (${path.split('/').pop()||path})`);
+  const type=path.toLowerCase().endsWith('.json')?'json':'blob';
+  return transport(href,{},type,`Скачивание файла (${path.split('/').pop()||path})`);
 }
-async function diskPut(tok,path,body,type){
-  const r=await yFetch(`${YB}upload?path=${encodeURIComponent(path)}&overwrite=true`,{headers:yH(tok)},'json');
-  if(r.status==401)throw Error('401: Недействительный токен. Получите свежий токен по гайду');
-  if(r.status==403){const e=Error('403');e.code=403;throw e}
-  if(!r.ok)throw Error('Яндекс Диск ответил '+r.status);
-  const{href}=await r.json(),opts={method:'PUT',body,headers:type?{'Content-Type':type}:undefined};
-  const w=body instanceof Blob?await fetch(href,opts):await yFetch(href,opts,'text');
-  if(!w.ok)throw Error('Не удалось записать файл на Яндекс Диск ('+w.status+')');
+async function diskPut(tok,path,body,type='application/octet-stream'){
+    for(let attempt=0;attempt<3;attempt++){
+    const meta=await transport(`${YB}upload?path=${encodeURIComponent(path)}&overwrite=true`,{headers:yH(tok)},'json',`Получение ссылки для загрузки (${path.split('/').pop()||path})`);
+    const {href}=await meta.json();if(typeof href!=='string'||!/^https:\/\//i.test(href))throw syncErr(`Ответ API без ссылки для загрузки (${path.split('/').pop()||path})`);
+    try{return await transport(href,{method:'PUT',body,headers:{'Content-Type':type}},'text',`Передача файла (${path.split('/').pop()||path})`)}catch(e){if((e.status&&e.status<500)||attempt===2)throw e;await new Promise(r=>setTimeout(r,500*(attempt+1)))}
+  }
 }
-const dataUrlToBlob=u=>{const m=u.match(/^data:([^;]+);base64,(.*)$/);if(!m)return null;const b=atob(m[2]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m[1]})};
-const blobToDataUrl=async(b)=>{const a=new Uint8Array(await b.arrayBuffer());let s='';const CH_=0x8000;for(let i=0;i<a.length;i+=CH_)s+=String.fromCharCode.apply(null,a.subarray(i,i+CH_));return'data:'+(b.type||'image/jpeg')+';base64,'+btoa(s)};
+const dataUrlToBlob=u=>{const m=u.match(/^data:([^;]+);base64,(.*)$/);if(!m)return null;return new Blob([b64bytes(m[2])],{type:m[1]})};
+const blobToDataUrl=async(b)=>'data:'+(b.type||'image/jpeg')+';base64,'+await bytesToB64(b);
 const dirOf=path=>{const i=path.lastIndexOf('/');return i<0?'app:/':path.slice(0,i+1)};
-async function trySyncPath(tok,pStr){
-  try{
-    const f=await diskGet(tok,pStr);merge(await f.json());
-  }catch(e){if(e.code==403)return{retryFallback:true};if(e.code!=404)throw e}
-  await diskPut(tok,pStr,JSON.stringify(pack()),'application/json');
-  return{ok:true,usedPath:pStr};
+const pathName=p=>p.split('/').pop()||p;
+async function rawRequest(url,options,type,stage){let last;for(let i=0;i<3;i++){try{const r=await yFetch(url,options,type,stage);if(r.status>=500&&i<2){await new Promise(x=>setTimeout(x,400*(i+1)));continue}return r}catch(e){last=e;if(i<2)await new Promise(r=>setTimeout(r,350*(i+1)))}}throw syncErr(stage,{cause:last})}
+async function diskMkdir(tok,path){
+  const stage=`Создание каталога (${pathName(path)})`,r=await rawRequest(`${YB}?path=${encodeURIComponent(path)}`,{method:'PUT',headers:yH(tok)},'json',stage);
+  if(r.status===201||r.status===409||r.status===200)return;
+  let body='';try{body=await r.text()}catch{};throw syncErr(`Создание каталога (${pathName(path)})`,{status:r.status,body});
 }
-/* фото: индекс edulka-photos.json + файлы edulka-photos/<id>.jpg */
-async function syncPhotos(tok,dataPath){
-  const dir=dirOf(dataPath),idxPath=dir+'edulka-photos.json',pdir=dir+'edulka-photos/';
-  let idx={};
-  try{const f=await diskGet(tok,idxPath);idx=await f.json()||{}}catch(e){if(e.code==403)return;if(e.code!=404)throw e}
-  let changed=false;
+async function ensureDir(tok,path){
+  const parts=path.replace(/\/$/,'').split('/');let cur=parts.shift();
+  for(const p of parts){cur+='/'+p;await diskMkdir(tok,cur)}
+}
+async function diskStat(tok,path){
+  const stage=`Проверка файла (${pathName(path)})`,r=await rawRequest(`${YB}?path=${encodeURIComponent(path)}`,{headers:yH(tok)},'json',stage);
+  if(r.status===404)return null;if(!r.ok){let b='';try{b=await r.text()}catch{};throw syncErr(stage,{status:r.status,body:b})}return r.json();
+}
+async function diskList(tok,path){
+  const all=[];let offset=0,total=Infinity;
+  while(offset<total){
+    const r=await transport(`${YB}?path=${encodeURIComponent(path)}&limit=100&offset=${offset}`,{headers:yH(tok)},'json',`Получение списка устройств (${pathName(path)})`),data=await r.json(),embedded=data?._embedded;
+    if(!Array.isArray(embedded?.items))throw syncErr(`Некорректный список устройств (${pathName(path)})`,{body:'Ответ API не содержит списка файлов'});
+    all.push(...embedded.items);total=Number.isFinite(+embedded.total)?+embedded.total:all.length;const step=embedded.items.length;if(!step)break;offset+=step;
+  }
+  return all;
+}
+const dataUrlToHash=async data=>{
+  const blob=dataUrlToBlob(data);if(!blob)return'';
+  if(!window.crypto?.subtle)return String(blob.size)+'-'+blob.type;
+  const digest=await window.crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
+};
+const photoKey=k=>String(k).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,90)||'image';
+const deviceId=()=>{
+  const key='edulka-device-id-v1';let id=localStorage.getItem(key);
+  if(!id){id=window.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});localStorage.setItem(key,id)}
+  return id;
+};
+const lockKey=id=>`edulka-sync-lock-${APP_CHANNEL}-${id}`;
+function acquireSyncLock(id){
+  const key=lockKey(id),owner=(window.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`),nowMs=Date.now();
+  try{const current=JSON.parse(localStorage.getItem(key)||'null');if(current&&current.until>nowMs)return null;localStorage.setItem(key,JSON.stringify({owner,until:nowMs+120000}));if(JSON.parse(localStorage.getItem(key)||'null')?.owner!==owner)return null;return{key,owner,renew(){const x=JSON.parse(localStorage.getItem(key)||'null');if(x?.owner===owner)localStorage.setItem(key,JSON.stringify({owner,until:Date.now()+120000}))},release(){if(JSON.parse(localStorage.getItem(key)||'null')?.owner===owner)localStorage.removeItem(key)}}}catch{throw new Error('Не удалось получить блокировку синхронизации в локальном хранилище')}
+}
+async function readDeviceManifest(tok,path){try{return(await diskGet(tok,path)).json()}catch(e){if(e.code===404)return{};throw e}}
+async function syncPhotos(tok,root,id,deviceFiles,legacyPath){
+  const manifestsDir=root+'/photo-manifests',photosDir=root+'/photos',ownPath=manifestsDir+'/'+id+'.json';
+  const manifest=await readDeviceManifest(tok,ownPath),remote=[];
+  for(const f of deviceFiles){if(f.name===id+'.json')continue;const p=manifestsDir+'/'+f.name;if(!/^[a-f0-9-]+\.json$/i.test(f.name))continue;remote.push({device:f.name.slice(0,-5),data:await readDeviceManifest(tok,p)})}
+  const candidates=new Map();
+  for(const src of [{device:id,data:manifest},...remote])for(const[k,v]of Object.entries(src.data||{}))if(v?.path){const prev=candidates.get(k);if(!prev||(v.ts||0)>(prev.ts||0)||((v.ts||0)===(prev.ts||0)&&String(v.hash||'')<String(prev.hash||'')))candidates.set(k,{...v,device:src.device})}
+  const wanted=new Set([...S.dishes,...S.fridge].filter(x=>!x.d&&isRef(x.img)).map(x=>x.img.slice(5)));
+  /* Legacy shared photo index is read-only migration input, and only queried when a referenced photo lacks a device manifest. */
+  if([...wanted].some(k=>!candidates.has(k)))try{const old=await diskGet(tok,dirOf(legacyPath)+'edulka-photos.json'),idx=await old.json();for(const[k,v]of Object.entries(idx||{}))if(v?.f&&!candidates.has(k))candidates.set(k,{path:v.f,ts:v.ts||0,legacy:true})}catch(e){if(e.code!==404)throw e}
+  let uploaded=0,downloaded=0,changed=false;
   for(const arr of [S.dishes,S.fridge])for(const x of arr){
-    if(!isRef(x.img))continue;const k=x.img.slice(5);if(idx[k])continue;
-    const data=await PH.get(k)||IMGC[k];if(!data)continue;
-    const blob=dataUrlToBlob(data);if(!blob)continue;
-    await diskPut(tok,pdir+k+'.jpg',blob,blob.type||'image/jpeg');
-    idx[k]={f:pdir+k+'.jpg',ts:now()};changed=true;
+    if(x.d||!isRef(x.img))continue;const k=x.img.slice(5),data=await PH.get(k)||IMGC[k];if(!data)continue;
+    const hash=await dataUrlToHash(data);if(!hash)continue;let reusable=[...candidates.values()].find(v=>v.hash===hash);
+    const old=candidates.get(k);if(!reusable&&old?.legacy){if(await diskStat(tok,old.path)){const existing=await diskGet(tok,old.path),oldBlob=await existing.blob(),oldData=await blobToDataUrl(oldBlob),oldHash=await dataUrlToHash(oldData);if(oldHash===hash){reusable={...old,hash,type:oldBlob.type||'image/jpeg'};candidates.set(k,reusable)}}}
+    if(reusable){if(!manifest[k]||manifest[k].hash!==hash||manifest[k].path!==reusable.path){manifest[k]={path:reusable.path,hash,type:reusable.type||'image/jpeg',ts:now()};changed=true}continue}
+    const blob=dataUrlToBlob(data);if(!blob)continue;const p=photosDir+'/'+id+'-'+photoKey(k)+'-'+hash.slice(0,16)+'.bin';
+    let didUpload=false;if(!await diskStat(tok,p)){await diskPut(tok,p,blob,blob.type||'image/jpeg');didUpload=true}
+    manifest[k]={path:p,hash,type:blob.type||'image/jpeg',ts:now()};candidates.set(k,{...manifest[k],device:id});if(didUpload)uploaded++;changed=true;
   }
-  if(changed)await diskPut(tok,idxPath,JSON.stringify(idx),'application/json');
-  /* скачиваем то, чего нет локально */
-  let got=0;
-  for(const[k,v]of Object.entries(idx)){
-    if(IMGC[k])continue;
-    try{const f=await diskGet(tok,v.f);const d=await blobToDataUrl(await f.blob());IMGC[k]=d;await PH.set(k,d);got++}catch(e){}
+  for(const k of wanted){if(IMGC[k]||await PH.get(k))continue;const entry=candidates.get(k);if(!entry)continue;
+    if(!await diskStat(tok,entry.path))throw syncErr(`Фотография отсутствует на Диске (${pathName(entry.path)})`,{status:404});
+    const f=await diskGet(tok,entry.path),blob=await f.blob(),data=await blobToDataUrl(blob),hash=await dataUrlToHash(data);if(entry.hash&&hash!==entry.hash)throw syncErr(`Проверка целостности фотографии (${pathName(entry.path)})`,{body:'Содержимое не совпало с манифестом устройства'});IMGC[k]=data;await PH.set(k,data);if(!manifest[k]){manifest[k]={path:entry.path,hash,type:blob.type||entry.type||'image/jpeg',ts:entry.ts||now()};changed=true}downloaded++;
   }
-  return got;
+  if(changed)await diskPut(tok,ownPath,JSON.stringify(manifest),'application/json');
+  return{uploaded,downloaded};
 }
 async function sync(man){
   S.yt=cleanTok(S.yt);if(!S.yt){man&&T('Укажите токен Яндекс Диска');return}
-  if(busy)return;busy=1;
-  const path=(S.yf||'app:/kitchen-sync.json').trim();
-  try{
-    let res=await trySyncPath(S.yt,path);
-    if(res.retryFallback){
-      const alt=path.startsWith('app:/')?path.replace(/^app:\//,'disk:/'):'app:/'+path.replace(/^disk:\//,'').replace(/^\//,'');
-      res=await trySyncPath(S.yt,alt);
-      if(res.retryFallback)throw Error('Нет прав доступа к папке Диска (проверьте права cloud_api:disk.app_folder)');
-      if(res.usedPath){S.yf=res.usedPath;res=await trySyncPath(S.yt,res.usedPath)}
-    }
-    try{const got=await syncPhotos(S.yt,S.yf||path);if(got){hydrateImgs(document);if(dlg.open&&dlg.dataset.k=='dish')hydrateImgs(dlg)}}catch(e){}
-    S.last=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});S.err='';save(1);
-    if(!dlg.open)render();else chrome();
-    man&&T('Синхронизировано с Яндекс Диском');
-  }catch(e){
-    const msg=String(e?.message||e||'');S.err=/Failed to fetch|NetworkError|Load failed/i.test(msg)?'Не удалось связаться с Яндекс Диском: проверьте интернет; если он работает — возможна блокировка запроса к API или файлу (CORS/доступ токена).':msg;save(1);if(!dlg.open&&tab==4)render();
-    man&&T('Ошибка синхронизации');
+  if(busy)return;const id=deviceId(),lock=acquireSyncLock(id);if(!lock){man&&T('Синхронизация уже выполняется на этом устройстве');return}busy=1;
+  const legacy=(S.yf||'app:/kitchen-sync.json').trim(),prefix=legacy.startsWith('disk:/')?'disk:/':'app:/',otherPrefix=prefix==='app:/'?'disk:/':'app:/',heartbeat=setInterval(()=>lock.renew(),30000);
+  const rootFor=p=>p+'edulka-sync'+(APP_CHANNEL==='beta'?'-beta':'');
+  async function syncAtRoot(root){
+    const deviceDir=root+'/devices',manifestDir=root+'/photo-manifests',photoDir=root+'/photos';
+    await ensureDir(S.yt,root);await ensureDir(S.yt,deviceDir);await ensureDir(S.yt,manifestDir);await ensureDir(S.yt,photoDir);lock.renew();
+    const ownPath=deviceDir+'/'+id+'.json';let own,legacyPhotoPath=legacy;
+    try{own=await diskGet(S.yt,ownPath);merge(await own.json())}catch(e){if(e.code!==404)throw e;const candidates=[legacy,legacy.startsWith('app:/')?'disk:/'+legacy.slice(5):'app:/'+legacy.slice(6)].filter((p,i,a)=>a.indexOf(p)===i);let denied=null,found=false;for(const oldPath of candidates){try{const old=await diskGet(S.yt,oldPath);merge(await old.json());legacyPhotoPath=oldPath;found=true;break}catch(oldErr){if(oldErr.code===403){denied=oldErr;continue}if(oldErr.code!==404)throw oldErr}}if(!found&&denied)throw denied}
+    const peers=(await diskList(S.yt,deviceDir)).filter(x=>x.type==='file'&&x.name!==id+'.json'&&/^[a-f0-9-]+\.json$/i.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name));
+    for(const f of peers){lock.renew();const snapshot=await diskGet(S.yt,deviceDir+'/'+f.name);merge(await snapshot.json())}
+    lock.renew();await diskPut(S.yt,ownPath,JSON.stringify(pack()),'application/json');
+    const photos=await syncPhotos(S.yt,root,id,await diskList(S.yt,manifestDir),legacyPhotoPath);return photos;
   }
-  busy=0;
+  try{
+    let photos;try{photos=await syncAtRoot(rootFor(prefix))}catch(e){if(e.code!==403)throw e;photos=await syncAtRoot(rootFor(otherPrefix));S.yf=otherPrefix+(legacy.startsWith('disk:/')?legacy.slice(6):legacy.slice(5))}
+    S.last=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});S.err='';save(1);
+    if(photos.uploaded||photos.downloaded){hydrateImgs(document);if(dlg.open&&dlg.dataset.k==='dish')hydrateImgs(dlg)}
+    if(!dlg.open)render();else chrome();man&&T(`Синхронизация завершена · фото: +${photos.downloaded} / −${photos.uploaded}`);
+  }catch(e){
+    const msg=String(e?.message||e||'Ошибка синхронизации');S.err=msg;save(1);if(!dlg.open&&tab===4)render();man&&T(msg.slice(0,220));
+  }finally{clearInterval(heartbeat);busy=0;lock.release()}
 }
 
 /* ================= QR: без зависимостей ================= */
@@ -1562,7 +1634,7 @@ document.addEventListener('beforeinput',e=>{
   if(e.target.id==='pin_inp'&&e.inputType?.startsWith('insert')&&e.data&&/\D/.test(e.data))e.preventDefault();
 });
 document.addEventListener('input',e=>{
-  if(e.target.id==='profile_name'){const v=e.target.value.trim();if(S.role==='admin')S.cookName=v;else S.guest=v;save();const rl=$('#rl');if(rl)rl.innerHTML=`<span class="role-dot"></span>`+esc(profileName())}
+  if(e.target.id==='profile_name'){const v=e.target.value.trim();if(S.role==='admin')S.cookName=v;else S.guest=v;save();const rl=$('#rl');if(rl){rl.innerHTML=`<span class="role-dot"></span>`+esc(profileName());pulseNickname(rl)}e.target.classList.remove('name-field-updated');void e.target.offsetWidth;e.target.classList.add('name-field-updated');setTimeout(()=>e.target.classList.remove('name-field-updated'),360)}
   if(e.target.id==='pin_inp'&&dlg2.dataset.k==='pin'){
     const i=e.target,clean=i.value.replace(/\D/g,'').slice(0,8);
     if(i.value!==clean)i.value=clean;
