@@ -64,7 +64,7 @@ function ordCard(o,cook){
     const ids=Object.keys(o.c||{}).filter(x=>dish(x)),totMin=ids.reduce((a,x)=>a+(dish(x).t||0)*(o.c[x]||1),0),t0=o.cookTs||o.ts||0;
     const left=t0&&totMin?Math.max(0,Math.ceil((totMin*60000-(Date.now()-t0))/60000)):0,h=Math.floor(left/60),mm=left%60;
     const time=left?`<div class="cd-time">${h?`<span>${h}<small>ч</small></span>`:''}<span>${mm}<small>мин</small></span></div><em class="cd-left">осталось</em>`:`<div class="cd-time"><span>${p.step||1}<small>из ${p.total||'—'}</small></span></div>`;
-    return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong><span class="cook-step-meta">Шаг ${p.step||1} из ${p.total||'—'}</span></div><div class="cook-art" aria-hidden="true"><i class="steam steam-a"></i><i class="steam steam-b"></i><i class="steam steam-c"></i><span class="cook-haze"></span><div class="cook-food-frame"><div class="cook-food-image">${d0?pic(d0,icOf(d0),'big',mOf(d0)):ic('pot',32)}</div></div></div><div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}">${ic('play',18,2)}<span>Продолжить</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
+    return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong><span class="cook-step-meta">Шаг ${p.step||1} из ${p.total||'—'}</span></div><div class="cook-art" aria-hidden="true"><i class="steam steam-a"></i><i class="steam steam-b"></i><i class="steam steam-c"></i><span class="cook-haze"></span><div class="cook-food-frame"><div class="cook-food-image">${d0?pic(d0,icOf(d0),'big',mOf(d0)):ic('pot',32)}</div></div></div><div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
   const progress=!cook&&st!='done'?`<div class="ord-guest-progress">${ordSteps(st)}${st=='cook'&&o.cookStep?`<div class="ord-cook-step"><b>Сейчас готовит</b><span>${esc(o.cookStep.dish||'Блюдо')} · шаг ${o.cookStep.step}/${o.cookStep.total}</span><small>${esc(o.cookStep.text||'')}</small></div>`:''}</div>`:'';
   return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${cooking||progress}${btns?`<div class="row ord-actions" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }
@@ -77,7 +77,7 @@ const sortRow=()=>{
     const arrow=on&&k!='def'?ic(sortDir>0?'arrow_up':'arrow_down',15,2.2):'';
     return`<button class="sort-btn rp ${on?'on':''}" data-a="sort" data-id="${k}" aria-pressed="${on}">${ic(icn,15)}<span>${lbl}</span>${arrow}</button>`;
   };
-  return`<div class="sort-row">${btn('def','spark','Случайно')}${btn('name','list','Имя')}${btn('kcal','fire','Ккал')}${btn('time','clock','Время')}</div>`;
+  return`<div class="sort-row" data-fade-scroll>${btn('def','spark','Случайно')}${btn('name','list','Имя')}${btn('kcal','fire','Ккал')}${btn('time','clock','Время')}</div>`;
 };
 /* ---------- экраны ---------- */
 const V=[
@@ -102,7 +102,7 @@ const V=[
   <div class="row stock-action" style="margin:0 0 10px"><button class="btn2 rp" style="width:100%;height:42px" data-a="stock">${ic('pot',20)}Что приготовить из того, что есть</button></div>
   <div class="sbar">${ic('search',20)}<input id="qs" data-in="q" placeholder="Поиск по имени, вкусу и составу" value="${esc(q)}" enterkeyhint="search">${q?`<button class="ib rp" style="width:34px;height:34px" data-a="sclose" aria-label="Очистить">${ic('close',18)}</button>`:''}</div>
   <div id="stk" class="stick">
-    <div class="chips" id="chips">${chips()}</div>
+    <div class="chips" id="chips" data-fade-scroll>${chips()}</div>
     ${sortRow()}
   </div>
   <div id="lst">${list()}</div>`;
@@ -212,10 +212,16 @@ function chrome(){
   $$('#nav button').forEach((b,i)=>{b.classList.toggle('on',i==tab);const e=b.querySelector('.bd'),n=i==1?cnt():i==2?hot:0;e.textContent=n;e.hidden=!n});
 }
 
+function updateFadeEdges(root=document){
+  const nodes=root.matches?.('[data-fade-scroll]')?[root,...root.querySelectorAll('[data-fade-scroll]')]:[...root.querySelectorAll?.('[data-fade-scroll]')||[]];
+  nodes.forEach(el=>{const max=el.scrollWidth-el.clientWidth;el.classList.toggle('fade-left',max>1&&el.scrollLeft>1);el.classList.toggle('fade-right',max>1&&el.scrollLeft<max-1)});
+}
+document.addEventListener('scroll',e=>{if(e.target?.matches?.('[data-fade-scroll]'))updateFadeEdges(e.target)},true);
+window.addEventListener('resize',()=>updateFadeEdges());
 function render(){
   chrome();const m=$('#v');m.innerHTML=V[tab]();
-  hydrateImgs(m);hydrateIcons(m);wavyInit&&wavyInit(m);
-  if(tab===2){const box=m.querySelector('.fridge-items'),active=m.querySelector('.fridge-pane:not([inert])');if(box&&active){box.style.height='';box.style.height=Math.max(active.scrollHeight,active.getBoundingClientRect().height)+'px'}}
+  hydrateImgs(m);hydrateIcons(m);wavyInit&&wavyInit(m);updateFadeEdges(m);
+  if(tab===2){const box=m.querySelector('.fridge-items'),active=m.querySelector('.fridge-pane:not([inert])');if(box&&active)resizeFridge(box,active,false)}
 }
 
 function patch(id,first,up){

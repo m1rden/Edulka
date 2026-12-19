@@ -1451,10 +1451,10 @@ main{padding-bottom:132px}
 @media(max-width:370px){.cook-step-card{grid-template-columns:78px minmax(0,1fr);gap:8px}.step-number{min-height:100px;padding:10px}.step-number b{font-size:32px}}
 
 /* Назад / Далее: на всю ширину, соединённые, асимметричные углы */
-.cook-nav{display:flex;gap:0;width:100%;margin-top:12px}
+.cook-nav{display:flex;gap:4px;width:100%;margin-top:12px}
 .cook-nav>button{height:56px;margin:0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font:700 15px/1 var(--f)}
-.cook-back{flex:1 1 0;border-radius:99px 0 0 99px}
-.cook-next{flex:2 1 0;border-radius:0 99px 99px 0}
+.cook-back{flex:1 1 0;border-radius:20px 8px 8px 20px}
+.cook-next{flex:2 1 0;border-radius:8px 20px 20px 8px}
 .cook-nav>button:disabled{opacity:.38;pointer-events:none}
 
 /* Дайджест повара: капсула, соединённые кнопки, фигурное фото с обводкой */
@@ -1466,10 +1466,10 @@ main{padding-bottom:132px}
 .cd-left{font:600 13px/1.2 var(--f);font-style:normal;opacity:.75;margin-top:4px}
 .cd-title{margin-top:14px;font:800 21px/1.15 var(--fd);color:var(--opc);overflow-wrap:anywhere}
 .cook-step-meta{margin-top:4px;font:600 13px/1.2 var(--f);opacity:.75;white-space:normal}
-.cd-acts{grid-area:acts;display:flex;gap:0}
+.cd-acts{grid-area:acts;display:flex;gap:4px}
 .cd-main,.cd-arrow{height:52px;margin:0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
-.cd-main{flex:1;border-radius:99px 0 0 99px}
-.cd-arrow{flex:none;width:60px;padding:0;border-radius:0 99px 99px 0;background:color-mix(in srgb,var(--opc) 14%,transparent);color:var(--opc)}
+.cd-main{flex:1;border-radius:20px 8px 8px 20px}
+.cd-arrow{flex:none;width:60px;padding:0;border-radius:8px 20px 20px 8px;background:color-mix(in srgb,var(--opc) 14%,transparent);color:var(--opc)}
 .cook-art{grid-area:art;width:112px;height:120px;position:relative;display:grid;place-items:center;isolation:isolate}
 .cook-haze{position:absolute;inset:6px;border-radius:48% 52% 44% 56%/60% 42% 58% 40%;background:color-mix(in srgb,var(--p) 26%,transparent);filter:blur(16px);animation:hazePulse 3.2s ease-in-out infinite;z-index:-1}
 .cook-food-frame{position:relative;width:92px;height:98px;border-radius:56% 44% 51% 49%/43% 57% 43% 57%;transform:rotate(4deg);z-index:2}
@@ -1609,14 +1609,16 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(162px + env(safe-are
 .theme-fade,.theme-fade *{transition:background-color .65s ease,color .65s ease,border-color .65s ease,fill .65s ease,stroke .65s ease!important}
 
 /* Полосы выбора на главной мягко растворяются у краёв прокрутки */
-#chips{mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
 #chips .chip{flex:none}
+[data-fade-scroll].fade-left:not(.fade-right){mask-image:linear-gradient(to right,transparent,#000 14px,#000 100%);-webkit-mask-image:linear-gradient(to right,transparent,#000 14px,#000 100%)}
+[data-fade-scroll].fade-right:not(.fade-left){mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 14px),transparent);-webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 14px),transparent)}
+[data-fade-scroll].fade-left.fade-right{mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
 
 /* Телефоны с touch: экономим место и учитываем экранную клавиатуру */
 @media(max-width:600px) and (pointer:coarse){
   body:has(.fridge-card) header .role{display:none}
   #nav .nav-label{font-size:clamp(8px,2.5vw,9.5px);letter-spacing:-.35px}
-  .sort-row{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 0 6px;mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 10px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
+  .sort-row{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 0 6px}
   .sort-row::-webkit-scrollbar{display:none}
   .sort-btn{flex:none;white-space:nowrap}
   #dlg[data-k="bell"]{max-height:78dvh;width:calc(100% - 16px);margin:auto auto 8px;border-radius:24px}
@@ -1634,3 +1636,32 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(162px + env(safe-are
 #nav,#fabw{transition:transform .3s ease,opacity .2s ease}
 .ord-actions [data-a="ocancel"]{margin-inline:auto}
 .pin-actions{justify-content:center!important;gap:12px}
+
+/* Keep the circle preview and its selector dot geometrically circular. */
+.md-pv-fig.m0{border-radius:50%!important;-webkit-mask:none!important;mask:none!important;overflow:hidden!important}
+.fig-dot.m0{width:20px;height:20px;aspect-ratio:1;border-radius:50%!important;-webkit-mask:none!important;mask:none!important}
+.cook-nav>button:only-child,.cd-acts>button:only-child{border-radius:99px!important}
+
+/* A restrained selected state; the indicator matches the two equal grid cells. */
+.role-switch{margin:12px 0;border-radius:18px;background:color-mix(in srgb,var(--sc) 94%,transparent);border-color:color-mix(in srgb,var(--ol) 34%,transparent)}
+.role-switch .role-indicator{width:calc(50% - 2.5px);border-radius:14px;background:var(--p);box-shadow:0 3px 10px color-mix(in srgb,var(--p) 26%,transparent)}
+.role-switch button{min-width:0;padding:0 8px;gap:7px;font-size:13px}
+.role-switch button svg{flex:none}
+
+/* PIN errors stay inside the dialog and visibly reject the entered code. */
+.pin-error{min-height:0;margin:6px 0 0;text-align:center;color:var(--er);font:700 12px/1.25 var(--f)}
+.pin-error[hidden]{display:none}
+.pin-in.pin-invalid{border-color:var(--er)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--er) 22%,transparent)!important;color:var(--er)!important}
+.pin-submit.pin-invalid{background:var(--er)!important;color:#fff!important;box-shadow:0 4px 14px color-mix(in srgb,var(--er) 32%,transparent)!important}
+.pin-invalid{animation:pinReject .44s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes pinReject{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+
+/* Cross-fade theme families when only hue/lightness accents change. */
+@supports (view-transition-name:root){
+  .theme-blend::view-transition-old(root){z-index:1;animation:themeBlendOut .55s ease both}
+  .theme-blend::view-transition-new(root){z-index:2;clip-path:none!important;animation:themeBlendIn .55s ease both}
+  @keyframes themeBlendOut{to{opacity:0}}
+  @keyframes themeBlendIn{from{opacity:0}to{opacity:1}}
+}
+.theme-fade,.theme-fade *{transition:background .65s ease,background-color .65s ease,color .65s ease,border-color .65s ease,fill .65s ease,stroke .65s ease!important}
+@media(prefers-reduced-motion:reduce){.pin-invalid{animation:none}}
