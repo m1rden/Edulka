@@ -1,6 +1,7 @@
 /* ================= Supabase pilot: opt-in only; keeps the existing Yandex/Google sync intact ================= */
 const SB={
   client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,
+  form:{url:S.sbUrl||'',key:S.sbKey||'',email:'',password:''},
   configure(url,key){
     const cleanUrl=String(url||'').trim().replace(/\/+$/,'');
     const cleanKey=String(key||'').trim();

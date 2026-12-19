@@ -284,14 +284,14 @@ const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 /* кружки цвета фона: M3-свотчи */
 const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c||'var(--md-sys-color-primary-container)'}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<label class="bg-custom" title="Свой цвет"><input type="color" id="ibg_custom" value="${IM.bg&&IM.bg.startsWith('#')?IM.bg:'#ffffff'}" aria-label="Свой цвет"><span>${ic('palette',18)}</span></label></div>`;
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
-const imgControls=()=>'';
+const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Размер фото в окне <b id="vz">${Math.round(IM.z*100)}%</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="1" step=".01" value="${IM.z}" style="--v:${((IM.z-.5)*200).toFixed(0)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
 function prev(){
   const pf=$('#prev_fig'),pk=$('#prev_card');
   const curIc=IM.ic||(cur&&dish(cur)?icOf(dish(cur)):'');
   const src=isRef(IM.u)?(IMGC[IM.u.slice(5)]||''):IM.u;
   const pc=$('#prev_card');
-  if(pc){pc.style.background=IM.bg||'';pc.classList.toggle('hasimg',!!isUrlPhoto(IM.u))}
+  if(pc){pc.style.background='';pc.classList.toggle('hasimg',!!isUrlPhoto(IM.u));const nm=$('#pvDishName'),meta=pc.querySelector('.pv-card-meta');if(nm)nm.textContent=$('#fn')?.value.trim()||'Название блюда';if(meta)meta.textContent=`${fm(+$('#ft')?.value||30)} мин · ${fm(+$('#fk')?.value||300)} ккал`}
   [pf].forEach((p,idx)=>{
     if(!p)return;
     p.style.background=IM.bg||'';
@@ -342,11 +342,10 @@ function imgTab(){
     </div>
     <div id="imgControls">${imgControls()}</div>
     <div class="md-pv">
-      <div class="md-pv-head"><span class="pv-cap">В фигуре</span><span class="pv-cap">В карточке</span></div>
-      <div class="md-pv-row">
-        <div class="md-pv-fig m2" id="prev_fig"></div>
-        <div class="pv-card" id="prev_card"><span class="pv-ic-slot"></span><span class="pv-lines"><i></i><i></i></span></div>
-      </div>
+      <div class="md-pv-head"><span class="pv-cap">Фото в выбранной форме</span></div>
+      <div class="md-pv-row"><div class="md-pv-fig m2" id="prev_fig"></div></div>
+      <div class="md-pv-head pv-card-label"><span class="pv-cap">Так фото выглядит в карточке блюда</span></div>
+      <div class="pv-card" id="prev_card"><span class="pv-ic-slot"></span><div class="pv-card-copy"><b id="pvDishName">${esc($('#fn')?.value||'Название блюда')}</b><span class="pv-card-meta">${fm(+$('#ft')?.value||30)} мин · ${fm(+$('#fk')?.value||300)} ккал</span><span class="pv-lines"><i></i><i></i></span></div></div>
     </div>
     <div id="figRow" class="md-pick"><div class="pv-cap">Форма</div>${figRowFn()}</div>
     <div id="ied"></div>`;
@@ -1289,12 +1288,12 @@ const A={
     f.click();
   },
   iuPaste:()=>{const w=$('#iuWrap');if(w){w.hidden=!w.hidden;const iu=$('#iu');if(!w.hidden){if(iu&&!iu.value)iu.value=IM.u&&!isRef(IM.u)?IM.u:'';setTimeout(()=>iu?.focus(),40)}else if(iu){if(iu.value.trim()){IM.u=iu.value.trim();IM.z=1;IM.x=0;IM.y=0}refreshImgTab()}}} ,
-  iclear:()=>{if(document.activeElement)document.activeElement.blur();IM.u='';IM.z=1;IM.x=0;IM.y=0;refreshImgTab()} ,
-  ifig:k=>{if(document.activeElement)document.activeElement.blur();IM.fig=k;prev()},
+  iclear:()=>{if(document.activeElement)document.activeElement.blur();IM.u='';IM.z=1;IM.x=0;IM.y=0;dlg._dirty=true;refreshImgTab()},
+  ifig:k=>{if(document.activeElement)document.activeElement.blur();IM.fig=k;dlg._dirty=true;prev()},
   caticon:id=>{const L=SHAPE_LIST.map(x=>x[0]);const i=L.indexOf(S.catIc[id]);S.catIc[id]=L[(i+1)%L.length];save();render()},
   caturl:id=>{const el=$(`.cat-ln[data-id="${CSS.escape?CSS.escape(id):id}"]`);if(!el)return;const v=el.value.trim();if(v)S.catIc[id]=v;else S.catIc[id]=CI[id]||'bowl-spoon';save();render()},
   mtab:i=>switchTab(i),
-  ibg:id=>{if(document.activeElement)document.activeElement.blur();IM.bg=id;prev()},
+  ibg:id=>{if(document.activeElement)document.activeElement.blur();IM.bg=id;dlg._dirty=true;prev()},
   tmrStart:()=>tmrStart(),
   tmrInline:x=>{if(CK.ids&&CK.ids.length)tmrStartInline(+x||S.tmrMin||25);else showTimer()},
   tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();const b=$('#tmr'),l=$('#ctLbl'),a=$('#ctMain'),r=$('#ctRing');if(b)b.textContent=tmrFmt(t.left);if(l)l.textContent='пауза';if(a){a.dataset.a='tmrResumeInline';a.setAttribute('aria-label','Продолжить');a.innerHTML=ic('play',20,2)}if(r)cpSet(r,t.left/(t.total||1))},
@@ -1497,11 +1496,11 @@ const A={
   auto:(_,t)=>{t.classList.toggle('on');S.auto=!S.auto;if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);S.yf=$('#yf')?.value.trim()||S.yf}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);S.auto&&syncConfigured()&&sync(1)},
   gconnect:async()=>{S.gcid=($('#gcid')?.value||S.gcid||'').trim();if(!S.gcid)return T('Введите Google OAuth Web Client ID');save(1);try{if(!googleIdentityReady()){const loaded=await loadGoogleIdentity();if(loaded!=='ready'){const reason=loaded==='network-error'?'Браузер не смог получить файл: возможны DNS, прокси, сеть или блокировщик.':loaded==='timeout'?'Загрузка не завершилась за 9 секунд: проверьте соединение, прокси и блокировщики.':'Файл пришёл, но API входа не появился; возможно, скрипт фильтруется или изменяется расширением.';throw new Error(`Google Identity Services (${reason}) · accounts.google.com/gsi/client. Это до OAuth Client ID и не связано с Authorized JavaScript origins.`)}T('Модуль входа Google готов. Нажмите «Подключить Google Drive» ещё раз.');return}await googleAccessToken(true);T('Google Drive подключён. Нажмите «Синхронизировать» для обмена данными')}catch(e){S.gErr=String(e?.message||e);if(tab===4)render();T(S.gErr)} },
   syncnow:async()=>{const b=document.querySelector('[data-a=syncnow]');if(!b||b.disabled)return;setSyncButtonBusy(true);if($('#sync-status-text'))$('#sync-status-text').textContent='Синхронизация…';if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);if($('#yt'))$('#yt').value=S.yt;S.yf=($('#yf')?.value.trim())||S.yf||'app:/kitchen-sync.json'}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);let ok=false;try{ok=await sync(1)}finally{setSyncButtonBusy(false);const btn=document.querySelector('[data-a=syncnow]');if(btn){btn.classList.toggle('sync-done',!!ok);setTimeout(()=>btn.classList.remove('sync-done'),2600)}}},
-  sbLogin:async()=>{const url=$('#sbUrl')?.value||'',key=$('#sbKey')?.value||'',email=$('#sbEmail')?.value||'',password=$('#sbPassword')?.value||'';S.sbUrl=String(url).trim();S.sbKey=String(key).trim();save(1);try{await SB.signIn(S.sbUrl,S.sbKey,email,password);if(S.sbPilot){await SB.attachChannel();await SB.fullSync(true)}S.sbErr='';if($('#sbPassword'))$('#sbPassword').value='';render();T('Вход в Supabase выполнен')}catch(e){SB.fail(e);T(String(e?.message||e).slice(0,180))}},
+  sbLogin:async()=>{const url=$('#sbUrl')?.value??SB.form.url,key=$('#sbKey')?.value??SB.form.key,email=$('#sbEmail')?.value??SB.form.email,password=$('#sbPassword')?.value??SB.form.password;SB.form={url,key,email,password};S.sbUrl=String(url).trim();S.sbKey=String(key).trim();save(1);try{await SB.signIn(S.sbUrl,S.sbKey,email,password);if(S.sbPilot){await SB.attachChannel();await SB.fullSync(true)}S.sbErr='';SB.form.password='';render();T('Вход в Supabase выполнен')}catch(e){SB.fail(e);T(String(e?.message||e).slice(0,180))}},
   sbStart:async()=>{if(!SB.user)return T('Сначала войдите в Supabase');if(!await appConfirm({title:'Запустить пилот Supabase?',message:'Текущие данные на этом устройстве объединятся с базой, затем включатся автоматическая запись и realtime-обновления. Яндекс.Диск и Google Drive останутся включены. Перед продолжением убедитесь, что настроены таблица и RLS-политики.',accept:'Запустить пилот'}))return;try{await SB.startPilot();render();T('Пилот Supabase запущен')}catch(e){SB.fail(e);T(String(e?.message||e).slice(0,180))}},
   sbSync:async()=>{try{await SB.syncNow();render();T('Supabase сверена с этим устройством')}catch(e){SB.fail(e);T(String(e?.message||e).slice(0,180))}},
   sbPause:async()=>{await SB.pause();render();T('Пилот Supabase приостановлен')},
-  sbLogout:async()=>{try{await SB.signOut();S.sbErr='';render();T('Из Supabase вышли; старые синхронизации не затронуты')}catch(e){SB.fail(e)}},
+  sbLogout:async()=>{try{await SB.signOut();SB.form.password='';S.sbErr='';render();T('Из Supabase вышли; старые синхронизации не затронуты')}catch(e){SB.fail(e)}},
   code:()=>{dlg.dataset.k='';dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Код синхронизации</h2><div class="hint">Скопируйте код на другом устройстве, вставьте сюда и нажмите «Объединить».</div><textarea class="in code" id="sc">${esc(JSON.stringify(pack()))}</textarea><div class="row end"><button class="btn2 rp" data-a="ccopy">${ic('copy',20)}<span>Копировать</span></button><button class="btn rp" data-a="cmerge"><span>Объединить</span></button></div></div>`;openD(dlg)},
   ccopy:()=>{$('#sc').select();try{navigator.clipboard.writeText($('#sc').value)}catch(e){document.execCommand('copy')}T('Скопировано')},
   cmerge:()=>{try{merge(JSON.parse($('#sc').value));save(1);dlg.close();render();T('Данные объединены')}catch(e){T('Код не распознан')}},
@@ -1720,6 +1719,7 @@ document.addEventListener('beforeinput',e=>{
   if(e.target.id==='pin_inp'&&e.inputType?.startsWith('insert')&&e.data&&/\D/.test(e.data))e.preventDefault();
 });
 document.addEventListener('input',e=>{
+  const sbDraft={sbUrl:'url',sbKey:'key',sbEmail:'email',sbPassword:'password'}[e.target.id];if(sbDraft&&typeof SB!=='undefined')SB.form[sbDraft]=e.target.value;
   if(e.target.id==='profile_name'){const v=e.target.value.trim();if(S.role==='admin')S.cookName=v;else S.guest=v;save();const rl=$('#rl');if(rl){rl.innerHTML=`<span class="role-dot"></span>`+esc(profileName());pulseNickname(rl)}e.target.classList.remove('name-field-updated');void e.target.offsetWidth;e.target.classList.add('name-field-updated');setTimeout(()=>e.target.classList.remove('name-field-updated'),360)}
   if(e.target.id==='pin_inp'&&dlg2.dataset.k==='pin'){
     const i=e.target,clean=i.value.replace(/\D/g,'').slice(0,8);
@@ -1734,6 +1734,7 @@ document.addEventListener('input',e=>{
   if(['pn','sn','fi'].includes(e.target.id))foodAutoUpdate(e.target);
   if(dlg.open&&['form','fform'].includes(dlg.dataset.k)&&e.target.closest('.md-ctrl')&&e.target.type!='range')dlg._dirty=true;
   const k=e.target.dataset.in;
+  if(['fn','ft','fk'].includes(e.target.id)&&$('#prev_card'))prev();
   if(k=='q'){ q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){let x=sb.querySelector('[data-a="sclose"]');if(q&&!x){x=document.createElement('button');x.className='ib rp';x.style.cssText='width:34px;height:34px';x.dataset.a='sclose';x.setAttribute('aria-label','Очистить');x.innerHTML=ic('close',18);sb.appendChild(x)}else if(!q&&x)x.remove()}},120)}
   if(k=='iu'){
     const had=isUrlPhoto(IM.u),wasRef=isRef(IM.u);
@@ -1744,12 +1745,12 @@ document.addEventListener('input',e=>{
   if(k=='iz'||k=='ix'||k=='iy'){
     if(document.activeElement&&document.activeElement!==e.target&&document.activeElement.tagName=='INPUT'&&document.activeElement.type!='range')document.activeElement.blur();
     IM[k[1]]=+e.target.value;
-    if(k=='iz'){e.target.style.setProperty('--v',((IM.z-.5)/2.5*100).toFixed(1)+'%');const vz=$('#vz');if(vz)vz.textContent=fm(IM.z)+'×'}
-    if(k=='ix')e.target.style.setProperty('--v',((IM.x+60)/120*100).toFixed(1)+'%');
-    if(k=='iy')e.target.style.setProperty('--v',((IM.y+60)/120*100).toFixed(1)+'%');
+    if(k=='iz'){IM.z=Math.max(.5,Math.min(1,IM.z));e.target.value=IM.z;e.target.style.setProperty('--v',((IM.z-.5)*200).toFixed(0)+'%');const vz=$('#vz');if(vz)vz.textContent=Math.round(IM.z*100)+'%'}
+    if(k=='ix'){IM.x=Math.max(-50,Math.min(50,IM.x));e.target.style.setProperty('--v',(IM.x+50)+'%')}
+    if(k=='iy'){IM.y=Math.max(-50,Math.min(50,IM.y));e.target.style.setProperty('--v',(IM.y+50)+'%')}
     dlg._dirty=true;paintImg();
   }
-  if(e.target.id=='ibg_custom'){IM.bg=e.target.value;prev()}
+  if(e.target.id=='ibg_custom'){IM.bg=e.target.value;dlg._dirty=true;prev()}
   if(k=='rad'){S.rad=Math.max(6,Math.min(40,+e.target.value||26));theme();e.target.style.setProperty('--v',((S.rad-6)/34*100).toFixed(1)+'%');const rv=$('#radv');if(rv)rv.textContent=S.rad+' px';save()}
   if(e.target.id==='fg'){dlg._dirty=true;TASTE_SEL=0;tasteRender()}
   if(k=='ing'){$('#ingp').innerHTML=ingT(splitIng(e.target.value).map(s=>(P({ing:s})[0])))}
@@ -1882,7 +1883,7 @@ document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifi
   if(typeof SB!=='undefined')SB.resume();
   if(S.auto&&syncConfigured())sync();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{/* после шрифтов пересчитать --hh */try{chrome()}catch(e){}});
-  setTimeout(()=>{const v=vis().filter(n=>n.hot);if(v.length){T(v.length==1?v[0].t:`${v.length} ${pl(v.length,'уведомление','уведомления','уведомлений')}: ${v[0].t}`,'Открыть','bell');if(S.notif)pushNow('Едулька',v.slice(0,3).map(x=>x.t).join('\n'))}},900);
+  /* Уведомления при старте не показываем; они доступны вручную через колокольчик. */
 })();
 setInterval(()=>{document.querySelectorAll('[data-eta]').forEach(e=>{const total=+e.dataset.total*60000,left=Math.max(0,total-(Date.now()-+e.dataset.start));if(!left){e.textContent='вот-вот готово';return}const m=Math.ceil(left/60000);e.textContent='~'+m+' '+pl(m,'минута','минуты','минут')})},1000);
 setInterval(()=>{S.auto&&syncConfigured()&&!document.hidden&&sync();if(S.tmr&&S.tmr.end>0&&!TI){ensureTicker()}},60000);

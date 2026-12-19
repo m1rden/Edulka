@@ -1857,3 +1857,30 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 .gdrive-guide .gdrive-steps p,.gdrive-scope p{margin:4px 0 0;color:var(--osv);font:500 12px/1.45 var(--f)}
 .gdrive-guide a{color:var(--p);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .gdrive-scope{margin:12px 0;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--pc) 55%,var(--s));border:1px solid color-mix(in srgb,var(--p) 24%,transparent)}
+
+/* Supabase setup cards and realistic landscape photo preview */
+.sb-wizard{display:grid;gap:12px}
+.sb-step{padding:14px;border:1px solid color-mix(in srgb,var(--ol) 34%,transparent);border-radius:22px;background:linear-gradient(145deg,color-mix(in srgb,var(--s) 96%,var(--pc)),var(--s));box-shadow:0 8px 24px color-mix(in srgb,var(--os) 5%,transparent)}
+.sb-step-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sb-step-num{width:30px;height:30px;flex:none;border-radius:11px;display:grid;place-items:center;background:var(--pc);color:var(--opc);font:800 13px/1 var(--fm)}
+.sb-step h4{margin:0;color:var(--os);font:800 14px/1.25 var(--f)}
+.sb-step .hint{margin:0 0 10px}
+.sb-step .hint:last-child{margin-bottom:0}
+.sb-steps-guide{display:grid;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.sb-steps-guide li{display:flex;gap:8px;color:var(--osv);font:500 12px/1.45 var(--f)}
+.sb-steps-guide li::before{content:'✓';color:var(--p);font-weight:900}
+.sb-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sb-step .sync-status{margin-top:10px}
+.md-pv-head{justify-content:flex-start}
+.md-pv-row{justify-content:center;margin:8px 0 12px}
+.md-pv-fig{margin:0 auto}
+.pv-card-label{margin-top:12px}
+.pv-card{display:block;width:100%;height:auto;min-height:0;padding:10px;background:var(--s);border:1px solid color-mix(in srgb,var(--ol) 32%,transparent);border-radius:24px;overflow:hidden;box-shadow:0 10px 26px color-mix(in srgb,var(--os) 6%,transparent)}
+.pv-ic-slot{display:grid;width:100%;height:clamp(124px,42vw,184px);border-radius:22px 10px 22px 10px;background:var(--ibg,var(--pc));overflow:hidden;position:relative;place-items:center}
+.pv-ic-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain!important;object-position:center!important}
+.pv-card-copy{display:grid;gap:5px;padding:12px 5px 5px}
+.pv-card-copy>b{color:var(--os);font:800 16px/1.25 var(--f)}
+.pv-card-meta{color:var(--osv);font:600 12px/1.3 var(--f)}
+.pv-lines{display:grid;gap:6px;margin-top:5px}
+.pv-lines i{height:8px;background:var(--sch)}
+.pv-lines i:last-child{width:62%}
