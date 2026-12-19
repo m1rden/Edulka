@@ -127,7 +127,7 @@ npx cap add android && npx cap sync && npx cap open android
 
 ## GitHub Pages
 
-См. [гайд по публикации](docs/GITHUB_PAGES.md). После включения Pages workflow автоматически публикует актуальный `main`.
+См. [гайд по публикации](docs/GITHUB_PAGES.md). После однократного включения Pages workflow собирает стабильный канал из `main` и бета-канал из последней ветки `arena/*`: `/HomeMenu/` и `/HomeMenu/beta/`.
 
 
 ## v7.4.4

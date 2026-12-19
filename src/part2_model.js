@@ -1,6 +1,7 @@
+const APP_CHANNEL=location.pathname.split('/').includes('beta')?'beta':'stable';
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
-  role:'guest',hue:262,tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:'app:/kitchen-sync.json',
+  role:'guest',hue:262,tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',
   last:'',err:'',guest:'Анечка',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
   cats:['Котлеты','Гарниры','Супы','Блюда','Допинг','Напитки'],
   catIc:{},
@@ -58,7 +59,7 @@ function mig(o){
 /* ---------- хранилище ---------- */
 /* Фото: значения вида "@idb:<key>" лежат в IndexedDB; старые data:-URL переносим туда же при старте. */
 const PH={db:null,mem:new Map(),
-  open(){return new Promise(res=>{try{if(!('indexedDB' in window))return res(null);const r=indexedDB.open('edulka-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{PH.db=r.result;res(r.result)};r.onerror=()=>res(null)}catch(e){res(null)}})},
+  open(){return new Promise(res=>{try{if(!('indexedDB' in window))return res(null);const r=indexedDB.open(APP_CHANNEL==='beta'?'edulka-beta-photos':'edulka-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{PH.db=r.result;res(r.result)};r.onerror=()=>res(null)}catch(e){res(null)}})},
   async get(k){if(!PH.db)return PH.mem.get(k)||'';return new Promise(res=>{try{const t=PH.db.transaction('p').objectStore('p').get(k);t.onsuccess=()=>res(t.result||'');t.onerror=()=>res('')}catch(e){res('')}})},
   async set(k,v){PH.mem.set(k,v);if(!PH.db)return;return new Promise(res=>{try{const t=PH.db.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})},
   async del(k){PH.mem.delete(k);if(!PH.db)return;return new Promise(res=>{const t=PH.db.transaction('p','readwrite');t.objectStore('p').delete(k);t.oncomplete=()=>res();t.onerror=()=>res()})}
@@ -74,8 +75,8 @@ async function migratePhotos(){ /* перенос data:URL из любых ме�
   if(n)save(1);
 }
 
-const KEY='edulka';
-let S;try{S=mig(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('dom3')||localStorage.getItem('dom2')||localStorage.getItem('dom1')))}catch(e){S=DEF()}
+const KEY=APP_CHANNEL==='beta'?'edulka-beta':'edulka';
+let S;try{const saved=localStorage.getItem(KEY)||(APP_CHANNEL==='beta'?'':localStorage.getItem('dom3')||localStorage.getItem('dom2')||localStorage.getItem('dom1'));S=mig(JSON.parse(saved||'null'))}catch(e){S=DEF()}
 S=S||DEF();
 /* cleanTok на старте: чистим токен от мусора (пробелы/кавычки/OAuth) */
 try{S.yt=(typeof cleanTok==='function'?cleanTok(S.yt):S.yt)||''}catch(e){}
