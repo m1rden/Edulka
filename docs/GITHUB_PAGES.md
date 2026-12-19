@@ -2,8 +2,8 @@
 
 HomeMenu уже собирается в самодостаточный `index.html`. Workflow `.github/workflows/pages.yml` публикует один Pages-сайт, содержащий стабильную и бета-версии:
 
-- **Стабильный канал (`main`)** — `https://m1rden.github.io/HomeMenu/`
-- **Бета-канал (`arena/*`)** — `https://m1rden.github.io/HomeMenu/beta/`
+- **Стабильный канал (`main`)** — `https://m1rden.github.io/Edulka/`
+- **Бета-канал (`arena/*`)** — `https://m1rden.github.io/Edulka/beta/`
 
 При каждом push в `main` или `arena/*` workflow собирает стабильную версию из `main` и бета-версию из самой свежей ветки `arena/*`, затем публикует их вместе. Если веток `arena/*` нет, бета-адрес временно получает сборку `main`. Открытая PR сама по себе ничего не публикует: бета-версия обновляется после push в её ветку, стабильная — после попадания изменений в `main`.
 
