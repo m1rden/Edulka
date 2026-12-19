@@ -1779,9 +1779,6 @@ dialog.mid[data-k="external-recipe"]{width:min(1380px,calc(100vw - 36px));max-wi
 .pic.big img{-webkit-mask:none!important;mask:none!important;object-fit:cover!important;padding:0!important}
 .pic.big::after{display:none!important}
 
-/* Slightly inset food thumbnails so their edges are not clipped by rounded tiles. */
-.ci2 img,.bridge-edit-thumb img,.bridge-preview-thumb img{transform:scale(.96);transform-origin:center}
-
 /* Compact recipe-import editor; preserve scroll inside rounded preview card. */
 dialog.mid[data-k="external-recipe"]{width:min(1120px,calc(100vw - 36px));max-height:86dvh}
 dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow-y:auto;overscroll-behavior:contain}
@@ -1798,4 +1795,28 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
   dialog.mid[data-k="external-recipe"]{max-height:92dvh}
   dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:92dvh}
   .bridge-preview-pane{max-height:32dvh;clip-path:inset(0 round 18px)}
+}
+
+/* Android role selector: the cook pill stays inside the rounded track. */
+.role-switch.cook .role-indicator{transform:translateX(100%)}
+
+/* Recipe-import ingredient photos only: keep a small inset so edges don't crop. */
+.bridge-edit-thumb img,.bridge-preview-thumb img{transform:scale(.96);transform-origin:center}
+
+/* Menu cards: consistent image tiles, readable two-line titles, no cramped metadata. */
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.card{display:grid;grid-template-columns:72px minmax(0,1fr) 38px;align-items:center;gap:11px;height:auto!important;min-height:100px;padding:12px;border:1px solid color-mix(in srgb,var(--ol) 22%,transparent);border-radius:22px;background:color-mix(in srgb,var(--sc) 92%,var(--s));}
+.card .pic{width:72px;height:72px;align-self:center;border-radius:18px!important;-webkit-mask:none!important;mask:none!important}
+.card .ci{height:auto!important;min-height:0;max-height:none;display:flex;flex-direction:column;justify-content:center;gap:4px;overflow:hidden}
+.card .ci b.title{display:-webkit-box;min-height:0;max-height:2.4em;line-height:1.2;white-space:normal;overflow:hidden;text-overflow:ellipsis;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.card .meta{display:flex;align-items:center;gap:3px 8px;margin:0;max-height:none;overflow:hidden;white-space:normal;font-size:10.5px;line-height:14px}
+.card .meta .mi{white-space:nowrap;gap:3px}
+.card .meta span:last-child{flex-basis:auto;white-space:nowrap}
+.card .tags{display:flex;gap:4px;margin:0;min-height:0;max-height:18px;overflow:hidden;flex-wrap:nowrap}
+.card .tags span{padding:2px 6px;font-size:9px;white-space:nowrap}
+.card .ctlw{align-self:center;justify-self:end}
+@media(max-width:380px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .card{grid-template-columns:64px minmax(0,1fr) 36px;gap:9px;padding:10px}
+  .card .pic{width:64px;height:64px;border-radius:16px!important}
 }

@@ -2,7 +2,7 @@ const APP_CHANNEL=location.pathname.split('/').includes('beta')?'beta':'stable';
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
   role:'guest',hue:262,tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',
-  last:'',err:'',guest:'Анечка',cookName:'Данечка',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
+  last:'',err:'',guest:'',cookName:'',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
   cats:['Котлеты','Гарниры','Супы','Блюда','Допинг','Напитки'],
   catIc:{},
   dishes:R.map((r,i)=>({id:'d'+i,n:r[0],c:r[1],t:r[2],k:r[3],tg:r[4],ing:r[5],st:r[6],b:2,ibg:'',ts:0})),
@@ -34,6 +34,8 @@ function normalizeRecords(o){
 function mig(o){
   if(!o||typeof o!=='object')return DEF();
   normalizeRecords(o);
+  if(o.guest==='Анечка')o.guest='';if(o.cookName==='Данечка')o.cookName='';
+  o.guest=String(o.guest??'').trim();o.cookName=String(o.cookName??'').trim();
   if(!o.tmode){o.tmode=o.tm||(o.dark?'indigo':'yapkg')}
   if(o.tmode=='dark')o.tmode='indigo';if(o.tmode=='light')o.tmode='yapkg';
   if(!o.hue)o.hue=262;
@@ -78,6 +80,7 @@ async function migratePhotos(){ /* перенос data:URL из любых ме�
 const KEY=APP_CHANNEL==='beta'?'edulka-beta':'edulka';
 let S;try{const saved=localStorage.getItem(KEY)||(APP_CHANNEL==='beta'?'':localStorage.getItem('dom3')||localStorage.getItem('dom2')||localStorage.getItem('dom1'));S=mig(JSON.parse(saved||'null'))}catch(e){S=DEF()}
 S=S||DEF();
+const profileName=(role=S.role)=>String((role==='admin'?S.cookName:S.guest)||'').trim()||'Некто';
 /* cleanTok на старте: чистим токен от мусора (пробелы/кавычки/OAuth) */
 try{S.yt=(typeof cleanTok==='function'?cleanTok(S.yt):S.yt)||''}catch(e){}
 
@@ -197,7 +200,9 @@ function theme(){
   const v=PAL(S.hue,effMode()),r=document.documentElement.style;
   for(const k in v)r.setProperty('--'+k,v[k]);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',v.s);
-  document.documentElement.style.colorScheme=(effMode()=='indigo'||effMode()=='violet')?'dark':'light';
+  const dark=effMode()==='indigo'||effMode()==='violet',status=window.Capacitor?.Plugins?.StatusBar;
+  if(status){try{const c=document.createElement('canvas').getContext('2d');c.fillStyle=v.s;const color=c.fillStyle;status.setOverlaysWebView({overlay:false});status.setBackgroundColor({color});status.setStyle({style:dark?'LIGHT':'DARK'})}catch(e){}}
+  document.documentElement.style.colorScheme=dark?'dark':'light';
   document.documentElement.style.setProperty('--r',(Math.max(6,Math.min(40,+S.rad||26)))+'px');
 }
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.tmode==='auto')themeSwap(()=>theme())})}catch(e){}

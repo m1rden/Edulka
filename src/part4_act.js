@@ -848,22 +848,37 @@ function merge(raw){
 let busy=0;
 const YB='https://cloud-api.yandex.net/v1/disk/resources/';
 const yH=tok=>({Authorization:'OAuth '+tok,Accept:'application/json'});
+const nativeHttp=()=>{const c=window.Capacitor,h=c?.Plugins?.CapacitorHttp;return c?.isNativePlatform?.()&&h?.request?h:null};
+function nativeReply(r,type){
+  const data=r.data;
+  return{status:r.status,ok:r.status>=200&&r.status<300,json:async()=>typeof data==='string'?JSON.parse(data):data,text:async()=>typeof data==='string'?data:JSON.stringify(data),blob:async()=>{
+    if(data instanceof Blob)return data;if(data instanceof ArrayBuffer)return new Blob([data]);if(ArrayBuffer.isView(data))return new Blob([data]);
+    if(typeof data==='string'&&type==='blob'){try{const b=atob(data.replace(/^data:[^,]*;base64,/i,'')),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a])}catch(e){return new Blob([data])}}
+    return new Blob([String(data??'')]);
+  }};
+}
+async function yFetch(url,options={},responseType='json'){
+  const h=nativeHttp();if(!h)return fetch(url,options);
+  const r=await h.request({url,method:options.method||'GET',headers:options.headers||{},...(options.body==null?{}:{data:options.body}),responseType,connectTimeout:15000,readTimeout:30000});
+  return nativeReply(r,responseType);
+}
 async function diskGet(tok,path){
-  const r=await fetch(`${YB}download?path=${encodeURIComponent(path)}`,{headers:yH(tok)});
+  const r=await yFetch(`${YB}download?path=${encodeURIComponent(path)}`,{headers:yH(tok)},'json');
   if(r.status==401)throw Error('401: Недействительный токен. Получите свежий токен по гайду');
   if(r.status==403){const e=Error('403');e.code=403;throw e}
   if(r.status==404){const e=Error('404');e.code=404;throw e}
-  if(!r.ok)throw Error('Диск ответил '+r.status);
-  const{href}=await r.json();const f=await fetch(href);if(!f.ok)throw Error('Не удалось скачать файл');return f;
+  if(!r.ok)throw Error('Яндекс Диск ответил '+r.status);
+  const{href}=await r.json(),type=path.toLowerCase().endsWith('.json')?'json':'blob',f=await yFetch(href,{},type);
+  if(!f.ok)throw Error('Не удалось скачать файл с Яндекс Диска ('+f.status+')');return f;
 }
 async function diskPut(tok,path,body,type){
-  const r=await fetch(`${YB}upload?path=${encodeURIComponent(path)}&overwrite=true`,{headers:yH(tok)});
+  const r=await yFetch(`${YB}upload?path=${encodeURIComponent(path)}&overwrite=true`,{headers:yH(tok)},'json');
   if(r.status==401)throw Error('401: Недействительный токен. Получите свежий токен по гайду');
   if(r.status==403){const e=Error('403');e.code=403;throw e}
-  if(!r.ok)throw Error('Диск ответил '+r.status);
-  const{href}=await r.json();
-  const w=await fetch(href,{method:'PUT',body,headers:type?{'Content-Type':type}:undefined});
-  if(!w.ok)throw Error('Не удалось записать файл');
+  if(!r.ok)throw Error('Яндекс Диск ответил '+r.status);
+  const{href}=await r.json(),opts={method:'PUT',body,headers:type?{'Content-Type':type}:undefined};
+  const w=body instanceof Blob?await fetch(href,opts):await yFetch(href,opts,'text');
+  if(!w.ok)throw Error('Не удалось записать файл на Яндекс Диск ('+w.status+')');
 }
 const dataUrlToBlob=u=>{const m=u.match(/^data:([^;]+);base64,(.*)$/);if(!m)return null;const b=atob(m[2]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:m[1]})};
 const blobToDataUrl=async(b)=>{const a=new Uint8Array(await b.arrayBuffer());let s='';const CH_=0x8000;for(let i=0;i<a.length;i+=CH_)s+=String.fromCharCode.apply(null,a.subarray(i,i+CH_));return'data:'+(b.type||'image/jpeg')+';base64,'+btoa(s)};
@@ -914,7 +929,7 @@ async function sync(man){
     if(!dlg.open)render();else chrome();
     man&&T('Синхронизировано с Яндекс Диском');
   }catch(e){
-    S.err=e.message=='Failed to fetch'?'нет доступа к сети':e.message;save(1);if(!dlg.open&&tab==4)render();
+    const msg=String(e?.message||e||'');S.err=/Failed to fetch|NetworkError|Load failed/i.test(msg)?'Не удалось связаться с Яндекс Диском: проверьте интернет; если он работает — возможна блокировка запроса к API или файлу (CORS/доступ токена).':msg;save(1);if(!dlg.open&&tab==4)render();
     man&&T('Ошибка синхронизации');
   }
   busy=0;
@@ -1254,8 +1269,8 @@ const A={
   },
   order:()=>{
     if(!cids().length)return T('Корзина пуста — добавьте блюда');
-    const o={id:uid(),c:{...S.cart},at:new Date().toLocaleString('ru',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}),by:($('#profile_name')?.value||S.guest||'Анечка').trim()||'Анечка',st:'new',ts:now()};
-    S.orders.push(o);S.guest=o.by;S.cart={};save();
+    const o={id:uid(),c:{...S.cart},at:new Date().toLocaleString('ru',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}),by:profileName('guest'),st:'new',ts:now()};
+    S.orders.push(o);S.cart={};save();
     const sum=ordItems(o);render();
     T('Заказ отправлен Данечке');pushNow('Заказ отправлен',sum);
     tgSend(`Новый заказ от ${o.by}: ${sum}`);
@@ -1313,7 +1328,7 @@ const A={
   nshow:()=>{const r=dlg.open?dlg.getBoundingClientRect():null,restore=notes().filter(n=>S.dis[n.k]).map(n=>n.k);S.dis={};save(1);chrome();if(dlg.open)showBell(true,r,restore);else render()},
 
   /* профиль */
-  role:id=>{const name=$('#profile_name')?.value?.trim();if(name){if(S.role==='admin')S.cookName=name;else S.guest=name;save()}if(id=='admin'&&S.role!='admin'){showPinModal('login');return}applyRole(id)},
+  role:id=>{const field=$('#profile_name');if(field){const name=field.value.trim();if(S.role==='admin')S.cookName=name;else S.guest=name;save()}if(id=='admin'&&S.role!='admin'){showPinModal('login');return}applyRole(id)},
   pin:()=>showPinModal('change'),
   pin_ok:()=>{if(Date.now()<(dlg2._pinRejectUntil||0))return;const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){dlg2._pinRejectUntil=0;dlg2.close();applyRole('admin');T('Режим повара включён')}else{dlg2._pinRejectUntil=Date.now()+500;const i=$('#pin_inp'),m=$('#pinError');if(m){m.textContent='Неверный PIN-код';m.hidden=false;requestAnimationFrame(()=>{if(!m.hidden&&m.textContent)m.classList.add('show')})}if(i){i.value='';i.classList.remove('pin-invalid');void i.offsetWidth;i.classList.add('pin-invalid');i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
@@ -1356,6 +1371,17 @@ function bridgePreviewHtml(d){
   const meta=[d.cookMinutes?`${d.cookMinutes} мин`:null,d.servings?`${d.servings} порц.`:null,d.calories?`${d.calories} ккал`:null].filter(Boolean);
   return`<article class="bridge-live-card">${d.image?`<img class="bridge-live-hero" src="${esc(d.image)}" alt="Фото блюда">`:''}<div class="bridge-live-body"><div class="bridge-live-meta">${meta.map(x=>`<span>${esc(x)}</span>`).join('')}</div><h3>${esc(d.title||'Название блюда')}</h3><section><h4>Ингредиенты · ${d.ingredients.length}</h4><ul class="bridge-preview-list">${ingredients||'<li class="bridge-empty">Нет ингредиентов</li>'}</ul></section><section><h4>Шаги · ${d.steps.length}</h4><ol class="bridge-preview-steps">${steps||'<li class="bridge-empty">Нет шагов</li>'}</ol></section></div></article>`;
 }
+function normalizeBridgeIngredient(item){
+  const x={...(item||{})};let name=String(x.name||'').trim(),amount=String(x.amount||'').trim(),unit=String(x.unit||'').trim();
+  const unitRe='(г|гр|грамм(?:а|ов)?|кг|мл|л|шт\\.?|ст\\.?\\s*л\\.?|ч\\.?\\s*л\\.?)';
+  const tail=new RegExp('^(.*?)(?:\\s*[-–—]\\s*|\\s+)(\\d+(?:[.,]\\d+)?)\\s*'+unitRe+'\\s*$','i').exec(name);
+  if(tail){name=tail[1].trim();if(!amount)amount=tail[2].replace(',','.');if(!unit)unit=tail[3]}
+  const qty=new RegExp('^\\s*[-–—]?\\s*(\\d+(?:[.,]\\d+)?)\\s*'+unitRe+'?\\s*$','i').exec(amount);
+  if(qty){amount=qty[1].replace(',','.');if(!unit)unit=qty[2]||''}
+  unit=unit.toLowerCase().replace(/\./g,'').trim();
+  if(/^(г|гр|грамм(а|ов)?)$/.test(unit))unit='г';else if(unit==='кг')unit='кг';else if(unit==='мл')unit='мл';else if(unit==='л')unit='л';else if(/^шт/.test(unit))unit='шт';else if(/^ст\s*л$/.test(unit))unit='ст. л.';else if(/^ч\s*л$/.test(unit))unit='ч. л.';
+  return{...x,name,amount,unit};
+}
 function renderBridgeEditor(){
   const d=dlg2._bridgeDraft;if(!d)return;
   const ingredientRows=d.ingredients.map((x,i)=>`<div class="bridge-ing-row" data-index="${i}"><span class="bridge-edit-thumb">${x.image?`<img src="${esc(x.image)}" alt="Фото: ${esc(x.name)}">`:ic('photo',20)}</span><div class="bridge-ing-fields"><label>Продукт<input class="in" data-ing-field="name" value="${esc(x.name||'')}" placeholder="Название продукта"></label><div class="bridge-ing-amount"><label>Количество<input class="in" data-ing-field="amount" value="${esc(x.amount||'')}" placeholder="Например, 200"></label><label>Единица<input class="in" data-ing-field="unit" value="${esc(x.unit||'')}" placeholder="г, мл, шт."></label></div></div><button type="button" class="bridge-remove" data-a="bridgeRemoveIngredient" data-id="${i}" aria-label="Удалить ингредиент">×</button></div>`).join('');
@@ -1373,7 +1399,7 @@ function bridgeSyncDraft(){
 }
 function renderBridgeImport(payload){
   const r=payload.recipe;
-  dlg2._externalRecipe=payload;dlg2._bridgeDraft={title:cleanRecipeTitle(r.title||''),description:r.description||'',image:r.image||'',source:r.source||'КУХНЯ.РФ',cookMinutes:r.cookMinutes??'',servings:r.servings??'',calories:r.calories??'',ingredients:(r.ingredients||[]).map(x=>({...x})),steps:(r.steps||[]).map(x=>({...x,text:x.text||''}))};
+  dlg2._externalRecipe=payload;dlg2._bridgeDraft={title:cleanRecipeTitle(r.title||''),description:r.description||'',image:r.image||'',source:r.source||'КУХНЯ.РФ',cookMinutes:r.cookMinutes??'',servings:r.servings??'',calories:r.calories??'',ingredients:(r.ingredients||[]).map(normalizeBridgeIngredient),steps:(r.steps||[]).map(x=>({...x,text:x.text||''}))};
   dlg2.dataset.k='external-recipe';dlg2._dirty=false;renderBridgeEditor();openD(dlg2);
 }
 dlg2.addEventListener('input',()=>{if(dlg2.dataset.k==='external-recipe')bridgeSyncDraft()});
@@ -1384,7 +1410,7 @@ A.bridgeRemoveStep=i=>{bridgeSyncDraft();dlg2._bridgeDraft.steps.splice(+i,1);re
 window.__EDULKA_IMPORT_HANDLER__=payload=>{if(!payload||!payload.id||!payload.recipe)return;renderBridgeImport(payload)};
 A.recipeBridgeApply=async()=>{
   const p=dlg2._externalRecipe;if(!p)return;bridgeSyncDraft();const d=dlg2._bridgeDraft,r=p.recipe;
-  const title=cleanRecipeTitle(d.title),cleanIngredients=d.ingredients.filter(x=>x.name.trim()),ingredientLines=cleanIngredients.map(x=>[x.amount,x.unit,x.name].filter(Boolean).join(' ').trim()),stepLines=d.steps.map(x=>String(x.text||'').trim()).filter(Boolean);
+  const title=cleanRecipeTitle(d.title),cleanIngredients=d.ingredients.map(normalizeBridgeIngredient).filter(x=>x.name.trim()),ingredientLines=cleanIngredients.map(x=>[x.amount,x.unit,x.name].filter(Boolean).join(' ').trim()),stepLines=d.steps.map(x=>String(x.text||'').trim()).filter(Boolean);
   const numeric=v=>v===''||v==null?null:Math.max(0,Number(v)||0);
   const cookMinutes=numeric(d.cookMinutes),servings=numeric(d.servings),calories=numeric(d.calories);
   if(!title||!cleanIngredients.length||!stepLines.length){T('Нужны название, хотя бы один ингредиент с названием и один шаг');return}
@@ -1536,7 +1562,7 @@ document.addEventListener('beforeinput',e=>{
   if(e.target.id==='pin_inp'&&e.inputType?.startsWith('insert')&&e.data&&/\D/.test(e.data))e.preventDefault();
 });
 document.addEventListener('input',e=>{
-  if(e.target.id==='profile_name'){const v=e.target.value.trim();if(S.role==='admin')S.cookName=v||'Данечка';else S.guest=v||'Анечка';save();const rl=$('#rl');if(rl)rl.innerHTML=`<span class="role-dot"></span>`+esc(S.role==='admin'?S.cookName:S.guest)}
+  if(e.target.id==='profile_name'){const v=e.target.value.trim();if(S.role==='admin')S.cookName=v;else S.guest=v;save();const rl=$('#rl');if(rl)rl.innerHTML=`<span class="role-dot"></span>`+esc(profileName())}
   if(e.target.id==='pin_inp'&&dlg2.dataset.k==='pin'){
     const i=e.target,clean=i.value.replace(/\D/g,'').slice(0,8);
     if(i.value!==clean)i.value=clean;
