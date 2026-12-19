@@ -31,6 +31,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android build platform
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
       - name: Build the single-file web app
         run: node build.mjs
       - name: Prepare Capacitor project
@@ -45,8 +49,22 @@ jobs:
       - name: Build debug APK
         run: |
           cd apkbuild/android
-          ./gradlew --no-daemon --stacktrace assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/edulka.apk"
+          set +e
+          ./gradlew --no-daemon --stacktrace --console=plain assembleDebug > "$RUNNER_TEMP/gradle-build.log" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/gradle-build.log"
+          exit "$result"
+      - name: Upload Gradle diagnostic log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-log-${{ github.run_number }}
+          path: ${{ runner.temp }}/gradle-build.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Stage APK
+        if: success()
+        run: cp apkbuild/android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/edulka.apk"
       - name: Upload APK as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
