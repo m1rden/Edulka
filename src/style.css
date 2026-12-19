@@ -59,7 +59,7 @@ main{padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px));max-width:10
 .sbar{display:flex;align-items:center;gap:10px;background:var(--sc);border-radius:99px;height:52px;padding:0 10px 0 18px;margin:10px 0;border:1px solid color-mix(in srgb,var(--ol) 22%,transparent);transition:border .25s,box-shadow .25s}
 .sbar:focus-within{border-color:var(--p);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 18%,transparent)}
 .sbar input{flex:1;border:0;background:none;outline:none;min-width:0;font-size:15px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none;align-items:center;overscroll-behavior-x:contain}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none;align-items:center;overscroll-behavior-x:contain;overflow-anchor:none;scroll-behavior:auto}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid color-mix(in srgb,var(--ol) 45%,transparent);border-radius:99px;height:38px;padding:0 15px;background:var(--s);font:600 14px/1 var(--f);transition:transform .22s var(--es),background .25s,border-color .25s}
 .chip:active{transform:scale(.93)}
@@ -75,6 +75,9 @@ main{padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px));max-width:10
 /* Cards & Masked Pictures */
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .card{display:flex;gap:14px;align-items:center;background:var(--sc);border-radius:26px;padding:14px;min-height:112px;transition:transform .25s var(--es),background .25s;cursor:pointer;align-items:flex-start}
+.grid .card{animation:menu-card-in .46s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--card-index,0)*38ms)}
+@keyframes menu-card-in{from{opacity:0;transform:translateY(12px) scale(.965);clip-path:inset(0 0 30% 0 round 24px)}to{opacity:1;transform:translateY(0) scale(1);clip-path:inset(0 0 0 0 round 24px)}}
+@media(prefers-reduced-motion:reduce){.grid .card{animation:none}}
 .card .pic{align-self:center}
 .card:hover{background:var(--sch)}.card:active{transform:scale(.975)}
 .pic{position:relative;overflow:hidden;flex:none;width:82px;height:82px;border-radius:22px;background:var(--ibg,var(--pc));display:grid;place-items:center;isolation:isolate}
@@ -527,6 +530,9 @@ dialog input,dialog textarea,dialog select{font-size:16px}
 
 .pic-lz{display:block;width:62%;height:62%;margin:auto}
 .pic{background:var(--ibg,var(--pc))}
+.pic.img-pending::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(105deg,transparent 25%,color-mix(in srgb,var(--s) 74%,white) 48%,transparent 70%);transform:translateX(-120%);animation:pic-loading 1.15s ease-in-out infinite}
+@keyframes pic-loading{to{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){.pic.img-pending::before{animation:none;transform:none;opacity:.28}}
 .tmr-ring .tr-bg{stroke-width:5}
 .tmr-ring .tr-wave{stroke-width:5}
 
@@ -789,8 +795,10 @@ body:has(dialog[open]) #toast{z-index:3000}
 .tg-opt.on{background:var(--pc);color:var(--opc);border-color:transparent}
 
 /* ---- фигура в шапке: плавная смена формы между страницами ---- */
-.brand-ic.morph{animation:brandMorph .55s var(--es)}
-@keyframes brandMorph{0%{transform:rotate(-18deg) scale(.86)}60%{transform:rotate(6deg) scale(1.06)}100%{transform:none}}
+.brand-ic.morph{animation:brandMorph .64s var(--es)}
+.brand-icon-in{display:grid;place-items:center;animation:brandIconIn .48s cubic-bezier(.18,.84,.24,1) both;transform-origin:50% 50%}
+@keyframes brandMorph{0%{transform:rotate(-18deg) scale(.76);border-radius:50% 18% 50% 18%}58%{transform:rotate(8deg) scale(1.12);border-radius:18% 50% 18% 50%}100%{transform:none}}
+@keyframes brandIconIn{0%{opacity:0;transform:scale(.48) rotate(-38deg)}65%{opacity:1;transform:scale(1.12) rotate(8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 .brand-ic svg{transition:opacity .2s}
 /* ---- ошибки полей редактора: под полем, без тоста поверх затемнения ---- */
 .md-err{margin-top:6px;font:600 12px/1.3 var(--f);color:var(--er);animation:mdErrIn .2s var(--es)}
@@ -1423,7 +1431,7 @@ main{padding-bottom:132px}
 /* ===== v7.4.5 ===== */
 
 /* Шаг готовки: плитка с номером + плавная «капля» (референс Trainable) */
-.cook-step-card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:stretch;padding:10px;background:var(--sch);color:var(--os);border:0;box-shadow:none;border-radius:28px;overflow:hidden}
+.cook-step-card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:stretch;padding:16px;min-height:144px;background:var(--sch);color:var(--os);border:0;box-shadow:none;border-radius:28px;overflow:hidden}
 .step-number{position:relative;overflow:hidden;min-height:116px;padding:12px;border-radius:22px;background:var(--p);color:var(--op);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;isolation:isolate}
 .step-number::before{content:"";position:absolute;z-index:-1;right:-22%;top:-10%;width:96%;height:72%;border-radius:48% 52% 40% 60%/58% 42% 58% 42%;background:color-mix(in srgb,var(--op) 15%,transparent)}
 .step-tag{background:var(--s);color:var(--os);font:800 12px/1 var(--fm);letter-spacing:.04em;padding:5px 11px;border-radius:99px}
@@ -1434,10 +1442,10 @@ main{padding-bottom:132px}
 @media(max-width:370px){.cook-step-card{grid-template-columns:78px minmax(0,1fr);gap:8px}.step-number{min-height:100px;padding:10px}.step-number b{font-size:32px}}
 
 /* Назад / Далее: на всю ширину, соединённые, асимметричные углы */
-.cook-nav{display:flex;gap:4px;width:100%;margin-top:12px}
-.cook-nav>button{height:56px;margin:0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font:700 15px/1 var(--f)}
-.cook-back{flex:1 1 0;border-radius:20px 8px 8px 20px}
-.cook-next{flex:2 1 0;border-radius:8px 20px 20px 8px}
+.cook-nav{display:flex;gap:8px;width:100%;margin-top:18px}
+.cook-nav>button{height:60px;margin:0;min-width:0;display:flex;flex:1 1 0;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font:700 15px/1 var(--f)}
+.cook-back{border-radius:20px 12px 12px 20px}
+.cook-next{border-radius:12px 20px 20px 12px}
 .cook-nav>button:disabled{opacity:.38;pointer-events:none}
 
 /* Дайджест повара: капсула, соединённые кнопки, фигурное фото с обводкой */
@@ -1546,6 +1554,7 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(172px + env(safe-are
 
 /* скользящее выделение */
 .nav-pill{position:absolute;z-index:0;left:3px;top:3px;bottom:3px;width:calc((100% - 6px)/5);border-radius:999px;background:color-mix(in srgb,var(--p) 20%,transparent);transform:translateX(calc(var(--i)*100%));transition:transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.nav:not(.nav-ready) .nav-pill{transition:none!important}
 
 .nav button,.nav button.rp{position:relative;z-index:1;min-width:0;height:100%;padding:0;margin:0;background:none;border:0;border-radius:999px;overflow:hidden;color:var(--osv);font:600 11px/1.15 var(--f);transition:color .3s}
 .nav button::before{display:none}
@@ -2066,6 +2075,12 @@ dialog.sb-setup-dialog{width:min(480px,calc(100vw - 24px))!important;max-width:4
 .photo-palette-dialog{width:min(430px,calc(100vw - 22px))!important;max-width:430px!important;max-height:82dvh!important;border-radius:30px!important}
 .photo-palette{padding:18px;overflow:auto}
 .photo-palette-head{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-18px -18px 8px;padding:15px 18px;background:var(--sc);border-bottom:1px solid color-mix(in srgb,var(--ol) 20%,transparent)}
+.photo-color-preview{min-height:120px;margin:16px 0;padding:14px;border-radius:24px;background:var(--preview);display:flex;align-items:flex-end;justify-content:space-between;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--os) 13%,transparent);transition:background .12s}
+.photo-color-preview span{width:32px;height:32px;border-radius:50%;background:var(--preview);box-shadow:0 0 0 3px var(--sc),0 3px 12px #0002}
+.photo-color-preview b{padding:7px 10px;border-radius:99px;background:color-mix(in srgb,var(--sc) 88%,transparent);color:var(--os);font:700 11px/1 var(--fm)}
+.photo-color-controls{display:grid;gap:14px;margin:16px 0 22px}
+.photo-color-controls label{display:grid;gap:7px;color:var(--osv);font:700 12px/1.2 var(--f)}
+.photo-color-controls input[type=range]{width:100%;accent-color:var(--p)}
 .photo-palette-head small{color:var(--p);font:800 9px/1.2 var(--fm);letter-spacing:.12em}
 .photo-palette-head h2{font:800 18px/1.2 var(--fd);margin:4px 0 0}
 .photo-transparent-choice{width:100%;display:grid;grid-template-columns:42px 1fr;align-items:center;column-gap:10px;padding:10px;margin:8px 0 14px;border:1px solid color-mix(in srgb,var(--ol) 30%,transparent);border-radius:18px;background:var(--s);color:var(--os);text-align:left}

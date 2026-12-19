@@ -5,7 +5,7 @@ const STL={new:'Ждёт повара',taken:'Повар принял',cook:'Г�
 function roll(b,t,up=1){if(!b)return;clearTimeout(b._t);const c=b.lastElementChild,prev=c?c.textContent.trim():'';if(prev===String(t))return;b.classList.toggle('dn',!up);b.innerHTML=`${prev?`<span class="no">${prev}</span>`:''}<span class="ni">${t}</span>`;b._t=setTimeout(()=>{b.innerHTML=`<span>${t}</span>`},450)}
 
 function ctl(d,f,b2){const n=S.cart[d.id]||0;return n?`<div class="st v"><button class="rp" data-a="add" data-id="${d.id}" aria-label="Добавить">${ic('add',18)}</button>${rb(n)}<button class="rp" data-a="sub" data-id="${d.id}" aria-label="Убрать">${ic('rem',18)}</button></div>`:`<button class="plus rp ${b2?'in2':''}" data-a="add" data-id="${d.id}" aria-label="В корзину">${ic('add')}</button>`}
-function card(d){return`<div class="card rp" data-a="open" data-id="${d.id}">${pic(d,icOf(d),'',mOf(d),'data-icon')}<div class="ci"><b class="title">${esc(d.n)}</b><div class="meta"><span class="mi">${ic('clock',13)}${Number.isFinite(+d.t)?+d.t:0} мин</span><span class="mi">${ic('fire',13)}${Number.isFinite(+d.k)?+d.k:0} ккал</span><span>${esc(psOf(d))}</span></div><div class="tags">${tags(d)}</div></div><div class="ctlw" data-cid="${d.id}">${ctl(d)}</div></div>`}
+function card(d,index=0){return`<div class="card rp" style="--card-index:${Math.min(12,index)}" data-a="open" data-id="${d.id}">${pic(d,icOf(d),'',mOf(d),'data-icon')}<div class="ci"><b class="title">${esc(d.n)}</b><div class="meta"><span class="mi">${ic('clock',13)}${Number.isFinite(+d.t)?+d.t:0} мин</span><span class="mi">${ic('fire',13)}${Number.isFinite(+d.k)?+d.k:0} ккал</span><span>${esc(psOf(d))}</span></div><div class="tags">${tags(d)}</div></div><div class="ctlw" data-cid="${d.id}">${ctl(d)}</div></div>`}
 
 let randOrder=new Map();
 function filteredDishes(){
@@ -20,7 +20,7 @@ function filteredDishes(){
 }
 function list(){
   const allCount=DL().length,l=filteredDishes();
-  return`<div class="count-line">${l.length} ${pl(l.length,'блюдо','блюда','блюд')} из ${allCount}</div>`+(l.length?`<div class="grid">${l.map(card).join('')}</div>`:empty('search','Ничего не найдено.<br>Измените запрос или категорию.'));
+  return`<div class="count-line">${l.length} ${pl(l.length,'блюдо','блюда','блюд')} из ${allCount}</div>`+(l.length?`<div class="grid">${l.map((d,i)=>card(d,i)).join('')}</div>`:empty('search','Ничего не найдено.<br>Измените запрос или категорию.'));
 }
 const chips=()=>{ensureDishCategories();const all=DL();return chip('Все',all.length)+S.cats.map(c=>chip(c,all.filter(x=>dishCategoryKey(x)===categoryKey(c)).length)).join('')};
 const chip=(c,count)=>{const ci=c=='Все'?ic('grid',16):fs(catIc(c),16);return`<button class="chip rp ${categoryKey(c)===categoryKey(flt)?'on':''}" data-a="flt" data-id="${esc(c)}">${ci}${esc(c)}<b class="cnt">${count}</b></button>`};
@@ -194,7 +194,8 @@ const NAV_SOLID=[
 const navGlyph=i=>`<svg class="nav-glyph" viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true">${NAV_SOLID[i]}</svg>`;
 $('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}<em class="bd" hidden></em></i><span class="nav-label">${t}</span></span></button>`).join('')+'<span class="nav-pill" aria-hidden="true"></span>';
 /* фигура в шапке: своя форма и иконка для каждой страницы */
-const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:'cal'},{k:'m0',i:'user'}];
+const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:'cal'},{k:'m4',i:'user'}];
+let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false,renderedTab=-1;
 $('#bell').innerHTML=ic('bell')+'<em class="bd" id="bb" hidden></em>';
 
 function chrome(){
@@ -202,14 +203,14 @@ function chrome(){
   $('#ttl').textContent=TT[tab];
   const vv=$('#ver');if(vv)vv.textContent='ЕДУЛЬКА '+APP_VER;
   const bi=$('#brandIc');
-  if(bi){const b=BRANDC[tab]||BRANDC[0],cls='brand-ic '+b.k;
-    if(bi.className!==cls){
-      bi.classList.add('morph');
-      bi.className=cls+' morph';
-      bi.innerHTML=ic(b.i,22,2);
-      clearTimeout(bi._mt);bi._mt=setTimeout(()=>bi.classList.remove('morph'),560);
-    }else if(!bi.firstChild)bi.innerHTML=ic(b.i,22,2);
-  }
+  if(bi&&headerShapeTab!==tab){
+    const b=BRANDC[tab]||BRANDC[0],animate=headerShapeTab>=0;
+    headerShapeTab=tab;clearTimeout(bi._mt);
+    bi.className=`brand-ic ${b.k}${animate?' morph':''}`;
+    bi.innerHTML=`<span class="brand-icon-in">${ic(b.i,22,2)}</span>`;
+    if(animate)bi._mt=setTimeout(()=>{if(headerShapeTab===tab)bi.classList.remove('morph')},640);
+  }else if(bi&&!bi.firstChild){const b=BRANDC[tab]||BRANDC[0];bi.innerHTML=`<span class="brand-icon-in">${ic(b.i,22,2)}</span>`}
+
   const nick=$('#rl'),oldNick=nick?.textContent||'';if(nick){nick.innerHTML=`<span class="role-dot"></span>`+esc(profileName(adm()?'admin':'guest'));if(oldNick&&oldNick!==nick.textContent)pulseNickname(nick)}
   const hh=$('header');if(hh)document.documentElement.style.setProperty('--hh',hh.offsetHeight+'px');
   const hot=hotN(),bb=$('#bb');bb.textContent=hot;bb.hidden=!hot;
@@ -218,6 +219,7 @@ function chrome(){
   if(wantFab&&!cur)fw.innerHTML=`<button class="fab rp" data-a="newdish">${ic('add')}<span>Блюдо</span></button>`;
   else if(!wantFab&&cur&&!cur.classList.contains('out')){cur.classList.add('out');setTimeout(()=>{if(tab!=0||!adm())fw.innerHTML=''},220)}
   $$('#nav button').forEach((b,i)=>{b.classList.toggle('on',i==tab);const e=b.querySelector('.bd'),n=i==1?cnt():i==2?hot:0;e.textContent=n;e.hidden=!n});
+  const nav=$('#nav');if(nav&&!navPositionReady&&!navInitScheduled){navInitScheduled=true;requestAnimationFrame(()=>{navInitScheduled=false;if(!nav.isConnected)return;nav.classList.add('nav-ready');navPositionReady=true})}
 }
 
 function pulseNickname(el){if(!el)return;el.classList.remove('nickname-updated');void el.offsetWidth;el.classList.add('nickname-updated');setTimeout(()=>el.classList.remove('nickname-updated'),520)}
@@ -232,6 +234,8 @@ function render(){
   chrome();const m=$('#v'),oldFridge=m.querySelector('.fridge-items');
   oldFridge?._fridgeRO?.disconnect();oldFridge?._fridgeMO?.disconnect();
   m.innerHTML=V[tab]();
+  if(renderedTab>=0&&renderedTab!==tab&&m.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)m.animate([{opacity:0,transform:'translateY(7px) scale(.996)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
+  renderedTab=tab;
   hydrateImgs(m);hydrateIcons(m);wavyInit&&wavyInit(m);updateFadeEdges(m);
   if(tab===2){const box=m.querySelector('.fridge-items'),active=m.querySelector('.fridge-pane:not([inert])');if(box&&active)resizeFridge(box,active,false)}
 }
@@ -240,7 +244,7 @@ function patch(id,first,up){
   chrome();const d=dish(id),n=S.cart[id]||0;
   if(tab==0){
     const tag=$('.yap-code-tag');if(tag)tag.textContent=`В корзине: ${cnt()} ${pl(cnt(),'порция','порции','порций')}`;
-    $$(`[data-cid="${id}"]`).forEach(w=>{const st=w.querySelector('.st');clearTimeout(w._t);if(n){if(st){st.classList.remove('out');roll(st.querySelector('.rb'),n,up)}else w.innerHTML=ctl(d,0)}else if(st){w._t=setTimeout(()=>w.innerHTML=ctl(d,0),0)}});
+    $$(`[data-cid="${id}"]`).forEach(w=>{const st=w.querySelector('.st');clearTimeout(w._t);if(n){if(st){st.getAnimations?.().forEach(a=>a.cancel());st.classList.remove('out');roll(st.querySelector('.rb'),n,up)}else{w.innerHTML=ctl(d,0);const incoming=w.querySelector('.st');incoming?.animate?.([{opacity:0,transform:'scale(.62) translateY(8px)'},{opacity:1,transform:'scale(1) translateY(0)'}],{duration:290,easing:'cubic-bezier(.2,.85,.25,1)'})}}else if(st){st.getAnimations?.().forEach(a=>a.cancel());const collapse=st.animate?.([{opacity:1,transform:'scale(1)',clipPath:'inset(0 0 0 0 round 24px)'},{opacity:0,transform:'scale(.72) translateY(-7px)',clipPath:'inset(35% 0 35% 0 round 24px)'}],{duration:220,easing:'cubic-bezier(.4,0,.8,.3)'});if(collapse)collapse.onfinish=()=>{if(w.isConnected&&!S.cart[id]){w.innerHTML=ctl(d,0,1);const plus=w.querySelector('.plus');plus?.animate?.([{opacity:0,transform:'scale(.55) rotate(-35deg)'},{opacity:1,transform:'scale(1) rotate(0)'}],{duration:260,easing:'cubic-bezier(.2,.85,.25,1)'})}};else w._t=setTimeout(()=>{if(w.isConnected&&!S.cart[id])w.innerHTML=ctl(d,0,1)},220)}});
     /* счётчик в навигации: сразу показываем правильное число, без промежуточного «пустого» кадра */
     const navC=$('#nav button[data-id="1"] .bd');
     if(navC){const n=cnt();if(navC.textContent!=String(n)){navC.textContent=n;navC.hidden=!n}}
