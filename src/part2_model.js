@@ -81,6 +81,16 @@ async function migratePhotos(){ /* перенос data:URL из любых ме�
 const KEY=APP_CHANNEL==='beta'?'edulka-beta':'edulka';
 let S;try{const saved=localStorage.getItem(KEY)||(APP_CHANNEL==='beta'?'':localStorage.getItem('dom3')||localStorage.getItem('dom2')||localStorage.getItem('dom1'));S=mig(JSON.parse(saved||'null'))}catch(e){S=DEF()}
 S=S||DEF();
+function ensureDishCategories(){
+  let changed=false;const unique=[],seen=new Set();
+  for(const raw of S.cats||[]){const name=String(raw||'').trim(),key=name.toLocaleLowerCase('ru');if(name&&!seen.has(key)){seen.add(key);unique.push(name)}else if(name)changed=true}
+  if(!unique.length)unique.push('Блюда');
+  if(unique.length!==(S.cats||[]).length)changed=true;S.cats=unique;
+  for(const d of S.dishes||[]){let raw=d.c??d.cat??d.category??d.categoryName??'';if(typeof raw==='number')raw=unique[raw]||'';raw=String(raw||'').trim();if(!raw)raw=unique[0]||'Блюда';const key=raw.toLocaleLowerCase('ru'),match=unique.find(c=>c.toLocaleLowerCase('ru')===key);if(match){if(d.c!==match){d.c=match;changed=true}}else{unique.push(raw);seen.add(key);d.c=raw;changed=true}}
+  if(changed){S.cats=unique;S.cu=Math.max(now(),(+S.cu||0)+1);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  return changed;
+}
+ensureDishCategories();
 const profileName=(role=S.role)=>String((role==='admin'?S.cookName:S.guest)||'').trim()||'Некто';
 /* cleanTok на старте: чистим токен от мусора (пробелы/кавычки/OAuth) */
 try{S.yt=(typeof cleanTok==='function'?cleanTok(S.yt):S.yt)||''}catch(e){}
@@ -157,8 +167,8 @@ const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k
 const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
 /* Сдвиг и масштаб применяются в редакторе и рецепте; карточка меню показывает фото целиком в своём контейнере. */
-const imgSt=o=>{const z=Math.max(.5,Math.min(1,+o?.z||1)),x=Math.max(-50,Math.min(50,+o?.x||0)),y=Math.max(-50,Math.min(50,+o?.y||0));return`object-fit:contain;object-position:${50+x}% ${50+y}%;transform:scale(${z})`},
-imgOf=o=>({u:o.img||'',z:Math.max(.5,Math.min(1,+o.iz||1)),x:Math.max(-50,Math.min(50,+o.ix||0)),y:Math.max(-50,Math.min(50,+o.iy||0)),f:'contain',bg:o.ibg||'',fig:o.ifig||'m2',ic:o.ic||''}),
+const imgSt=o=>{const z=Math.max(.5,Math.min(4,+o?.z||1)),x=Math.max(-50,Math.min(50,+o?.x||0)),y=Math.max(-50,Math.min(50,+o?.y||0));return`object-fit:contain;object-position:center;transform:translate(${x}%,${y}%) scale(${z})`},
+imgOf=o=>({u:o.img||'',z:Math.max(.5,Math.min(4,+o.iz||1)),x:Math.max(-50,Math.min(50,+o.ix||0)),y:Math.max(-50,Math.min(50,+o.iy||0)),f:'contain',bg:o.ibg||'',fig:o.ifig||'m2',ic:o.ic||''}),
 imO=()=>({img:IM.u,iz:+IM.z||1,ix:+IM.x||0,iy:+IM.y||0,ifit:IM.f||'cover',ibg:IM.bg,ifig:IM.fig||'',ic:IM.ic||''});
 /* картинка: фото из IDB подставляется асинхронно; иконка — Tabler SVG или ссылка на свою картинку */
 const pic=(o,k,c='',m=0,attrs='')=>{

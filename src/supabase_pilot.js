@@ -1,6 +1,6 @@
 /* ================= Supabase pilot: opt-in only; keeps the existing Yandex/Google sync intact ================= */
 const SB={
-  client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,
+  client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,guideOpen:false,statusMsg:'',
   form:{url:S.sbUrl||'',key:S.sbKey||'',email:'',password:''},
   configure(url,key){
     const cleanUrl=String(url||'').trim().replace(/\/+$/,'');
@@ -138,6 +138,6 @@ const SB={
   },
   fail(error,persist=true){
     const message=String(error?.message||error||'Ошибка Supabase').replace(/[\r\n\t]+/g,' ').slice(0,240);
-    S.sbErr=message;if(persist)save(1);if(tab===4)render();return false;
+    S.sbErr=message;this.statusMsg=message;if(persist)save(1);if(tab===4)render();return false;
   }
 };

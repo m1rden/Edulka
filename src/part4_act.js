@@ -83,11 +83,11 @@ function suggestBase(d){
 */
 function parseRecipe(text){
   const FRAC=/\d+\s*\/\s*\d+|½|¼|¾|⅓|⅔/g;
-  const frac=s=>String(s).replace(/(\d+)\s*\/\s*(\d+)/g,(_,a,b)=>String(+((( +a)/(+b)).toFixed(2)))).replace(/½/g,'0.5').replace(/¼/g,'0.25').replace(/¾/g,'0.75').replace(/⅓/g,'0.33').replace(/⅔/g,'0.67');
-  const U='(кг|гр|г|грамм(?:ов|а)?|мл|литр(?:а|ов)?|л|штук[иа]?|шт|ст\\.?\\s*л\\.?|столов(?:ая|ые)\\s+ложк[аи]?|ч\\.?\\s*л\\.?|чайн(?:ая|ые)\\s+ложк[аи]?|зубчик(?:а|ов)?|зуб\\.?|щепотк[аи]?|щеп\\.?|стакан(?:а|ов)?|дольк[аи]?|пуч(?:ок|ка|ков)?|банк[аи]?|упаковк[аи]?|кус(?:ок|ка|ков)?|веточк[аи]?|лист(?:а|ов|ьев)?|ломтик(?:а|ов)?)';
-  const reBefore=new RegExp('^(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*'+U+'?\\s+(.+)$','i');
-  const reAfter=new RegExp('^(.+?)\\s+(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*'+U+'?\\s*$','i');
-  const reQty=new RegExp('(?:^|\\s)(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*'+U+'(?=[\\s.,;)]|$)','i');
+  const frac=s=>String(s).replace(/(\d+)\s*(\d+)\s*\/\s*(\d+)/g,(_,w,a,b)=>String(+(+w+(+a/+b)).toFixed(2))).replace(/(\d+)\s*([½¼¾⅓⅔])/g,(_,w,f)=>String(+(+w+({'½':.5,'¼':.25,'¾':.75,'⅓':.33,'⅔':.67}[f])).toFixed(2))).replace(/(\d+)\s*\/\s*(\d+)/g,(_,a,b)=>String(+(((+a)/(+b)).toFixed(2)))).replace(/½/g,'0.5').replace(/¼/g,'0.25').replace(/¾/g,'0.75').replace(/⅓/g,'0.33').replace(/⅔/g,'0.67');
+  const U='(?:кг|гр|г|грамм(?:ов|а)?|мл|литр(?:а|ов)?|л|штук[иа]?|шт|ст\\.?\\s*л\\.?|столов(?:ая|ые)\\s+ложк[аи]?|ч\\.?\\s*л\\.?|чайн(?:ая|ые)\\s+ложк[аи]?|зубчик(?:а|ов)?|зуб\\.?|щепотк[аи]?|щеп\\.?|стакан(?:а|ов)?|дольк[аи]?|пуч(?:ок|ка|ков)?|банк[аи]?|упаковк[аи]?|кус(?:ок|ка|ков)?|веточк[аи]?|лист(?:а|ов|ьев)?|ломтик(?:а|ов)?)';
+  const reBefore=new RegExp('^(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*('+U+')?\\.?\\s+(.+)$','i');
+  const reAfter=new RegExp('^(.+?)\\s+(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*('+U+')?\\.?\\s*$','i');
+  const reQty=new RegExp('(?:^|\\s)(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*'+U+'\\.?(?=[\\s.,;)]|$)','i');
   const VERB=/^(смеш|взбей|взбить|нарез|нарезать|обжар|обжарить|варить|отварить|туш|запек|запечь|добав|вылож|посол|поперч|перемеш|довед|сними|снять|подава|подать|сформ|разогрей|разогреть|просей|растоп|очист|помой|промой|закипят|вскипят|залей|налей|полож|убав|прибав|накрой|дай|остав|постав|жарь|пеки|мешай|готовь|соедин|распредел|смажь|приправ|украс|охлад|остудить|протри|раздел|раскат|заверн|слегка|затем|после|теперь|когда|пока|чтобы|если|взять|возьмите|влейте|замесите|смешайте|добавьте|выложите|обжарьте|тушите|варите|доведите|подавайте)/i;
   const ING_HEAD=/^(состав|ингредиент|продукты|нам понадоб|понадобит|для этого|что нужно|что понадобит)/i;
   const STEP_HEAD=/^(приготовлен|инструкц|шаги|способ|как готов|процесс)/i;
@@ -107,7 +107,7 @@ function parseRecipe(text){
     if(/^щеп/.test(x))return'щеп.';
     return x.replace(/\s+/g,' ');
   };
-  const toNum=s=>{const parts=String(s).split(/[-–—]/);return +(parts[parts.length-1].replace(',','.'))||0};
+  const toNum=s=>{const parts=String(s).split(/[-–—]/),value=parts[0].replace(',','.');return value.split('+').reduce((sum,n)=>sum+(parseFloat(n)||0),0)||0};
   // «800 г» → одно число: диапазоны берём по нижней границе, чтобы не плодить лишние порции
   const asIngredient=(raw)=>{
     let L=frac(raw);
@@ -284,7 +284,7 @@ const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 /* кружки цвета фона: M3-свотчи */
 const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c||'var(--md-sys-color-primary-container)'}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<label class="bg-custom" title="Свой цвет"><input type="color" id="ibg_custom" value="${IM.bg&&IM.bg.startsWith('#')?IM.bg:'#ffffff'}" aria-label="Свой цвет"><span>${ic('palette',18)}</span></label></div>`;
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
-const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Размер фото в окне <b id="vz">${Math.round(IM.z*100)}%</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="1" step=".01" value="${IM.z}" style="--v:${((IM.z-.5)*200).toFixed(0)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
+const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
 function prev(){
   const pf=$('#prev_fig'),pk=$('#prev_card');
@@ -834,6 +834,7 @@ function merge(raw,source='local'){
   normalizeRecords(S);
   S.orders.forEach(o=>{if(o.c&&typeof o.c==='object')o.c=Object.fromEntries(Object.entries(o.c).filter(([id,n])=>dish(id)&&Number.isFinite(+n)&&+n>0))});
   if(r.cats&&r.cu>S.cu){S.cats=r.cats;S.cu=r.cu}
+  ensureDishCategories();
   if(r.plan)Object.entries(r.plan).forEach(([d,P])=>{if(!S.plan[d]||(P.ts||0)>(S.plan[d].ts||0)||((P.ts||0)===(S.plan[d].ts||0)&&stableJSON(P)>stableJSON(S.plan[d])))S.plan[d]=P});
   if(r.rad)S.rad=Math.max(6,Math.min(40,Math.round(+r.rad)||26));
   if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
@@ -1178,7 +1179,7 @@ function paintImg(){
   ['#prev_fig img','#prev_card .pv-ic-slot img'].forEach(sel=>{const im=$(sel);if(im)im.style.cssText=css});
 }
 /* переключение вкладок редактора (M3 tabs) */
-function switchTab(i){i=String(i);dlg.dataset.tab=i;$$('.md-tabs [role=tab]',dlg).forEach(b=>b.setAttribute('aria-selected',b.dataset.id==i?'true':'false'));$$('.md-ctrl',dlg).forEach(c=>{c.hidden=c.dataset.tab!=i});if(i=='2')prev()}
+function switchTab(i){i=String(i);const prevTab=String(dlg.dataset.tab||'0');if(i===prevTab)return;dlg.dataset.tab=i;$$('.md-tabs [role=tab]',dlg).forEach(b=>b.setAttribute('aria-selected',b.dataset.id==i?'true':'false'));$$('.md-ctrl',dlg).forEach(c=>{const show=c.dataset.tab===i;c.hidden=!show;if(show&&c.animate)c.animate([{opacity:0,transform:`translateX(${+i>+prevTab?12:-12}px)`},{opacity:1,transform:'translateX(0)'}],{duration:230,easing:'cubic-bezier(.2,.8,.2,1)'})});if(i==='2')prev()}
 function themeBlend(apply){
   const r=document.documentElement;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){apply();return}
@@ -1496,11 +1497,13 @@ const A={
   auto:(_,t)=>{t.classList.toggle('on');S.auto=!S.auto;if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);S.yf=$('#yf')?.value.trim()||S.yf}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);S.auto&&syncConfigured()&&sync(1)},
   gconnect:async()=>{S.gcid=($('#gcid')?.value||S.gcid||'').trim();if(!S.gcid)return T('Введите Google OAuth Web Client ID');save(1);try{if(!googleIdentityReady()){const loaded=await loadGoogleIdentity();if(loaded!=='ready'){const reason=loaded==='network-error'?'Браузер не смог получить файл: возможны DNS, прокси, сеть или блокировщик.':loaded==='timeout'?'Загрузка не завершилась за 9 секунд: проверьте соединение, прокси и блокировщики.':'Файл пришёл, но API входа не появился; возможно, скрипт фильтруется или изменяется расширением.';throw new Error(`Google Identity Services (${reason}) · accounts.google.com/gsi/client. Это до OAuth Client ID и не связано с Authorized JavaScript origins.`)}T('Модуль входа Google готов. Нажмите «Подключить Google Drive» ещё раз.');return}await googleAccessToken(true);T('Google Drive подключён. Нажмите «Синхронизировать» для обмена данными')}catch(e){S.gErr=String(e?.message||e);if(tab===4)render();T(S.gErr)} },
   syncnow:async()=>{const b=document.querySelector('[data-a=syncnow]');if(!b||b.disabled)return;setSyncButtonBusy(true);if($('#sync-status-text'))$('#sync-status-text').textContent='Синхронизация…';if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);if($('#yt'))$('#yt').value=S.yt;S.yf=($('#yf')?.value.trim())||S.yf||'app:/kitchen-sync.json'}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);let ok=false;try{ok=await sync(1)}finally{setSyncButtonBusy(false);const btn=document.querySelector('[data-a=syncnow]');if(btn){btn.classList.toggle('sync-done',!!ok);setTimeout(()=>btn.classList.remove('sync-done'),2600)}}},
-  sbLogin:async()=>{const url=$('#sbUrl')?.value??SB.form.url,key=$('#sbKey')?.value??SB.form.key,email=$('#sbEmail')?.value??SB.form.email,password=$('#sbPassword')?.value??SB.form.password;SB.form={url,key,email,password};S.sbUrl=String(url).trim();S.sbKey=String(key).trim();save(1);try{await SB.signIn(S.sbUrl,S.sbKey,email,password);if(S.sbPilot){await SB.attachChannel();await SB.fullSync(true)}S.sbErr='';SB.form.password='';render();T('Вход в Supabase выполнен')}catch(e){SB.fail(e);T(String(e?.message||e).slice(0,180))}},
-  sbStart:async()=>{if(!SB.user)return T('Сначала войдите в Supabase');if(!await appConfirm({title:'Запустить пилот Supabase?',message:'Текущие данные на этом устройстве объединятся с базой, затем включатся автоматическая запись и realtime-обновления. Яндекс.Диск и Google Drive останутся включены. Перед продолжением убедитесь, что настроены таблица и RLS-политики.',accept:'Запустить пилот'}))return;try{await SB.startPilot();render();T('Пилот Supabase запущен')}catch(e){SB.fail(e);T(String(e?.message||e).slice(0,180))}},
-  sbSync:async()=>{try{await SB.syncNow();render();T('Supabase сверена с этим устройством')}catch(e){SB.fail(e);T(String(e?.message||e).slice(0,180))}},
-  sbPause:async()=>{await SB.pause();render();T('Пилот Supabase приостановлен')},
-  sbLogout:async()=>{try{await SB.signOut();SB.form.password='';S.sbErr='';render();T('Из Supabase вышли; старые синхронизации не затронуты')}catch(e){SB.fail(e)}},
+  sbGuideToggle:()=>{SB.guideOpen=!SB.guideOpen;render()},
+  sbLogin:async()=>{const url=$('#sbUrl')?.value??SB.form.url,key=$('#sbKey')?.value??SB.form.key,email=$('#sbEmail')?.value??SB.form.email,password=$('#sbPassword')?.value??SB.form.password;SB.form={url,key,email,password};S.sbUrl=String(url).trim();S.sbKey=String(key).trim();save(1);SB.statusMsg='Подключаем семейный аккаунт…';render();try{await SB.signIn(S.sbUrl,S.sbKey,email,password);if(S.sbPilot){await SB.attachChannel();await SB.fullSync(true)}S.sbErr='';SB.statusMsg='Вход выполнен. Можно запустить синхронизацию.';SB.form.password='';render()}catch(e){SB.fail(e)}},
+  sbStart:async()=>{if(!SB.user){SB.statusMsg='Сначала войдите в семейный аккаунт.';render();return}if(!await appConfirm({title:'Запустить синхронизацию?',message:'Данные на этом устройстве объединятся с Supabase. Google Drive и Яндекс.Диск останутся включены.',accept:'Запустить'}))return;SB.statusMsg='Запускаем синхронизацию и Realtime…';render();try{await SB.startPilot();SB.statusMsg='Синхронизация и Realtime включены.';render()}catch(e){SB.fail(e)}},
+  sbSync:async()=>{SB.statusMsg='Сверяем данные и фотографии…';render();try{await SB.syncNow();SB.statusMsg='Сверка завершена.';render()}catch(e){SB.fail(e)}},
+  sbRepair:async()=>{if(!SB.user){SB.statusMsg='Войдите, чтобы переподключить Supabase.';render();return}SB.statusMsg='Переподключаем Realtime и проверяем Storage…';render();try{SB.stopChannel();await SB.attachChannel();await SB.fullSync(true);S.sbErr='';SB.statusMsg='Связь восстановлена, проверка завершена.';render()}catch(e){SB.fail(e)}},
+  sbPause:async()=>{await SB.pause();SB.statusMsg='Синхронизация приостановлена. Google Drive и Яндекс.Диск не затронуты.';render()},
+  sbLogout:async()=>{try{await SB.signOut();SB.form.password='';S.sbErr='';SB.statusMsg='Вы вышли из Supabase.';render()}catch(e){SB.fail(e)}},
   code:()=>{dlg.dataset.k='';dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Код синхронизации</h2><div class="hint">Скопируйте код на другом устройстве, вставьте сюда и нажмите «Объединить».</div><textarea class="in code" id="sc">${esc(JSON.stringify(pack()))}</textarea><div class="row end"><button class="btn2 rp" data-a="ccopy">${ic('copy',20)}<span>Копировать</span></button><button class="btn rp" data-a="cmerge"><span>Объединить</span></button></div></div>`;openD(dlg)},
   ccopy:()=>{$('#sc').select();try{navigator.clipboard.writeText($('#sc').value)}catch(e){document.execCommand('copy')}T('Скопировано')},
   cmerge:()=>{try{merge(JSON.parse($('#sc').value));save(1);dlg.close();render();T('Данные объединены')}catch(e){T('Код не распознан')}},
@@ -1745,7 +1748,7 @@ document.addEventListener('input',e=>{
   if(k=='iz'||k=='ix'||k=='iy'){
     if(document.activeElement&&document.activeElement!==e.target&&document.activeElement.tagName=='INPUT'&&document.activeElement.type!='range')document.activeElement.blur();
     IM[k[1]]=+e.target.value;
-    if(k=='iz'){IM.z=Math.max(.5,Math.min(1,IM.z));e.target.value=IM.z;e.target.style.setProperty('--v',((IM.z-.5)*200).toFixed(0)+'%');const vz=$('#vz');if(vz)vz.textContent=Math.round(IM.z*100)+'%'}
+    if(k=='iz'){IM.z=Math.max(.5,Math.min(4,IM.z));e.target.value=IM.z;e.target.style.setProperty('--v',((IM.z-.5)/3.5*100).toFixed(1)+'%');const vz=$('#vz');if(vz)vz.textContent=fm(IM.z)+'×'}
     if(k=='ix'){IM.x=Math.max(-50,Math.min(50,IM.x));e.target.style.setProperty('--v',(IM.x+50)+'%')}
     if(k=='iy'){IM.y=Math.max(-50,Math.min(50,IM.y));e.target.style.setProperty('--v',(IM.y+50)+'%')}
     dlg._dirty=true;paintImg();
