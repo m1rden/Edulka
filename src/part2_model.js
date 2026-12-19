@@ -4,7 +4,7 @@ const DEF=()=>({
   role:'guest',hue:262,tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
   sbUrl:'',sbKey:'',sbPilot:false,sbLast:'',sbErr:'',
   last:'',err:'',gLast:'',gErr:'',guest:'',cookName:'',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
-  cats:['Котлеты','Гарниры','Супы','Блюда','Допинг','Напитки'],
+  cats:['Блюда','Гарниры','Котлеты','Супы','Топпинг','Напитки'],
   catIc:{},
   dishes:R.map((r,i)=>({id:'d'+i,n:r[0],c:r[1],t:r[2],k:r[3],tg:r[4],ing:r[5],st:r[6],b:2,ibg:'',ts:0})),
   cart:{},orders:[],shop:[],history:[],plan:{},stockUse:{},tmr:null,seen:{},
@@ -69,7 +69,7 @@ const PH={db:null,mem:new Map(),
 };
 const IMGC={}; /* кэш локальных src (Blob URL или legacy data URL) по ключу IDB */
 const isRef=s=>typeof s=='string'&&s.startsWith('@idb:');
-async function resolveImg(ref){if(!isRef(ref))return ref||'';const k=ref.slice(5);if(IMGC[k]!==undefined)return IMGC[k];const v=await PH.get(k);IMGC[k]=v instanceof Blob?URL.createObjectURL(v):v||'';return IMGC[k]}
+async function resolveImg(ref){if(!isRef(ref))return ref||'';const k=ref.slice(5);if(IMGC[k])return IMGC[k];const v=await PH.get(k),url=v instanceof Blob?URL.createObjectURL(v):v||'';if(url)IMGC[k]=url;return url}
 function storeImg(dataUrl){const k=uid();PH.set(k,dataUrl);return '@idb:'+k}
 async function migratePhotos(){ /* перенос data:URL из любых мест в IDB */
   let n=0,o;
@@ -83,15 +83,19 @@ let S;try{const saved=localStorage.getItem(KEY)||(APP_CHANNEL==='beta'?'':localS
 S=S||DEF();
 const categoryLabel=v=>{if(v&&typeof v==='object')v=v.name??v.label??v.title??v.value??v.id??'';return String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ')};
 const categoryKey=v=>categoryLabel(v).toLocaleLowerCase('ru').replace(/ё/g,'е');
-const dishCategoryLabel=d=>{let raw=d?.c;if(raw==null||raw==='')raw=d?.cat??d?.category??d?.categoryName??'';if(raw&&typeof raw==='object')raw=raw.name??raw.label??raw.title??raw.value??raw.id??'';if((typeof raw==='number'||/^\d+$/.test(String(raw)))&&S.cats?.[+raw]!=null)raw=S.cats[+raw];return categoryLabel(raw)};
+const BASE_CATS=['Блюда','Гарниры','Котлеты','Супы','Топпинг','Напитки'];
+const normalizeCategoryName=v=>{const name=categoryLabel(v),key=categoryKey(name);return ['допинг','топинг','топпинг'].includes(key)?'Топпинг':name};
+const dishCategoryLabel=d=>{let raw=d?.c;if(raw==null||raw==='')raw=d?.cat??d?.category??d?.categoryName??'';if(raw&&typeof raw==='object')raw=raw.name??raw.label??raw.title??raw.value??raw.id??'';if((typeof raw==='number'||/^\d+$/.test(String(raw)))&&S.cats?.[+raw]!=null)raw=S.cats[+raw];return normalizeCategoryName(raw)};
 const dishCategoryKey=d=>categoryKey(dishCategoryLabel(d));
 function ensureDishCategories(){
-  let changed=false;const unique=[],seen=new Map(),aliases=new Map();
-  for(const raw of S.cats||[]){const name=categoryLabel(raw),key=categoryKey(name);if(name&&!seen.has(key)){seen.set(key,name);unique.push(name);if(raw&&typeof raw==='object'&&raw.id!=null)aliases.set(String(raw.id),name)}else if(name)changed=true}
-  if(!unique.length)unique.push('Блюда');
-  if(unique.length!==(S.cats||[]).length)changed=true;S.cats=unique;
-  for(const d of S.dishes||[]){let raw=d.c;if(raw==null||raw==='')raw=d.cat??d.category??d.categoryName??'';if(raw&&typeof raw==='object')raw=raw.name??raw.label??raw.title??raw.value??raw.id??'';const id=String(raw??'');if(aliases.has(id))raw=aliases.get(id);else if((typeof raw==='number'||/^\d+$/.test(id))&&unique[+raw]!=null)raw=unique[+raw];raw=categoryLabel(raw);if(!raw)raw=unique[0]||'Блюда';const key=categoryKey(raw),match=seen.get(key);if(match){if(d.c!==match){d.c=match;changed=true}}else{unique.push(raw);seen.set(key,raw);d.c=raw;changed=true}}
-  if(changed){S.cats=unique;S.cu=Math.max(now(),(+S.cu||0)+1);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  let changed=false;const source=Array.isArray(S.cats)?S.cats:[],unique=[],seen=new Map(),aliases=new Map();
+  for(const raw of source){const name=normalizeCategoryName(raw),key=categoryKey(name);if(name&&!seen.has(key)){seen.set(key,name);unique.push(name);if(raw&&typeof raw==='object'&&raw.id!=null)aliases.set(String(raw.id),name)}else if(name)changed=true}
+  for(const name of BASE_CATS){const key=categoryKey(name);if(!seen.has(key)){seen.set(key,name);unique.push(name);changed=true}}
+  for(const d of S.dishes||[]){let raw=d.c;if(raw==null||raw==='')raw=d.cat??d.category??d.categoryName??'';if(raw&&typeof raw==='object')raw=raw.name??raw.label??raw.title??raw.value??raw.id??'';const id=String(raw??'');if(aliases.has(id))raw=aliases.get(id);else if((typeof raw==='number'||/^\d+$/.test(id))&&source[+raw]!=null)raw=normalizeCategoryName(source[+raw]);raw=normalizeCategoryName(raw);if(!raw)raw=BASE_CATS[0];let match=seen.get(categoryKey(raw));if(!match){match=raw;seen.set(categoryKey(raw),raw);unique.push(raw);changed=true}if(d.c!==match){d.c=match;changed=true}}
+  const ordered=[...BASE_CATS,...unique.filter(c=>!BASE_CATS.some(base=>categoryKey(base)===categoryKey(c)))];
+  if(JSON.stringify(S.cats)!==JSON.stringify(ordered)){S.cats=ordered;changed=true}
+  if(S.catIc){if(S.catIc['Допинг']){if(!S.catIc['Топпинг'])S.catIc['Топпинг']=S.catIc['Допинг'];delete S.catIc['Допинг'];changed=true}if(S.catIc['Топинг']){if(!S.catIc['Топпинг'])S.catIc['Топпинг']=S.catIc['Топинг'];delete S.catIc['Топинг'];changed=true}}
+  if(changed){S.cu=Math.max(now(),(+S.cu||0)+1);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
   return changed;
 }
 ensureDishCategories();
