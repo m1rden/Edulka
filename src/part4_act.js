@@ -1,9 +1,21 @@
 /* ================= Диалоги ================= */
-const dlg=$('#dlg'),dlg2=$('#dlg2');let xArm=0;
-/* модалки: без размытия фона и без порождения истории на каждое окно (из-за этого лагало) */
+const dlg=$('#dlg'),dlg2=$('#dlg2');let xArm=0,bodyWidthBeforeModal=null;
+function lockPage(){
+  const root=document.documentElement;if(root.classList.contains('lock'))return;
+  const scrollbar=Math.max(0,innerWidth-root.clientWidth);
+  bodyWidthBeforeModal=document.body.style.width;
+  if(scrollbar)document.body.style.width=`calc(100% - ${scrollbar}px)`;
+  root.classList.add('lock');
+}
+function unlockPage(){
+  if([dlg,dlg2].some(x=>x.open))return;
+  document.documentElement.classList.remove('lock');
+  if(bodyWidthBeforeModal!==null){document.body.style.width=bodyWidthBeforeModal;bodyWidthBeforeModal=null}
+}
+/* модалки: удерживаем ширину страницы, чтобы скрытие полосы прокрутки не сдвигало фон */
 function openD(d){
   if(d.classList.contains('closing')){clearTimeout(d._ct);d.classList.remove('closing')}
-  if(!d.open){if(document.activeElement)document.activeElement.blur();d.showModal();document.documentElement.classList.add('lock');hap(6)}
+  if(!d.open){if(document.activeElement)document.activeElement.blur();lockPage();try{d.showModal()}catch(e){unlockPage();throw e}hap(6)}
 }
 function dismissDialog(d){
   if(d===dlg&&d.dataset.k==='tmr'&&d._tmrReturnCook){d._tmrReturnCook=false;showCook();return}
@@ -15,7 +27,7 @@ function dismissDialog(d){
     if(!d.open||d.classList.contains('closing'))return;
     if(document.activeElement)document.activeElement.blur();
     d.classList.add('closing');
-    d._ct=setTimeout(()=>{d.classList.remove('closing');oc();if(![dlg,dlg2].some(x=>x.open))document.documentElement.classList.remove('lock');},190);
+    d._ct=setTimeout(()=>{d.classList.remove('closing');oc();unlockPage();},190);
   };
   d.addEventListener('cancel',e=>{e.preventDefault();if(d._picking||Date.now()-(d._pickAt||0)<800)return;if(d===dlg2&&d.dataset.k==='external-recipe'&&d._externalRecipe)window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:d._externalRecipe.id,imported:false},location.origin);if(d._dirty){askDirty(d);return}dismissDialog(d)});
   d.addEventListener('click',e=>{if(e.target!=d||d._picking)return;if(d===dlg2&&['external-recipe','recipe-import'].includes(d.dataset.k))return;if(d._dirty){askDirty(d);return}dismissDialog(d)});
@@ -272,21 +284,20 @@ const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 /* кружки цвета фона: M3-свотчи */
 const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c||'var(--md-sys-color-primary-container)'}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<label class="bg-custom" title="Свой цвет"><input type="color" id="ibg_custom" value="${IM.bg&&IM.bg.startsWith('#')?IM.bg:'#ffffff'}" aria-label="Свой цвет"><span>${ic('palette',18)}</span></label></div>`;
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
-const imgZone=()=>{
-  if(!isUrlPhoto(IM.u))return`<div class="img-empty">${ic('photo',26)}<span>Фото не добавлено</span></div>`;
-  return`<div class="img-zone" id="imgZone" aria-label="Предпросмотр фото"><img id="imgPrev" src="${esc(isRef(IM.u)?(IMGC[IM.u.slice(5)]||''):IM.u)}" alt="" style="${imgSt(IM)}" onerror="this.classList.add('err')"></div>
-  <div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="3" step=".02" value="${IM.z}" style="--v:${((IM.z-.5)/2.5*100).toFixed(1)}%"></div>
+const imgControls=()=>{
+  if(!isUrlPhoto(IM.u))return'';
+  return`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="3" step=".02" value="${IM.z}" style="--v:${((IM.z-.5)/2.5*100).toFixed(1)}%"></div>
   <div class="md-rng"><label>Сдвиг по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-60" max="60" step="1" value="${IM.x}" style="--v:${((IM.x+60)/120*100).toFixed(1)}%"></div>
   <div class="md-rng"><label>Сдвиг по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-60" max="60" step="1" value="${IM.y}" style="--v:${((IM.y+60)/120*100).toFixed(1)}%"></div>`;
 };
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
 function prev(){
-  const pf=$('#prev_fig'),pr=$('#prev_rect'),pk=$('#prev_card');
+  const pf=$('#prev_fig'),pk=$('#prev_card');
   const curIc=IM.ic||(cur&&dish(cur)?icOf(dish(cur)):'');
   const src=isRef(IM.u)?(IMGC[IM.u.slice(5)]||''):IM.u;
   const pc=$('#prev_card');
   if(pc){pc.style.background=IM.bg||'';pc.classList.toggle('hasimg',!!isUrlPhoto(IM.u))}
-  [pf,pr].forEach((p,idx)=>{
+  [pf].forEach((p,idx)=>{
     if(!p)return;
     p.style.background=IM.bg||'';
     p.className=p.className.replace(/\bm[0-4]\b/g,'').trim()+' '+(IM.fig||'m2');
@@ -302,7 +313,6 @@ function prev(){
       slot.style.background=IM.bg||'';slot.classList.toggle('hasimg',isUrlPhoto(IM.u));
     }
   }
-  const z=$('#imgZone');if(z&&IM.u){const im=$('#imgPrev');if(im)im.style.cssText=imgSt(IM)}
   const dz=$('#ied');
   if(dz){
     if(!dz.children.length)dz.innerHTML=ied();
@@ -339,13 +349,12 @@ function imgTab(){
       <input type="file" id="ffile" accept="image/*" class="vis-file" tabindex="-1" aria-hidden="true">
       <div id="iuWrap"${has&&!isRef(IM.u)?'':' hidden'} style="margin-top:8px">${mf('iu','Ссылка на фото',`<input id="iu" data-in="iu" type="url" inputmode="url" autocomplete="off" value="${esc(!isRef(IM.u)?(IM.u||''):'')}">`,1)}</div>
     </div>
-    <div id="iuZone">${imgZone()}</div>
+    <div id="imgControls">${imgControls()}</div>
     <div class="md-pv">
       <div class="md-pv-head"><span class="pv-cap">В фигуре</span><span class="pv-cap">В карточке</span></div>
       <div class="md-pv-row">
         <div class="md-pv-fig m2" id="prev_fig"></div>
         <div class="pv-card" id="prev_card"><span class="pv-ic-slot"></span><span class="pv-lines"><i></i><i></i></span></div>
-        <div class="md-pv-thumb" id="prev_rect"></div>
       </div>
     </div>
     <div id="figRow" class="md-pick"><div class="pv-cap">Форма</div>${figRowFn()}</div>
@@ -370,7 +379,7 @@ function form(d){
       ${mf('fk','Ккал',`<input type="number" id="fk" value="${d.k}" inputmode="numeric">`)}
       ${mf('fb','Порций',`<input type="number" id="fb" value="${d.b}" inputmode="numeric">`)}
     </div>
-    <div class="md-field time-scale-field"><label>Как учитывать время при увеличении порций?</label><input type="hidden" id="ftb" value="${scaleRecipeTime?'portion':'fixed'}"><input type="hidden" id="ftm" value="${timeMultiplier}"><div class="time-scale-options" role="radiogroup" aria-label="Влияние количества порций на время"><div class="time-scale-card ${scaleRecipeTime?'':'selected'}"><button type="button" class="time-scale-option ${scaleRecipeTime?'':'on'}" data-a="timeScalePick" data-id="fixed" role="radio" aria-checked="${!scaleRecipeTime}"><b>Не увеличивать</b><small>Одно и то же время для любой порции</small></button><div class="time-scale-extra"><span class="time-fixed-icon" aria-hidden="true">＝</span><span><b>Время фиксировано</b><small>Не зависит от порций</small></span></div></div><div class="time-scale-card ${scaleRecipeTime?'selected':''}"><button type="button" class="time-scale-option ${scaleRecipeTime?'on':''}" data-a="timeScalePick" data-id="portion" role="radio" aria-checked="${scaleRecipeTime}"><b>Увеличивать</b><small>Больше порций — больше ручной работы</small></button><div class="time-multiplier"><span class="time-multiplier-copy"><b>Кратность роста</b><small>Каждый клик — следующий шаг по кругу</small></span><button type="button" class="time-multiplier-cycle" data-a="timeMultiplierCycle" aria-label="Кратность роста ×${String(timeMultiplier).replace('.',',')}; нажмите для следующего шага"${scaleRecipeTime?'':' disabled'}><span id="ftmLabel">×${String(timeMultiplier).replace('.',',')}</span></button></div></div></div><small class="hint">Кратность задаёт скорость роста только для порций сверх базового числа. Например, 30 мин на 2 порции при ×1,5 дадут 75 мин на 4 порции.</small></div>
+    <div class="md-field time-scale-field"><label>Как учитывать время при увеличении порций?</label><input type="hidden" id="ftb" value="${scaleRecipeTime?'portion':'fixed'}"><input type="hidden" id="ftm" value="${timeMultiplier}"><div class="time-scale-options" role="radiogroup" aria-label="Влияние количества порций на время"><div class="time-scale-card ${scaleRecipeTime?'':'selected'}"><button type="button" class="time-scale-option ${scaleRecipeTime?'':'on'}" data-a="timeScalePick" data-id="fixed" role="radio" aria-checked="${!scaleRecipeTime}"><b>Не увеличивать</b><small>Одно и то же время для любой порции</small></button></div><div class="time-scale-card ${scaleRecipeTime?'selected':''}"><button type="button" class="time-scale-option ${scaleRecipeTime?'on':''}" data-a="timeScalePick" data-id="portion" role="radio" aria-checked="${scaleRecipeTime}"><b>Увеличивать</b><small>Больше порций — больше ручной работы</small></button><div class="time-multiplier"${scaleRecipeTime?'':' hidden'}><span class="time-multiplier-copy"><b>Кратность</b></span><button type="button" class="time-multiplier-cycle" data-a="timeMultiplierCycle" aria-label="Кратность роста ×${String(timeMultiplier).replace('.',',')}; нажмите для следующего шага"><span id="ftmLabel">×${String(timeMultiplier).replace('.',',')}</span></button></div></div></div><small class="hint">Кратность задаёт скорость роста только для порций сверх базового числа. Например, 30 мин на 2 порции при ×1,5 дадут 75 мин на 4 порции.</small></div>
     <button type="button" class="btn3 rp" style="margin:4px 0 0;padding:0 12px;height:36px" data-a="calcB">${ic('scale',16)}<span>Посчитать порции из состава</span></button>
     <div class="md-field tg-field" id="tgField"><label for="fg">Вкус</label>
       <div class="tg-box"><span id="tgChips" class="tg-chips"></span><span class="tg-inp"><span class="tg-mir" aria-hidden="true"><span id="tgTyped"></span><span id="tgGhost"></span></span><input id="fg" value="" autocomplete="off" spellcheck="false" placeholder="например: сытное, острое" data-ph="например: сытное, острое"><input type="hidden" id="fgTags" value="${esc(d.tg)}"></span></div>
@@ -1013,8 +1022,22 @@ async function syncYandex(man){
 
 
 /* Web sync: Google Drive appDataFolder. Access tokens stay in memory; no token is persisted or logged. */
-const GD={token:'',expiresAt:0};
+const GD={token:'',expiresAt:0,libraryPromise:null};
 const GD_SCOPE='https://www.googleapis.com/auth/drive.appdata';
+const googleIdentityReady=()=>!!window.google?.accounts?.oauth2?.initTokenClient;
+function loadGoogleIdentity(){
+  if(googleIdentityReady())return Promise.resolve(true);
+  if(GD.libraryPromise)return GD.libraryPromise;
+  GD.libraryPromise=new Promise(resolve=>{
+    const script=document.createElement('script');let settled=false;
+    const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);resolve(!!ok&&googleIdentityReady())};
+    const timer=setTimeout(()=>finish(googleIdentityReady()),9000);
+    script.src='https://accounts.google.com/gsi/client';script.async=true;script.onload=()=>finish(true);script.onerror=()=>finish(false);
+    document.head.appendChild(script);
+  }).finally(()=>{GD.libraryPromise=null});
+  return GD.libraryPromise;
+}
+void loadGoogleIdentity();
 async function googleAccessToken(interactive=false){
   const clientId=String(S.gcid||'').trim();
   if(!clientId)throw new Error('Добавьте OAuth Client ID из Google Cloud Console перед подключением.');
@@ -1022,7 +1045,7 @@ async function googleAccessToken(interactive=false){
   GD.token='';GD.expiresAt=0;
   if(!interactive)throw new Error('Сессия Google Drive не подключена или истекла. Нажмите «Подключить Google Drive».');
   const oauth=window.google?.accounts?.oauth2;
-  if(!oauth?.initTokenClient)throw new Error('Не загрузилась библиотека входа Google. Проверьте соединение и попробуйте ещё раз.');
+  if(!oauth?.initTokenClient)throw new Error('Библиотека входа Google ещё не готова. Подождите и нажмите «Подключить Google Drive» ещё раз.');
   return new Promise((resolve,reject)=>{
     try{
       const client=oauth.initTokenClient({client_id:clientId,scope:GD_SCOPE,callback:resp=>{
@@ -1124,7 +1147,7 @@ async function importJSON(file){
 /* ================= Действия ================= */
 /* редактор: перерисовать блок фото/формы (после выбора файла, ссылки, сброса) */
 function refreshImgTab(){
-  const z=$('#iuZone');if(z)z.innerHTML=imgZone();
+  const controls=$('#imgControls');if(controls)controls.innerHTML=imgControls();
   if(z)wavyInit&&wavyInit(z);
   const w=$('#iuWrap');if(w)w.hidden=!isUrlPhoto(IM.u)||isRef(IM.u);
   const iu=$('#iu');if(iu&&!isRef(IM.u)&&document.activeElement!==iu&&iu.value!==(IM.u||''))iu.value=IM.u||'';
@@ -1161,9 +1184,7 @@ function askDirty(d){
 /* живое обновление превью фото во всех превью редактора (перетаскивание/колесо/ползунки) */
 function paintImg(){
   const css=imgSt(IM);
-  const ip=$('#imgPrev');if(ip)ip.style.cssText=css;
-  ['#prev_fig','#prev_rect'].forEach(sel=>{const el=$(sel);if(!el)return;const im=el.querySelector('img');if(im)im.style.cssText=css;});
-  const pk=$('#prev_card .pv-ic-slot img');if(pk)pk.style.cssText=css;
+  ['#prev_fig img','#prev_card .pv-ic-slot img'].forEach(sel=>{const im=$(sel);if(im)im.style.cssText=css});
 }
 /* переключение вкладок редактора (M3 tabs) */
 function switchTab(i){i=String(i);dlg.dataset.tab=i;$$('.md-tabs [role=tab]',dlg).forEach(b=>b.setAttribute('aria-selected',b.dataset.id==i?'true':'false'));$$('.md-ctrl',dlg).forEach(c=>{c.hidden=c.dataset.tab!=i});if(i=='2')prev()}
@@ -1312,7 +1333,7 @@ const A={
   tocart:(id,t)=>{fly(t);const p=S.cart[id]||0;S.cart[id]=Math.max(1,Math.round(p+(adm()?sv/dish(id).b:1)));save();dlg.close();patch(id,p==0,true);if(tab==0)fireCartEvt();T('Добавлено в корзину')},
   newdish:()=>form(),edit:id=>form(dish(id)),
   plquick:id=>{const days=planDays();const d=days[0];const k=adm()?'d':'d';planSet(d,k,[...(S.plan[d]?.[k]||[]),id]);save();T('Добавлено в план на сегодня');dlg.close()},
-  timeScalePick:(id,t)=>{if(!['fixed','portion'].includes(id))return;const input=$('#ftb');if(!input)return;input.value=id;dlg.querySelectorAll('[data-a="timeScalePick"]').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});const group=t.closest('.time-scale-options');group?.querySelectorAll('.time-scale-card').forEach(c=>c.classList.toggle('selected',c.querySelector('[data-a="timeScalePick"]')?.dataset.id===id));const cycle=group?.querySelector('.time-multiplier-cycle');if(cycle)cycle.disabled=id!=='portion';dlg._dirty=true},
+  timeScalePick:(id,t)=>{if(!['fixed','portion'].includes(id))return;const input=$('#ftb');if(!input)return;input.value=id;dlg.querySelectorAll('[data-a="timeScalePick"]').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});const group=t.closest('.time-scale-options');group?.querySelectorAll('.time-scale-card').forEach(c=>c.classList.toggle('selected',c.querySelector('[data-a="timeScalePick"]')?.dataset.id===id));const multiplier=group?.querySelector('.time-multiplier');if(multiplier)multiplier.hidden=id!=='portion';dlg._dirty=true},
   timeMultiplierCycle:(_,t)=>{if($('#ftb')?.value!=='portion')return;const input=$('#ftm');if(!input)return;const cur=[1,1.5,2].includes(+input.value)?+input.value:1,next=cur===1?1.5:cur===1.5?2:1,label=`×${String(next).replace('.',',')}`;input.value=String(next);const out=$('#ftmLabel');if(out)out.textContent=label;t.setAttribute('aria-label',`Кратность роста ${label}; нажмите для следующего шага`);t.classList.remove('tick');void t.offsetWidth;t.classList.add('tick');setTimeout(()=>t.classList.remove('tick'),280);dlg._dirty=true},
   del:async id=>{if(await appConfirm({title:'Удалить блюдо?',message:'Блюдо будет удалено из меню.',accept:'Удалить'})){const d=dish(id);if(!d)return;d.d=1;d.ts=now();delete S.cart[id];save();dlg.close();render()}},
   tgdel:t=>{dlg._tags=(dlg._tags||[]).filter(x=>x!==t);dlg._dirty=true;tasteRender();const i=$('#fg');if(i)i.focus()} ,
@@ -1482,7 +1503,7 @@ const A={
   tgsend:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID');const o=OR().slice(-1)[0];const ok=await tgSend(`${who()} на связи${o?`: заказ «${ordItems(o)}» — ${STL[o.st]||o.st}`:''}`);T(ok?'Статус отправлен':'Не удалось отправить')},
   /* синхронизация */
   auto:(_,t)=>{t.classList.toggle('on');S.auto=!S.auto;if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);S.yf=$('#yf')?.value.trim()||S.yf}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);S.auto&&syncConfigured()&&sync(1)},
-  gconnect:async()=>{S.gcid=($('#gcid')?.value||S.gcid||'').trim();if(!S.gcid)return T('Введите Google OAuth Web Client ID');save(1);try{await googleAccessToken(true);T('Google Drive подключён. Нажмите «Синхронизировать» для обмена данными')}catch(e){S.gErr=String(e?.message||e);if(tab===4)render();T(S.gErr)}},
+  gconnect:async()=>{S.gcid=($('#gcid')?.value||S.gcid||'').trim();if(!S.gcid)return T('Введите Google OAuth Web Client ID');save(1);try{if(!googleIdentityReady()){const loaded=await loadGoogleIdentity();if(!loaded)throw new Error('Не удалось загрузить библиотеку входа Google с accounts.google.com. Проверьте доступ к этому адресу, соединение и блокировщики, затем повторите.');T('Модуль входа Google готов. Нажмите «Подключить Google Drive» ещё раз.');return}await googleAccessToken(true);T('Google Drive подключён. Нажмите «Синхронизировать» для обмена данными')}catch(e){S.gErr=String(e?.message||e);if(tab===4)render();T(S.gErr)} },
   syncnow:async()=>{const b=document.querySelector('[data-a=syncnow]');if(!b||b.disabled)return;setSyncButtonBusy(true);if($('#sync-status-text'))$('#sync-status-text').textContent='Синхронизация…';if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);if($('#yt'))$('#yt').value=S.yt;S.yf=($('#yf')?.value.trim())||S.yf||'app:/kitchen-sync.json'}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);let ok=false;try{ok=await sync(1)}finally{setSyncButtonBusy(false);const btn=document.querySelector('[data-a=syncnow]');if(btn){btn.classList.toggle('sync-done',!!ok);setTimeout(()=>btn.classList.remove('sync-done'),2600)}}},
   code:()=>{dlg.dataset.k='';dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Код синхронизации</h2><div class="hint">Скопируйте код на другом устройстве, вставьте сюда и нажмите «Объединить».</div><textarea class="in code" id="sc">${esc(JSON.stringify(pack()))}</textarea><div class="row end"><button class="btn2 rp" data-a="ccopy">${ic('copy',20)}<span>Копировать</span></button><button class="btn rp" data-a="cmerge"><span>Объединить</span></button></div></div>`;openD(dlg)},
   ccopy:()=>{$('#sc').select();try{navigator.clipboard.writeText($('#sc').value)}catch(e){document.execCommand('copy')}T('Скопировано')},
@@ -1577,7 +1598,7 @@ function showPinModal(mode='login'){
 function showGoogleGuide(){
   dlg.dataset.k='gdrive-guide';dlg._dirty=false;
   dlg.innerHTML=`<div class="dc gdrive-guide"><div class="hd"></div><h2>Подключение Google Drive</h2><p class="hint">Окно настроек создаётся один раз владельцем приложения. Один и тот же Web Client ID используется на всех устройствах.</p><ol class="gdrive-steps"><li><b>Создайте проект</b><p><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console → Create project</a>.</p></li><li><b>Включите Google Drive API</b><p><a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Откройте Drive API</a> и нажмите «Включить».</p></li><li><b>Настройте экран согласия OAuth</b><p>В <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a> задайте название приложения. Если режим «Тестирование» — внесите аккаунты в тестовые пользователи.</p></li><li><b>Создайте Web Client ID</b><p>В <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">учётных данных</a> выберите «Создать учётные данные» → «Идентификатор клиента OAuth» → «Веб-приложение».</p><p>В разрешённые источники JavaScript добавьте <code>https://m1rden.github.io</code> (только origin, без пути). URI перенаправления не нужен.</p></li><li><b>Подключите Едульку</b><p>Скопируйте Client ID в настройки приложения на устройствах, нажмите «Подключить Google Drive», разрешите доступ и затем нажмите «Синхронизировать».</p></li></ol><div class="gdrive-scope"><b>Что хранится в Google</b><p>Только отдельные файлы в закрытой папке <code>appDataFolder</code>. Синхронизация Google не объединяется автоматически с Яндекс.Диском. Токен доступа не пересылайте.</p></div><div class="row end"><button class="btn rp" data-a="close">Понятно</button></div></div>`;
-  try{openD(dlg)}catch(e){dlg.setAttribute('open','');document.documentElement.classList.add('lock')}
+  try{openD(dlg)}catch(e){dlg.setAttribute('open','');lockPage()}
 }
 function showYGuide(){
   dlg.dataset.k='';
@@ -1775,13 +1796,13 @@ function photoZoneDrop(files){
 }
 document.addEventListener('dragover',e=>{
   if(!dlg.open||!['form','fform'].includes(dlg.dataset.k))return;
-  const zone=e.target.closest('#prev_fig,.md-pv-fig,#prev_card,.img-zone');if(!zone)return;
+  const zone=e.target.closest('#prev_fig,.md-pv-fig,#prev_card');if(!zone)return;
   e.preventDefault();zone.classList.add('dropping');
 });
 document.addEventListener('dragleave',e=>{document.querySelectorAll('.dropping').forEach(x=>x.classList.remove('dropping'))});
 document.addEventListener('drop',e=>{
   if(!dlg.open||!['form','fform'].includes(dlg.dataset.k))return;
-  const zone=e.target.closest('#prev_fig,.md-pv-fig,#prev_card,.img-zone');if(!zone)return;
+  const zone=e.target.closest('#prev_fig,.md-pv-fig,#prev_card');if(!zone)return;
   e.preventDefault();zone.classList.remove('dropping');
   if(e.dataTransfer?.files?.length)photoZoneDrop(e.dataTransfer.files);
   else{const url=(e.dataTransfer?.getData('text/uri-list')||e.dataTransfer?.getData('text/plain')||'').trim();if(/^https?:/.test(url)){IM.u=url;IM.z=1;IM.x=0;IM.y=0;refreshImgTab();const iu=$('#iu');if(iu)iu.value=url;T('Фото по ссылке добавлено')}}
@@ -1831,7 +1852,7 @@ function finishDialogDrag(cancel=false){
     const returnCook=d===dlg&&d.dataset.k==='tmr'&&d._tmrReturnCook;
     d.style.transition='transform .2s cubic-bezier(.2,.8,.2,1),opacity .18s ease';
     d.style.transform=`translate3d(0,${Math.max(dy+56,innerHeight*.7)}px,0)`;d.style.opacity='0';
-    setTimeout(()=>{d.style.transition='';d.style.transform='';d.style.opacity='';d.style.willChange='';if(returnCook){showCook();return}d._oc();;if(![dlg,dlg2].some(x=>x.open))document.documentElement.classList.remove('lock')},215);
+    setTimeout(()=>{d.style.transition='';d.style.transform='';d.style.opacity='';d.style.willChange='';if(returnCook){showCook();return}d._oc();unlockPage()},215);
   }else{
     d.style.transition='transform .18s ease';d.style.transform='translate3d(0,0,0)';
     setTimeout(()=>{if(d.open){d.style.transition='';d.style.transform='';d.style.willChange=''}},200);

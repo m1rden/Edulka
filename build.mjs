@@ -29,7 +29,6 @@ const html=`<!DOCTYPE html>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="app-version" content="${APP_VER}">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 ${fonts}
 ${css}

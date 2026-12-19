@@ -615,15 +615,8 @@ dialog input,dialog textarea,dialog select{font-size:16px}
 .pv-lines{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
 .pv-lines i{display:block;height:9px;border-radius:6px;background:var(--sch)}
 .pv-lines i:last-child{width:62%}
-.md-pv-thumb{width:52px;height:52px;flex:none;border-radius:15px;overflow:hidden;background:var(--pc);color:var(--opc);position:relative;display:grid;place-items:center}
-.md-pv-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .md-pick{margin-top:12px}
 .md-file{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.img-empty{display:flex;align-items:center;gap:10px;padding:16px;border-radius:var(--r3);background:var(--s);color:var(--osv);font:500 13px/1.3 var(--f);margin-top:10px}
-.img-zone{position:relative;height:min(46vw,240px);border-radius:var(--r3);overflow:hidden;background:var(--pc);touch-action:none;cursor:grab;margin-top:10px;user-select:none;max-width:100%}
-.img-zone.dragging{cursor:grabbing}
-.img-zone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transform-origin:center;will-change:transform}
-.img-zone .zp-hint{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;background:#0009;color:#fff;border-radius:99px;padding:6px 10px;font:500 11px/1 var(--fm);pointer-events:none;opacity:.9}
 .ic-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ic-chip{width:42px;height:42px;border-radius:13px;border:1.5px solid transparent;background:var(--s);color:var(--os);display:grid;place-items:center;transition:transform .15s var(--es),background .2s}
 .ic-chip:active{transform:scale(.9)}
@@ -671,7 +664,6 @@ dialog input,dialog textarea,dialog select{font-size:16px}
 .md-rng{margin-top:12px}
 .md-rng label{font:600 12px/1.3 var(--f);color:var(--osv);margin-bottom:0}
 .md-rng .md-slider{height:40px}
-.img-zone+.md-rng{margin-top:14px}
 .pv-card .pv-ic-slot{background:var(--pc)}
 /* заголовок редактора: вкладки компактнее */
 .md-tabs button{font-size:12.5px;padding:0 6px;white-space:nowrap}
@@ -804,7 +796,7 @@ body:has(dialog[open]) #toast{z-index:3000}
 .md-err{margin-top:6px;font:600 12px/1.3 var(--f);color:var(--er);animation:mdErrIn .2s var(--es)}
 @keyframes mdErrIn{from{opacity:0;transform:translateY(-4px)}}
 input.err,textarea.err{border-color:var(--er)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--er) 24%,transparent)!important}
-.md-pv-fig.dropping,.pv-card.dropping,.img-zone.dropping{outline:2px dashed var(--p);outline-offset:3px}
+.md-pv-fig.dropping,.pv-card.dropping{outline:2px dashed var(--p);outline-offset:3px}
 /* ---- плашка ETA у заказа ---- */
 .eta{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 var(--fm);color:var(--p);background:var(--pc);border-radius:99px;padding:5px 10px}
 .eta svg{width:13px;height:13px}
@@ -823,7 +815,6 @@ input.err,textarea.err{border-color:var(--er)!important;box-shadow:0 0 0 2px col
 .pic svg,.md-pv-fig .pv-ic svg,.pv-ic-slot svg{max-width:100%;max-height:100%}
 .md-pv-fig{display:grid;place-items:center}
 .md-pv-fig.hasimg .pv-ic{display:none}
-.md-pv-thumb{mask:none;-webkit-mask:none}
 
 /* --- v6: форма-фигура и «Фон» в кружках, редактор фото --- */
 .fig-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -848,8 +839,6 @@ input.err,textarea.err{border-color:var(--er)!important;box-shadow:0 0 0 2px col
 .md-pv-fig.m3{-webkit-mask:var(--m3) center/100% 100% no-repeat;mask:var(--m3) center/100% 100% no-repeat}
 .md-pv-fig.m4{-webkit-mask:var(--m4) center/100% 100% no-repeat;mask:var(--m4) center/100% 100% no-repeat}
 .md-pv-fig{border-radius:0}
-.md-pv-thumb.m0{border-radius:50%}
-.md-pv-thumb img{transform-origin:center}
 .md-field textarea{resize:none;line-height:1.5}
 .md-field textarea::placeholder{display:none}
 .md-ctrl textarea{overflow:auto}
@@ -933,8 +922,6 @@ dialog[data-k="tmr"]{margin:auto;max-width:420px;width:calc(100vw - 32px);border
 .md-file{gap:6px}
 .md-file .btn2{min-width:0}
 .md-seg{margin-top:10px}
-.img-zone{margin-top:0}
-.img-empty{margin-top:0}
 .md-field .tg-box+.tg-sug{margin-top:6px}
 
 /* ---- v7.1: кнопки таймера — икометрически ровные, без «кривых» кружков ---- */
@@ -1052,12 +1039,9 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(152px + env(safe-are
 /* ---- 12-13. фото-вкладка: предпросмотр, фон и скругления ---- */
 .pv-ic-slot{border-radius:16px;overflow:hidden}
 .pv-card{border-radius:20px;overflow:hidden}
-.md-pv-thumb{border-radius:15px!important;overflow:hidden;background:var(--pc)}
 .md-pv-fig{overflow:hidden}
-.md-pv-fig img,.pv-ic-slot img,.md-pv-thumb img{object-fit:cover}
-.img-zone{display:grid;place-items:center;background:var(--sch)}
-.img-zone img{object-fit:cover;border-radius:0}
-.md-pv-fig.hasimg,.pv-ic-slot.hasimg,.md-pv-thumb.hasimg{background:var(--ibg,var(--pc))}
+.md-pv-fig img,.pv-ic-slot img{object-fit:cover}
+.md-pv-fig.hasimg,.pv-ic-slot.hasimg{background:var(--ibg,var(--pc))}
 
 /* большая фотография в карточке блюда: без «отрезанного» кадра */
 .pic.big{position:relative;overflow:hidden}
@@ -1080,7 +1064,6 @@ dialog::-webkit-scrollbar,.dc::-webkit-scrollbar{width:0;height:0;display:none}
 dialog,.dc{scrollbar-width:none;-ms-overflow-style:none}
 
 /* ---- «потяните» окно фото: без обрезки и лишнего масштаба при вставке ---- */
-.img-zone img{will-change:auto}
 
 /* ==========================================================================
    v7.3: фиксы по фидбэку (карточки, блик, таймер по шагам, продукты шага,
@@ -1113,8 +1096,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,.in:focus-visibl
 .pic.big::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(to top,color-mix(in srgb,var(--sc) 92%,transparent) 12%,transparent);z-index:2;pointer-events:none}
 
 /* ---- редактирование фото: сдвиг и масштаб отражаются во всех превью ---- */
-.pv-ic-slot img,.md-pv-fig img,.md-pv-thumb img{transform-origin:center}
-
+.pv-ic-slot img,.md-pv-fig img,
 /* ---- 8: скруглённые секции-«аккордеоны» ---- */
 details.dt{overflow:hidden}
 details.dt > summary{cursor:pointer;position:relative;padding-right:28px}
@@ -1257,7 +1239,6 @@ dialog[data-k="tmr"] .tmr-foot button{flex:1;justify-content:center}
 /* bigger but still soft photo fade; keep cover semantics identical in editor and card */
 .pic.big::after{height:66%;background:linear-gradient(to top,color-mix(in srgb,var(--sc) 96%,transparent) 4%,color-mix(in srgb,var(--sc) 62%,transparent) 38%,transparent 100%)}
 .pic.big img{object-fit:cover!important}
-#imgZone img#imgPrev{object-fit:cover!important}
 
 /* reference-inspired appearance tiles and quiet sync state */
 .sync-status{display:flex;align-items:center;gap:8px;min-height:30px;margin-top:8px;padding:5px 10px;border-radius:99px;background:var(--sch);color:var(--osv);font:600 12px/1.25 var(--fm)}
@@ -1839,8 +1820,8 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 .time-scale-field{margin-top:14px}
 .time-scale-field>label{position:static;display:block;margin:0 0 7px;color:var(--osv);font:700 12px/1.3 var(--f);pointer-events:auto}
 .time-scale-field input[type=hidden]{display:none}
-.time-scale-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:0;align-items:stretch}
-.time-scale-card{min-width:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--ol) 38%,transparent);border-radius:16px;background:var(--sc);display:flex;flex-direction:column;transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.time-scale-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:0;align-items:start}
+.time-scale-card{min-width:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--ol) 38%,transparent);border-radius:16px;background:var(--sc);transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
 .time-scale-card.selected{border-color:color-mix(in srgb,var(--p) 60%,transparent);background:var(--pc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p) 18%,transparent)}
 .time-scale-option{width:100%;flex:0 0 66px;min-width:0;height:66px;min-height:66px;padding:9px 10px;border:0;border-radius:0;background:transparent;color:var(--os);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:4px;white-space:normal;transition:color .2s ease,background-color .2s ease}
 .time-scale-option b{display:flex;align-items:center;justify-content:space-between;width:100%;font:700 12px/1.2 var(--f)}
@@ -1849,30 +1830,24 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 .time-scale-option small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:500 10px/1.3 var(--f);color:var(--osv);white-space:normal}
 .time-scale-card.selected .time-scale-option{color:var(--opc)}
 .time-scale-card.selected .time-scale-option small{color:var(--opc);opacity:.8}
-.time-scale-extra,.time-multiplier{box-sizing:border-box;flex:0 0 58px;min-height:58px;padding:7px 10px;display:flex;align-items:center;gap:9px;color:var(--osv);font:600 10px/1.3 var(--f)}
-.time-scale-extra{text-align:left}
-.time-fixed-icon{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--ol) 10%,var(--sc));color:var(--osv);font:700 17px/1 var(--f)}
-.time-scale-extra>span:last-child,.time-multiplier-copy{min-width:0;display:flex;flex-direction:column;gap:3px}
-.time-scale-extra b,.time-multiplier-copy b{color:var(--os);font:700 10px/1.2 var(--f)}
-.time-scale-extra small,.time-multiplier-copy small{color:var(--osv);font:500 9px/1.2 var(--f)}
-.time-multiplier{justify-content:space-between;color:var(--os)}
-.time-multiplier-cycle{position:relative;width:42px;height:42px;flex:none;display:grid;place-items:center;border:1.5px solid color-mix(in srgb,var(--p) 32%,var(--ol));border-radius:50%;background:color-mix(in srgb,var(--pc) 78%,var(--s));color:var(--opc);font:800 11px/1 var(--fm);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease}
+.time-multiplier{box-sizing:border-box;height:46px;min-height:46px;padding:3px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--opc);font:600 10px/1.2 var(--f)}
+.time-multiplier[hidden]{display:none!important}
+.time-multiplier-copy{min-width:0;display:flex;flex:1;align-items:center}
+.time-multiplier-copy b{color:var(--opc);font:700 10px/1.15 var(--f)}
+.time-multiplier-cycle{position:relative;width:36px;height:36px;flex:none;display:grid;place-items:center;border:1.5px solid color-mix(in srgb,var(--p) 32%,var(--ol));border-radius:50%;background:color-mix(in srgb,var(--pc) 78%,var(--s));color:var(--opc);font:800 10px/1 var(--fm);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease}
 .time-scale-card.selected .time-multiplier-cycle{background:var(--p);border-color:var(--p);color:var(--op);box-shadow:0 3px 9px color-mix(in srgb,var(--p) 24%,transparent)}
-.time-multiplier-cycle::after{content:'+';position:absolute;right:-2px;top:-3px;width:16px;height:16px;display:grid;place-items:center;border:2px solid var(--pc);border-radius:50%;background:var(--s);color:var(--p);font:800 12px/1 var(--f)}
-.time-scale-card.selected .time-multiplier-cycle::after{border-color:var(--pc);background:var(--s)}
 .time-multiplier-cycle:hover:not(:disabled){box-shadow:0 0 0 4px color-mix(in srgb,var(--p) 15%,transparent)}
 .time-multiplier-cycle:active:not(:disabled){transform:scale(.96)}
 .time-multiplier-cycle:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
 .time-multiplier-cycle.tick{animation:multiplierTick .28s ease-out}
 @keyframes multiplierTick{40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--p) 20%,transparent)}}
 .time-scale-field>.hint{display:block;position:static;margin:7px 0 0;font-size:11px;line-height:1.4;pointer-events:auto}
-@media(max-width:360px){.time-scale-options{grid-template-columns:1fr}.time-scale-option{height:66px;min-height:66px;flex-basis:66px}.time-scale-extra,.time-multiplier{min-height:58px}}
+@media(max-width:360px){.time-scale-options{grid-template-columns:1fr}.time-scale-option{height:66px;min-height:66px;flex-basis:66px}.time-multiplier{height:46px;min-height:46px}}
 @media(prefers-reduced-motion:reduce){.time-scale-card,.time-scale-option,.time-scale-option b::after,.time-multiplier-cycle{transition:none!important;animation:none!important}}
 #toast.bad{border-color:color-mix(in srgb,var(--er) 28%,transparent)}
 #toast.bad .ti{border-radius:50%!important;-webkit-mask:none!important;mask:none!important;background:color-mix(in srgb,var(--er) 18%,var(--s))!important;color:color-mix(in srgb,var(--er) 82%,var(--os))!important}
 #toast.bad .ti svg{color:inherit!important}
-.img-zone{height:clamp(190px,38vw,300px);background:linear-gradient(145deg,var(--sch),var(--pc));border:1px solid color-mix(in srgb,var(--ol) 24%,transparent);touch-action:auto;cursor:default;user-select:auto}
-@media(min-width:600px){dialog[data-k="form"]{max-height:calc(92dvh + 2px)}}
+@media(min-width:700px){dialog[data-k="form"] .hd{display:none}}
 
 /* v7.5.11: align the role pill to both inner edges and force dish images to the photo box */
 .role-switch .role-indicator{box-sizing:border-box;width:calc(50% - 7.5px)}
