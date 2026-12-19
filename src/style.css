@@ -39,7 +39,7 @@ main{padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px));max-width:10
 .yap-crumb{font:700 13px/1.3 var(--f);color:var(--osv);display:flex;align-items:center;gap:6px;margin-bottom:8px}
 .yap-crumb b{color:var(--p);letter-spacing:.3px}
 .yap-h1{font:900 clamp(26px,7vw,38px)/1.12 var(--fd);letter-spacing:-.8px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.yap-pill{background:var(--pink);color:var(--opink);padding:4px 16px 6px;border-radius:99px;display:inline-block;animation:pillIn .55s var(--es) both}
+.yap-pill{background:#FFD8E4;color:#48242A;padding:4px 16px 6px;border-radius:99px;display:inline-block;animation:pillIn .55s var(--es) both}
 @keyframes pillIn{from{transform:scale(.8) rotate(-4deg);opacity:0}}
 .yap-sub{color:var(--osv);font-size:15px;margin:0 0 16px;max-width:520px}
 .yap-top-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
