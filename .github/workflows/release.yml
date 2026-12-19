@@ -23,14 +23,14 @@ jobs:
       - name: Check out tagged version
         uses: actions/checkout@v5
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Set up Java for Android
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - name: Configure Android SDK
         run: |
           sdk_root="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -38,15 +38,6 @@ jobs:
           echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
           test -d "$sdk_root" || { echo "Android SDK not found at $sdk_root"; exit 1; }
           "$sdk_root/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0"
-      - name: Probe Android dependency repositories
-        run: |
-          : > "$RUNNER_TEMP/android-build-context.txt"
-          for url in \
-            https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.20/kotlin-stdlib-jdk8-1.9.20.pom \
-            https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.7.2/gradle-8.7.2.pom; do
-            echo "URL: $url" >> "$RUNNER_TEMP/android-build-context.txt"
-            curl -sSIL --max-time 15 "$url" >> "$RUNNER_TEMP/android-build-context.txt" 2>&1 || true
-          done
       - name: Build the single-file web app
         run: node build.mjs
       - name: Prepare Capacitor project
