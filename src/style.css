@@ -1526,7 +1526,7 @@ main{padding-bottom:132px}
 @media(hover:hover) and (pointer:fine){.yap-pill:not(.pointer-hot):hover{transform:rotate(-2deg);filter:none!important}}
 
 /* Навигация: плавающая капсула, подложка на всю ячейку */
-.nav{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));height:82px;padding:0;gap:0;border:1px solid color-mix(in srgb,var(--ol) 28%,transparent);border-radius:41px;background:color-mix(in srgb,var(--sc) 94%,transparent);box-shadow:0 2px 10px rgba(0,0,0,.14)}
+.nav{left:50%;right:auto;transform:translateX(-50%);width:min(700px,calc(100% - 20px));bottom:calc(10px + env(safe-area-inset-bottom,0px));height:82px;padding:0;gap:0;border:1px solid color-mix(in srgb,var(--ol) 28%,transparent);border-radius:41px;background:color-mix(in srgb,var(--sc) 94%,transparent);box-shadow:0 2px 10px rgba(0,0,0,.14)}
 .nav button,.nav button.rp{position:relative;overflow:visible!important;padding:0;min-width:0;border-radius:41px}
 .nav i::before{display:none}
 .nav button::before{content:'';position:absolute;inset:7px 3px;z-index:0;border-radius:34px;background:var(--sec);opacity:0;transform:scale(.82);transition:transform .38s var(--es),opacity .22s}
