@@ -1453,8 +1453,8 @@ main{padding-bottom:132px}
 /* Назад / Далее: на всю ширину, соединённые, асимметричные углы */
 .cook-nav{display:flex;gap:4px;width:100%;margin-top:12px}
 .cook-nav>button{height:56px;margin:0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font:700 15px/1 var(--f)}
-.cook-back{flex:1 1 0;border-radius:20px 8px 8px 20px}
-.cook-next{flex:2 1 0;border-radius:8px 20px 20px 8px}
+.cook-back{flex:1 1 0}
+.cook-next{flex:2 1 0}
 .cook-nav>button:disabled{opacity:.38;pointer-events:none}
 
 /* Дайджест повара: капсула, соединённые кнопки, фигурное фото с обводкой */
@@ -1468,8 +1468,8 @@ main{padding-bottom:132px}
 .cook-step-meta{margin-top:4px;font:600 13px/1.2 var(--f);opacity:.75;white-space:normal}
 .cd-acts{grid-area:acts;display:flex;gap:4px}
 .cd-main,.cd-arrow{height:52px;margin:0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
-.cd-main{flex:1;border-radius:20px 8px 8px 20px}
-.cd-arrow{flex:none;width:60px;padding:0;border-radius:8px 20px 20px 8px;background:color-mix(in srgb,var(--opc) 14%,transparent);color:var(--opc)}
+.cd-main{flex:1}
+.cd-arrow{flex:none;width:60px;padding:0;background:color-mix(in srgb,var(--opc) 14%,transparent);color:var(--opc)}
 .cook-art{grid-area:art;width:112px;height:120px;position:relative;display:grid;place-items:center;isolation:isolate}
 .cook-haze{position:absolute;inset:6px;border-radius:48% 52% 44% 56%/60% 42% 58% 40%;background:color-mix(in srgb,var(--p) 26%,transparent);filter:blur(16px);animation:hazePulse 3.2s ease-in-out infinite;z-index:-1}
 .cook-food-frame{position:relative;width:92px;height:98px;border-radius:56% 44% 51% 49%/43% 57% 43% 57%;transform:rotate(4deg);z-index:2}
@@ -1496,8 +1496,9 @@ main{padding-bottom:132px}
 .fridge-items{overflow:hidden;transition:height .5s cubic-bezier(.2,.8,.2,1)}
 .fridge-track{display:flex;align-items:flex-start;width:200%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .fridge-card.fz .fridge-track{transform:translateX(-50%)}
-.fridge-pane{flex:none;width:50%;min-width:0;transition:opacity .4s ease}
+.fridge-pane{flex:none;width:50%;min-width:0;align-self:flex-start;transition:opacity .4s ease}
 .fridge-pane[inert]{opacity:0}
+.fridge-content{display:flow-root;min-height:0}
 
 /* Корзина: ровные + / − и счётчик-«одометр» */
 .fi .st{flex:none;min-width:0;display:grid;grid-template-columns:40px 3ch 40px;align-items:center;justify-items:center;gap:6px}
@@ -1640,22 +1641,46 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(162px + env(safe-are
 /* Keep the circle preview and its selector dot geometrically circular. */
 .md-pv-fig.m0{border-radius:50%!important;-webkit-mask:none!important;mask:none!important;overflow:hidden!important}
 .fig-dot.m0{width:20px;height:20px;aspect-ratio:1;border-radius:50%!important;-webkit-mask:none!important;mask:none!important}
-.cook-nav>button:only-child,.cd-acts>button:only-child{border-radius:99px!important}
+/* Free outer corners stay pill-shaped; only edges with adjacent buttons use the patch's 8px radius. */
+.cook-nav>button,.cd-acts>button{border-radius:99px!important}
+.cook-nav>button:has(+button),.cd-acts>button:has(+button){border-top-right-radius:8px!important;border-bottom-right-radius:8px!important}
+.cook-nav>button+button,.cd-acts>button+button{border-top-left-radius:8px!important;border-bottom-left-radius:8px!important}
 
-/* A restrained selected state; the indicator matches the two equal grid cells. */
-.role-switch{margin:12px 0;border-radius:18px;background:color-mix(in srgb,var(--sc) 94%,transparent);border-color:color-mix(in srgb,var(--ol) 34%,transparent)}
-.role-switch .role-indicator{width:calc(50% - 2.5px);border-radius:14px;background:var(--p);box-shadow:0 3px 10px color-mix(in srgb,var(--p) 26%,transparent)}
-.role-switch button{min-width:0;padding:0 8px;gap:7px;font-size:13px}
+/* Smoothly grow the active sort chip and lift its direction icon into view. */
+.sort-btn{box-sizing:border-box;white-space:nowrap}
+.sort-btn .sort-label{white-space:nowrap}
+.sort-dir{display:inline-flex;flex:none;align-items:center;justify-content:center;overflow:hidden;width:16px}
+.sort-dir.enter{animation:sortIndicatorRise .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sortIndicatorRise{from{opacity:0;transform:translateY(7px) scale(.7)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* One moving selection surface; active text and marker share timing. */
+.role-switch{background:color-mix(in srgb,var(--sc) 88%,transparent)}
+.role-switch .role-indicator{width:calc(50% - 2.5px);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.role-switch button{min-width:0;background:transparent!important;border:0!important;padding:0 8px;gap:7px;font-size:13px;transition:color .42s cubic-bezier(.2,.8,.2,1)}
 .role-switch button svg{flex:none}
+
+.recipe-link-row{display:flex;align-items:center;gap:8px}
+.recipe-link-row input{flex:1;min-width:0;height:46px;border:1px solid var(--ol);border-radius:14px;padding:0 12px;background:var(--s);color:var(--os);font:500 14px/1 var(--f)}
+.recipe-link-row .btn2{flex:none;height:46px;padding:0 14px}
+.recipe-import-note{margin:4px 0 10px;font-size:11px;line-height:1.35}
+.recipe-import-guide{margin:6px 0 10px;font-size:12px;line-height:1.4}
+.recipe-import-preview{margin-top:10px;padding:12px;border-radius:16px;background:var(--sch);overflow-wrap:anywhere}
+.recipe-import-preview> b{display:block;margin-bottom:6px}
+.recipe-import-preview ul{margin:6px 0;padding-left:20px}
+.recipe-import-preview li,.recipe-import-preview p{margin:4px 0;font-size:12px;line-height:1.35}
+.recipe-preview-grid{display:flex;flex-wrap:wrap;gap:6px 12px;margin:5px 0;font-size:11px;color:var(--osv)}
+.recipe-preview-photo{display:block;width:100%;max-height:140px;object-fit:cover;border-radius:12px;margin:7px 0}
+.recipe-import-error{margin:8px 0;color:var(--er);font-size:12px;line-height:1.35}
+.recipe-import-error[hidden]{display:none}
+.recipe-import-actions{gap:7px;margin-top:12px}
+.recipe-import-actions button{padding-inline:14px}
+.sort-btn .sort-dir svg{display:block}
 
 /* PIN errors stay inside the dialog and visibly reject the entered code. */
 .pin-error{min-height:0;margin:6px 0 0;text-align:center;color:var(--er);font:700 12px/1.25 var(--f)}
 .pin-error[hidden]{display:none}
 .pin-in.pin-invalid{border-color:var(--er)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--er) 22%,transparent)!important;color:var(--er)!important}
 .pin-submit.pin-invalid{background:var(--er)!important;color:#fff!important;box-shadow:0 4px 14px color-mix(in srgb,var(--er) 32%,transparent)!important}
-.pin-invalid{animation:pinReject .44s cubic-bezier(.36,.07,.19,.97) both}
-@keyframes pinReject{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
-
 /* Cross-fade theme families when only hue/lightness accents change. */
 @supports (view-transition-name:root){
   .theme-blend::view-transition-old(root){z-index:1;animation:themeBlendOut .55s ease both}
@@ -1664,4 +1689,3 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(162px + env(safe-are
   @keyframes themeBlendIn{from{opacity:0}to{opacity:1}}
 }
 .theme-fade,.theme-fade *{transition:background .65s ease,background-color .65s ease,color .65s ease,border-color .65s ease,fill .65s ease,stroke .65s ease!important}
-@media(prefers-reduced-motion:reduce){.pin-invalid{animation:none}}

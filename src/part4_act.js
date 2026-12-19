@@ -197,6 +197,69 @@ function parseRecipe(text){
   const uniq=[...new Set(ing.map(x=>x.replace(/\s{2,}/g,' ').trim()).filter(Boolean))];
   return{ing:uniq.join(','),steps:merged.map(x=>x.trim()).filter(Boolean).join('|')};
 }
+function recipePlain(value){
+  const doc=new DOMParser().parseFromString(String(value??''),'text/html');
+  return(doc.body?.textContent||'').replace(/\s+/g,' ').trim();
+}
+function schemaRecipe(data){
+  const seen=new Set(),stack=[data];
+  while(stack.length){
+    const item=stack.shift();if(!item||typeof item!=='object'||seen.has(item))continue;seen.add(item);
+    const types=Array.isArray(item['@type'])?item['@type']:[item['@type']];
+    if(types.some(x=>String(x||'').split(/[\/#]/).pop().toLowerCase()==='recipe'))return item;
+    if(Array.isArray(item))stack.push(...item);else stack.push(...Object.values(item));
+  }
+  return null;
+}
+function recipeDuration(value){
+  const s=String(value||'').trim();if(!s)return 0;
+  const iso=s.match(/^PT(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?$/i);
+  if(iso)return Math.round((+(iso[1]||0)*60)+ +(iso[2]||0)+(+(iso[3]||0))/60);
+  const h=s.match(/(\d+(?:[.,]\d+)?)\s*(?:ч(?:ас(?:а|ов)?)?|hours?)/i),m=s.match(/(\d+(?:[.,]\d+)?)\s*(?:мин(?:ут(?:ы|у)?)?|minutes?)/i);
+  return Math.round((h?+h[1].replace(',','.')*60:0)+(m?+m[1].replace(',','.'):0))||(+s.match(/\d+/)?.[0]||0);
+}
+function recipeStringList(value){
+  const out=[];
+  const walk=v=>{
+    if(v==null)return;
+    if(typeof v==='string'||typeof v==='number'){const s=recipePlain(v);if(s)out.push(s);return}
+    if(Array.isArray(v)){v.forEach(walk);return}
+    if(typeof v==='object'){
+      if(v.itemListElement){walk(v.itemListElement);return}
+      if(v.text||v.name){const s=recipePlain(v.text||v.name);if(s)out.push(s)}
+      else if(v.description)walk(v.description);
+    }
+  };
+  walk(value);return [...new Set(out)];
+}
+function recipeImageUrl(value,base){
+  const first=Array.isArray(value)?value[0]:value;
+  const raw=typeof first==='string'?first:first?.url||first?.contentUrl||first?.thumbnailUrl||'';if(!raw)return'';
+  try{const u=new URL(raw,base||location.href);return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return''}
+}
+function parseRecipeHtml(html,url){
+  const pageUrl=(()=>{try{return new URL(url||location.href,location.href).href}catch(e){return location.href}})();
+  const doc=new DOMParser().parseFromString(String(html||''),'text/html');let recipe=null;
+  for(const node of doc.querySelectorAll('script[type="application/ld+json"]')){
+    try{recipe=schemaRecipe(JSON.parse(node.textContent||''));if(recipe)break}catch(e){}
+  }
+  const meta=(q)=>{const e=doc.querySelector(q);return e?.getAttribute('content')||e?.getAttribute('datetime')||e?.textContent||''};
+  const name=recipePlain(recipe?.name||meta('meta[property="og:title"]')||meta('meta[name="twitter:title"]')||doc.title||'');
+  const ingredients=recipe?recipeStringList(recipe.recipeIngredient):[...doc.querySelectorAll('[itemprop="recipeIngredient"],.recipe-ingredient,li[class*="ingredient"]')].map(e=>recipePlain(e.textContent)).filter(Boolean);
+  const steps=recipe?recipeStringList(recipe.recipeInstructions):[...doc.querySelectorAll('[itemprop="recipeInstructions"],.recipe-instruction,.recipe-step,li[class*="instruction"],li[class*="step"]')].map(e=>recipePlain(e.textContent)).filter(Boolean);
+  const unique=x=>[...new Set(x.map(s=>s.trim()).filter(Boolean))];
+  const ing=unique(ingredients.flatMap(line=>{const parsed=parseRecipe(`Состав:\n${line}`).ing;return parsed?splitIng(parsed):[line]})),st=unique(steps);
+  const img=recipeImageUrl(recipe?.image,pageUrl)||recipeImageUrl(meta('meta[property="og:image"]')||meta('meta[name="twitter:image"]'),pageUrl);
+  const cookTime=recipeDuration(recipe?.cookTime||meta('[itemprop="cookTime"]'));
+  const prepTime=recipeDuration(recipe?.prepTime||meta('[itemprop="prepTime"]'));
+  const totalTime=recipeDuration(recipe?.totalTime||meta('[itemprop="totalTime"]'))||(cookTime+prepTime);
+  const yieldText=recipePlain(recipe?.recipeYield||'');
+  const servings=+(yieldText.match(/\d+(?:[.,]\d+)?/)||[])[0]?.replace(',','.')||0;
+  const calories=+(recipePlain(recipe?.nutrition?.calories||'').match(/\d+(?:[.,]\d+)?/)||[])[0]?.replace(',','.')||0;
+  const canonicalRaw=doc.querySelector('link[rel="canonical"]')?.getAttribute('href')||'';
+  let canonical=pageUrl;try{if(canonicalRaw)canonical=new URL(canonicalRaw,pageUrl).href}catch(e){}
+  return{name,ingredients:ing,steps:st,image:img,minutes:totalTime,servings:servings||0,calories:calories||0,url:canonical};
+}
 /* ============ Редактор блюда (M3: вкладки, outlined-поля, форма-фигура, перетаскивание фото) ============ */
 const BG_OPTS=[['','Тема'],['#FFFFFF','Белый'],['#FFF8E7','Кремовый'],['#D9F250','Лайм'],['#FFD8E4','Розовый'],['#E8DEF8','Лавандовый'],['#1E2238','Индиго'],['#212121','Графит']];
 const FIGS=[['m0','Круг'],['m1','Цветок'],['m2','Клякса'],['m3','Волна'],['m4','Скруглённый']];
@@ -253,12 +316,14 @@ function prev(){
   const fsl=$('#fsearch');if(fsl){const nm=photoQuery();fsl.href=photoUrl(nm)}
 }
 /* Фото → JPEG 0.72, не больше 720px, с учётом EXIF-поворота, в IDB */
-function readImg(f,cb){
-  const done=async(canvas)=>{let url=canvas.toDataURL('image/jpeg',.72);if(url.length>350000)url=canvas.toDataURL('image/jpeg',.6);
-    const ref=storeImg(url);IMGC[ref.slice(5)]=url;await PH.set(ref.slice(5),url);cb(ref)};
-  const draw=(src,w,h)=>{const k=Math.min(1,720/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);done(c)};
-  if(window.createImageBitmap){createImageBitmap(f,{imageOrientation:'from-image'}).then(b=>{draw(b,b.width,b.height);b.close&&b.close()}).catch(()=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>draw(i,i.width,i.height);i.src=r.result};r.readAsDataURL(f)});return}
-  const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>draw(i,i.width,i.height);i.src=r.result};r.readAsDataURL(f);
+function readImg(f,cb,fail=()=>{}){
+  const done=async(canvas)=>{try{let url=canvas.toDataURL('image/jpeg',.72);if(url.length>350000)url=canvas.toDataURL('image/jpeg',.6);
+    const ref=storeImg(url);IMGC[ref.slice(5)]=url;await PH.set(ref.slice(5),url);cb(ref)}catch(e){fail(e)}};
+  const draw=(src,w,h)=>{try{const k=Math.min(1,720/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);done(c)}catch(e){fail(e)}};
+  const fromData=data=>{const i=new Image();i.onload=()=>draw(i,i.width,i.height);i.onerror=()=>fail(new Error('Не удалось декодировать изображение'));i.src=data};
+  const fromFile=()=>{const r=new FileReader();r.onload=()=>fromData(r.result);r.onerror=()=>fail(r.error||new Error('Не удалось прочитать изображение'));r.readAsDataURL(f)};
+  if(window.createImageBitmap){createImageBitmap(f,{imageOrientation:'from-image'}).then(b=>{draw(b,b.width,b.height);b.close&&b.close()}).catch(fromFile);return}
+  fromFile();
 }
 /* поиск фото: Яндекс.Картинки, запрос с «белый фон» — чтобы в кадре было блюдо, а не обои */
 const photoQuery=()=>((($('#fn')?.value||'')+'').trim()||'блюдо');
@@ -288,7 +353,7 @@ function imgTab(){
     <div id="ied"></div>`;
 }
 function form(d){
-  d=d||{n:'',c:S.cats[0],t:30,k:300,tg:'',ing:'',st:'',b:2,ic:'',img:'',ps:'',ibg:''};
+  d=d||{n:'',c:S.cats[0],t:30,k:300,tg:'',ing:'',st:'',b:2,ic:'',img:'',ps:'',ibg:'',recipeUrl:''};
   IM=imgOf(d);dlg._dirty=false;
   dlg._tags=(d.tg||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);TASTE_SEL=0;
   const m=4;
@@ -311,6 +376,8 @@ function form(d){
       <div id="tgSug" class="tg-sug" hidden></div></div>
   </div>
   <div class="md-ctrl" data-tab="1" hidden>
+    ${mf('recipe_url','Ссылка на рецепт',`<div class="recipe-link-row"><input id="recipe_url" type="url" inputmode="url" placeholder="https://…" value="${esc(d.recipeUrl||'')}"><button type="button" class="btn2 rp" data-a="recipeImport">${ic('link',18)}<span>Импорт</span></button></div>`)}
+    <div class="hint recipe-import-note">Импортируйте HTML-исходник страницы. Ссылка сохраняется вместе с блюдом.</div>
     <button type="button" class="btn2 rp" style="margin:0 0 4px" data-a="pasteOpen">${ic('list',18)}<span>Вставить рецепт текстом</span></button>
     ${mf('fi','Состав: продукт, количество, единица',`<div class="food-auto"><textarea id="fi" data-in="ing" rows="5">${esc(d.ing.replace(/,(?!\d) ?/g,'\n'))}</textarea><div class="food-suggest" id="fiSug" hidden></div></div>`)}
     <div id="ingp" style="margin-top:8px">${ingT(P(d))}</div>
@@ -323,6 +390,11 @@ function form(d){
   prev();
   hydrateImgs(dlg).then(()=>{const iu=$('#iu');if(iu&&!isRef(IM.u))iu.value=IM.u});
   openD(dlg);
+}
+function showRecipeImporter(){
+  const url=$('#recipe_url')?.value?.trim()||'';dlg2.dataset.k='recipe-import';dlg2._recipeDraft=null;
+  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Импорт рецепта</h2><div class="hint recipe-import-guide">Автозагрузка страницы из веб-версии ограничена CORS. Откройте рецепт, выберите «Просмотр кода страницы», скопируйте HTML и вставьте ниже. JSON-LD Recipe и типовые itemprop-поля будут распознаны автоматически.</div><label class="l" for="recipe_import_url">Ссылка на страницу</label><input class="in" id="recipe_import_url" type="url" inputmode="url" value="${esc(url)}" placeholder="https://…"><label class="l" for="recipe_import_html">HTML-исходник страницы</label><textarea class="in" id="recipe_import_html" rows="7" placeholder="Вставьте исходный код страницы целиком"></textarea><div class="recipe-import-error" id="recipe_import_error" role="alert" hidden></div><div class="recipe-import-preview" id="recipe_import_preview" hidden></div><div class="row end recipe-import-actions"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn2 rp" data-a="recipeImportParse">Разобрать HTML</button><button class="btn rp" data-a="recipeImportApply" hidden>Заполнить форму</button></div></div>`;
+  openD(dlg2);
 }
 /* ---- Вкус: теги как на YouTube (чипы + призрачное автодополнение по Enter/клику) ---- */
 const TASTE_DEF=['сытное','нежное','хрустящее','солёное','сладкое','острое','кислое','свежее','сливочное','пряное','лёгкое','диетическое','мясное','рыбное','вегетарианское','быстрое','праздничное','домашнее','ароматное','сочное','мягкое','золотистое','тёплое','холодное'];
@@ -421,7 +493,7 @@ function showSum(k){
   openD(dlg);hydrateImgs(dlg);
 }
 
-function showBell(animateSize=false,fromRect=null){
+function showBell(animateSize=false,fromRect=null,enterKeys=[]){
   const start=animateSize&&dlg.open?(fromRect||dlg.getBoundingClientRect()):null;
   if(dlg._bellAnim){dlg._bellAnim.cancel();dlg._bellAnim=null}
   dlg.style.height='';dlg.style.width='';dlg.style.overflow='';
@@ -437,6 +509,16 @@ function showBell(animateSize=false,fromRect=null){
     const a=Math.abs(start.height-target)>1?dlg.animate?.([{height:start.height+'px'},{height:target+'px'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'}):null;
     if(a){dlg._bellAnim=a;a.onfinish=()=>{if(dlg._bellAnim!==a)return;dlg.style.height='';dlg.style.width='';dlg.style.overflow='';dlg.scrollTop=0;dlg._bellAnim=null}}
     else{dlg.style.height='';dlg.style.width='';dlg.style.overflow='';dlg.scrollTop=0}
+  }
+  if(enterKeys?.length){
+    requestAnimationFrame(()=>{
+      const keys=new Set(enterKeys);
+      $$('#bell_list .li-wrap').filter(w=>keys.has(w.dataset.nk)).forEach((w,i)=>{
+        const h=Math.ceil(w.getBoundingClientRect().height)||96;
+        const a=w.animate?.([{maxHeight:'0px',opacity:0,transform:'translateY(10px) scale(.97)'},{maxHeight:h+'px',opacity:1,transform:'translateY(0) scale(1)'}],{duration:280,delay:i*45,easing:'cubic-bezier(.2,.8,.2,1)'});
+        if(a)a.onfinish=()=>a.cancel();
+      });
+    });
   }
 }
 function removeNoteAnimated(k,wrapEl,swx){
@@ -624,7 +706,7 @@ function showCook(){
   const ing=stepIngs(d,stepTxt,n);
   const showTmr=!!m;
   dlg.dataset.k='cook';
-  dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips">${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}" aria-label="Пройдено ${dn} из ${tot} шагов готовки"><u style="width:${tot?dn/tot*100:0}%"></u></div>
+  dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips" data-fade-scroll>${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}" aria-label="Пройдено ${dn} из ${tot} шагов готовки"><u style="width:${tot?dn/tot*100:0}%"></u></div>
   <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')}${c.ids.length>1?` · ${dn}/${tot}`:''}</div><div class="stepc cook-step-card"><div class="step-number"><span class="step-tag">ШАГ</span><b>${c.s+1}<small>из ${L.length}</small></b></div><div class="step-copy"><strong>${esc(L[c.s]||'')}</strong></div></div>
   ${ing.length?`<div class="cook-ing ci-${Math.min(3,ing.length)}">${ing.map(i=>`<div class="ci-tile"><b>${i.q} ${esc(i.u)}</b><span>${esc(cap(i.n))}</span></div>`).join('')}</div>`:''}
   ${showTmr?`<div class="cook-timer" id="cookTimer">
@@ -638,7 +720,7 @@ function showCook(){
   </div>`:''}
   <details class="dt" style="background:var(--s);border-radius:18px;padding:4px 14px;margin:12px 0"><summary style="padding:10px 0;font-weight:700;cursor:pointer">Продукты на ${n} ${pl(n,'порцию','порции','порций')}</summary>${ingT(P(d),n/d.b)}</details>
   <div class="cook-nav"><button class="btn2 rp cook-back" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp cook-next" data-a="cn"><span>${last?'Всё готово':c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
-  openD(dlg);
+  openD(dlg);updateFadeEdges(dlg);
   if(act){ensureTicker();tmrBar()}
 }
 function cookStart(ids,orderId=null,resume=false){if(!ids||!ids.length){T('Сначала добавьте блюда в корзину');return}let i=0,s=0;if(orderId&&resume){const p=OR().find(x=>x.id==orderId)?.cookStep;if(p){const at=ids.indexOf(p.dishId);i=at>=0?at:Math.max(0,ids.findIndex(x=>dish(x)?.n===p.dish));const L=stp(dish(ids[i]));s=Math.max(0,Math.min(L.length-1,(+p.step||1)-1))}}CK={ids:[...ids],i,s,credit:0,orderId};showCook()}
@@ -941,19 +1023,36 @@ function applyRole(id){
   sw.querySelectorAll('button[data-a="role"]').forEach(b=>{const on=b.dataset.id===(id==='admin'?'admin':'guest');b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
   clearTimeout(window._roleSwapTimer);window._roleSwapTimer=setTimeout(()=>render(),460);
 }
+function updateSortControls(){
+  const row=$('#stk .sort-row');if(!row)return;
+  const meta={def:['spark','Случайно'],name:['list','Имя'],kcal:['fire','Ккал'],time:['clock','Время']};
+  row.querySelectorAll('.sort-btn').forEach(b=>{
+    const id=b.dataset.id,[icon,label]=meta[id]||['spark','Случайно'],before=b.getBoundingClientRect().width,on=sortBy===id;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+    const direction=on&&id!=='def'?`<span class="sort-dir enter" aria-hidden="true">${ic(sortDir>0?'arrow_up':'arrow_down',15,2.2)}</span>`:'';
+    b.innerHTML=`${ic(icon,15)}<span class="sort-label">${label}</span>${direction}`;
+    requestAnimationFrame(()=>{
+      const after=b.getBoundingClientRect().width;
+      if(Math.abs(after-before)>1)b.animate?.([{width:before+'px'},{width:after+'px'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+    });
+  });
+  updateFadeEdges(row);
+}
 function resizeFridge(box,pane,animate=true){
   if(!box||!pane)return;
   cancelAnimationFrame(box._resizeRaf);box._resizeRaf=0;
-  const from=box.getBoundingClientRect().height,to=Math.ceil(Math.max(pane.scrollHeight,pane.getBoundingClientRect().height));
+  const content=pane.querySelector('.fridge-content')||pane;
+  const measure=()=>Math.ceil(content.scrollHeight);
+  const from=box.getBoundingClientRect().height,to=measure();
   if(!animate||Math.abs(from-to)<1)box.style.height=to+'px';
-  else{box.style.height=from+'px';box._resizeRaf=requestAnimationFrame(()=>{const target=Math.ceil(Math.max(pane.scrollHeight,pane.getBoundingClientRect().height));box.style.height=target+'px';box._resizeRaf=0})}
+  else{box.style.height=from+'px';box._resizeRaf=requestAnimationFrame(()=>{box.style.height=measure()+'px';box._resizeRaf=0})}
   if(typeof ResizeObserver!=='undefined'){
     if(!box._fridgeRO)box._fridgeRO=new ResizeObserver(()=>{
       const active=box.querySelector('.fridge-pane:not([inert])');if(!active)return;
-      const target=Math.ceil(Math.max(active.scrollHeight,active.getBoundingClientRect().height));
+      const node=active.querySelector('.fridge-content')||active,target=Math.ceil(node.scrollHeight);
       if(Math.abs(box.getBoundingClientRect().height-target)>1&&!box._resizeRaf)resizeFridge(box,active,true);
     });
-    box._fridgeRO.disconnect();box._fridgeRO.observe(pane);
+    box._fridgeRO.disconnect();box._fridgeRO.observe(content);
   }
 }
 function refreshFridgeCounts(){
@@ -968,7 +1067,8 @@ function deleteFridgeProduct(id){
   dlg.close();f.d=1;f.ts=now();save();refreshFridgeCounts();
   const finish=()=>{
     if(row?.isConnected)row.remove();
-    if(pane&&!pane.querySelector('.fi'))pane.innerHTML=empty(pane.dataset.loc==='fz'?'snow':'fridge','Здесь пока пусто');
+    const content=pane?.querySelector('.fridge-content')||pane;
+    if(content&&!content.querySelector('.fi'))content.innerHTML=empty(pane.dataset.loc==='fz'?'snow':'fridge','Здесь пока пусто');
     const box=$('.fridge-items'),active=box?.querySelector('.fridge-pane:not([inert])');if(box&&active)resizeFridge(box,active,true);
   };
   setTimeout(()=>{
@@ -1026,7 +1126,7 @@ const A={
   askNo:()=>dlg2.close(),
   bell:showBell,yguide:showYGuide,stock,
   flt:id=>{flt=id;hap(4);const L=$('#lst');if(L){L.innerHTML=list();hydrateImgs(L);hydrateIcons(L)}const C=$('#chips');if(C){C.innerHTML=chips();updateFadeEdges(C)}} ,
-  sort:id=>{if(sortBy==id){sortDir=(sortDir<0?1:-1);if(id=='def')rand=Math.random()}else{sortBy=id;sortDir=1;if(id=='def')rand=Math.random()}hap(6);const SR=$('#stk .sort-row');if(SR){SR.outerHTML=sortRow();const next=$('#stk .sort-row');if(next)updateFadeEdges(next)}const L=$('#lst');L.innerHTML=list();hydrateImgs(L)},
+  sort:id=>{if(id==='def'){sortBy='def';sortDir=1;const order=[...DL()];for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}randOrder=new Map(order.map((d,i)=>[d.id,i]))}else if(sortBy===id)sortDir=sortDir<0?1:-1;else{sortBy=id;sortDir=1}hap(6);updateSortControls();const L=$('#lst');L.innerHTML=list();hydrateImgs(L)},
   sclose:()=>{q='';if($('#qs'))$('#qs').value='';$('#lst').innerHTML=list();hydrateImgs($('#lst'));hydrateIcons($('#lst'));render()},
   open:id=>{if(!dish(id))return;cur=id;sv=dish(id).b||2;showDish()},
   sv:id=>{sv=Math.max(1,sv+ +id);showDish()},
@@ -1038,6 +1138,39 @@ const A={
   del:id=>{if(confirm('Удалить блюдо?')){const d=dish(id);d.d=1;d.ts=now();delete S.cart[id];save();dlg.close();render()}},
   tgdel:t=>{dlg._tags=(dlg._tags||[]).filter(x=>x!==t);dlg._dirty=true;tasteRender();const i=$('#fg');if(i)i.focus()} ,
   tgtake:t=>tasteAdd(t),
+  recipeImport:()=>showRecipeImporter(),
+  recipeImportParse:()=>{
+    const html=$('#recipe_import_html')?.value||'',url=$('#recipe_import_url')?.value.trim()||'';
+    const err=$('#recipe_import_error'),preview=$('#recipe_import_preview'),apply=$('[data-a="recipeImportApply"]',dlg2);
+    try{
+      const r=parseRecipeHtml(html,url);
+      if(!r.ingredients.length&&!r.steps.length)throw new Error('В HTML не найдены ингредиенты или шаги рецепта. Проверьте, что вставлен исходный код страницы, а не обычный текст.');
+      dlg2._recipeDraft=r;
+      if(err)err.hidden=true;
+      if(preview){preview.hidden=false;preview.innerHTML=`<b>${esc(r.name||'Название не найдено')}</b>${r.image?`<img class="recipe-preview-photo" src="${esc(r.image)}" alt="Фото рецепта">`:''}<div class="recipe-preview-grid">${r.minutes?`<span>Время: ${r.minutes} мин</span>`:''}${r.servings?`<span>Порций: ${r.servings}</span>`:''}${r.calories?`<span>Ккал: ${r.calories}</span>`:''}</div><small>Ингредиенты: ${r.ingredients.length} · Шаги: ${r.steps.length}</small><ul>${r.ingredients.slice(0,4).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${r.steps.length?`<p>${esc(r.steps[0])}</p>`:''}`}
+      if(apply)apply.hidden=false;
+    }catch(e){dlg2._recipeDraft=null;if(err){err.textContent=e.message||'Не удалось разобрать страницу';err.hidden=false}if(preview)preview.hidden=true;if(apply)apply.hidden=true}
+  },
+  recipeImportApply:async()=>{
+    const r=dlg2._recipeDraft;if(!r)return;
+    const put=(id,value)=>{const el=$('#'+id);if(el&&value!==''&&value!=null)el.value=String(value)};
+    put('fn',r.name);put('ft',r.minutes);put('fk',r.calories);put('fb',r.servings);
+    put('fi',r.ingredients.join('\n'));put('fs',r.steps.join('\n'));put('recipe_url',r.url||$('#recipe_import_url')?.value||'');
+    dlg._dirty=true;
+    let photoNote='';
+    if(r.image){
+      try{
+        const response=await fetch(r.image,{mode:'cors',credentials:'omit'});
+        if(!response.ok)throw new Error('Изображение недоступно');
+        const blob=await response.blob();if(!blob.type.startsWith('image/')||blob.size>8*1024*1024)throw new Error('Неподдерживаемое или слишком большое изображение');
+        IM.u=await new Promise((resolve,reject)=>readImg(blob,resolve,reject));photoNote='Фото сохранено в памяти приложения для офлайн-показа.';
+      }catch(e){IM.u=r.image;photoNote='Фото оставлено ссылкой; без сети может не загрузиться.'}
+      refreshImgTab();
+    }
+    dlg2.close();switchTab(1);
+    const ip=$('#ingp');if(ip)ip.innerHTML=ingT(P({ing:$('#fi')?.value||''}));
+    T(`Рецепт импортирован.${photoNote?' '+photoNote:''}`);
+  },
   pasteOpen:()=>{
     dlg2.dataset.k='paste';
     dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Вставить рецепт</h2><div class="hint" style="margin:6px 0 12px">Скопируйте рецепт из заметок или сайта — Едулька сама разделит состав и шаги.</div><textarea id="paste_txt" class="in" rows="9" placeholder="Состав:\nмука 300 г\nяйца 2 шт\n\nПриготовление:\n1. Смешать…"></textarea><div class="row end" style="margin-top:12px"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn rp" data-a="pasteApply">Разобрать</button></div></div>`;
@@ -1076,7 +1209,7 @@ const A={
     const st=v('fs').split('\n').map(s=>s.trim()).filter(Boolean).join('|')||'Приготовить по вкусу';
     const tgTags=[...(dlg._tags||[])];v('fg').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).forEach(x=>{if(!tgTags.includes(x))tgTags.push(x)});
     const tgStr=tgTags.join(',');
-    const o={n,c:v('fc'),t:+v('ft')||0,k:+v('fk')||0,b:Math.max(1,+v('fb')||2),ps:v('fp'),tg:tgStr,ing,st,...imO(),ic:IM.ic||'',ts:now()};
+    const o={n,c:v('fc'),t:+v('ft')||0,k:+v('fk')||0,b:Math.max(1,+v('fb')||2),ps:v('fp'),tg:tgStr,ing,st,recipeUrl:v('recipe_url'),...imO(),ic:IM.ic||'',ts:now()};
     if(id)Object.assign(dish(id),o);else S.dishes.unshift({id:'d'+uid(),...o});
     syncCatIc(o);save();dlg._dirty=false;dlg.close();render();T('Сохранено')
   },
@@ -1138,7 +1271,7 @@ const A={
   /* уведомления */
   ndel:(id,t)=>removeNoteAnimated(id,t.closest('.li-wrap')),
   ndelall:()=>{const wraps=$$('#bell_list .li-wrap');wraps.forEach((w,i)=>{w.classList.add('rm');w.style.transitionDelay=i*25+'ms'});setTimeout(()=>{notes().forEach(n=>S.dis[n.k]=1);save(1);chrome();showBell(true)},wraps.length*25+300)},
-  nshow:()=>{const r=dlg.open?dlg.getBoundingClientRect():null;S.dis={};save(1);render();dlg.open&&showBell(true,r)},
+  nshow:()=>{const r=dlg.open?dlg.getBoundingClientRect():null,restore=notes().filter(n=>S.dis[n.k]).map(n=>n.k);S.dis={};save(1);chrome();if(dlg.open)showBell(true,r,restore);else render()},
 
   /* профиль */
   role:id=>{if(id=='admin'&&S.role!='admin'){showPinModal('login');return}if(id=='guest')S.guest=($('#gn')?.value||S.guest);applyRole(id)},
@@ -1192,7 +1325,6 @@ function showPinModal(mode='login'){
   dlg2.innerHTML=`<div class="dc"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="width:40px;height:40px;background:var(--pc);color:var(--opc);display:grid;place-items:center;-webkit-mask:var(--m0) center/100% no-repeat;mask:var(--m0) center/100% no-repeat">${ic('pin',20)}</div><div><h2 style="font-size:18px">${isLogin?'Вход для повара':'Новый пин-код'}</h2><div class="hint" style="margin:0">${isLogin?'Введите пин-код Данечки':'Придумайте новый код (3–8 цифр)'}</div></div></div>
   <input class="in pin-in" id="pin_inp" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off" aria-describedby="pinError">
   <div class="pin-error" id="pinError" role="alert" hidden></div>
-  ${isLogin?`<div class="hint" style="text-align:center">По умолчанию: <b>1234</b></div>`:''}
   <div class="row center pin-actions" style="margin-top:16px"><button type="button" class="btn3 rp" data-a="cclose">Отмена</button><button type="button" class="btn rp pin-submit" data-a="${isLogin?'pin_ok':'pin_save'}">${isLogin?'Войти':'Сохранить'}</button></div></div>`;
   openD(dlg2);setTimeout(()=>$('#pin_inp')?.focus(),80);
 }
@@ -1447,7 +1579,8 @@ document.addEventListener('pointerup',()=>{
 /* свайп ручки модалки вниз — следуем за пальцем и закрываем одним плавным движением */
 let dg=null;
 document.addEventListener('pointerdown',e=>{
-  const h=e.target.closest('.hd');if(!h)return;const d=h.closest('dialog');if(!d?.open)return;
+  const d=e.target.closest('dialog[open]');if(!d||d.scrollTop>1||e.target.closest('button,a,input,textarea,select,[contenteditable="true"]'))return;
+  const r=d.getBoundingClientRect();if(e.clientY>r.top+128)return;
   dg={d,y:e.clientY,dy:0};d.style.transition='none';d.style.willChange='transform';
 },{passive:true});
 document.addEventListener('pointermove',e=>{if(!dg)return;dg.dy=Math.max(0,e.clientY-dg.y);dg.d.style.transform=`translate3d(0,${dg.dy}px,0)`},{passive:true});
@@ -1463,6 +1596,7 @@ document.addEventListener('pointerup',()=>{
     setTimeout(()=>{if(d.open){d.style.transition='';d.style.transform='';d.style.willChange=''}},320);
   }
 });
+document.addEventListener('pointercancel',()=>{if(!dg)return;const d=dg.d;dg=null;d.style.transition='transform .2s ease';d.style.transform='';d.style.willChange='';setTimeout(()=>{if(d.open)d.style.transition=''},220)});
 
 /* ================= Бутстрап ================= */
 (async function init(){
