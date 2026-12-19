@@ -205,8 +205,8 @@ dialog.mid{margin:auto;border-radius:28px;max-width:370px}
 @keyframes fadeOut{to{opacity:0}}
 @media(min-width:600px){dialog{margin:auto;border-radius:30px}}
 .dc{padding:12px 22px calc(26px + env(safe-area-inset-bottom,0px))}
-.hd{width:100%;height:28px;margin:-8px 0 4px;position:relative;touch-action:none;cursor:grab}
-.hd::after{content:"";position:absolute;left:50%;top:11px;width:40px;height:4px;border-radius:2px;background:var(--ol);transform:translateX(-50%)}
+.hd{width:100%;height:44px;margin:-8px 0 4px;position:relative;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.hd::after{content:"";position:absolute;left:50%;top:19px;width:44px;height:5px;border-radius:3px;background:var(--ol);transform:translateX(-50%)}
 dialog h2{margin:0;font:800 22px/1.2 var(--fd);letter-spacing:-.4px}
 .calc{display:flex;justify-content:space-between;align-items:center;background:var(--sch);border-radius:20px;padding:10px 14px;margin:14px 0 4px;gap:10px}
 ol.steps{padding-left:20px;margin:0}.steps li{margin-bottom:9px}
@@ -545,7 +545,8 @@ dialog input,dialog textarea,dialog select{font-size:16px}
 /* ================= v5: редизайн по замечаниям ================= */
 /* версия в шапке */
 .brand-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ver{font:700 10px/1 var(--fm);letter-spacing:.6px;color:var(--osv);background:var(--sch);padding:3px 8px;border-radius:99px;width:max-content}
+.ver{position:relative;font:700 10px/1 var(--fm);letter-spacing:.6px;color:var(--osv);background:var(--sch);padding:3px 42px 3px 8px;border-radius:99px;width:max-content}
+.ver::after{content:"БЕТА";position:absolute;right:3px;top:-6px;padding:3px 5px;border:1px solid color-mix(in srgb,var(--p) 28%,transparent);border-radius:999px;background:var(--p);color:var(--op);font:800 8px/1 var(--fm);letter-spacing:.55px;box-shadow:0 2px 5px color-mix(in srgb,var(--os) 16%,transparent)}
 /* кружки темы — как на референсе: средние, с толстой обводкой и внутренним светлым кругом */
 .sw-row{gap:12px;margin:10px 0 6px;flex-wrap:wrap}
 .sw{width:50px;height:50px;padding:0;background:none;display:grid;place-items:center;flex:none}
@@ -1453,8 +1454,8 @@ main{padding-bottom:132px}
 /* Назад / Далее: на всю ширину, соединённые, асимметричные углы */
 .cook-nav{display:flex;gap:4px;width:100%;margin-top:12px}
 .cook-nav>button{height:56px;margin:0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font:700 15px/1 var(--f)}
-.cook-back{flex:1 1 0}
-.cook-next{flex:2 1 0}
+.cook-back{flex:1 1 0;border-radius:20px 8px 8px 20px}
+.cook-next{flex:2 1 0;border-radius:8px 20px 20px 8px}
 .cook-nav>button:disabled{opacity:.38;pointer-events:none}
 
 /* Дайджест повара: капсула, соединённые кнопки, фигурное фото с обводкой */
@@ -1468,8 +1469,8 @@ main{padding-bottom:132px}
 .cook-step-meta{margin-top:4px;font:600 13px/1.2 var(--f);opacity:.75;white-space:normal}
 .cd-acts{grid-area:acts;display:flex;gap:4px}
 .cd-main,.cd-arrow{height:52px;margin:0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
-.cd-main{flex:1}
-.cd-arrow{flex:none;width:60px;padding:0;background:color-mix(in srgb,var(--opc) 14%,transparent);color:var(--opc)}
+.cd-main{flex:1;border-radius:20px 8px 8px 20px}
+.cd-arrow{flex:none;width:60px;padding:0;border-radius:8px 20px 20px 8px;background:color-mix(in srgb,var(--opc) 14%,transparent);color:var(--opc)}
 .cook-art{grid-area:art;width:112px;height:120px;position:relative;display:grid;place-items:center;isolation:isolate}
 .cook-haze{position:absolute;inset:6px;border-radius:48% 52% 44% 56%/60% 42% 58% 40%;background:color-mix(in srgb,var(--p) 26%,transparent);filter:blur(16px);animation:hazePulse 3.2s ease-in-out infinite;z-index:-1}
 .cook-food-frame{position:relative;width:92px;height:98px;border-radius:56% 44% 51% 49%/43% 57% 43% 57%;transform:rotate(4deg);z-index:2}
@@ -1641,10 +1642,6 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(162px + env(safe-are
 /* Keep the circle preview and its selector dot geometrically circular. */
 .md-pv-fig.m0{border-radius:50%!important;-webkit-mask:none!important;mask:none!important;overflow:hidden!important}
 .fig-dot.m0{width:20px;height:20px;aspect-ratio:1;border-radius:50%!important;-webkit-mask:none!important;mask:none!important}
-/* Free outer corners stay pill-shaped; only edges with adjacent buttons use the patch's 8px radius. */
-.cook-nav>button,.cd-acts>button{border-radius:99px!important}
-.cook-nav>button:has(+button),.cd-acts>button:has(+button){border-top-right-radius:8px!important;border-bottom-right-radius:8px!important}
-.cook-nav>button+button,.cd-acts>button+button{border-top-left-radius:8px!important;border-bottom-left-radius:8px!important}
 
 /* Smoothly grow the active sort chip and lift its direction icon into view. */
 .sort-btn{box-sizing:border-box;white-space:nowrap}
@@ -1680,7 +1677,9 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(162px + env(safe-are
 .pin-error{min-height:0;margin:6px 0 0;text-align:center;color:var(--er);font:700 12px/1.25 var(--f)}
 .pin-error[hidden]{display:none}
 .pin-in.pin-invalid{border-color:var(--er)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--er) 22%,transparent)!important;color:var(--er)!important}
-.pin-submit.pin-invalid{background:var(--er)!important;color:#fff!important;box-shadow:0 4px 14px color-mix(in srgb,var(--er) 32%,transparent)!important}
+.pin-in.pin-invalid{animation:pinReject .44s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes pinReject{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){.pin-in.pin-invalid{animation:none}}
 /* Cross-fade theme families when only hue/lightness accents change. */
 @supports (view-transition-name:root){
   .theme-blend::view-transition-old(root){z-index:1;animation:themeBlendOut .55s ease both}

@@ -219,7 +219,9 @@ function updateFadeEdges(root=document){
 document.addEventListener('scroll',e=>{if(e.target?.matches?.('[data-fade-scroll]'))updateFadeEdges(e.target)},true);
 window.addEventListener('resize',()=>updateFadeEdges());
 function render(){
-  chrome();const m=$('#v');m.innerHTML=V[tab]();
+  chrome();const m=$('#v'),oldFridge=m.querySelector('.fridge-items');
+  oldFridge?._fridgeRO?.disconnect();oldFridge?._fridgeMO?.disconnect();
+  m.innerHTML=V[tab]();
   hydrateImgs(m);hydrateIcons(m);wavyInit&&wavyInit(m);updateFadeEdges(m);
   if(tab===2){const box=m.querySelector('.fridge-items'),active=m.querySelector('.fridge-pane:not([inert])');if(box&&active)resizeFridge(box,active,false)}
 }
