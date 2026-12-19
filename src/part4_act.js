@@ -274,12 +274,10 @@ const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="b
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
 const imgZone=()=>{
   if(!isUrlPhoto(IM.u))return`<div class="img-empty">${ic('photo',26)}<span>Фото не добавлено</span></div>`;
-  return`<div class="img-zone" id="imgZone" tabindex="0" aria-label="Предпросмотр кадрирования. Перетаскивайте фото, меняйте масштаб ползунком или кнопками."><img id="imgPrev" src="${esc(isRef(IM.u)?(IMGC[IM.u.slice(5)]||''):IM.u)}" alt="" style="${imgSt(IM)}" onerror="this.classList.add('err')"><div class="img-zone-actions"><button type="button" data-a="imgZoomStep" data-id="-0.1" aria-label="Уменьшить масштаб">−</button><span id="imgZoomValue">${fm(IM.z)}×</span><button type="button" data-a="imgZoomStep" data-id="0.1" aria-label="Увеличить масштаб">＋</button></div><span class="zp-hint">${ic('drag',16)}<span>Сдвигайте фото · масштаб — кнопками и ползунком (ПК: колесо)</span></span></div>
-  <div class="img-fit-controls" role="group" aria-label="Как показывать фото"><button type="button" class="img-fit-choice ${IM.f==='contain'?'on':''}" data-a="ifit" data-id="contain" aria-pressed="${IM.f==='contain'}">${ic('arrows',15)}<span>Вписать целиком</span></button><button type="button" class="img-fit-choice ${IM.f==='cover'?'on':''}" data-a="ifit" data-id="cover" aria-pressed="${IM.f==='cover'}">${ic('crop',15)}<span>Заполнить рамку</span></button></div>
+  return`<div class="img-zone" id="imgZone" aria-label="Предпросмотр фото"><img id="imgPrev" src="${esc(isRef(IM.u)?(IMGC[IM.u.slice(5)]||''):IM.u)}" alt="" style="${imgSt(IM)}" onerror="this.classList.add('err')"></div>
   <div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="3" step=".02" value="${IM.z}" style="--v:${((IM.z-.5)/2.5*100).toFixed(1)}%"></div>
   <div class="md-rng"><label>Сдвиг по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-60" max="60" step="1" value="${IM.x}" style="--v:${((IM.x+60)/120*100).toFixed(1)}%"></div>
-  <div class="md-rng"><label>Сдвиг по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-60" max="60" step="1" value="${IM.y}" style="--v:${((IM.y+60)/120*100).toFixed(1)}%"></div>
-  <div class="md-seg"><button type="button" class="btn3 rp" data-a="ireset">${ic('ref',15)}<span>Сбросить</span></button></div>`;
+  <div class="md-rng"><label>Сдвиг по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-60" max="60" step="1" value="${IM.y}" style="--v:${((IM.y+60)/120*100).toFixed(1)}%"></div>`;
 };
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
 function prev(){
@@ -315,7 +313,6 @@ function prev(){
   }
   const fg=$('#figRow');if(fg)fg.innerHTML=figRowFn();
   const fsl=$('#fsearch');if(fsl){const nm=photoQuery();fsl.href=photoUrl(nm)}
-  [...dlg.querySelectorAll('.img-fit-choice')].forEach(b=>{const on=b.dataset.id===IM.f;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
 }
 /* Фото → JPEG 0.72, не больше 720px, с учётом EXIF-поворота, в IDB */
 function readImg(f,cb,fail=()=>{}){
@@ -373,7 +370,7 @@ function form(d){
       ${mf('fk','Ккал',`<input type="number" id="fk" value="${d.k}" inputmode="numeric">`)}
       ${mf('fb','Порций',`<input type="number" id="fb" value="${d.b}" inputmode="numeric">`)}
     </div>
-    <div class="md-field time-scale-field"><label>Как учитывать время при увеличении порций?</label><input type="hidden" id="ftb" value="${scaleRecipeTime?'portion':'fixed'}"><div class="time-scale-options" role="radiogroup" aria-label="Влияние количества порций на время"><div class="time-scale-card ${scaleRecipeTime?'':'selected'}"><button type="button" class="time-scale-option ${scaleRecipeTime?'':'on'}" data-a="timeScalePick" data-id="fixed" role="radio" aria-checked="${!scaleRecipeTime}"><b>Не увеличивать</b><small>Одно и то же время для любой порции</small></button><div class="time-scale-extra">Время приготовления не меняется</div></div><div class="time-scale-card ${scaleRecipeTime?'selected':''}"><button type="button" class="time-scale-option ${scaleRecipeTime?'on':''}" data-a="timeScalePick" data-id="portion" role="radio" aria-checked="${scaleRecipeTime}"><b>Увеличивать</b><small>Больше порций — больше ручной работы</small></button><div class="time-multiplier"${scaleRecipeTime?'':' hidden'}><div class="time-multiplier-head"><span>Кратность роста</span><b id="ftmLabel">×${String(timeMultiplier).replace('.',',')}</b></div><input type="range" class="time-multiplier-slider" id="ftm" data-in="timeMultiplier" min="1" max="2" step="0.5" value="${timeMultiplier}" aria-label="Кратность увеличения времени" aria-valuetext="×${String(timeMultiplier).replace('.',',')}" style="--v:${((timeMultiplier-1)*100).toFixed(0)}%"><div class="time-multiplier-ticks" aria-hidden="true"><span data-mul-tick="1" class="${timeMultiplier===1?'on':''}">×1</span><span data-mul-tick="1.5" class="${timeMultiplier===1.5?'on':''}">×1,5</span><span data-mul-tick="2" class="${timeMultiplier===2?'on':''}">×2</span></div></div></div></div><small class="hint">Кратность задаёт скорость роста только для порций сверх базового числа. Например, 30 мин на 2 порции при ×1,5 дадут 75 мин на 4 порции.</small></div>
+    <div class="md-field time-scale-field"><label>Как учитывать время при увеличении порций?</label><input type="hidden" id="ftb" value="${scaleRecipeTime?'portion':'fixed'}"><input type="hidden" id="ftm" value="${timeMultiplier}"><div class="time-scale-options" role="radiogroup" aria-label="Влияние количества порций на время"><div class="time-scale-card ${scaleRecipeTime?'':'selected'}"><button type="button" class="time-scale-option ${scaleRecipeTime?'':'on'}" data-a="timeScalePick" data-id="fixed" role="radio" aria-checked="${!scaleRecipeTime}"><b>Не увеличивать</b><small>Одно и то же время для любой порции</small></button><div class="time-scale-extra"><span class="time-fixed-icon" aria-hidden="true">＝</span><span><b>Время фиксировано</b><small>Не зависит от порций</small></span></div></div><div class="time-scale-card ${scaleRecipeTime?'selected':''}"><button type="button" class="time-scale-option ${scaleRecipeTime?'on':''}" data-a="timeScalePick" data-id="portion" role="radio" aria-checked="${scaleRecipeTime}"><b>Увеличивать</b><small>Больше порций — больше ручной работы</small></button><div class="time-multiplier"><span class="time-multiplier-copy"><b>Кратность роста</b><small>Каждый клик — следующий шаг по кругу</small></span><button type="button" class="time-multiplier-cycle" data-a="timeMultiplierCycle" aria-label="Кратность роста ×${String(timeMultiplier).replace('.',',')}; нажмите для следующего шага"${scaleRecipeTime?'':' disabled'}><span id="ftmLabel">×${String(timeMultiplier).replace('.',',')}</span></button></div></div></div><small class="hint">Кратность задаёт скорость роста только для порций сверх базового числа. Например, 30 мин на 2 порции при ×1,5 дадут 75 мин на 4 порции.</small></div>
     <button type="button" class="btn3 rp" style="margin:4px 0 0;padding:0 12px;height:36px" data-a="calcB">${ic('scale',16)}<span>Посчитать порции из состава</span></button>
     <div class="md-field tg-field" id="tgField"><label for="fg">Вкус</label>
       <div class="tg-box"><span id="tgChips" class="tg-chips"></span><span class="tg-inp"><span class="tg-mir" aria-hidden="true"><span id="tgTyped"></span><span id="tgGhost"></span></span><input id="fg" value="" autocomplete="off" spellcheck="false" placeholder="например: сытное, острое" data-ph="например: сытное, острое"><input type="hidden" id="fgTags" value="${esc(d.tg)}"></span></div>
@@ -1168,13 +1165,6 @@ function paintImg(){
   ['#prev_fig','#prev_rect'].forEach(sel=>{const el=$(sel);if(!el)return;const im=el.querySelector('img');if(im)im.style.cssText=css;});
   const pk=$('#prev_card .pv-ic-slot img');if(pk)pk.style.cssText=css;
 }
-function syncImageControls(){
-  const controls=[['iz',IM.z,.5,3],['ix',IM.x,-60,60],['iy',IM.y,-60,60]];
-  controls.forEach(([key,value,min,max])=>{const input=dlg.querySelector(`[data-in="${key}"]`);if(input){input.value=String(value);input.style.setProperty('--v',`${((value-min)/(max-min)*100).toFixed(1)}%`)}});
-  const label=`${fm(IM.z)}×`,vz=$('#vz'),badge=$('#imgZoomValue');if(vz)vz.textContent=label;if(badge)badge.textContent=label;
-  [...dlg.querySelectorAll('.img-fit-choice')].forEach(b=>{const on=b.dataset.id===IM.f;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
-}
-function adjustImageZoom(delta){IM.z=Math.max(.5,Math.min(3,+(IM.z+delta).toFixed(2)));syncImageControls();paintImg();dlg._dirty=true}
 /* переключение вкладок редактора (M3 tabs) */
 function switchTab(i){i=String(i);dlg.dataset.tab=i;$$('.md-tabs [role=tab]',dlg).forEach(b=>b.setAttribute('aria-selected',b.dataset.id==i?'true':'false'));$$('.md-ctrl',dlg).forEach(c=>{c.hidden=c.dataset.tab!=i});if(i=='2')prev()}
 function themeBlend(apply){
@@ -1292,9 +1282,6 @@ const A={
   caturl:id=>{const el=$(`.cat-ln[data-id="${CSS.escape?CSS.escape(id):id}"]`);if(!el)return;const v=el.value.trim();if(v)S.catIc[id]=v;else S.catIc[id]=CI[id]||'bowl-spoon';save();render()},
   mtab:i=>switchTab(i),
   ibg:id=>{if(document.activeElement)document.activeElement.blur();IM.bg=id;prev()},
-  ifit:id=>{if(!['cover','contain'].includes(id))return;if(document.activeElement)document.activeElement.blur();IM.f=id;syncImageControls();prev();dlg._dirty=true},
-  imgZoomStep:id=>adjustImageZoom(+id||0),
-  ireset:()=>{if(document.activeElement)document.activeElement.blur();IM.z=1;IM.x=0;IM.y=0;IM.f='cover';IM.bg='';syncImageControls();prev();dlg._dirty=true},
   tmrStart:()=>tmrStart(),
   tmrInline:x=>{if(CK.ids&&CK.ids.length)tmrStartInline(+x||S.tmrMin||25);else showTimer()},
   tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();const b=$('#tmr'),l=$('#ctLbl'),a=$('#ctMain'),r=$('#ctRing');if(b)b.textContent=tmrFmt(t.left);if(l)l.textContent='пауза';if(a){a.dataset.a='tmrResumeInline';a.setAttribute('aria-label','Продолжить');a.innerHTML=ic('play',20,2)}if(r)cpSet(r,t.left/(t.total||1))},
@@ -1325,7 +1312,8 @@ const A={
   tocart:(id,t)=>{fly(t);const p=S.cart[id]||0;S.cart[id]=Math.max(1,Math.round(p+(adm()?sv/dish(id).b:1)));save();dlg.close();patch(id,p==0,true);if(tab==0)fireCartEvt();T('Добавлено в корзину')},
   newdish:()=>form(),edit:id=>form(dish(id)),
   plquick:id=>{const days=planDays();const d=days[0];const k=adm()?'d':'d';planSet(d,k,[...(S.plan[d]?.[k]||[]),id]);save();T('Добавлено в план на сегодня');dlg.close()},
-  timeScalePick:(id,t)=>{if(!['fixed','portion'].includes(id))return;const input=$('#ftb');if(!input)return;input.value=id;dlg.querySelectorAll('[data-a="timeScalePick"]').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});const group=t.closest('.time-scale-options');group?.querySelectorAll('.time-scale-card').forEach(c=>c.classList.toggle('selected',c.querySelector('[data-a="timeScalePick"]')?.dataset.id===id));const picks=group?.querySelector('.time-multiplier');if(picks)picks.hidden=id!=='portion';dlg._dirty=true},
+  timeScalePick:(id,t)=>{if(!['fixed','portion'].includes(id))return;const input=$('#ftb');if(!input)return;input.value=id;dlg.querySelectorAll('[data-a="timeScalePick"]').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});const group=t.closest('.time-scale-options');group?.querySelectorAll('.time-scale-card').forEach(c=>c.classList.toggle('selected',c.querySelector('[data-a="timeScalePick"]')?.dataset.id===id));const cycle=group?.querySelector('.time-multiplier-cycle');if(cycle)cycle.disabled=id!=='portion';dlg._dirty=true},
+  timeMultiplierCycle:(_,t)=>{if($('#ftb')?.value!=='portion')return;const input=$('#ftm');if(!input)return;const cur=[1,1.5,2].includes(+input.value)?+input.value:1,next=cur===1?1.5:cur===1.5?2:1,label=`×${String(next).replace('.',',')}`;input.value=String(next);const out=$('#ftmLabel');if(out)out.textContent=label;t.setAttribute('aria-label',`Кратность роста ${label}; нажмите для следующего шага`);t.classList.remove('tick');void t.offsetWidth;t.classList.add('tick');setTimeout(()=>t.classList.remove('tick'),280);dlg._dirty=true},
   del:async id=>{if(await appConfirm({title:'Удалить блюдо?',message:'Блюдо будет удалено из меню.',accept:'Удалить'})){const d=dish(id);if(!d)return;d.d=1;d.ts=now();delete S.cart[id];save();dlg.close();render()}},
   tgdel:t=>{dlg._tags=(dlg._tags||[]).filter(x=>x!==t);dlg._dirty=true;tasteRender();const i=$('#fg');if(i)i.focus()} ,
   tgtake:t=>tasteAdd(t),
@@ -1586,6 +1574,11 @@ function showPinModal(mode='login'){
   openD(dlg2);setTimeout(()=>$('#pin_inp')?.focus(),80);
 }
 
+function showGoogleGuide(){
+  dlg.dataset.k='gdrive-guide';dlg._dirty=false;
+  dlg.innerHTML=`<div class="dc gdrive-guide"><div class="hd"></div><h2>Подключение Google Drive</h2><p class="hint">Окно настроек создаётся один раз владельцем приложения. Один и тот же Web Client ID используется на всех устройствах.</p><ol class="gdrive-steps"><li><b>Создайте проект</b><p><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console → Create project</a>.</p></li><li><b>Включите Google Drive API</b><p><a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Откройте Drive API</a> и нажмите «Включить».</p></li><li><b>Настройте экран согласия OAuth</b><p>В <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a> задайте название приложения. Если режим «Тестирование» — внесите аккаунты в тестовые пользователи.</p></li><li><b>Создайте Web Client ID</b><p>В <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">учётных данных</a> выберите «Создать учётные данные» → «Идентификатор клиента OAuth» → «Веб-приложение».</p><p>В разрешённые источники JavaScript добавьте <code>https://m1rden.github.io</code> (только origin, без пути). URI перенаправления не нужен.</p></li><li><b>Подключите Едульку</b><p>Скопируйте Client ID в настройки приложения на устройствах, нажмите «Подключить Google Drive», разрешите доступ и затем нажмите «Синхронизировать».</p></li></ol><div class="gdrive-scope"><b>Что хранится в Google</b><p>Только отдельные файлы в закрытой папке <code>appDataFolder</code>. Синхронизация Google не объединяется автоматически с Яндекс.Диском. Токен доступа не пересылайте.</p></div><div class="row end"><button class="btn rp" data-a="close">Понятно</button></div></div>`;
+  try{openD(dlg)}catch(e){dlg.setAttribute('open','');document.documentElement.classList.add('lock')}
+}
 function showYGuide(){
   dlg.dataset.k='';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Как настроить Яндекс Диск без ошибки 401</h2><div class="hint" style="margin-bottom:12px">Ошибка 401 обычно означает, что токен неполный или у приложения не хватает прав.</div>
@@ -1639,6 +1632,11 @@ function foodAutoPick(name,t){
   }else{el.value=name;el.dispatchEvent(new Event('input',{bubbles:true}))}
   box.hidden=true;el.focus();
 }
+/* Google help opens in the same primary dialog as the working Yandex guide. */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#googleDriveGuideButton');if(!b)return;
+  e.preventDefault();e.stopPropagation();showGoogleGuide();
+},true);
 /* клики */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t)return;
@@ -1718,12 +1716,6 @@ document.addEventListener('input',e=>{
   if(['pn','sn','fi'].includes(e.target.id))foodAutoUpdate(e.target);
   if(dlg.open&&['form','fform'].includes(dlg.dataset.k)&&e.target.closest('.md-ctrl')&&e.target.type!='range')dlg._dirty=true;
   const k=e.target.dataset.in;
-  if(k==='timeMultiplier'){
-    const value=[1,1.5,2].reduce((best,v)=>Math.abs(v-(+e.target.value))<Math.abs(best-(+e.target.value))?v:best,1),label=`×${String(value).replace('.',',')}`;
-    e.target.value=String(value);e.target.style.setProperty('--v',`${((value-1)*100).toFixed(0)}%`);e.target.setAttribute('aria-valuetext',label);
-    const out=$('#ftmLabel');if(out)out.textContent=label;
-    $$('#dlg [data-mul-tick]').forEach(mark=>mark.classList.toggle('on',+mark.dataset.mulTick===value));dlg._dirty=true;
-  }
   if(k=='q'){ q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){let x=sb.querySelector('[data-a="sclose"]');if(q&&!x){x=document.createElement('button');x.className='ib rp';x.style.cssText='width:34px;height:34px';x.dataset.a='sclose';x.setAttribute('aria-label','Очистить');x.innerHTML=ic('close',18);sb.appendChild(x)}else if(!q&&x)x.remove()}},120)}
   if(k=='iu'){
     const had=isUrlPhoto(IM.u),wasRef=isRef(IM.u);
@@ -1734,10 +1726,10 @@ document.addEventListener('input',e=>{
   if(k=='iz'||k=='ix'||k=='iy'){
     if(document.activeElement&&document.activeElement!==e.target&&document.activeElement.tagName=='INPUT'&&document.activeElement.type!='range')document.activeElement.blur();
     IM[k[1]]=+e.target.value;
-    if(k=='iz'){e.target.style.setProperty('--v',((IM.z-.5)/2.5*100).toFixed(1)+'%');const label=fm(IM.z)+'×',vz=$('#vz'),badge=$('#imgZoomValue');if(vz)vz.textContent=label;if(badge)badge.textContent=label}
+    if(k=='iz'){e.target.style.setProperty('--v',((IM.z-.5)/2.5*100).toFixed(1)+'%');const vz=$('#vz');if(vz)vz.textContent=fm(IM.z)+'×'}
     if(k=='ix')e.target.style.setProperty('--v',((IM.x+60)/120*100).toFixed(1)+'%');
     if(k=='iy')e.target.style.setProperty('--v',((IM.y+60)/120*100).toFixed(1)+'%');
-    paintImg();
+    dlg._dirty=true;paintImg();
   }
   if(e.target.id=='ibg_custom'){IM.bg=e.target.value;prev()}
   if(k=='rad'){S.rad=Math.max(6,Math.min(40,+e.target.value||26));theme();e.target.style.setProperty('--v',((S.rad-6)/34*100).toFixed(1)+'%');const rv=$('#radv');if(rv)rv.textContent=S.rad+' px';save()}
@@ -1775,34 +1767,6 @@ document.addEventListener('change',e=>{
   if(e.target.id=='nh'){S.nh=+e.target.value;save(1);schedSys()}
   if(e.target.id=='impf'&&e.target.files[0]){importJSON(e.target.files[0]);e.target.value=''}
 });
-/* фото в редакторе: перетаскивание мышью/пальцем + колесо мыши для масштаба */
-let iz=null;
-document.addEventListener('pointerdown',e=>{
-  const z=e.target.closest('#imgZone');if(!z||!IM.u)return;
-  if(e.target.closest('button'))return;
-  e.preventDefault();iz={z,id:e.pointerId,x:e.clientX,y:e.clientY,ix:IM.x,iy:IM.y,w:z.getBoundingClientRect().width||1,h:z.getBoundingClientRect().height||1};
-  try{z.setPointerCapture(e.pointerId)}catch(_){}
-  z.classList.add('dragging');
-},{passive:false});
-document.addEventListener('pointermove',e=>{
-  if(!iz)return;
-  const dx=(e.clientX-iz.x)/iz.w*100,dy=(e.clientY-iz.y)/iz.h*100;
-  IM.x=Math.max(-60,Math.min(60,Math.round(iz.ix+dx)));
-  IM.y=Math.max(-60,Math.min(60,Math.round(iz.iy+dy)));
-  paintImg();
-  const rx=$('[data-in="ix"]'),ry=$('[data-in="iy"]');
-  if(rx){rx.value=IM.x;rx.style.setProperty('--v',((IM.x+60)/120*100).toFixed(1)+'%')}
-  if(ry){ry.value=IM.y;ry.style.setProperty('--v',((IM.y+60)/120*100).toFixed(1)+'%')}
-},{passive:true});
-const endDrag=()=>{if(!iz)return;iz.z.classList.remove('dragging');iz=null};
-document.addEventListener('pointerup',endDrag,{passive:true});
-document.addEventListener('pointercancel',endDrag,{passive:true});
-document.addEventListener('wheel',e=>{
-  const z=e.target.closest('#imgZone');if(!z||!IM.u)return;
-  e.preventDefault();
-  adjustImageZoom(e.deltaY<0?.08:-.08);
-},{passive:false});
-
 /* фото в редакторе: перетащить файл на превью / вставить из буфера (Ctrl+V) */
 function photoZoneDrop(files){
   const f=files&&files[0];if(!f||!/^image\//.test(f.type)){if(f)T('Это не изображение');return}
