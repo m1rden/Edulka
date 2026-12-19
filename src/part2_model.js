@@ -124,8 +124,8 @@ function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 let tab=(()=>{try{return Math.max(0,Math.min(4,+sessionStorage.getItem('edulka-tab')||0))}catch{return 0}})(),flt='Все',q='',sortBy='def',sortDir=1,cur=null,sv=2,fl='fr',IM={u:'',z:1,x:0,y:0,f:'cover',bg:''},PD={},CK={ids:[],i:0,s:0,end:0},TI,tmrT;
 const adm=()=>S.role=='admin',dish=id=>S.dishes.find(d=>d.id==id),DL=()=>S.dishes.filter(x=>!x.d),FR=()=>S.fridge.filter(x=>!x.d),SH=()=>S.shop.filter(x=>!x.d),OR=()=>S.orders.filter(x=>!x.d);
-const defaultTimeByPortions=category=>/(котлет|фрикадел|тефтел|мяс|рыб|стейк)/i.test(String(category||''));
-const recipeMinutes=(d,portions=1)=>{const t=Math.max(0,+d?.t||0);if(!d||!(d.timeByPortions??defaultTimeByPortions(d.c)))return t;return Math.ceil(t*Math.max(1,+portions||1)/Math.max(1,+d.b||1))};
+const defaultTimeByPortions=category=>/(котлет|фрикадел|тефтел)/i.test(String(category||''));
+const recipeMinutes=(d,portions=1)=>{const t=Math.max(0,+d?.t||0);if(!d||!(d.timeByPortions??defaultTimeByPortions(d.c)))return t;const base=Math.max(1,+d.b||1),count=Math.max(1,+portions||1);return Math.ceil(t*Math.max(1,count/base))};
 const syncConfigured=()=>IS_NATIVE?!!S.yt:!!S.gcid;
 
 /* ---------- парсеры (исправлены диапазоны «1–2 шт», ключи продуктов без коллизий) ---------- */
@@ -155,14 +155,14 @@ const canonicalIngredients=s=>splitIng(s).map(line=>{const m=line.match(/^(.+?)(
 const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k>1&&k<5?b:c};
 const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
-/* фото «заполнить»: сдвиг/масштаб из редактора видны и в превью, и в карточке, и в окне блюда */
+/* Сдвиг и масштаб применяются в редакторе и рецепте; карточка меню показывает фото целиком в своём контейнере. */
 const imgSt=o=>{const f=o.f||o.ifit||'cover';const z=+(o.z??o.iz)||1,x=+(o.x??o.ix)||0,y=+(o.y??o.iy)||0;return`object-fit:${f};transform:translate(${x}%,${y}%) scale(${z})`},
 imgOf=o=>({u:o.img||'',z:+o.iz||1,x:+o.ix||0,y:+o.iy||0,f:'cover',bg:o.ibg||'',fig:o.ifig||'m2',ic:o.ic||''}),
 imO=()=>({img:IM.u,iz:+IM.z||1,ix:+IM.x||0,iy:+IM.y||0,ifit:'cover',ibg:IM.bg,ifig:IM.fig||'',ic:IM.ic||''});
 /* картинка: фото из IDB подставляется асинхронно; иконка — Tabler SVG или ссылка на свою картинку */
 const pic=(o,k,c='',m=0,attrs='')=>{
-  const ref=o.img||'';const cached=isRef(ref)?IMGC[ref.slice(5)]:'';
-  const imgTag=ref?(isRef(ref)?(cached?`<img src="${esc(cached)}" alt="" style="${imgSt(o)}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`:`<img data-ref="${ref.slice(5)}" alt="" style="${imgSt(o)}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`):`<img src="${esc(ref)}" alt="" style="${imgSt(o)}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`):'';
+  const ref=o.img||'',cardPhoto=/\bdata-icon\b/.test(attrs),photoStyle=cardPhoto?'object-fit:fill;object-position:center;transform:none':imgSt(o),photoAlt=cardPhoto?esc(o.n||'Фото блюда'):'';const cached=isRef(ref)?IMGC[ref.slice(5)]:'';
+  const imgTag=ref?(isRef(ref)?(cached?`<img class="${cardPhoto?'dish-card-photo':''}" src="${esc(cached)}" alt="${photoAlt}" style="${photoStyle}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`:`<img class="${cardPhoto?'dish-card-photo':''}" data-ref="${ref.slice(5)}" alt="${photoAlt}" style="${photoStyle}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`):`<img class="${cardPhoto?'dish-card-photo':''}" src="${esc(ref)}" alt="${photoAlt}" style="${photoStyle}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`):'';
   const big=/\bbig\b/.test(c);
   return`<div class="pic m${m} ${c}"${attrs?' '+attrs:''}${o.ibg?` style="--ibg:${esc(o.ibg)}"`:''}>${big?`<span class="picbg"${ref?` style="background-image:url('${esc(isRef(ref)?(cached||''):ref)}')"`:''}></span>`:''}${fs(richIcon(k))}${imgTag}</div>`};
 /* если у иконки задан цвет-ссылка, но нужно поддержать кастомные эмодзи/ссылки: richIcon отдаёт ключ/url как есть */

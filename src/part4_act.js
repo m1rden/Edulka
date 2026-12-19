@@ -371,7 +371,7 @@ function form(d){
       ${mf('fk','Ккал',`<input type="number" id="fk" value="${d.k}" inputmode="numeric">`)}
       ${mf('fb','Порций',`<input type="number" id="fb" value="${d.b}" inputmode="numeric">`)}
     </div>
-    <div class="md-field time-scale-field"><label for="ftb">Увеличивать время с порциями?</label><select class="in" id="ftb"><option value="fixed" ${scaleRecipeTime?'':'selected'}>Нет — время блюда не меняется</option><option value="portion" ${scaleRecipeTime?'selected':''}>Да — пропорционально количеству порций</option></select><small class="hint">Для котлет и похожих мясных/рыбных категорий включено автоматически; для гарниров обычно выключено. Настройку можно поменять.</small></div>
+    <div class="md-field time-scale-field"><label>Как учитывать порции во времени?</label><input type="hidden" id="ftb" value="${scaleRecipeTime?'portion':'fixed'}"><div class="time-scale-options" role="radiogroup" aria-label="Влияние количества порций на время"><button type="button" class="time-scale-option ${scaleRecipeTime?'':'on'}" data-a="timeScalePick" data-id="fixed" role="radio" aria-checked="${!scaleRecipeTime}"><b>Не увеличивать</b><small>Варка, запекание, гарнир</small></button><button type="button" class="time-scale-option ${scaleRecipeTime?'on':''}" data-a="timeScalePick" data-id="portion" role="radio" aria-checked="${scaleRecipeTime}"><b>Увеличивать</b><small>Лепка котлет и похожая работа</small></button></div><small class="hint">При включении время рецепта масштабируется относительно указанного числа базовых порций. Для котлет включено автоматически, для гарниров — нет.</small></div>
     <button type="button" class="btn3 rp" style="margin:4px 0 0;padding:0 12px;height:36px" data-a="calcB">${ic('scale',16)}<span>Посчитать порции из состава</span></button>
     <div class="md-field tg-field" id="tgField"><label for="fg">Вкус</label>
       <div class="tg-box"><span id="tgChips" class="tg-chips"></span><span class="tg-inp"><span class="tg-mir" aria-hidden="true"><span id="tgTyped"></span><span id="tgGhost"></span></span><input id="fg" value="" autocomplete="off" spellcheck="false" placeholder="например: сытное, острое" data-ph="например: сытное, острое"><input type="hidden" id="fgTags" value="${esc(d.tg)}"></span></div>
@@ -1304,7 +1304,7 @@ const A={
   appConfirmNo:()=>finishAppConfirm(false),
   askYes:()=>{dlg2.close();dlg._dirty=false;dlg.close()},
   askNo:()=>dlg2.close(),
-  bell:showBell,yguide:showYGuide,stock,
+  bell:showBell,yguide:showYGuide,gdriveGuide:showGoogleGuide,stock,
   flt:id=>{flt=id;hap(4);const L=$('#lst');if(L){L.innerHTML=list();hydrateImgs(L);hydrateIcons(L)}const C=$('#chips');if(C){C.innerHTML=chips();updateFadeEdges(C)}} ,
   sort:id=>{if(id==='def'){sortBy='def';sortDir=1;const order=[...DL()];for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}randOrder=new Map(order.map((d,i)=>[d.id,i]))}else if(sortBy===id)sortDir=sortDir<0?1:-1;else{sortBy=id;sortDir=1}hap(6);updateSortControls();const L=$('#lst');L.innerHTML=list();hydrateImgs(L)},
   sclose:()=>{q='';if($('#qs'))$('#qs').value='';$('#lst').innerHTML=list();hydrateImgs($('#lst'));hydrateIcons($('#lst'));render()},
@@ -1315,6 +1315,7 @@ const A={
   tocart:(id,t)=>{fly(t);const p=S.cart[id]||0;S.cart[id]=Math.max(1,Math.round(p+(adm()?sv/dish(id).b:1)));save();dlg.close();patch(id,p==0,true);if(tab==0)fireCartEvt();T('Добавлено в корзину')},
   newdish:()=>form(),edit:id=>form(dish(id)),
   plquick:id=>{const days=planDays();const d=days[0];const k=adm()?'d':'d';planSet(d,k,[...(S.plan[d]?.[k]||[]),id]);save();T('Добавлено в план на сегодня');dlg.close()},
+  timeScalePick:id=>{if(!['fixed','portion'].includes(id))return;const input=$('#ftb');if(!input)return;input.value=id;dlg.querySelectorAll('[data-a="timeScalePick"]').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});dlg._dirty=true},
   del:async id=>{if(await appConfirm({title:'Удалить блюдо?',message:'Блюдо будет удалено из меню.',accept:'Удалить'})){const d=dish(id);if(!d)return;d.d=1;d.ts=now();delete S.cart[id];save();dlg.close();render()}},
   tgdel:t=>{dlg._tags=(dlg._tags||[]).filter(x=>x!==t);dlg._dirty=true;tasteRender();const i=$('#fg');if(i)i.focus()} ,
   tgtake:t=>tasteAdd(t),
@@ -1575,6 +1576,20 @@ function showPinModal(mode='login'){
   openD(dlg2);setTimeout(()=>$('#pin_inp')?.focus(),80);
 }
 
+function showGoogleGuide(){
+  dlg2.dataset.k='gdrive-guide';
+  dlg2.innerHTML=`<div class="dc gdrive-guide"><div class="hd"></div><h2>Подключить Google Drive</h2><p class="hint">Эту настройку обычно делает владелец приложения один раз. Создайте один OAuth Client ID и вводите именно его на всех устройствах. Пользователям не нужно создавать собственные проекты Google Cloud.</p>
+  <ol class="gdrive-steps">
+    <li><b>Создайте проект Google Cloud</b><p>Откройте <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">создание проекта</a> и войдите в Google-аккаунт владельца приложения.</p></li>
+    <li><b>Включите Google Drive API</b><p>В созданном проекте откройте <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> и нажмите «Включить».</p></li>
+    <li><b>Настройте экран согласия OAuth</b><p>В <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a> задайте название приложения. Для режима «В тестировании» добавьте Google-аккаунты, которые будут подключаться, в список тестовых пользователей.</p></li>
+    <li><b>Создайте OAuth Client ID</b><p>Откройте <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">учётные данные</a> → «Создать учётные данные» → «Идентификатор клиента OAuth» → тип «Веб-приложение».</p><p>В «Разрешённых источниках JavaScript» добавьте точно <button type="button" class="guide-copy inline" data-a="copyText" data-id="https://m1rden.github.io"><code>https://m1rden.github.io</code>${ic('copy',14)}</button> — без `/Edulka/beta/`. URI перенаправления для этого входа через всплывающее окно не нужен.</p></li>
+    <li><b>Введите ID и подключите аккаунт</b><p>Скопируйте выданный Client ID (он публичный, обычно заканчивается на <code>.apps.googleusercontent.com</code>) в поле настроек Едульки на каждом устройстве. Нужен один и тот же ID и один и тот же Google-аккаунт. Нажмите «Подключить Google Drive», разрешите доступ, затем выполните синхронизацию.</p></li>
+  </ol><div class="gdrive-scope"><b>Безопасность и хранение</b><p>Едулька запрашивает только область <code>drive.appdata</code>: файлы лежат в закрытой папке данных приложения, а не в обычном списке Google Drive. Client ID можно указывать в приложении; OAuth-токен не отправляйте в чат и не вставляйте в код. Данные Google Drive отдельны от Яндекс.Диска.</p></div>
+  <p class="hint">Если у вас разные Google-аккаунты на устройствах — оба должны быть разрешены в OAuth consent screen. Для разового переноса с Яндекса экспортируйте JSON там, где данные доступны, и импортируйте его в Едульке до первой синхронизации Google.</p>
+  <div class="row end"><button class="btn rp" data-a="cclose">Понятно</button></div></div>`;
+  openD(dlg2);
+}
 function showYGuide(){
   dlg.dataset.k='';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Как настроить Яндекс Диск без ошибки 401</h2><div class="hint" style="margin-bottom:12px">Ошибка 401 обычно означает, что токен неполный или у приложения не хватает прав.</div>

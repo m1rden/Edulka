@@ -1832,5 +1832,27 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 @keyframes syncDots{from{width:0}to{width:1.25em}}
 .nf-s{display:inline-flex;align-items:center;justify-content:center;height:1.2em;line-height:1;vertical-align:middle}
 .time-scale-field{margin-top:10px}
-.time-scale-field select{width:100%;min-height:42px}
+.time-scale-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
+.time-scale-option{min-width:0;min-height:60px;padding:9px 10px;border:1px solid color-mix(in srgb,var(--ol) 38%,transparent);border-radius:16px;background:var(--sc);color:var(--os);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:4px}
+.time-scale-option b{font:700 12px/1.2 var(--f)}
+.time-scale-option small{font:500 10px/1.25 var(--f);color:var(--osv)}
+.time-scale-option.on{background:var(--pc);color:var(--opc);border-color:color-mix(in srgb,var(--p) 60%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p) 24%,transparent)}
+.time-scale-option.on small{color:var(--opc);opacity:.8}
 .time-scale-field .hint{display:block;margin:5px 0 0;font-size:11px;line-height:1.35}
+@media(max-width:360px){.time-scale-options{grid-template-columns:1fr}.time-scale-option{min-height:48px}}
+
+/* v7.5.11: align the role pill to both inner edges and force dish images to the photo box */
+.role-switch .role-indicator{box-sizing:border-box;width:calc(50% - 7.5px)}
+.role-switch.cook .role-indicator{transform:translateX(calc(100% + 5px))}
+.card .pic[data-icon]{position:relative;flex:0 0 82px;aspect-ratio:1;overflow:hidden;border-radius:22px!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important}
+.card .pic[data-icon] img.dish-card-photo{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;object-fit:fill!important;object-position:center!important;transform:none!important;border-radius:0!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important}
+@media(max-width:520px){.card .pic[data-icon]{flex-basis:72px;width:72px;height:72px}}
+.gdrive-guide{max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
+.gdrive-guide h2{margin:0 0 6px}
+.gdrive-guide .gdrive-steps{display:grid;gap:10px;margin:14px 0;padding-left:26px}
+.gdrive-guide .gdrive-steps li{padding:0 0 0 3px;color:var(--osv);font:500 13px/1.45 var(--f)}
+.gdrive-guide .gdrive-steps li::marker{color:var(--p);font-weight:800}
+.gdrive-guide .gdrive-steps b,.gdrive-scope>b{color:var(--os);font-weight:800}
+.gdrive-guide .gdrive-steps p,.gdrive-scope p{margin:4px 0 0;color:var(--osv);font:500 12px/1.45 var(--f)}
+.gdrive-guide a{color:var(--p);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.gdrive-scope{margin:12px 0;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--pc) 55%,var(--s));border:1px solid color-mix(in srgb,var(--p) 24%,transparent)}
