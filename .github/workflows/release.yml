@@ -61,7 +61,8 @@ jobs:
         if: failure()
         run: |
           if [ -f "$RUNNER_TEMP/gradle-build.log" ]; then
-            message=$(tail -n 35 "$RUNNER_TEMP/gradle-build.log" | sed -e 's/%/%25/g' -e 's/::/%3A%3A/g' -e ':a;N;$!ba;s/\n/%0A/g')
+            { awk '/\\* What went wrong:/{show=1;left=18} show&&left-->0{print}' "$RUNNER_TEMP/gradle-build.log"; tail -n 14 "$RUNNER_TEMP/gradle-build.log"; } > "$RUNNER_TEMP/gradle-summary.txt"
+            message=$(sed -e 's/%/%25/g' -e 's/::/%3A%3A/g' -e ':a;N;$!ba;s/\n/%0A/g' "$RUNNER_TEMP/gradle-summary.txt")
             echo "::error title=Gradle failure::$message"
           fi
       - name: Upload Gradle diagnostic log
