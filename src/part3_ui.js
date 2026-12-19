@@ -134,7 +134,7 @@ const V=[
   const k=fl=='fz'?'fz':'fr';
   return`<div class="sum"><button class="sumb rp" data-a="sumd" data-id="ex"><span class="lbl">скоро испортятся${ic('r',20)}</span><b>${ex}</b></button><button class="sumb b2 rp" data-a="sumd" data-id="lo"><span class="lbl">нужно докупить${ic('r',20)}</span><b>${lo}</b></button></div>
   <div class="sec fridge-card ${k}"><div class="seg fridge-switch ${k}"><button class="rp ${fl=='fr'?'on':''}" data-a="floc" data-id="fr">${ic('fridge',20)}Холодильник<span class="n">${n1}</span></button><button class="rp ${fl=='fz'?'on':''}" data-a="floc" data-id="fz">${ic('snow',20)}Морозилка<span class="n">${n2}</span></button></div>
-  <div class="fridge-body"><div class="hint" style="margin:0 0 8px">Деления — сколько осталось до конца срока: 5 — больше двух недель, 1 — последний день.</div><div class="fridge-items"><div class="fridge-track"><div class="fridge-pane" data-loc="fr"${k=='fz'?' inert':''}>${fridgeRows(byLoc('fr'),'fr')}</div><div class="fridge-pane" data-loc="fz"${k=='fr'?' inert':''}>${fridgeRows(byLoc('fz'),'fz')}</div></div></div><div class="row" style="margin-top:12px"><button class="btn rp" style="width:100%" data-a="fadd">${ic('add',20)}<span>Добавить продукт</span></button></div></div></div>
+  <div class="fridge-body"><div class="fridge-items"><div class="fridge-track"><div class="fridge-pane" data-loc="fr"${k=='fz'?' inert':''}>${fridgeRows(byLoc('fr'),'fr')}</div><div class="fridge-pane" data-loc="fz"${k=='fr'?' inert':''}>${fridgeRows(byLoc('fz'),'fz')}</div></div></div><div class="row" style="margin-top:12px"><button class="btn rp" style="width:100%" data-a="fadd">${ic('add',20)}<span>Добавить продукт</span></button></div></div></div>
   <div class="sec"><h3>${ic('bag',20)}Список покупок</h3>${SH().map(s=>`<div class="sl"><span class="sl-name">${esc(cap(s.n))}</span><span class="sl-actions"><button class="chip rp" style="height:34px;padding:0 12px" data-a="bought" data-id="${s.id}">${ic('check',15)}Купил</button><button class="ib rp" style="width:36px;height:36px" data-a="sdel" data-id="${s.id}" aria-label="Убрать">${ic('close',18)}</button></span></div>`).join('')||'<div class="hint">Список пуст — всё есть.</div>'}<div class="row" style="margin-top:12px;flex-wrap:nowrap"><input class="in" id="sn" placeholder="Что нужно купить?" style="flex:1" enterkeyhint="done"><button class="btn2 rp" data-a="sadd2">Добавить</button></div></div>`;
 },
 /* 3: План на неделю */
@@ -185,7 +185,7 @@ const NAV_SOLID=[
   '<circle cx="12" cy="8" r="4.2"/><path d="M3 21a9 9 0 0 1 18 0z"/>'
 ];
 const navGlyph=i=>`<svg class="nav-glyph" viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true">${NAV_SOLID[i]}</svg>`;
-$('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}</i><span class="nav-label">${t}</span></span><em class="bd" hidden></em></button>`).join('');
+$('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}<em class="bd" hidden></em></i><span class="nav-label">${t}</span></span></button>`).join('')+'<span class="nav-pill" aria-hidden="true"></span>';
 /* фигура в шапке: своя форма и иконка для каждой страницы */
 const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:'cal'},{k:'m0',i:'user'}];
 $('#bell').innerHTML=ic('bell')+'<em class="bd" id="bb" hidden></em>';
@@ -213,10 +213,10 @@ function chrome(){
   $$('#nav button').forEach((b,i)=>{b.classList.toggle('on',i==tab);const e=b.querySelector('.bd'),n=i==1?cnt():i==2?hot:0;e.textContent=n;e.hidden=!n});
 }
 
-function render(an,dx){
+function render(){
   chrome();const m=$('#v');m.innerHTML=V[tab]();
   hydrateImgs(m);hydrateIcons(m);wavyInit&&wavyInit(m);
-  if(an){m.classList.remove('enter','slidex');void m.offsetWidth;m.classList.add('enter');if(dx){m.style.setProperty('--dx',dx);m.classList.add('slidex')}m.querySelectorAll('.card,.sec,.sumb,.yap-hero').forEach((e,i)=>{if(i<12)e.style.setProperty('--i',Math.min(i,8))});clearTimeout(ET);ET=setTimeout(()=>m.classList.remove('enter','slidex'),950)}
+  if(tab===2){const box=m.querySelector('.fridge-items'),active=m.querySelector('.fridge-pane:not([inert])');if(box&&active)box.style.height=active.scrollHeight+'px'}
 }
 
 function patch(id,first,up){
@@ -233,16 +233,7 @@ function patch(id,first,up){
     const b=$(`[data-cr="${id}"]`);if(b){roll(b,n,up);const row=b.closest('.fi'),step=b.closest('.st');if(row?._removeT){clearTimeout(row._removeT);row._removeT=0;row.getAnimations?.().forEach(a=>a.cancel());row.style.overflow=''}row?.animate?.([{opacity:.72,transform:'translateY(2px) scale(.992)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'});step?.animate?.([{transform:'scale(.965)'},{transform:'scale(1)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})}
     const m=$(`[data-cm="${id}"]`);if(m)m.innerHTML=rowMeta(d,n);
     updTot(up);
-    const cn=$('#cneed');
-    if(cn&&cids().length){
-      const html=cartNeed();
-      if(cn.innerHTML!==html){
-        const h0=cn.getBoundingClientRect().height;
-        cn.style.height=h0+'px';cn.style.overflow='hidden';cn.innerHTML=html;
-        const h1=cn.scrollHeight;cn.animate?.([{height:h0+'px'},{height:h1+'px'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
-        setTimeout(()=>{cn.style.height='';cn.style.overflow=''},250);
-      }
-    }
+    const cn=$('#cneed');if(cn&&cids().length)cn.innerHTML=cartNeed();
   }
 }
 

@@ -417,24 +417,34 @@ function showSum(k){
   openD(dlg);hydrateImgs(dlg);
 }
 
-function showBell(){
+function showBell(animateSize=false,fromRect=null){
+  const start=animateSize&&dlg.open?(fromRect||dlg.getBoundingClientRect()):null;
+  if(dlg._bellAnim){dlg._bellAnim.cancel();dlg._bellAnim=null}
+  dlg.style.height='';dlg.style.width='';dlg.style.overflow='';
+  if(start){dlg.style.width=start.width+'px';dlg.style.height=start.height+'px';dlg.style.overflow='hidden'}
   const all=notes(),L=all.filter(n=>!S.dis[n.k]),hid=all.length-L.length;dlg.dataset.k='';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="rh"><h2>Уведомления</h2>${L.length?`<button class="btn3 rp" data-a="ndelall">Очистить</button>`:''}</div>${L.length?`<div class="hint" style="margin:2px 0 10px">Смахните влево или нажмите ×, чтобы скрыть</div>`:''}<div id="bell_list" style="margin-top:10px">${L.map(n=>`<div class="li-wrap" data-nk="${esc(n.k)}"><div class="li rp ${n.hot?'hot':''}" data-a="tab" data-id="${n.tab}" data-nk="${esc(n.k)}"><div class="ci2">${ic(n.ic,20)}</div><div><b>${esc(n.t)}</b><small>${esc(n.s)}</small></div><button class="ib" style="width:36px;height:36px" data-a="ndel" data-id="${esc(n.k)}" aria-label="Скрыть">${ic('close',18)}</button></div></div>`).join('')||empty('bell','Новых уведомлений нет')}</div>${hid?`<div class="row center" style="margin-top:8px"><button class="btn3 rp" data-a="nshow">Показать скрытые (${hid})</button></div>`:''}</div>`;
   openD(dlg);
+  if(start){
+    dlg.style.height='auto';const target=dlg.getBoundingClientRect().height;dlg.style.height=start.height+'px';void dlg.offsetHeight;
+    const a=dlg.animate?.([{height:start.height+'px'},{height:target+'px'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
+    if(a){dlg._bellAnim=a;a.onfinish=()=>{if(dlg._bellAnim!==a)return;dlg.style.height='';dlg.style.width='';dlg.style.overflow='';dlg._bellAnim=null}}
+    else{dlg.style.height='';dlg.style.width='';dlg.style.overflow=''}
+  }
 }
 function removeNoteAnimated(k,wrapEl,swx){
   S.dis[k]=1;save(1);chrome();
   if(wrapEl){
     if(typeof swx==='number'){wrapEl.style.setProperty('--swx',Math.min(0,swx)+'px');wrapEl.classList.add('sw')}
     wrapEl.classList.add('rm');
-    setTimeout(()=>{wrapEl.remove();if(!$('#bell_list .li-wrap')||!$('#bell_list .li-wrap:not(.rm)'))showBell()},320);
+    setTimeout(()=>{const from=!$('#bell_list .li-wrap:not(.rm)')?dlg.getBoundingClientRect():null;wrapEl.remove();if(!$('#bell_list .li-wrap')||!$('#bell_list .li-wrap:not(.rm)'))showBell(true,from)},320);
   }
-  else showBell();
+  else showBell(true);
 }
 
 /* ================= Готовка и таймеры ================= */
 const stp=d=>String(d.st||'').split('|').filter(Boolean);
-const TMRK='edulka_tmr';
+const TMRK=APP_CHANNEL==='beta'?'edulka_beta_tmr':'edulka_tmr';
 function tmrSave(){try{localStorage.setItem(TMRK,JSON.stringify(S.tmr||null))}catch(e){};saveNow()}
 function tmrLoad(){try{const v=localStorage.getItem(TMRK);S.tmr=v!==null?JSON.parse(v||'null'):(S.tmr||null);if(S.tmr&&!Array.isArray(S.tmr.ids))S.tmr=null}catch(e){S.tmr=(S.tmr&&Array.isArray(S.tmr.ids))?S.tmr:null}}
 function tmrActive(){return !!(S.tmr&&(S.tmr.end>0||(S.tmr.paused&&S.tmr.left>0)))}
@@ -903,6 +913,39 @@ function themeSwap(apply,t){
   if(document.startViewTransition){try{document.startViewTransition(apply);return}catch(e){}}
   r.classList.add('theme-fade');apply();setTimeout(()=>r.classList.remove('theme-fade'),700);
 }
+function resizeFridge(box,pane,animate=true){
+  if(!box||!pane)return;
+  clearTimeout(box._resizeTimer);cancelAnimationFrame(box._resizeRaf);
+  const from=box.getBoundingClientRect().height,to=pane.scrollHeight;
+  if(!animate||Math.abs(from-to)<1){box.style.height='';return}
+  const token=box._resizeToken=(box._resizeToken||0)+1;
+  box.style.height=from+'px';
+  box._resizeRaf=requestAnimationFrame(()=>{box.style.height=to+'px'});
+  box._resizeTimer=setTimeout(()=>{if(box._resizeToken===token)box.style.height=''},560);
+}
+function refreshFridgeCounts(){
+  const all=FR();$('.fridge-switch button[data-id="fr"] .n')?.replaceChildren(String(all.filter(x=>x.loc!=='fz').length));
+  $('.fridge-switch button[data-id="fz"] .n')?.replaceChildren(String(all.filter(x=>x.loc==='fz').length));
+  const n={ex:all.filter(x=>dl(x.x)<=2).length,lo:all.filter(x=>x.q<=x.mn&&dl(x.x)>=0).length};
+  $$('#v [data-a="sumd"]').forEach(b=>{const count=b.querySelector('b');if(count)count.textContent=n[b.dataset.id]??0});
+}
+function deleteFridgeProduct(id){
+  const f=S.fridge.find(x=>x.id==id);if(!f)return;
+  const row=$$('.fridge-pane .fi').find(x=>x.dataset.id===String(id)),pane=row?.closest('.fridge-pane');
+  dlg.close();f.d=1;f.ts=now();save();refreshFridgeCounts();
+  const finish=()=>{
+    if(row?.isConnected)row.remove();
+    if(pane&&!pane.querySelector('.fi'))pane.innerHTML=empty(pane.dataset.loc==='fz'?'snow':'fridge','Здесь пока пусто');
+    const box=$('.fridge-items'),active=box?.querySelector('.fridge-pane:not([inert])');if(box&&active)resizeFridge(box,active,true);
+  };
+  setTimeout(()=>{
+    if(!row?.isConnected){finish();return}
+    const h=row.getBoundingClientRect().height;row.style.overflow='hidden';
+    const a=row.animate?.([{height:h+'px',opacity:1,transform:'translateY(0)',paddingTop:'10px',paddingBottom:'10px'},{height:'0px',opacity:0,transform:'translateY(-6px)',paddingTop:'0px',paddingBottom:'0px'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
+    if(a)a.onfinish=finish;else{row.style.height='0px';row.style.opacity='0';setTimeout(finish,300)}
+  },130);
+  T('Продукт удалён');
+}
 
 const A={
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
@@ -949,7 +992,7 @@ const A={
   askYes:()=>{dlg2.close();dlg._dirty=false;dlg.close()},
   askNo:()=>dlg2.close(),
   bell:showBell,yguide:showYGuide,stock,
-  flt:id=>{flt=id;hap(4);const L=$('#lst');if(L){L.innerHTML=list();hydrateImgs(L);hydrateIcons(L);L.classList.remove('category-swap');void L.offsetWidth;L.classList.add('category-swap')}const C=$('#chips');if(C)C.innerHTML=chips()} ,
+  flt:id=>{flt=id;hap(4);const L=$('#lst');if(L){L.innerHTML=list();hydrateImgs(L);hydrateIcons(L)}const C=$('#chips');if(C)C.innerHTML=chips()} ,
   sort:id=>{if(sortBy==id){sortDir=(sortDir<0?1:-1);if(id=='def')rand=Math.random()}else{sortBy=id;sortDir=1;if(id=='def')rand=Math.random()}hap(6);const SR=$('#stk .sort-row');if(SR){SR.outerHTML=sortRow()}const L=$('#lst');L.innerHTML=list();hydrateImgs(L)},
   sclose:()=>{q='';if($('#qs'))$('#qs').value='';$('#lst').innerHTML=list();hydrateImgs($('#lst'));hydrateIcons($('#lst'));render()},
   open:id=>{if(!dish(id))return;cur=id;sv=dish(id).b||2;showDish()},
@@ -1044,14 +1087,10 @@ const A={
   floc:(id,t)=>{fl=id;const card=$('.fridge-card'),seg=$('.fridge-switch'),box=$('.fridge-items');
     if(card){card.classList.toggle('fz',id==='fz');card.classList.toggle('fr',id==='fr')}
     if(seg){seg.classList.toggle('fz',id==='fz');seg.classList.toggle('fr',id==='fr');seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
-    if(box){const panes=box.querySelectorAll('.fridge-pane'),to=panes[id==='fz'?1:0];
-      box.style.height=box.offsetHeight+'px';
-      panes.forEach(p=>p.toggleAttribute('inert',p!==to));
-      cancelAnimationFrame(box._raf);box._raf=requestAnimationFrame(()=>{box.style.height=to.offsetHeight+'px'});
-      clearTimeout(box._t);box._t=setTimeout(()=>{box.style.height=''},520)}
+    if(box){const panes=box.querySelectorAll('.fridge-pane'),to=panes[id==='fz'?1:0];panes.forEach(p=>p.toggleAttribute('inert',p!==to));resizeFridge(box,to,true)}
     hap(4)},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.classList.toggle('fz',id==='fz');t.parentElement.classList.toggle('fr',id==='fr');t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
   fsave:id=>{const g=x=>$('#'+x).value,n=cap(g('pn'));if(!n)return T('Введите название');const q=+g('pq')||0,old=id?FR().find(x=>x.id==id):null,o={n:foodName(n),q,u:g('pu'),x:g('px'),mn:old?.mn||0,loc:g('pl'),...imO(),ts:now()};if(id){Object.assign(old,o);old.mx=Math.max(old.mx||0,q,1)}else S.fridge.push({id:'f'+uid(),mx:Math.max(q,1),...o});fl=o.loc;save();dlg._dirty=false;dlg.close();render()},
-  fdel:id=>{const f=S.fridge.find(x=>x.id==id);f.d=1;f.ts=now();save();dlg.close();render()},
+  fdel:id=>deleteFridgeProduct(id),
   pickdate:()=>{const x=$('#px').value,d=new Date(x+'T00:00');PD={y:d.getFullYear(),m:d.getMonth(),sel:x};cal()},
   cm:id=>{PD.m+=+id;if(PD.m<0){PD.m=11;PD.y--}if(PD.m>11){PD.m=0;PD.y++}cal()},cpick:id=>{PD.sel=id;cal()},
   cq:id=>{PD.sel=iso(+id);const d=new Date(PD.sel+'T00:00');PD.y=d.getFullYear();PD.m=d.getMonth();cal()},
@@ -1063,15 +1102,15 @@ const A={
   bsave:id=>{const s=S.shop.find(x=>x.id==id);if(!s)return;const f=FR().find(x=>key(x.n)==key(s.n)),a=+$('#bq').value||0,u=$('#bu').value;if(!f)return dlg.close();if(a<=0)return T('Укажите, сколько купили');if(u==f.u)f.q=fm(f.q+a);else{f.u=u;f.q=a}f.mx=Math.max(f.mx||0,f.q);f.x=$('#px').value;f.ts=now();s.d=1;s.ts=now();save();dlg.close();render();T(`Добавлено: ${a} ${u} — ${f.n}`)},
   /* уведомления */
   ndel:(id,t)=>{const w=t.closest('.li-wrap');if(w){w.classList.add('rm');setTimeout(()=>removeNoteAnimated(id,w),300)}else removeNoteAnimated(id,w)},
-  ndelall:()=>{const wraps=$$('#bell_list .li-wrap');wraps.forEach((w,i)=>{w.classList.add('rm');w.style.transitionDelay=i*25+'ms'});setTimeout(()=>{notes().forEach(n=>S.dis[n.k]=1);save(1);chrome();showBell()},wraps.length*25+300)},
+  ndelall:()=>{const wraps=$$('#bell_list .li-wrap');wraps.forEach((w,i)=>{w.classList.add('rm');w.style.transitionDelay=i*25+'ms'});setTimeout(()=>{notes().forEach(n=>S.dis[n.k]=1);save(1);chrome();showBell(true)},wraps.length*25+300)},
   nshow:()=>{S.dis={};save(1);render();dlg.open&&showBell()},
   /* профиль */
   role:id=>{if(id=='admin'&&S.role!='admin'){showPinModal('login');return}if(id=='guest')S.guest=($('#gn')?.value||S.guest);S.role=id;save();render()},
   pin:()=>showPinModal('change'),
   pin_ok:()=>{const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){S.role='admin';save();dlg2.close();render();T('Режим повара включён')}else{T('Неверный пин-код');const i=$('#pin_inp');if(i){i.value='';i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
-  hue:(id,t)=>themeSwap(()=>{S.hue=+id;save(1);theme();render()},t),
-  tmode:(id,t)=>{hap(8);themeSwap(()=>{S.tmode=id;save(1);theme();render()},t)},
+  hue:(id,t)=>{S.hue=+id;save(1);theme();render()},
+  tmode:(id,t)=>{hap(8);const dark=m=>m==='indigo'||m==='violet',next=id==='auto'?(sysDark()?'indigo':'yapkg'):id,apply=()=>{S.tmode=id;save(1);theme();render()};if(dark(effMode())!==dark(next))themeSwap(apply,t);else apply()},
   notif:async(_,t)=>{
     const LN=window.Capacitor?.Plugins?.LocalNotifications;
     if(!S.notif){
@@ -1099,7 +1138,7 @@ const A={
   /* категории */
   cadd:()=>{const v=cap($('#nc').value);if(v&&!S.cats.includes(v)){S.cats.push(v);const u=($('#ncu')?.value||'').trim();S.catIc[v]=u||suggestCatIc(v);S.cu=now();save();render();T('Категория добавлена')}},
   cdel:id=>{if(DL().some(d=>d.c==id))return T('В категории есть блюда');S.cats=S.cats.filter(c=>c!=id);delete S.catIc[id];S.cu=now();save();render()},
-  reset:()=>{if(confirm('Вернуть меню и холодильник к начальным?')){localStorage.removeItem(KEY);try{localStorage.removeItem('dom3')}catch(e){}S=DEF();render();T('Сброшено')}}
+  reset:()=>{if(confirm('Вернуть меню и холодильник к начальным?')){localStorage.removeItem(KEY);if(APP_CHANNEL!=='beta')try{localStorage.removeItem('dom3')}catch(e){}S=DEF();render();T('Сброшено')}}
 };
 
 /* ================= События / ввод ================= */
@@ -1437,7 +1476,7 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
     if(!pill)return;
     const r=pill.getBoundingClientRect();
     const dx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/Math.max(60,r.width)));
-    const angle=dx*2;
+    const angle=dx*8;
     pill.classList.add('pointer-hot');
     pill.style.transform=`rotate(${angle.toFixed(2)}deg)`;
   };

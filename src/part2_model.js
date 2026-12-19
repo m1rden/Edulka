@@ -119,7 +119,7 @@ function save(now_){
 }
 function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
-let tab=0,flt='Все',q='',sortBy='def',sortDir=1,cur=null,sv=2,fl='fr',IM={u:'',z:1,x:0,y:0,f:'cover',bg:''},PD={},CK={ids:[],i:0,s:0,end:0},ET,TI,tmrT;
+let tab=0,flt='Все',q='',sortBy='def',sortDir=1,cur=null,sv=2,fl='fr',IM={u:'',z:1,x:0,y:0,f:'cover',bg:''},PD={},CK={ids:[],i:0,s:0,end:0},TI,tmrT;
 const adm=()=>S.role=='admin',dish=id=>S.dishes.find(d=>d.id==id),DL=()=>S.dishes.filter(x=>!x.d),FR=()=>S.fridge.filter(x=>!x.d),SH=()=>S.shop.filter(x=>!x.d),OR=()=>S.orders.filter(x=>!x.d);
 
 /* ---------- парсеры (исправлены диапазоны «1–2 шт», ключи продуктов без коллизий) ---------- */
@@ -188,7 +188,7 @@ function theme(){
   document.documentElement.style.colorScheme=(effMode()=='indigo'||effMode()=='violet')?'dark':'light';
   document.documentElement.style.setProperty('--r',(Math.max(6,Math.min(40,+S.rad||26)))+'px');
 }
-try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.tmode==='auto'){theme()}})}catch(e){}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.tmode==='auto')themeSwap(()=>theme())})}catch(e){}
 
 /* ---------- тосты ---------- */
 const T=(m,lab,act)=>{const t=$('#toast');if(!t)return;const bad=/^(Ошибка|Не |Неверн|Укажите|Введите|В категории|Системные|Код не)/.test(m),i=bad?'warn':/корзин/i.test(m)?'cart':/заказ/i.test(m)?'mail':/уведомл|таймер/i.test(m)?'bell':/синхрон|объединен/i.test(m)?'sync':/скопир/i.test(m)?'copy':/продукт|холодильник|добавлено:/i.test(m)?'fridge':'check';t.innerHTML=`<span class="ti">${ic(i,20)}</span><span class="tt">${esc(m)}</span>`+(lab?`<button class="ta" data-a="${act}">${lab}</button>`:'');t.classList.toggle('bad',bad);t.classList.toggle('act',!!lab);t.classList.add('on');

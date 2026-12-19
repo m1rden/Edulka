@@ -1,10 +1,10 @@
-name: Deploy GitHub Pages
+name: Publish HomeMenu beta
 
 on:
   push:
     branches:
-      - main
       - 'arena/**'
+      - 'beta/**'
   workflow_dispatch:
 
 permissions:
@@ -13,47 +13,28 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-beta
   cancel-in-progress: true
 
 jobs:
   deploy:
-    # Do not publish anything while this repository remains private.
-    if: ${{ github.event.repository.private == false }}
+    # Publish the beta source only; the root page is copied unchanged from main
+    # so GitHub Pages keeps the existing stable channel intact.
+    if: ${{ github.event.repository.private == false && github.ref != 'refs/heads/main' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Find the beta branch
-        id: beta
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT_REF: ${{ github.ref }}
-        run: |
-          if [[ "$EVENT_REF" == refs/heads/arena/* ]]; then
-            beta_ref="${EVENT_REF#refs/heads/}"
-          else
-            beta_ref=$(gh api "repos/${GITHUB_REPOSITORY}/branches?per_page=100" \
-              --jq '[.[] | select(.name | startswith("arena/"))] | sort_by(.commit.commit.committer.date) | last | .name // empty')
-          fi
-          if [[ -z "$beta_ref" ]]; then
-            echo "No arena/* branch found; use main as the beta fallback."
-            beta_ref=main
-          fi
-          echo "ref=$beta_ref" >> "$GITHUB_OUTPUT"
-          echo "Beta channel source: $beta_ref"
-
-      - name: Check out stable (main)
+      - name: Check out stable baseline (unchanged main)
         uses: actions/checkout@v5
         with:
           ref: main
           path: stable-src
 
-      - name: Check out beta
+      - name: Check out beta source
         uses: actions/checkout@v5
         with:
-          ref: ${{ steps.beta.outputs.ref }}
           path: beta-src
 
       - name: Set up Node
@@ -61,7 +42,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Build both channels
+      - name: Build channels
         run: |
           (cd stable-src && node build.mjs)
           (cd beta-src && node build.mjs)
@@ -74,11 +55,11 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload static site
+      - name: Upload beta update with stable baseline
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
-      - name: Deploy
+      - name: Deploy beta update
         id: deployment
         uses: actions/deploy-pages@v4
