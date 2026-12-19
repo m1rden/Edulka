@@ -1774,11 +1774,6 @@ dialog.mid[data-k="external-recipe"]{width:min(1380px,calc(100vw - 36px));max-wi
 .role-switch{width:100%;box-sizing:border-box;min-width:0}
 .role-switch button{min-width:0}
 
-/* Recipe hero photo fills its frame directly, without the artificial blurred duplicate. */
-.pic.big .picbg{display:none!important}
-.pic.big img{-webkit-mask:none!important;mask:none!important;object-fit:cover!important;padding:0!important}
-.pic.big::after{display:none!important}
-
 /* Compact recipe-import editor; preserve scroll inside rounded preview card. */
 dialog.mid[data-k="external-recipe"]{width:min(1120px,calc(100vw - 36px));max-height:86dvh}
 dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow-y:auto;overscroll-behavior:contain}
@@ -1823,5 +1818,3 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 #profile_name:focus{transform:translateY(-1px);box-shadow:0 5px 16px color-mix(in srgb,var(--p) 16%,transparent)}
 #profile_name.name-field-updated{animation:nameFieldPulse .34s ease-out}
 @keyframes nameFieldPulse{50%{transform:scale(1.012);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 16%,transparent)}}
-
-.card .pic{position:relative}.card .pic::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 62%,color-mix(in srgb,var(--sc) 76%,transparent));opacity:.88}
