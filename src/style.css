@@ -1979,3 +1979,43 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 @media(prefers-reduced-motion:reduce){.sb-status-panel.is-stopping .sb-orbit::before,.sb-status-panel.is-stopping .sb-orbit::after,.sb-status-panel.is-stopping .sb-orbit i,.sb-status-panel.is-stopping .sb-orbit b,.sb-status-panel.is-stopping .sb-orbit em,.sb-status-actions .sb-action-stop svg,.sb-status-actions .sb-anim-write svg,.sb-status-actions .sb-anim-wrench svg{animation:none!important}}
 .sb-status-actions .sb-action-play svg{transform-origin:42% 50%;animation:sbPlayTap .62s cubic-bezier(.2,.8,.2,1) both}
 @keyframes sbPlayTap{0%{transform:scale(.72) translateX(-2px);opacity:.5}65%{transform:scale(1.18) translateX(1px)}100%{transform:none;opacity:1}}
+
+/* Photo editor recovery: keep the live preview visible, with remove control attached to the shape. */
+.md-pv{display:block!important;visibility:visible!important;opacity:1!important;min-height:150px;padding:10px 12px 12px;margin:12px 0;border:1px solid color-mix(in srgb,var(--ol) 38%,transparent);border-radius:24px;background:color-mix(in srgb,var(--pc) 27%,var(--sc))}
+.md-pv-row{min-height:112px;display:flex;align-items:center;justify-content:center}
+.md-pv-frame{position:relative;width:104px;height:104px;flex:none;filter:drop-shadow(0 5px 10px color-mix(in srgb,var(--os) 12%,transparent))}
+.md-pv-frame .md-pv-fig{width:100%;height:100%;margin:0}
+.pv-remove{position:absolute;top:-7px;right:-7px;z-index:3;width:32px;height:32px;padding:0;border:2px solid var(--sc);border-radius:50%;display:grid;place-items:center;background:var(--er,var(--p));color:var(--op);box-shadow:0 3px 10px #0003;animation:pvRemoveIn .18s cubic-bezier(.2,.8,.2,1) both}
+.pv-remove[hidden]{display:none!important}
+@keyframes pvRemoveIn{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+.md-pv .pv-card-label{margin-top:12px}
+.md-pv .pv-card{margin:0 auto;max-width:360px}
+#imgControls{display:grid;gap:2px}
+#iuWrap:not([hidden]){display:block}
+.md-file .btn2{min-height:42px}
+.md-actions{background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,var(--sc) 48%,transparent) 22px,var(--sc) 62px)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lock .nav{right:calc(8px + var(--modal-scrollbar-gap,0px))}
+html.lock .fab{right:calc(18px + var(--modal-scrollbar-gap,0px))}
+@media(min-width:700px){html.lock .nav{left:calc(50% - var(--modal-scrollbar-gap,0px)/2);right:auto;transform:translateX(-50%)}}
+
+/* Supabase setup is a true centered dialog, not an inline accordion. */
+dialog.sb-setup-dialog{position:fixed!important;inset:0!important;margin:auto!important;width:min(660px,calc(100vw - 24px))!important;max-width:660px!important;max-height:min(88dvh,900px)!important;border-radius:32px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;background:var(--sc);box-shadow:0 24px 80px #0006}
+dialog.sb-setup-dialog[open]{animation:sbModalIn .32s cubic-bezier(.2,.8,.2,1) both!important}
+dialog.sb-setup-dialog.closing{animation:sbModalOut .2s ease-in forwards!important}
+dialog.sb-setup-dialog::backdrop{background:#0008!important;-webkit-backdrop-filter:blur(5px)!important;backdrop-filter:blur(5px)!important}
+@keyframes sbModalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes sbModalOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
+.sb-guide-modal{padding:20px 20px calc(18px + env(safe-area-inset-bottom,0px));overflow:visible}
+.sb-guide-modal-head{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;margin:-20px -20px 12px;padding:18px 20px 14px;background:color-mix(in srgb,var(--sc) 94%,transparent);border-bottom:1px solid color-mix(in srgb,var(--ol) 20%,transparent)}
+.sb-guide-modal-head>div{flex:1;min-width:0}
+.sb-guide-modal-head h2{font:800 19px/1.18 var(--fd);margin:4px 0 0}
+.sb-guide-x{width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:var(--pc);color:var(--opc)}
+.sb-guide-intro{margin:0 0 12px;color:var(--osv);font:500 12px/1.5 var(--f)}
+.sb-guide-modal .sb-step{margin:10px 0}
+.sb-guide-modal .sb-step p{line-height:1.52}
+.sb-guide-tip{padding:10px 12px;border-left:3px solid var(--p);border-radius:0 14px 14px 0;background:color-mix(in srgb,var(--pc) 58%,transparent);color:var(--os);font:550 11px/1.45 var(--f)}
+.sb-guide-modal .sb-paste{margin:5px 0 11px}
+.sb-guide-modal .sb-actions{margin-top:12px}
+.sb-guide-modal-actions{position:sticky;bottom:-18px;display:flex;justify-content:flex-end;padding:16px 0 0;background:linear-gradient(to bottom,transparent,var(--sc) 18px)}
+@media(max-width:520px){dialog.sb-setup-dialog{width:calc(100vw - 18px)!important;max-height:90dvh!important;border-radius:26px!important}.sb-guide-modal{padding:16px 14px calc(14px + env(safe-area-inset-bottom,0px))}.sb-guide-modal-head{margin:-16px -14px 12px;padding:14px}.sb-guide-modal-head h2{font-size:17px}.sb-guide-modal .sb-link-row{gap:6px}.sb-guide-modal .sb-link{font-size:10px;padding:0 8px}}
+@media(prefers-reduced-motion:reduce){dialog.sb-setup-dialog[open],dialog.sb-setup-dialog.closing{animation:none!important}}
