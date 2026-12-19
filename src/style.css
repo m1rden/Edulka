@@ -1769,3 +1769,33 @@ dialog.mid[data-k="external-recipe"]{width:min(1380px,calc(100vw - 36px));max-wi
   .bridge-preview-pane{padding:10px}
   .bridge-live-hero{height:150px}
 }
+
+/* Profile controls remain fully visible on narrow Android screens. */
+.role-switch{width:100%;box-sizing:border-box;min-width:0}
+.role-switch button{min-width:0}
+
+/* Recipe hero photo fills its frame directly, without the artificial blurred duplicate. */
+.pic.big .picbg{display:none!important}
+.pic.big img{-webkit-mask:none!important;mask:none!important;object-fit:cover!important;padding:0!important}
+.pic.big::after{display:none!important}
+
+/* Slightly inset food thumbnails so their edges are not clipped by rounded tiles. */
+.ci2 img,.bridge-edit-thumb img,.bridge-preview-thumb img{transform:scale(.96);transform-origin:center}
+
+/* Compact recipe-import editor; preserve scroll inside rounded preview card. */
+dialog.mid[data-k="external-recipe"]{width:min(1120px,calc(100vw - 36px));max-height:86dvh}
+dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow-y:auto;overscroll-behavior:contain}
+.bridge-preview-pane{max-height:calc(86dvh - 120px);overflow-y:auto;overscroll-behavior:contain;clip-path:inset(0 round 22px);scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--osv) 45%,transparent) transparent}
+.bridge-preview-pane::-webkit-scrollbar{width:7px}
+.bridge-preview-pane::-webkit-scrollbar-track{background:transparent;margin:12px;border-radius:99px}
+.bridge-preview-pane::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--osv) 38%,transparent);border:2px solid transparent;background-clip:padding-box;border-radius:99px}
+@media(max-width:900px){
+  dialog.mid[data-k="external-recipe"]{max-height:90dvh}
+  dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:90dvh}
+  .bridge-preview-pane{max-height:36dvh;overflow:auto}
+}
+@media(max-width:520px){
+  dialog.mid[data-k="external-recipe"]{max-height:92dvh}
+  dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:92dvh}
+  .bridge-preview-pane{max-height:32dvh;clip-path:inset(0 round 18px)}
+}
