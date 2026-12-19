@@ -5,7 +5,7 @@ const STL={new:'Ждёт повара',taken:'Повар принял',cook:'Г�
 function roll(b,t,up=1){if(!b)return;clearTimeout(b._t);const c=b.lastElementChild,prev=c?c.textContent.trim():'';if(prev===String(t))return;b.classList.toggle('dn',!up);b.innerHTML=`${prev?`<span class="no">${prev}</span>`:''}<span class="ni">${t}</span>`;b._t=setTimeout(()=>{b.innerHTML=`<span>${t}</span>`},450)}
 
 function ctl(d,f,b2){const n=S.cart[d.id]||0;return n?`<div class="st v"><button class="rp" data-a="add" data-id="${d.id}" aria-label="Добавить">${ic('add',18)}</button>${rb(n)}<button class="rp" data-a="sub" data-id="${d.id}" aria-label="Убрать">${ic('rem',18)}</button></div>`:`<button class="plus rp ${b2?'in2':''}" data-a="add" data-id="${d.id}" aria-label="В корзину">${ic('add')}</button>`}
-function card(d){return`<div class="card rp" data-a="open" data-id="${d.id}">${pic(d,icOf(d),'',mOf(d),'data-icon')}<div class="ci"><b class="title">${esc(d.n)}</b><div class="meta"><span class="mi">${ic('clock',13)}${Number.isFinite(+d.t)?+d.t:0} мин</span><span class="mi">${ic('fire',13)}${Number.isFinite(+d.k)?+d.k:0} ккал</span><span>${esc(psOf(d))}</span></div><div class="tags">${tags(d)}</div></div><div class="ctlw" data-cid="${d.id}">${ctl(d)}</div></div>`}
+function card(d,index=0){return`<div class="card rp" style="--card-index:${Math.min(12,index)}" data-a="open" data-id="${d.id}">${pic(d,icOf(d),'',mOf(d),'data-icon')}<div class="ci"><b class="title">${esc(d.n)}</b><div class="meta"><span class="mi">${ic('clock',13)}${Number.isFinite(+d.t)?+d.t:0} мин</span><span class="mi">${ic('fire',13)}${Number.isFinite(+d.k)?+d.k:0} ккал</span><span>${esc(psOf(d))}</span></div><div class="tags">${tags(d)}</div></div><div class="ctlw" data-cid="${d.id}">${ctl(d)}</div></div>`}
 
 let randOrder=new Map();
 function filteredDishes(){
@@ -20,7 +20,7 @@ function filteredDishes(){
 }
 function list(){
   const allCount=DL().length,l=filteredDishes();
-  return`<div class="count-line">${l.length} ${pl(l.length,'блюдо','блюда','блюд')} из ${allCount}</div>`+(l.length?`<div class="grid">${l.map(card).join('')}</div>`:empty('search','Ничего не найдено.<br>Измените запрос или категорию.'));
+  return`<div class="count-line">${l.length} ${pl(l.length,'блюдо','блюда','блюд')} из ${allCount}</div>`+(l.length?`<div class="grid">${l.map((d,i)=>card(d,i)).join('')}</div>`:empty('search','Ничего не найдено.<br>Измените запрос или категорию.'));
 }
 const chips=()=>{ensureDishCategories();const all=DL();return chip('Все',all.length)+S.cats.map(c=>chip(c,all.filter(x=>dishCategoryKey(x)===categoryKey(c)).length)).join('')};
 const chip=(c,count)=>{const ci=c=='Все'?ic('grid',16):fs(catIc(c),16);return`<button class="chip rp ${categoryKey(c)===categoryKey(flt)?'on':''}" data-a="flt" data-id="${esc(c)}">${ci}${esc(c)}<b class="cnt">${count}</b></button>`};
@@ -164,7 +164,7 @@ const V=[
   const sbStatusTitle=S.sbErr?'Нужно проверить подключение':S.sbPilot?'Облако подключено':SB.user?'Можно запускать':'Supabase не подключён';
   const sbStatusText=SB.statusMsg||S.sbErr||(S.sbPilot?`Realtime активен · последнее обновление ${S.sbLast||'только что'}`:SB.user?'Вход выполнен. Запустите пилот для синхронизации.':'Нажмите «Настроить Supabase», чтобы пройти короткие шаги.');
   const sbPilotBlock=`<div class="sec sb-wizard"><button type="button" class="sb-guide-toggle" data-a="sbGuideToggle" aria-haspopup="dialog"><span class="sb-guide-icon">${ic('tools',20)}</span><span><b>Настроить Supabase</b><small>Пошаговая настройка проекта и фото</small></span><i class="sb-guide-chevron">${ic('r',18)}</i></button>
-    <div class="sb-status-panel ${SB.orbitStopping?'is-stopping ':''}${S.sbErr?'has-error':S.sbPilot?'is-on':''}"><div class="sb-status-main"><div class="sb-orbit" aria-hidden="true"><i>${ic(S.sbErr?'warn':S.sbPilot?'sync':'cube',25)}</i><b></b><em></em></div><div class="sb-status-copy"><div class="sb-status-kicker">SUPABASE · ${S.sbPilot?'REALTIME':'СОСТОЯНИЕ'}</div><h4>${esc(sbStatusTitle)}</h4><p>${esc(sbStatusText)}</p></div><span class="sb-live-dot" aria-hidden="true"></span></div><div class="sb-service-grid"><div><span class="sb-service-icon">${ic('chart',16)}</span><b>Данные</b><small>${SB.user?'доступ есть':'ждут настройки'}</small></div><div><span class="sb-service-icon">${ic('bowl',16)}</span><b>Фото</b><small>${S.sbPilot?'передача включена':'ожидает запуска'}</small></div><div><span class="sb-service-icon">${ic('spark',16)}</span><b>Realtime</b><small>${S.sbPilot?'слушает изменения':'ожидает запуска'}</small></div></div><div class="sb-actions sb-status-actions"><button class="btn rp sb-action-${SB.animAction==='sbStart'?'play':SB.animAction==='sbPause'?'stop':''}" data-a="${S.sbPilot?'sbPause':'sbStart'}" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic(S.sbPilot?'stop':'play',17)}</span><span>${S.sbPilot?'Остановить':'Запустить'}</span></button><button class="btn2 rp ${SB.animAction==='sbSync'?'sb-anim-write':''}" data-a="sbSync" ${!SB.user||!S.sbPilot?'disabled':''}><span class="sb-action-icon">${ic(SB.animAction==='sbSync'?'sync':'write',19)}</span><span>Сверить</span></button><button class="btn3 rp ${SB.animAction==='sbRepair'?'sb-anim-wrench':''}" data-a="sbRepair" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic('wrench',17)}</span><span>Починить связь</span></button></div></div></div>`;
+    <div class="sb-status-panel ${SB.orbitStopping?'is-stopping ':''}${S.sbErr?'has-error':S.sbPilot?'is-on':''}"><div class="sb-status-main"><div class="sb-orbit" aria-hidden="true"><i>${ic(S.sbErr?'warn':S.sbPilot?'sync':'cube',25)}</i><b></b><em></em></div><div class="sb-status-copy"><div class="sb-status-kicker">SUPABASE · ${S.sbPilot?'REALTIME':'СОСТОЯНИЕ'}</div><h4>${esc(sbStatusTitle)}</h4><p>${esc(sbStatusText)}</p></div><span class="sb-live-dot" aria-hidden="true"></span></div><div class="sb-service-grid"><div><span class="sb-service-icon">${ic('chart',16)}</span><b>Данные</b><small>${SB.user?'доступ есть':'ждут настройки'}</small></div><div><span class="sb-service-icon">${ic('bowl',16)}</span><b>Фото</b><small>${S.sbPilot?'передача включена':'ожидает запуска'}</small></div><div><span class="sb-service-icon">${ic('spark',16)}</span><b>Realtime</b><small>${S.sbPilot?'слушает изменения':'ожидает запуска'}</small></div></div><div class="sb-actions sb-status-actions"><button class="btn rp sb-action-${SB.animAction==='sbStart'?'play':SB.animAction==='sbPause'?'stop':''}" data-a="${S.sbPilot?'sbPause':'sbStart'}" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic(S.sbPilot?'stop':'play',17)}</span><span>${S.sbPilot?'Остановить':'Запустить'}</span></button><button class="btn2 rp ${SB.animAction==='sbSync'?'sb-anim-write':''}" data-a="sbSync" ${!SB.user||!S.sbPilot?'disabled':''}><span class="sb-action-icon">${ic('write',17)}</span><span>Сверить</span></button><button class="btn3 rp ${SB.animAction==='sbRepair'?'sb-anim-wrench':''}" data-a="sbRepair" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic('wrench',17)}</span><span>Починить связь</span></button></div></div></div>`;
 
   return`<div class="sec"><h3>${ic('user',20)}Профиль</h3><div class="role-switch ${cook?'cook':'client'}" role="group" aria-label="Режим приложения"><span class="role-indicator" aria-hidden="true"></span><button class="rp ${!cook?'on':''}" data-a="role" data-id="guest" aria-pressed="${!cook}">${ic('user',19)}<span>Клиент</span></button><button class="rp ${cook?'on':''}" data-a="role" data-id="admin" aria-pressed="${cook}">${ic('pot',19)}<span>Повар</span></button></div><div class="hint">${cook?'Рецепты, калькулятор порций, редактирование меню и холодильника, статусы заказов.':'Просмотр меню, вкуса, состава и калорий, заказ повару, продукты в холодильнике и список покупок.'}</div><label class="l" for="profile_name">Имя профиля</label><input class="in" id="profile_name" autocomplete="name" placeholder="Введите имя" value="${esc(cook?(S.cookName||''):(S.guest||''))}"></div>
   <div class="sec"><h3>${ic('palette',20)}Оформление</h3><div class="row sw-row">${sw}</div><label class="l">Тема фона</label><div class="theme-grid">${modes}</div><label class="l" style="display:flex;align-items:center;justify-content:space-between">Закругления <b class="rngv" id="radv">${S.rad} px</b></label><input class="rng md-slider" type="range" min="6" max="40" step="1" value="${S.rad}" data-in="rad" aria-label="Закругления" style="--v:${((S.rad-6)/34*100).toFixed(1)}%"></div>
@@ -195,7 +195,7 @@ const navGlyph=i=>`<svg class="nav-glyph" viewBox="0 0 24 24" width="23" height=
 $('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}<em class="bd" hidden></em></i><span class="nav-label">${t}</span></span></button>`).join('')+'<span class="nav-pill" aria-hidden="true"></span>';
 /* фигура в шапке: своя форма и иконка для каждой страницы */
 const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:'cal'},{k:'m4',i:'user'}];
-let headerShapeTab=-1,renderedTab=-1;
+let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false,renderedTab=-1;
 $('#bell').innerHTML=ic('bell')+'<em class="bd" id="bb" hidden></em>';
 
 function chrome(){
@@ -219,7 +219,7 @@ function chrome(){
   if(wantFab&&!cur)fw.innerHTML=`<button class="fab rp" data-a="newdish">${ic('add')}<span>Блюдо</span></button>`;
   else if(!wantFab&&cur&&!cur.classList.contains('out')){cur.classList.add('out');setTimeout(()=>{if(tab!=0||!adm())fw.innerHTML=''},220)}
   $$('#nav button').forEach((b,i)=>{b.classList.toggle('on',i==tab);const e=b.querySelector('.bd'),n=i==1?cnt():i==2?hot:0;e.textContent=n;e.hidden=!n});
-
+  const nav=$('#nav');if(nav&&!navPositionReady&&!navInitScheduled){navInitScheduled=true;requestAnimationFrame(()=>{navInitScheduled=false;if(!nav.isConnected)return;nav.classList.add('nav-ready');navPositionReady=true})}
 }
 
 function pulseNickname(el){if(!el)return;el.classList.remove('nickname-updated');void el.offsetWidth;el.classList.add('nickname-updated');setTimeout(()=>el.classList.remove('nickname-updated'),520)}
@@ -231,17 +231,11 @@ document.addEventListener('scroll',e=>{if(e.target?.matches?.('[data-fade-scroll
 window.addEventListener('resize',()=>updateFadeEdges());
 function render(){
   try{sessionStorage.setItem('edulka-tab',String(tab))}catch{}
-  const switching=renderedTab>=0&&renderedTab!==tab;
-  if(switching)$('#nav')?.classList.add('nav-ready');
   chrome();const m=$('#v'),oldFridge=m.querySelector('.fridge-items');
   oldFridge?._fridgeRO?.disconnect();oldFridge?._fridgeMO?.disconnect();
-  let view;try{view=V[tab]()}catch(err){console.error('Не удалось отрисовать вкладку',tab,err);view=`<section class="sec" role="alert"><h3>${ic('warn',20)}Раздел временно недоступен</h3><p class="hint">Ошибка отрисовки не должна оставлять белый экран. Откройте меню через нижнюю панель и попробуйте ещё раз.</p><button class="btn2 rp" data-a="tab" data-id="0">${ic('menu',18)}<span>Открыть меню</span></button></section>`}
-  m.innerHTML=view;
+  m.innerHTML=V[tab]();
+  if(renderedTab>=0&&renderedTab!==tab&&m.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)m.animate([{opacity:0,transform:'translateY(7px) scale(.996)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
   renderedTab=tab;
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const entering=[...m.querySelectorAll('.yap-hero,.sec,.plan-day,.grid .card,.empty,.ord,.cook-digest,.sb-wizard')];
-    entering.forEach((el,i)=>el.animate?.([{opacity:0,transform:'translateY(9px) scale(.982)',clipPath:'inset(0 0 12% 0 round 22px)'},{opacity:1,transform:'translateY(0) scale(1)',clipPath:'inset(0 0 0 0 round 22px)'}],{duration:390,delay:Math.min(i,14)*38,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'}));
-  }
   hydrateImgs(m);hydrateIcons(m);wavyInit&&wavyInit(m);updateFadeEdges(m);
   if(tab===2){const box=m.querySelector('.fridge-items'),active=m.querySelector('.fridge-pane:not([inert])');if(box&&active)resizeFridge(box,active,false)}
 }
