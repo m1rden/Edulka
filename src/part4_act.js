@@ -422,7 +422,7 @@ function showBell(animateSize=false,fromRect=null){
   if(dlg._bellAnim){dlg._bellAnim.cancel();dlg._bellAnim=null}
   dlg.style.height='';dlg.style.width='';dlg.style.overflow='';
   if(start){dlg.style.width=start.width+'px';dlg.style.height=start.height+'px';dlg.style.overflow='hidden'}
-  const all=notes(),L=all.filter(n=>!S.dis[n.k]),hid=all.length-L.length;dlg.dataset.k='';
+  const all=notes(),L=all.filter(n=>!S.dis[n.k]),hid=all.length-L.length;dlg.dataset.k='bell';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="rh"><h2>Уведомления</h2>${L.length?`<button class="btn3 rp" data-a="ndelall">Очистить</button>`:''}</div>${L.length?`<div class="hint" style="margin:2px 0 10px">Смахните влево или нажмите ×, чтобы скрыть</div>`:''}<div id="bell_list" style="margin-top:10px">${L.map(n=>`<div class="li-wrap" data-nk="${esc(n.k)}"><div class="li rp ${n.hot?'hot':''}" data-a="tab" data-id="${n.tab}" data-nk="${esc(n.k)}"><div class="ci2">${ic(n.ic,20)}</div><div><b>${esc(n.t)}</b><small>${esc(n.s)}</small></div><button class="ib" style="width:36px;height:36px" data-a="ndel" data-id="${esc(n.k)}" aria-label="Скрыть">${ic('close',18)}</button></div></div>`).join('')||empty('bell','Новых уведомлений нет')}</div>${hid?`<div class="row center" style="margin-top:8px"><button class="btn3 rp" data-a="nshow">Показать скрытые (${hid})</button></div>`:''}</div>`;
   openD(dlg);
   if(start){
@@ -904,6 +904,12 @@ function paintImg(){
 }
 /* переключение вкладок редактора (M3 tabs) */
 function switchTab(i){i=String(i);dlg.dataset.tab=i;$$('.md-tabs [role=tab]',dlg).forEach(b=>b.setAttribute('aria-selected',b.dataset.id==i?'true':'false'));$$('.md-ctrl',dlg).forEach(c=>{c.hidden=c.dataset.tab!=i});if(i=='2')prev()}
+function themeBlend(apply){
+  const r=document.documentElement;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){apply();return}
+  r.classList.add('theme-fade');void getComputedStyle(r).color;apply();
+  clearTimeout(r._themeFadeTimer);r._themeFadeTimer=setTimeout(()=>r.classList.remove('theme-fade'),760);
+}
 function themeSwap(apply,t){
   const r=document.documentElement,b=t?.getBoundingClientRect?.();
   r.style.setProperty('--theme-x',(b?b.left+b.width/2:innerWidth/2)+'px');
@@ -911,16 +917,23 @@ function themeSwap(apply,t){
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce){apply();return}
   if(document.startViewTransition){try{document.startViewTransition(apply);return}catch(e){}}
-  r.classList.add('theme-fade');apply();setTimeout(()=>r.classList.remove('theme-fade'),700);
+  themeBlend(apply);
+}
+function applyRole(id){
+  S.role=id;save();const sw=$('.role-switch');
+  if(!sw){render();return}
+  sw.classList.toggle('cook',id==='admin');sw.classList.toggle('client',id!=='admin');
+  sw.querySelectorAll('button[data-a="role"]').forEach(b=>{const on=b.dataset.id===(id==='admin'?'admin':'guest');b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  clearTimeout(window._roleSwapTimer);window._roleSwapTimer=setTimeout(()=>render(),460);
 }
 function resizeFridge(box,pane,animate=true){
   if(!box||!pane)return;
   clearTimeout(box._resizeTimer);cancelAnimationFrame(box._resizeRaf);
-  const from=box.getBoundingClientRect().height,to=pane.scrollHeight;
+  const from=box.getBoundingClientRect().height,to=Math.max(pane.scrollHeight,pane.getBoundingClientRect().height);
   if(!animate||Math.abs(from-to)<1){box.style.height='';return}
   const token=box._resizeToken=(box._resizeToken||0)+1;
   box.style.height=from+'px';
-  box._resizeRaf=requestAnimationFrame(()=>{box.style.height=to+'px'});
+  box._resizeRaf=requestAnimationFrame(()=>{const target=Math.max(pane.scrollHeight,pane.getBoundingClientRect().height);box.style.height=target+'px'});
   box._resizeTimer=setTimeout(()=>{if(box._resizeToken===token)box.style.height=''},560);
 }
 function refreshFridgeCounts(){
@@ -1101,16 +1114,17 @@ const A={
   bought:id=>{const s=S.shop.find(x=>x.id==id);if(!s)return;const f=FR().find(x=>key(x.n)==key(s.n));if(f)bform(id);else{s.d=1;s.ts=now();save();render();fform(null,cap(s.n))}},
   bsave:id=>{const s=S.shop.find(x=>x.id==id);if(!s)return;const f=FR().find(x=>key(x.n)==key(s.n)),a=+$('#bq').value||0,u=$('#bu').value;if(!f)return dlg.close();if(a<=0)return T('Укажите, сколько купили');if(u==f.u)f.q=fm(f.q+a);else{f.u=u;f.q=a}f.mx=Math.max(f.mx||0,f.q);f.x=$('#px').value;f.ts=now();s.d=1;s.ts=now();save();dlg.close();render();T(`Добавлено: ${a} ${u} — ${f.n}`)},
   /* уведомления */
-  ndel:(id,t)=>{const w=t.closest('.li-wrap');if(w){w.classList.add('rm');setTimeout(()=>removeNoteAnimated(id,w),300)}else removeNoteAnimated(id,w)},
+  ndel:(id,t)=>removeNoteAnimated(id,t.closest('.li-wrap')),
   ndelall:()=>{const wraps=$$('#bell_list .li-wrap');wraps.forEach((w,i)=>{w.classList.add('rm');w.style.transitionDelay=i*25+'ms'});setTimeout(()=>{notes().forEach(n=>S.dis[n.k]=1);save(1);chrome();showBell(true)},wraps.length*25+300)},
-  nshow:()=>{S.dis={};save(1);render();dlg.open&&showBell()},
+  nshow:()=>{const r=dlg.open?dlg.getBoundingClientRect():null;S.dis={};save(1);render();dlg.open&&showBell(true,r)},
+
   /* профиль */
-  role:id=>{if(id=='admin'&&S.role!='admin'){showPinModal('login');return}if(id=='guest')S.guest=($('#gn')?.value||S.guest);S.role=id;save();render()},
+  role:id=>{if(id=='admin'&&S.role!='admin'){showPinModal('login');return}if(id=='guest')S.guest=($('#gn')?.value||S.guest);applyRole(id)},
   pin:()=>showPinModal('change'),
-  pin_ok:()=>{const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){S.role='admin';save();dlg2.close();render();T('Режим повара включён')}else{T('Неверный пин-код');const i=$('#pin_inp');if(i){i.value='';i.focus()}}},
+  pin_ok:()=>{const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){dlg2.close();applyRole('admin');T('Режим повара включён')}else{T('Неверный пин-код');const i=$('#pin_inp');if(i){i.value='';i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
-  hue:(id,t)=>{S.hue=+id;save(1);theme();render()},
-  tmode:(id,t)=>{hap(8);const dark=m=>m==='indigo'||m==='violet',next=id==='auto'?(sysDark()?'indigo':'yapkg'):id,apply=()=>{S.tmode=id;save(1);theme();render()};if(dark(effMode())!==dark(next))themeSwap(apply,t);else apply()},
+  hue:(id,t)=>{themeBlend(()=>{S.hue=+id;save(1);theme();render()})},
+  tmode:(id,t)=>{hap(8);const dark=m=>m==='indigo'||m==='violet',prev=effMode(),next=id==='auto'?(sysDark()?'indigo':'yapkg'):id,apply=()=>{S.tmode=id;save(1);theme();render()};if(prev===next){apply();return}if(dark(prev)!==dark(next))themeSwap(apply,t);else themeBlend(apply)},
   notif:async(_,t)=>{
     const LN=window.Capacitor?.Plugins?.LocalNotifications;
     if(!S.notif){
@@ -1156,7 +1170,7 @@ function showPinModal(mode='login'){
   dlg2.innerHTML=`<div class="dc"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="width:40px;height:40px;background:var(--pc);color:var(--opc);display:grid;place-items:center;-webkit-mask:var(--m0) center/100% no-repeat;mask:var(--m0) center/100% no-repeat">${ic('pin',20)}</div><div><h2 style="font-size:18px">${isLogin?'Вход для повара':'Новый пин-код'}</h2><div class="hint" style="margin:0">${isLogin?'Введите пин-код Данечки':'Придумайте новый код (3–8 цифр)'}</div></div></div>
   <input class="in pin-in" id="pin_inp" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autocomplete="off">
   ${isLogin?`<div class="hint" style="text-align:center">По умолчанию: <b>1234</b></div>`:''}
-  <div class="row end" style="margin-top:16px"><button type="button" class="btn3 rp" data-a="cclose">Отмена</button><button type="button" class="btn rp" data-a="${isLogin?'pin_ok':'pin_save'}">${isLogin?'Войти':'Сохранить'}</button></div></div>`;
+  <div class="row center pin-actions" style="margin-top:16px"><button type="button" class="btn3 rp" data-a="cclose">Отмена</button><button type="button" class="btn rp" data-a="${isLogin?'pin_ok':'pin_save'}">${isLogin?'Войти':'Сохранить'}</button></div></div>`;
   openD(dlg2);setTimeout(()=>$('#pin_inp')?.focus(),80);
 }
 
@@ -1275,6 +1289,7 @@ document.addEventListener('pointerdown',e=>{
 /* поиск с дебаунсом — чтобы не тормозило на ПК */
 let qT=0;
 document.addEventListener('input',e=>{
+  if(e.target.id==='pin_inp'&&dlg2.dataset.k==='pin'&&dlg2.querySelector('[data-a="pin_ok"]')&&e.target.value.length===String(S.pin).length){A.pin_ok();return}
   if(['pn','sn','fi'].includes(e.target.id))foodAutoUpdate(e.target);
   if(dlg.open&&['form','fform'].includes(dlg.dataset.k)&&e.target.closest('.md-ctrl')&&e.target.type!='range')dlg._dirty=true;
   const k=e.target.dataset.in;
@@ -1298,7 +1313,16 @@ document.addEventListener('input',e=>{
   if(e.target.id==='fg'){dlg._dirty=true;TASTE_SEL=0;tasteRender()}
   if(k=='ing'){$('#ingp').innerHTML=ingT(splitIng(e.target.value).map(s=>(P({ing:s})[0])))}
 });
-document.addEventListener('focusout',e=>{if(e.target.id==='fg')setTimeout(()=>tasteRender(),120);if(['pn','sn','fi'].includes(e.target.id))setTimeout(()=>foodAutoClose(e.target),180)});
+document.addEventListener('focusout',e=>{if(e.target.id==='fg')setTimeout(()=>tasteRender(),120);if(['pn','sn','fi'].includes(e.target.id))setTimeout(()=>foodAutoClose(e.target),180);setTimeout(updateKeyboardNav,80)});
+function updateKeyboardNav(){
+  const vv=window.visualViewport,focus=document.activeElement;
+  const editable=focus&&(/^(INPUT|TEXTAREA|SELECT)$/.test(focus.tagName)||focus.isContentEditable);
+  const open=matchMedia('(pointer:coarse)').matches&&editable&&vv&&(innerHeight-vv.height)>120;
+  document.body.classList.toggle('keyboard-open',!!open);
+}
+document.addEventListener('focusin',updateKeyboardNav);
+window.visualViewport?.addEventListener('resize',updateKeyboardNav);
+window.visualViewport?.addEventListener('scroll',updateKeyboardNav);
 document.addEventListener('change',e=>{
   if(e.target.id=='ffile'){dlg._picking=0;dlg._pickAt=Date.now();
     if(document.activeElement)document.activeElement.blur();
@@ -1387,15 +1411,23 @@ document.addEventListener('pointerup',()=>{
   li.style.transition='transform .22s var(--e), opacity .22s var(--e)';
   if(dx<-72)removeNoteAnimated(k,wrap,dx);else{li.style.transform='';li.style.opacity=''}
 });
-/* свайп ручки модалки вниз */
+/* свайп ручки модалки вниз — следуем за пальцем и закрываем одним плавным движением */
 let dg=null;
 document.addEventListener('pointerdown',e=>{
-  const h=e.target.closest('.hd');if(!h)return;const d=h.closest('dialog');dg={d,y:e.clientY,dy:0};d.style.transition='none';
+  const h=e.target.closest('.hd');if(!h)return;const d=h.closest('dialog');if(!d?.open)return;
+  dg={d,y:e.clientY,dy:0};d.style.transition='none';d.style.willChange='transform';
 },{passive:true});
-document.addEventListener('pointermove',e=>{if(!dg)return;dg.dy=Math.max(0,e.clientY-dg.y);dg.d.style.transform=`translateY(${dg.dy}px)`},{passive:true});
+document.addEventListener('pointermove',e=>{if(!dg)return;dg.dy=Math.max(0,e.clientY-dg.y);dg.d.style.transform=`translate3d(0,${dg.dy}px,0)`},{passive:true});
 document.addEventListener('pointerup',()=>{
-  if(!dg)return;const{d,dy}=dg;dg=null;d.style.transition='transform .25s var(--e)';
-  if(dy>90){d.style.transform='';d.style.transition='';d.close()}else{d.style.transform='';setTimeout(()=>d.style.transition='',260)}
+  if(!dg)return;const{d,dy}=dg;dg=null;
+  if(dy>90){
+    d.style.transition='transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s ease';
+    d.style.transform=`translate3d(0,${Math.max(dy+80,innerHeight*.7)}px,0)`;d.style.opacity='0';
+    setTimeout(()=>{d.style.transition='';d.style.transform='';d.style.opacity='';d.style.willChange='';d._oc();if(scanQR.stop)scanQR.stop();if(![dlg,dlg2].some(x=>x.open))document.documentElement.classList.remove('lock')},250);
+  }else{
+    d.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';d.style.transform='translate3d(0,0,0)';
+    setTimeout(()=>{if(d.open){d.style.transition='';d.style.transform='';d.style.willChange=''}},320);
+  }
 });
 
 /* ================= Бутстрап ================= */

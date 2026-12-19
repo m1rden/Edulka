@@ -98,8 +98,8 @@ main{padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px));max-width:10
 
 /* Stepper & Plus Buttons with Enter & Exit Animations */
 .ctlw{flex:none;width:44px;display:flex;justify-content:center}
-.plus{width:44px;height:44px;border-radius:16px;border:0;background:var(--pc);color:var(--opc);display:grid;place-items:center;transition:transform .25s var(--es),border-radius .25s}
-.plus:active{transform:scale(.86);border-radius:22px}
+.plus{width:44px;height:44px;border-radius:50%;border:0;background:var(--pc);color:var(--opc);display:grid;place-items:center;transition:transform .2s var(--es),background .2s}
+.plus:active{transform:scale(.86)}
 .plus.in2{animation:stin .36s var(--es)}
 .st{display:flex;align-items:center;gap:6px;font:700 14px/1 var(--fm);background:var(--pc);color:var(--opc);border-radius:22px;padding:3px}
 .st button{width:34px;height:34px;border-radius:50%;border:0;background:var(--p);color:var(--op);display:grid;place-items:center;transition:transform .2s var(--es)}
@@ -732,7 +732,7 @@ header h1{font-weight:800!important;font-size:21px!important;line-height:1.1!imp
 #toast{border-radius:24px!important;background:var(--sc)!important;color:var(--os)!important;border:1.5px solid color-mix(in srgb,var(--os) 14%,transparent);box-shadow:0 10px 30px #0003,0 2px 6px #0002!important;padding:12px 18px!important}
 #toast .tt{font:600 13.5px/1.3 var(--f)!important;color:var(--os)!important}
 #toast svg{color:var(--p)}
-#dlg[data-k=""] .li-wrap,.note{background:var(--sc)!important;border:1.5px solid color-mix(in srgb,var(--os) 12%,transparent)!important;border-radius:22px!important;box-shadow:none!important}
+#dlg[data-k="bell"] .li-wrap,.note{background:var(--sc)!important;border:1.5px solid color-mix(in srgb,var(--os) 12%,transparent)!important;border-radius:22px!important;box-shadow:none!important}
 #toast{border-radius:22px!important;z-index:3000!important}
 /* волна нажатия: вне кнопки, но по форме её скругления; в нижнем меню и диалогах — обрезка */
 .md-slider~.rip{display:none}
@@ -1451,10 +1451,10 @@ main{padding-bottom:132px}
 @media(max-width:370px){.cook-step-card{grid-template-columns:78px minmax(0,1fr);gap:8px}.step-number{min-height:100px;padding:10px}.step-number b{font-size:32px}}
 
 /* Назад / Далее: на всю ширину, соединённые, асимметричные углы */
-.cook-nav{display:flex;gap:4px;width:100%;margin-top:12px}
+.cook-nav{display:flex;gap:0;width:100%;margin-top:12px}
 .cook-nav>button{height:56px;margin:0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font:700 15px/1 var(--f)}
-.cook-back{flex:1 1 0;border-radius:99px}
-.cook-next{flex:2 1 0;border-radius:99px}
+.cook-back{flex:1 1 0;border-radius:99px 0 0 99px}
+.cook-next{flex:2 1 0;border-radius:0 99px 99px 0}
 .cook-nav>button:disabled{opacity:.38;pointer-events:none}
 
 /* Дайджест повара: капсула, соединённые кнопки, фигурное фото с обводкой */
@@ -1466,10 +1466,10 @@ main{padding-bottom:132px}
 .cd-left{font:600 13px/1.2 var(--f);font-style:normal;opacity:.75;margin-top:4px}
 .cd-title{margin-top:14px;font:800 21px/1.15 var(--fd);color:var(--opc);overflow-wrap:anywhere}
 .cook-step-meta{margin-top:4px;font:600 13px/1.2 var(--f);opacity:.75;white-space:normal}
-.cd-acts{grid-area:acts;display:flex;gap:4px}
+.cd-acts{grid-area:acts;display:flex;gap:0}
 .cd-main,.cd-arrow{height:52px;margin:0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
-.cd-main{flex:1;border-radius:99px}
-.cd-arrow{flex:none;width:60px;padding:0;border-radius:99px;background:color-mix(in srgb,var(--opc) 14%,transparent);color:var(--opc)}
+.cd-main{flex:1;border-radius:99px 0 0 99px}
+.cd-arrow{flex:none;width:60px;padding:0;border-radius:0 99px 99px 0;background:color-mix(in srgb,var(--opc) 14%,transparent);color:var(--opc)}
 .cook-art{grid-area:art;width:112px;height:120px;position:relative;display:grid;place-items:center;isolation:isolate}
 .cook-haze{position:absolute;inset:6px;border-radius:48% 52% 44% 56%/60% 42% 58% 40%;background:color-mix(in srgb,var(--p) 26%,transparent);filter:blur(16px);animation:hazePulse 3.2s ease-in-out infinite;z-index:-1}
 .cook-food-frame{position:relative;width:92px;height:98px;border-radius:56% 44% 51% 49%/43% 57% 43% 57%;transform:rotate(4deg);z-index:2}
@@ -1501,7 +1501,7 @@ main{padding-bottom:132px}
 
 /* Корзина: ровные + / − и счётчик-«одометр» */
 .fi .st{flex:none;min-width:0;display:grid;grid-template-columns:40px 3ch 40px;align-items:center;justify-items:center;gap:6px}
-.fi .st>button{width:40px;height:40px;padding:0;margin:0;display:grid;place-items:center;border-radius:14px;line-height:0}
+.fi .st>button{width:40px;height:40px;padding:0;margin:0;display:grid;place-items:center;border-radius:50%;line-height:0;transition:transform .2s var(--es),background .2s}
 .fi .st>button svg{display:block;margin:auto}
 .nf{display:inline-flex;align-items:center;height:38px;min-height:38px;min-width:4ch;font:700 clamp(22px,6vw,29px)/1 var(--fm);font-variant-numeric:tabular-nums}
 .nf-d{position:relative;display:inline-block;width:1ch;height:1.2em;overflow:hidden;-webkit-mask-image:linear-gradient(#0000,#000 12%,#000 88%,#0000);mask-image:linear-gradient(#0000,#000 12%,#000 88%,#0000)}
@@ -1585,3 +1585,52 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(172px + env(safe-are
 /* плашка таймера и тост над новой высотой панели */
 #tmrbar[popover]{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(162px + env(safe-area-inset-bottom,0px))}
+
+/* Успокоенные взаимодействия и возврат фирменных округлых степперов */
+.card:has(.ctlw button:active){transform:none!important}
+.plus:active,.st>button:active{transform:scale(.86)!important}
+.fi .st>button{border-radius:50%}
+.cook-nav>button,.cd-acts>button{min-width:0}
+
+/* Переключение режимов: тактильная стеклянная капсула с движущейся подсветкой */
+.role-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border:1px solid color-mix(in srgb,var(--p) 24%,var(--ol));border-radius:22px;background:color-mix(in srgb,var(--sc) 88%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--s) 70%,transparent);isolation:isolate;overflow:hidden}
+.role-switch .role-indicator{position:absolute;z-index:0;left:5px;top:5px;bottom:5px;width:calc(50% - 2.5px);border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--p) 92%,white 8%),var(--p));box-shadow:0 5px 18px color-mix(in srgb,var(--p) 28%,transparent),inset 0 1px color-mix(in srgb,var(--op) 28%,transparent);transition:transform .52s cubic-bezier(.2,.8,.2,1)}
+.role-switch.cook .role-indicator{transform:translateX(calc(100% + 5px))}
+.role-switch button{position:relative;z-index:1;height:48px;margin:0;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:transparent;color:var(--osv);font:700 14px/1 var(--f);transition:color .3s,transform .3s}
+.role-switch button.on{color:var(--op)}
+.role-switch button.on svg{filter:drop-shadow(0 1px 2px color-mix(in srgb,var(--os) 25%,transparent))}
+.role-switch button:active{transform:scale(.97)}
+
+/* Уведомления: компактная карточка и мягкое перестроение списка */
+#dlg[data-k="bell"] .li-wrap{margin-bottom:6px}
+#dlg[data-k="bell"] .li-wrap.rm{margin-bottom:0}
+#dlg[data-k="bell"] .li{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s ease}
+#dlg[data-k="bell"] .li-wrap{transition:max-height .3s cubic-bezier(.2,.8,.2,1),opacity .24s ease,margin .3s cubic-bezier(.2,.8,.2,1),transform .3s cubic-bezier(.2,.8,.2,1)}
+.theme-fade,.theme-fade *{transition:background-color .65s ease,color .65s ease,border-color .65s ease,fill .65s ease,stroke .65s ease!important}
+
+/* Полосы выбора на главной мягко растворяются у краёв прокрутки */
+#chips{mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+#chips .chip{flex:none}
+
+/* Телефоны с touch: экономим место и учитываем экранную клавиатуру */
+@media(max-width:600px) and (pointer:coarse){
+  body:has(.fridge-card) header .role{display:none}
+  #nav .nav-label{font-size:clamp(8px,2.5vw,9.5px);letter-spacing:-.35px}
+  .sort-row{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 0 6px;mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 10px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
+  .sort-row::-webkit-scrollbar{display:none}
+  .sort-btn{flex:none;white-space:nowrap}
+  #dlg[data-k="bell"]{max-height:78dvh;width:calc(100% - 16px);margin:auto auto 8px;border-radius:24px}
+  #dlg[data-k="bell"] .dc{padding:8px 14px calc(16px + env(safe-area-inset-bottom,0px))}
+  #dlg[data-k="bell"] h2{font-size:19px}
+  #dlg[data-k="bell"] .hint{font-size:11px;line-height:1.25}
+  #dlg[data-k="bell"] .li{gap:9px;padding:8px 10px;border-radius:16px}
+  #dlg[data-k="bell"] .li .ci2{width:34px;height:34px}
+  #dlg[data-k="bell"] .li b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.2}
+  #dlg[data-k="bell"] .li small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px;line-height:1.25}
+  #dlg[data-k="bell"] .li .ib{width:32px!important;height:32px!important;flex:none}
+  .ord-actions [data-a="ocancel"]{margin-inline:auto}
+}
+.keyboard-open #nav,.keyboard-open #fabw{opacity:0;transform:translateY(120%);pointer-events:none;transition:transform .24s ease,opacity .18s ease}
+#nav,#fabw{transition:transform .3s ease,opacity .2s ease}
+.ord-actions [data-a="ocancel"]{margin-inline:auto}
+.pin-actions{justify-content:center!important;gap:12px}
