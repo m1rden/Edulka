@@ -15,7 +15,7 @@ function dismissDialog(d){
     if(!d.open||d.classList.contains('closing'))return;
     if(document.activeElement)document.activeElement.blur();
     d.classList.add('closing');
-    d._ct=setTimeout(()=>{d.classList.remove('closing');oc();if(![dlg,dlg2].some(x=>x.open))document.documentElement.classList.remove('lock');if(scanQR.stop)scanQR.stop()},190);
+    d._ct=setTimeout(()=>{d.classList.remove('closing');oc();if(![dlg,dlg2].some(x=>x.open))document.documentElement.classList.remove('lock');},190);
   };
   d.addEventListener('cancel',e=>{e.preventDefault();if(d._picking||Date.now()-(d._pickAt||0)<800)return;if(d===dlg2&&d.dataset.k==='external-recipe'&&d._externalRecipe)window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:d._externalRecipe.id,imported:false},location.origin);if(d._dirty){askDirty(d);return}dismissDialog(d)});
   d.addEventListener('click',e=>{if(e.target!=d||d._picking)return;if(d===dlg2&&['external-recipe','recipe-import'].includes(d.dataset.k))return;if(d._dirty){askDirty(d);return}dismissDialog(d)});
@@ -354,6 +354,7 @@ function imgTab(){
 }
 function form(d){
   d=d||{n:'',c:S.cats[0],t:30,k:300,tg:'',ing:'',st:'',b:2,ic:'',img:'',ps:'',ibg:'',recipeUrl:''};
+  const scaleRecipeTime=d.timeByPortions??defaultTimeByPortions(d.c);
   IM=imgOf(d);dlg._dirty=false;
   dlg._tags=(d.tg||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);TASTE_SEL=0;
   const m=4;
@@ -370,6 +371,7 @@ function form(d){
       ${mf('fk','Ккал',`<input type="number" id="fk" value="${d.k}" inputmode="numeric">`)}
       ${mf('fb','Порций',`<input type="number" id="fb" value="${d.b}" inputmode="numeric">`)}
     </div>
+    <div class="md-field time-scale-field"><label for="ftb">Увеличивать время с порциями?</label><select class="in" id="ftb"><option value="fixed" ${scaleRecipeTime?'':'selected'}>Нет — время блюда не меняется</option><option value="portion" ${scaleRecipeTime?'selected':''}>Да — пропорционально количеству порций</option></select><small class="hint">Для котлет и похожих мясных/рыбных категорий включено автоматически; для гарниров обычно выключено. Настройку можно поменять.</small></div>
     <button type="button" class="btn3 rp" style="margin:4px 0 0;padding:0 12px;height:36px" data-a="calcB">${ic('scale',16)}<span>Посчитать порции из состава</span></button>
     <div class="md-field tg-field" id="tgField"><label for="fg">Вкус</label>
       <div class="tg-box"><span id="tgChips" class="tg-chips"></span><span class="tg-inp"><span class="tg-mir" aria-hidden="true"><span id="tgTyped"></span><span id="tgGhost"></span></span><input id="fg" value="" autocomplete="off" spellcheck="false" placeholder="например: сытное, острое" data-ph="например: сытное, острое"><input type="hidden" id="fgTags" value="${esc(d.tg)}"></span></div>
@@ -984,9 +986,10 @@ async function syncPhotos(tok,root,id,deviceFiles,legacyPath){
   if(changed)await diskPut(tok,ownPath,JSON.stringify(manifest),'application/json');
   return{uploaded,downloaded};
 }
-async function sync(man){
+function setSyncButtonBusy(on){const b=document.querySelector('[data-a=syncnow]');if(!b)return;b.disabled=!!on;b.setAttribute('aria-busy',String(!!on));b.classList.toggle('syncing',!!on);const label=b.querySelector('.sync-label');if(label)label.textContent=on?'Синхронизируется':'Синхронизировать'}
+async function syncYandex(man){
   S.yt=cleanTok(S.yt);if(!S.yt){S.err='Укажите токен Яндекс Диска';if(tab===4)render();man&&T(S.err);return false}
-  if(busy)return false;const id=deviceId(),lock=acquireSyncLock(id);if(!lock){man&&T('Синхронизация уже выполняется на этом устройстве');return false}busy=1;
+  if(busy)return false;const id=deviceId(),lock=acquireSyncLock(id);if(!lock){man&&T('Синхронизация уже выполняется на этом устройстве');return false}busy=1;if(tab===4)setSyncButtonBusy(true)
   const legacy=(S.yf||'app:/kitchen-sync.json').trim(),prefix=legacy.startsWith('disk:/')?'disk:/':'app:/',otherPrefix=prefix==='app:/'?'disk:/':'app:/',heartbeat=setInterval(()=>lock.renew(),30000);
   const rootFor=p=>p+'edulka-sync'+(APP_CHANNEL==='beta'?'-beta':'');
   async function syncAtRoot(root){
@@ -1006,51 +1009,92 @@ async function sync(man){
     if(!dlg.open)render();else chrome();man&&T(`Синхронизация завершена · фото: +${photos.downloaded} / −${photos.uploaded}`);return true;
   }catch(e){
     const msg=String(e?.message||e||'Ошибка синхронизации');S.err=msg;save(1);if(!dlg.open&&tab===4)render();man&&T(msg.slice(0,220));return false;
-  }finally{clearInterval(heartbeat);busy=0;lock.release()}
+  }finally{clearInterval(heartbeat);busy=0;lock.release();if(tab===4)setSyncButtonBusy(false)}
 }
 
-/* ================= QR: без зависимостей ================= */
-function syncPayload(){return`edulka://sync?t=${encodeURIComponent(S.yt||'')}&p=${encodeURIComponent(S.yf||'app:/kitchen-sync.json')}`}
-function showQR(){
-  dlg.dataset.k='qr';
-  const cfg=syncPayload();
-  let body=`<h2>Синхронизация по QR</h2><div class="hint">Наведите камеру второго телефона (или нажмите «Сканировать» в Едульке) — токен и файл перейдут автоматически.</div><div class="qrwrap"><div class="qrbox">${QR.svg(cfg)}</div><button class="btn2 rp" data-a="qrscan">${ic('photo',18)}<span>Сканировать QR</span></button></div>`;
-  const packStr=JSON.stringify(pack());
-  if(packStr.length<=1700){
-    body+=`<div class="hint" style="margin-top:10px">Данные тоже помещаются в QR (${packStr.length} байт):</div><div class="qrbox">${QR.svg('EDULKA1:'+packStr)}</div>`;
-  }else{
-    body+=`<div class="hint" style="margin-top:10px">Данных ${Math.round(packStr.length/1024)} КБ — в QR не поместятся (лимит ≈1,7 КБ). Для обмена используйте «Код вручную», файл или автосинхронизацию через Диск.</div>`;
-  }
-  body+=`<div class="row end"><button class="btn rp" data-a="close">Готово</button></div>`;
-  dlg.innerHTML=`<div class="dc"><div class="hd"></div>${body}</div>`;
-  openD(dlg);
-}
-async function scanQR(){
-  const BD=window.BarcodeDetector;
-  if(!BD||!navigator.mediaDevices?.getUserMedia){T('Сканер QR не поддерживается — скопируйте код вручную');return}
-  let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){T('Нет доступа к камере');return}
-  dlg.dataset.k='qrscan';
-  dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Сканирование QR</h2><video id="camv" playsinline muted></video><div class="row end"><button class="btn3 rp" data-a="qrstop">Отмена</button></div></div>`;
-  const v=$('#camv');v.srcObject=stream;try{await v.play()}catch(e){}
-  openD(dlg);
-  let det;try{det=new BD({formats:['qr_code']})}catch(e){det=new BD()}
-  const stop=()=>{try{stream.getTracks().forEach(t=>t.stop())}catch(e){};clearInterval(scanQR.t)};
-  scanQR.stop=stop;
-  scanQR.t=setInterval(async()=>{
-    if(!v||!v.videoWidth)return;
+
+/* Web sync: Google Drive appDataFolder. Access tokens stay in memory; no token is persisted or logged. */
+const GD={token:'',expiresAt:0};
+const GD_SCOPE='https://www.googleapis.com/auth/drive.appdata';
+async function googleAccessToken(interactive=false){
+  const clientId=String(S.gcid||'').trim();
+  if(!clientId)throw new Error('Добавьте OAuth Client ID из Google Cloud Console перед подключением.');
+  if(GD.token&&GD.expiresAt>Date.now()+60000)return GD.token;
+  GD.token='';GD.expiresAt=0;
+  if(!interactive)throw new Error('Сессия Google Drive не подключена или истекла. Нажмите «Подключить Google Drive».');
+  const oauth=window.google?.accounts?.oauth2;
+  if(!oauth?.initTokenClient)throw new Error('Не загрузилась библиотека входа Google. Проверьте соединение и попробуйте ещё раз.');
+  return new Promise((resolve,reject)=>{
     try{
-      const codes=await det.detect(v);const c=codes&&codes[0];if(!c)return;
-      const txt=c.rawValue||'';stop();
-      if(txt.startsWith('edulka://sync')){
-        const u=new URL(txt);S.yt=cleanTok(decodeURIComponent(u.searchParams.get('t')||''));S.yf=u.searchParams.get('p')||'app:/kitchen-sync.json';save(1);
-        dlg.close();render();T('Токен и файл синхронизации получены!');
-      }else if(txt.startsWith('EDULKA1:')){
-        merge(JSON.parse(txt.slice(8)));save(1);dlg.close();render();T('Данные из QR объединены');
-      }else T('QR не от Едульки');
-    }catch(e){}
-  },400);
+      const client=oauth.initTokenClient({client_id:clientId,scope:GD_SCOPE,callback:resp=>{
+        if(resp?.error){reject(new Error('Google не выдал разрешение для синхронизации.'));return}
+        if(!resp?.access_token){reject(new Error('Google не вернул временный токен доступа.'));return}
+        GD.token=resp.access_token;GD.expiresAt=Date.now()+Math.max(60,+resp.expires_in||3600)*1000;S.gConsent=true;save(1);resolve(GD.token);
+      },error_callback:err=>reject(new Error(err?.type==='popup_failed_to_open'?'Окно Google заблокировано браузером. Разрешите всплывающие окна и повторите.':'Не удалось открыть окно входа Google.'))});
+      client.requestAccessToken({prompt:S.gConsent?'':'consent'});
+    }catch(e){reject(new Error(`Не удалось начать вход Google: ${e.message||e}`))}
+  });
 }
+const gdWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function gdRequest(url,token,{method='GET',headers={},body=null,responseType='json'}={}){
+  const tries=method==='GET'?3:1;let last;
+  for(let attempt=0;attempt<tries;attempt++){
+    let res;
+    try{res=await fetch(url,{method,headers:{Authorization:'Bearer '+token,Accept:'application/json',...headers},...(body==null?{}:{body})})}
+    catch(e){last=e;if(attempt<tries-1){await gdWait(attempt===0?500:1500);continue}throw new Error('Google Drive не ответил браузеру. Проверьте соединение и настройки OAuth/CORS.')}
+    if(res.ok)return responseType==='json'?res.json():res;
+    let text='';try{text=await res.text()}catch{}
+    if((res.status===429||res.status>=500)&&attempt<tries-1){await gdWait(attempt===0?500:1500);continue}
+    if(res.status===401){GD.token='';GD.expiresAt=0;throw new Error('Google отклонил сессию. Нажмите «Подключить Google Drive» и повторите синхронизацию.')}
+    if(res.status===403)throw new Error('Google Drive запретил доступ. Проверьте, что Drive API включён и OAuth-доступ разрешён для этого аккаунта.')
+    let reason='';try{const j=JSON.parse(text);reason=safeBody(j.error?.message||j.error_description||'')}catch{}
+    throw new Error(`Google Drive: HTTP ${res.status}${reason?` — ${reason}`:''}`);
+  }
+  throw new Error('Google Drive: запрос не выполнен.');
+}
+async function gdListFiles(token,prefix){
+  const out=[];let page='';
+  do{
+    const q=`'appDataFolder' in parents and name contains '${prefix}' and trashed=false`;
+    const u='https://www.googleapis.com/drive/v3/files?'+new URLSearchParams({q,fields:'nextPageToken,files(id,name)',pageSize:'1000',spaces:'appDataFolder',...(page?{pageToken:page}:{})});
+    const data=await gdRequest(u,token);if(!Array.isArray(data.files))throw new Error('Google Drive вернул некорректный список файлов.');
+    out.push(...data.files);page=data.nextPageToken||'';
+  }while(page);
+  return out.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+}
+async function gdReadFile(token,id){return gdRequest(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media`,token)}
+async function gdWriteFile(token,fileId,name,payload){
+  const json=JSON.stringify(payload),metadata=fileId?{}:{name,mimeType:'application/json',parents:['appDataFolder']};
+  const url=fileId?`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=resumable`:'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name';
+  const start=await gdRequest(url,token,{method:fileId?'PATCH':'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':'application/json','X-Upload-Content-Length':String(new TextEncoder().encode(json).byteLength)},body:JSON.stringify(metadata),responseType:'response'});
+  const session=start.headers.get('Location');if(!session)throw new Error('Google Drive не вернул ссылку для передачи файла.');
+  const sessionURL=new URL(session);if(sessionURL.protocol!=='https:'||(sessionURL.hostname!=='googleapis.com'&&!sessionURL.hostname.endsWith('.googleapis.com')))throw new Error('Google Drive вернул некорректную ссылку для передачи файла.');
+  return gdRequest(sessionURL.href,token,{method:'PUT',headers:{'Content-Type':'application/json; charset=UTF-8'},body:json});
+}
+async function gdSnapshot(){
+  const p=pack(),photos={};
+  for(const x of [...S.dishes,...S.fridge])if(isRef(x.img)){const k=x.img.slice(5),v=await resolveImg(x.img);if(v)photos[k]=v}
+  return{...p,_photos:photos};
+}
+async function gdApplySnapshot(data){
+  if(data?._photos&&typeof data._photos==='object')for(const[k,v]of Object.entries(data._photos)){if(typeof v==='string'&&v.startsWith('data:')){await PH.set(k,v);IMGC[k]=v}}
+  merge(data);
+}
+async function syncGoogleDrive(man){
+  if(!S.gcid){S.gErr='Укажите OAuth Client ID Google Drive';if(tab===4)render();man&&T(S.gErr);return false}
+  if(busy)return false;const id=deviceId(),lock=acquireSyncLock(id);if(!lock){man&&T('Синхронизация уже выполняется на этом устройстве');return false}busy=1;if(tab===4)setSyncButtonBusy(true);
+  const prefix=APP_CHANNEL==='beta'?'edulka-beta-device-':'edulka-device-',ownName=prefix+id+'.json',heartbeat=setInterval(()=>lock.renew(),30000);
+  try{
+    const token=await googleAccessToken(!!man),files=await gdListFiles(token,prefix);let own=null;
+    for(const file of files){lock.renew();const data=await gdReadFile(token,file.id);if(!data||typeof data!=='object')throw new Error(`Некорректный файл синхронизации Google Drive (${file.name}).`);await gdApplySnapshot(data);if(file.name===ownName)own=file}
+    lock.renew();const payload=await gdSnapshot();await gdWriteFile(token,own?.id||null,ownName,payload);
+    S.gLast=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});S.gErr='';save(1);
+    hydrateImgs(document);if(dlg.open&&dlg.dataset.k==='dish')hydrateImgs(dlg);
+    if(!dlg.open)render();else chrome();man&&T('Google Drive обновлён');return true;
+  }catch(e){const msg=String(e?.message||e||'Ошибка Google Drive');S.gErr=msg;save(1);if(!dlg.open&&tab===4)render();man&&T(msg.slice(0,220));return false}
+  finally{clearInterval(heartbeat);busy=0;lock.release();if(tab===4)setSyncButtonBusy(false)}
+}
+async function sync(man){return IS_NATIVE?syncYandex(man):syncGoogleDrive(man)}
 
 /* ================= Экспорт / импорт файла (самодостаточный JSON с фото) ================= */
 async function exportJSON(){
@@ -1097,6 +1141,18 @@ function syncCatIc(o){
   const cur=S.catIc[o.c];
   if(!cur||cur==CI[o.c]||cur=='bowl-spoon'){const ni=o.ic&&!isUrlIc(o.ic)?o.ic:(IR.find(r=>r[0].test(o.n))||[])[1];if(ni)S.catIc[o.c]=ni}
 }
+/* Внутренние подтверждения в стиле приложения, без системного окна браузера. */
+let appConfirmResolve=null;
+function finishAppConfirm(answer){const done=appConfirmResolve;appConfirmResolve=null;if(done)done(!!answer);dlg2.close()}
+function appConfirm({title='Подтверждение',message='',accept='Удалить',danger=true}={}){
+  return new Promise(resolve=>{
+    if(appConfirmResolve){const old=appConfirmResolve;appConfirmResolve=null;old(false)}
+    appConfirmResolve=resolve;dlg2.dataset.k='app-confirm';
+    dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>${esc(title)}</h2><div class="hint" style="margin:6px 0 14px">${esc(message)}</div><div class="row end"><button class="btn3 rp" data-a="appConfirmNo">Отмена</button><button class="${danger?'btn3':'btn'} rp" data-a="appConfirmYes">${esc(accept)}</button></div></div>`;
+    openD(dlg2);
+  });
+}
+dlg2.addEventListener('close',()=>{if(appConfirmResolve){const done=appConfirmResolve;appConfirmResolve=null;done(false)}});
 /* подтверждение выхода из редактора, если есть несохранённые изменения */
 function askDirty(d){
   dlg2.dataset.k='unsaved';
@@ -1244,6 +1300,8 @@ const A={
   tab:id=>{dlg.open&&dlg.close();dlg2.open&&dlg2.close();const dx=+id>tab?1:+id<tab?-1:0;tab=+id;hap(6);render(1,dx);scrollTo({top:0})},
   close:()=>{if((dlg.dataset.k=='form'||dlg.dataset.k=='fform')&&dlg._dirty){askDirty(dlg);return}dlg.close()},
   cclose:()=>{if(dlg2.dataset.k==='external-recipe'&&dlg2._externalRecipe)window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:dlg2._externalRecipe.id,imported:false},location.origin);dlg2.close()},
+  appConfirmYes:()=>finishAppConfirm(true),
+  appConfirmNo:()=>finishAppConfirm(false),
   askYes:()=>{dlg2.close();dlg._dirty=false;dlg.close()},
   askNo:()=>dlg2.close(),
   bell:showBell,yguide:showYGuide,stock,
@@ -1257,7 +1315,7 @@ const A={
   tocart:(id,t)=>{fly(t);const p=S.cart[id]||0;S.cart[id]=Math.max(1,Math.round(p+(adm()?sv/dish(id).b:1)));save();dlg.close();patch(id,p==0,true);if(tab==0)fireCartEvt();T('Добавлено в корзину')},
   newdish:()=>form(),edit:id=>form(dish(id)),
   plquick:id=>{const days=planDays();const d=days[0];const k=adm()?'d':'d';planSet(d,k,[...(S.plan[d]?.[k]||[]),id]);save();T('Добавлено в план на сегодня');dlg.close()},
-  del:id=>{if(confirm('Удалить блюдо?')){const d=dish(id);d.d=1;d.ts=now();delete S.cart[id];save();dlg.close();render()}},
+  del:async id=>{if(await appConfirm({title:'Удалить блюдо?',message:'Блюдо будет удалено из меню.',accept:'Удалить'})){const d=dish(id);if(!d)return;d.d=1;d.ts=now();delete S.cart[id];save();dlg.close();render()}},
   tgdel:t=>{dlg._tags=(dlg._tags||[]).filter(x=>x!==t);dlg._dirty=true;tasteRender();const i=$('#fg');if(i)i.focus()} ,
   tgtake:t=>tasteAdd(t),
   recipeImport:()=>showRecipeImporter(),
@@ -1337,7 +1395,7 @@ const A={
     const st=v('fs').split('\n').map(s=>s.trim()).filter(Boolean).join('|')||'Приготовить по вкусу';
     const tgTags=[...(dlg._tags||[])];v('fg').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).forEach(x=>{if(!tgTags.includes(x))tgTags.push(x)});
     const tgStr=tgTags.join(',');
-    const o={n,c:v('fc'),t:+v('ft')||0,k:+v('fk')||0,b:Math.max(1,+v('fb')||2),ps:v('fp'),tg:tgStr,ing,st,...imO(),ic:IM.ic||'',ts:now()};
+    const o={n,c:v('fc'),t:+v('ft')||0,k:+v('fk')||0,b:Math.max(1,+v('fb')||2),ps:v('fp'),timeByPortions:$('#ftb')?.value==='portion',tg:tgStr,ing,st,...imO(),ic:IM.ic||'',ts:now()};
     if(id)Object.assign(dish(id),o);else S.dishes.unshift({id:'d'+uid(),...o});
     syncCatIc(o);save();dlg._dirty=false;dlg.close();render();T('Сохранено')
   },
@@ -1348,14 +1406,14 @@ const A={
     const sum=ordItems(o);render();
     T('Заказ отправлен Данечке');pushNow('Заказ отправлен',sum);
     tgSend(`Новый заказ от ${o.by}: ${sum}`);
-    if(S.auto&&S.yt)setTimeout(()=>sync(),1200);
+    if(S.auto&&syncConfigured())setTimeout(()=>sync(),1200);
   },
-  oaccept:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='taken';o.ts=now();save();render();T('Заказ принят');pushNow('Заказ принят','Можно начинать готовить');tgSend(`Данечка принял заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&S.yt)setTimeout(()=>sync(),900)},
+  oaccept:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='taken';o.ts=now();save();render();T('Заказ принят');pushNow('Заказ принят','Можно начинать готовить');tgSend(`Данечка принял заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&syncConfigured())setTimeout(()=>sync(),900)},
   oload:id=>{const o=OR().find(x=>x.id==id);if(!o)return;for(const k in o.c)S.cart[k]=(S.cart[k]||0)+o.c[k];o.st='taken';o.ts=now();save();tab=1;render();T('Заказ в корзине')},
-  ocookit:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='cook';o.ts=now();o.cookTs=Date.now();S.cart={...o.c};save();tab=1;render();T('Готовим!');tgSend(`Данечка готовит заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&S.yt)setTimeout(()=>sync(),900);cookStart(cids(),id)},
+  ocookit:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='cook';o.ts=now();o.cookTs=Date.now();S.cart={...o.c};save();tab=1;render();T('Готовим!');tgSend(`Данечка готовит заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&syncConfigured())setTimeout(()=>sync(),900);cookStart(cids(),id)},
   ocontinue:id=>{const o=OR().find(x=>x.id==id);if(!o||o.st!=='cook')return;S.cart={...o.c};const ids=Object.keys(o.c||{}).filter(x=>dish(x));save();tab=1;render();cookStart(ids,id,true)},
-  oready:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='ready';o.ts=now();save();render();T('Отмечено: готово');pushNow('Заказ готов','Ждём Анечку');tgSend(`Готово! Заказ ${o.by} готов — забирай`);if(S.auto&&S.yt)setTimeout(()=>sync(),900)},
-  odel:id=>{if(!confirm('Удалить заказ из истории?'))return;const o=OR().find(x=>x.id==id);if(o){o.d=1;o.ts=now();save();render();T('Заказ удалён из истории')}},
+  oready:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='ready';o.ts=now();save();render();T('Отмечено: готово');pushNow('Заказ готов','Ждём Анечку');tgSend(`Готово! Заказ ${o.by} готов — забирай`);if(S.auto&&syncConfigured())setTimeout(()=>sync(),900)},
+  odel:async id=>{if(!await appConfirm({title:'Удалить заказ?',message:'Заказ исчезнет из истории на этом устройстве и при синхронизации.',accept:'Удалить'}))return;const o=OR().find(x=>x.id==id);if(o){o.d=1;o.ts=now();save();render();T('Заказ удалён из истории')}},
   odone:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='done';o.ts=now();save();render();T('Заказ выполнен')},
   opicked:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='done';o.ts=now();save();render();T('Приятного аппетита!')},
   ocancel:id=>{const o=OR().find(x=>x.id==id);if(!o)return;const sum=ordItems(o);o.st='canceled';o.d=1;o.ts=now();save();render();T('Заказ отменён');tgSend(`Анечка отменила заказ: ${sum}`)},
@@ -1376,7 +1434,7 @@ const A={
   /* план */
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
-  planClear:()=>{if(confirm('Очистить план на неделю?')){S.plan={};S.cu=now();save();render();T('План очищен')}},
+  planClear:async()=>{if(await appConfirm({title:'Очистить план?',message:'Все блюда, запланированные на неделю, будут удалены из плана.',accept:'Очистить'})){S.plan={};S.cu=now();save();render();T('План очищен')}},
   pladd:d=>{dlg2.dataset.pick=d;picker(d)},
   plpick:dkid=>{const [d,k,id]=dkid.split('|');const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(d);if(tab==3)render()},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
@@ -1424,19 +1482,17 @@ const A={
   tgtest:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID');const ok=await tgSend('Проверка связи — пуши работают!');T(ok?'Тестовое сообщение отправлено':'Не удалось отправить — проверьте токен и Chat ID')},
   tgsend:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID');const o=OR().slice(-1)[0];const ok=await tgSend(`${who()} на связи${o?`: заказ «${ordItems(o)}» — ${STL[o.st]||o.st}`:''}`);T(ok?'Статус отправлен':'Не удалось отправить')},
   /* синхронизация */
-  auto:(_,t)=>{t.classList.toggle('on');S.auto=!S.auto;S.yt=cleanTok($('#yt').value);S.yf=$('#yf').value.trim();save(1);S.auto&&sync(1)},
-  syncnow:async()=>{const b=document.querySelector('[data-a=syncnow]');b?.classList.add('syncing');if($('#sync-status-text'))$('#sync-status-text').textContent='Синхронизация…';S.yt=cleanTok($('#yt').value);if($('#yt'))$('#yt').value=S.yt;S.yf=($('#yf')?.value.trim())||'app:/kitchen-sync.json';save(1);const ok=await sync(1);const btn=document.querySelector('[data-a=syncnow]');btn?.classList.remove('syncing');btn?.classList.toggle('sync-done',!!ok);setTimeout(()=>document.querySelector('[data-a=syncnow]')?.classList.remove('sync-done'),2600)},
-  qr:showQR,
-  qrscan:scanQR,
-  qrstop:()=>{scanQR.stop&&scanQR.stop();dlg.close()},
+  auto:(_,t)=>{t.classList.toggle('on');S.auto=!S.auto;if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);S.yf=$('#yf')?.value.trim()||S.yf}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);S.auto&&syncConfigured()&&sync(1)},
+  gconnect:async()=>{S.gcid=($('#gcid')?.value||S.gcid||'').trim();if(!S.gcid)return T('Введите Google OAuth Web Client ID');save(1);try{await googleAccessToken(true);T('Google Drive подключён. Нажмите «Синхронизировать» для обмена данными')}catch(e){S.gErr=String(e?.message||e);if(tab===4)render();T(S.gErr)}},
+  syncnow:async()=>{const b=document.querySelector('[data-a=syncnow]');if(!b||b.disabled)return;setSyncButtonBusy(true);if($('#sync-status-text'))$('#sync-status-text').textContent='Синхронизация…';if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);if($('#yt'))$('#yt').value=S.yt;S.yf=($('#yf')?.value.trim())||S.yf||'app:/kitchen-sync.json'}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);let ok=false;try{ok=await sync(1)}finally{setSyncButtonBusy(false);const btn=document.querySelector('[data-a=syncnow]');if(btn){btn.classList.toggle('sync-done',!!ok);setTimeout(()=>btn.classList.remove('sync-done'),2600)}}},
   code:()=>{dlg.dataset.k='';dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Код синхронизации</h2><div class="hint">Скопируйте код на другом устройстве, вставьте сюда и нажмите «Объединить».</div><textarea class="in code" id="sc">${esc(JSON.stringify(pack()))}</textarea><div class="row end"><button class="btn2 rp" data-a="ccopy">${ic('copy',20)}<span>Копировать</span></button><button class="btn rp" data-a="cmerge"><span>Объединить</span></button></div></div>`;openD(dlg)},
   ccopy:()=>{$('#sc').select();try{navigator.clipboard.writeText($('#sc').value)}catch(e){document.execCommand('copy')}T('Скопировано')},
   cmerge:()=>{try{merge(JSON.parse($('#sc').value));save(1);dlg.close();render();T('Данные объединены')}catch(e){T('Код не распознан')}},
   export:exportJSON,
   /* категории */
   cadd:()=>{const v=cap($('#nc').value);if(v&&!S.cats.includes(v)){S.cats.push(v);const u=($('#ncu')?.value||'').trim();S.catIc[v]=u||suggestCatIc(v);S.cu=now();save();render();T('Категория добавлена')}},
-  cdel:id=>{if(DL().some(d=>d.c==id))return T('В категории есть блюда');if(!confirm(`Удалить категорию «${id}»?`))return;S.cats=S.cats.filter(c=>c!=id);delete S.catIc[id];S.cu=now();save();render()},
-  reset:()=>{if(confirm('Вернуть меню и холодильник к начальным?')){localStorage.removeItem(KEY);if(APP_CHANNEL!=='beta')try{localStorage.removeItem('dom3')}catch(e){}S=DEF();render();T('Сброшено')}}
+  cdel:async id=>{if(DL().some(d=>d.c==id))return T('В категории есть блюда');if(!await appConfirm({title:'Удалить категорию?',message:`Категория «${id}» будет удалена.`,accept:'Удалить'}))return;S.cats=S.cats.filter(c=>c!=id);delete S.catIc[id];S.cu=now();save();render()},
+  reset:async()=>{if(await appConfirm({title:'Сбросить данные?',message:'Меню и холодильник вернутся к исходному состоянию.',accept:'Сбросить'})){localStorage.removeItem(KEY);if(APP_CHANNEL!=='beta')try{localStorage.removeItem('dom3')}catch(e){}S=DEF();render();T('Сброшено')}}
 };
 
 const cleanRecipeTitle=v=>cap(v).replace(/\s*[—–-]\s*классический рецепт в домашних условиях с фото\s*$/i,'').trim();
@@ -1533,7 +1589,7 @@ function showYGuide(){
 /* обратный отсчёт для гостя: «как курьер» — статус заказа и сколько ждать */
 function orderEta(o){
   const ids=Object.keys(o.c||{}).filter(id=>dish(id));
-  const total=ids.reduce((a,id)=>a+(dish(id).t||0),0);
+  const total=ids.reduce((a,id)=>a+recipeMinutes(dish(id),o.c[id]),0);
   const cooked=(o.cookStart||o.ts||Date.now()), left=Math.max(0,total*60000-(Date.now()-cooked));
   return{total,left,ready:new Date(cooked+total*60000)};
 }
@@ -1797,7 +1853,7 @@ function finishDialogDrag(cancel=false){
     const returnCook=d===dlg&&d.dataset.k==='tmr'&&d._tmrReturnCook;
     d.style.transition='transform .2s cubic-bezier(.2,.8,.2,1),opacity .18s ease';
     d.style.transform=`translate3d(0,${Math.max(dy+56,innerHeight*.7)}px,0)`;d.style.opacity='0';
-    setTimeout(()=>{d.style.transition='';d.style.transform='';d.style.opacity='';d.style.willChange='';if(returnCook){showCook();return}d._oc();if(scanQR.stop)scanQR.stop();if(![dlg,dlg2].some(x=>x.open))document.documentElement.classList.remove('lock')},215);
+    setTimeout(()=>{d.style.transition='';d.style.transform='';d.style.opacity='';d.style.willChange='';if(returnCook){showCook();return}d._oc();;if(![dlg,dlg2].some(x=>x.open))document.documentElement.classList.remove('lock')},215);
   }else{
     d.style.transition='transform .18s ease';d.style.transform='translate3d(0,0,0)';
     setTimeout(()=>{if(d.open){d.style.transition='';d.style.transform='';d.style.willChange=''}},200);
@@ -1827,13 +1883,13 @@ document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifi
   hydrateImgs(document);
   if(tmrActive()){ensureTicker();tmrBar()}
   schedSys();
-  if(S.auto&&S.yt)sync();
+  if(S.auto&&syncConfigured())sync();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{/* после шрифтов пересчитать --hh */try{chrome()}catch(e){}});
   setTimeout(()=>{const v=vis().filter(n=>n.hot);if(v.length){T(v.length==1?v[0].t:`${v.length} ${pl(v.length,'уведомление','уведомления','уведомлений')}: ${v[0].t}`,'Открыть','bell');if(S.notif)pushNow('Едулька',v.slice(0,3).map(x=>x.t).join('\n'))}},900);
 })();
 setInterval(()=>{document.querySelectorAll('[data-eta]').forEach(e=>{const total=+e.dataset.total*60000,left=Math.max(0,total-(Date.now()-+e.dataset.start));if(!left){e.textContent='вот-вот готово';return}const m=Math.ceil(left/60000);e.textContent='~'+m+' '+pl(m,'минута','минуты','минут')})},1000);
-setInterval(()=>{S.auto&&S.yt&&!document.hidden&&sync();if(S.tmr&&S.tmr.end>0&&!TI){ensureTicker()}},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.auto&&S.yt&&sync();try{chrome()}catch(e){}if(tmrActive()){ensureTicker();tmrBar()}}});
+setInterval(()=>{S.auto&&syncConfigured()&&!document.hidden&&sync();if(S.tmr&&S.tmr.end>0&&!TI){ensureTicker()}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.auto&&syncConfigured()&&sync();try{chrome()}catch(e){}if(tmrActive()){ensureTicker();tmrBar()}}});
 
 /* PWA: офлайн-кэш и установка на домашний экран (если сайт открыт по http/https) */
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){

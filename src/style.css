@@ -1820,24 +1820,17 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 @keyframes nameFieldPulse{50%{transform:scale(1.012);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 16%,transparent)}}
 
 
-/* v7.5.9: mobile fit, image fill, centered dock counters and sync feedback */
-.card .pic img{object-fit:fill!important}
-.nav i .bd{left:50%;right:auto;top:-3px;transform:translate(-50%,-25%);min-width:17px;height:17px;padding:0 4px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:17px;font-variant-numeric:tabular-nums}
-@media(max-width:600px){
-  .yap-hero .hero-row{gap:10px;align-items:flex-start}
-  .yap-hero .hero-l{min-width:0;flex:1}
-  .yap-hero .yap-h1{display:block;font-size:clamp(21px,6vw,30px);line-height:1.12;overflow-wrap:anywhere}
-  .yap-hero .yap-pill{white-space:normal;max-width:100%;padding:3px 8px 5px;font-size:clamp(18px,5.1vw,25px);letter-spacing:-.8px}
-  #nav .nav-label{font-size:clamp(8px,2.25vw,9px);letter-spacing:-.5px}
-  .cat-row{flex-wrap:wrap;gap:7px}
-  .cat-row .cat-ic,.cat-row>[data-a=cdel]{flex:0 0 36px}
-  .cat-row .cat-nm,.cat-row .cat-ln{flex:1 1 calc(50% - 48px);min-width:0;width:calc(50% - 48px);font-size:13px}
-  .cat-row .cat-ln{font-size:11px}
-  .cat-edit+.row{flex-wrap:wrap!important}
-  .cat-edit+.row #nc{flex:1 1 100%!important;min-width:100%;}
-  .cat-edit+.row #ncu{flex:1 1 calc(100% - 52px)!important;min-width:0}
-}
-.cat-add{width:42px;height:42px;flex:0 0 42px;border-radius:50%!important;background:var(--p)!important;color:var(--op)!important;display:inline-flex;align-items:center;justify-content:center;padding:0}
-[data-a=syncnow].syncing svg{animation:syncSpin .8s linear infinite}
-[data-a=syncnow].sync-done{background:#218653!important;color:#fff!important}
-@keyframes syncSpin{to{transform:rotate(360deg)}}
+/* v7.5.10: explicit sync progress, unclipped dish photos and numeric alignment */
+.card .pic{overflow:hidden;border-radius:22px!important;-webkit-mask:none!important;mask:none!important}
+.card .pic img{object-fit:fill!important;object-position:center!important;transform:none!important}
+.sync-icon{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sync-ellipsis{display:none;width:0;overflow:hidden;white-space:nowrap}
+[data-a=syncnow].syncing .sync-icon svg{animation:syncSpin .85s linear infinite}
+[data-a=syncnow].syncing .sync-ellipsis{display:inline-block;animation:syncDots 1.2s steps(4,end) infinite}
+[data-a=syncnow].syncing{cursor:wait;pointer-events:none;opacity:.85}
+[data-a=syncnow].syncing:disabled{filter:none}
+@keyframes syncDots{from{width:0}to{width:1.25em}}
+.nf-s{display:inline-flex;align-items:center;justify-content:center;height:1.2em;line-height:1;vertical-align:middle}
+.time-scale-field{margin-top:10px}
+.time-scale-field select{width:100%;min-height:42px}
+.time-scale-field .hint{display:block;margin:5px 0 0;font-size:11px;line-height:1.35}
