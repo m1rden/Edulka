@@ -371,7 +371,7 @@ function form(d){
       ${mf('fk','Ккал',`<input type="number" id="fk" value="${d.k}" inputmode="numeric">`)}
       ${mf('fb','Порций',`<input type="number" id="fb" value="${d.b}" inputmode="numeric">`)}
     </div>
-    <div class="md-field time-scale-field"><label>Как учитывать время при увеличении порций?</label><input type="hidden" id="ftb" value="${scaleRecipeTime?'portion':'fixed'}"><input type="hidden" id="ftm" value="${timeMultiplier}"><div class="time-scale-options" role="radiogroup" aria-label="Влияние количества порций на время"><div class="time-scale-card"><button type="button" class="time-scale-option ${scaleRecipeTime?'':'on'}" data-a="timeScalePick" data-id="fixed" role="radio" aria-checked="${!scaleRecipeTime}"><b>Не увеличивать</b><small>Варка, запекание, гарнир</small></button></div><div class="time-scale-card ${scaleRecipeTime?'selected':''}"><button type="button" class="time-scale-option ${scaleRecipeTime?'on':''}" data-a="timeScalePick" data-id="portion" role="radio" aria-checked="${scaleRecipeTime}"><b>Увеличивать</b><small>Больше порций — больше ручной работы</small></button><div class="time-multiplier"${scaleRecipeTime?'':' hidden'}><span>Рост времени</span><div class="time-multiplier-picks" role="group" aria-label="Кратность роста времени">${[[1,'×1'],[1.5,'×1,5'],[2,'×2']].map(([v,label])=>`<button type="button" class="time-multiplier-pick ${timeMultiplier===v?'on':''}" data-a="timeMultiplierPick" data-id="${v}" aria-pressed="${timeMultiplier===v}">${label}</button>`).join('')}</div></div></div></div><small class="hint">Кратность задаёт скорость роста только для порций сверх базового числа. Например, 30 мин на 2 порции при ×1,5 дадут 75 мин на 4 порции. По умолчанию для котлет — ×1, гарниры не масштабируются.</small></div>
+    <div class="md-field time-scale-field"><label>Как учитывать время при увеличении порций?</label><input type="hidden" id="ftb" value="${scaleRecipeTime?'portion':'fixed'}"><input type="hidden" id="ftm" value="${timeMultiplier}"><div class="time-scale-options" role="radiogroup" aria-label="Влияние количества порций на время"><div class="time-scale-card ${scaleRecipeTime?'':'selected'}"><button type="button" class="time-scale-option ${scaleRecipeTime?'':'on'}" data-a="timeScalePick" data-id="fixed" role="radio" aria-checked="${!scaleRecipeTime}"><b>Не увеличивать</b><small>Варка, запекание, гарнир</small></button></div><div class="time-scale-card ${scaleRecipeTime?'selected':''}"><button type="button" class="time-scale-option ${scaleRecipeTime?'on':''}" data-a="timeScalePick" data-id="portion" role="radio" aria-checked="${scaleRecipeTime}"><b>Увеличивать</b><small>Больше порций — больше ручной работы</small></button><div class="time-multiplier"${scaleRecipeTime?'':' hidden'}><span>Рост времени</span><div class="time-multiplier-picks" role="group" aria-label="Кратность роста времени">${[[1,'×1'],[1.5,'×1,5'],[2,'×2']].map(([v,label])=>`<button type="button" class="time-multiplier-pick ${timeMultiplier===v?'on':''}" data-a="timeMultiplierPick" data-id="${v}" aria-pressed="${timeMultiplier===v}">${label}</button>`).join('')}</div></div></div></div><small class="hint">Кратность задаёт скорость роста только для порций сверх базового числа. Например, 30 мин на 2 порции при ×1,5 дадут 75 мин на 4 порции.</small></div>
     <button type="button" class="btn3 rp" style="margin:4px 0 0;padding:0 12px;height:36px" data-a="calcB">${ic('scale',16)}<span>Посчитать порции из состава</span></button>
     <div class="md-field tg-field" id="tgField"><label for="fg">Вкус</label>
       <div class="tg-box"><span id="tgChips" class="tg-chips"></span><span class="tg-inp"><span class="tg-mir" aria-hidden="true"><span id="tgTyped"></span><span id="tgGhost"></span></span><input id="fg" value="" autocomplete="off" spellcheck="false" placeholder="например: сытное, острое" data-ph="например: сытное, острое"><input type="hidden" id="fgTags" value="${esc(d.tg)}"></span></div>
@@ -1304,7 +1304,7 @@ const A={
   appConfirmNo:()=>finishAppConfirm(false),
   askYes:()=>{dlg2.close();dlg._dirty=false;dlg.close()},
   askNo:()=>dlg2.close(),
-  bell:showBell,yguide:showYGuide,gdriveguide:showGoogleGuide,stock,
+  bell:showBell,yguide:showYGuide,stock,
   flt:id=>{flt=id;hap(4);const L=$('#lst');if(L){L.innerHTML=list();hydrateImgs(L);hydrateIcons(L)}const C=$('#chips');if(C){C.innerHTML=chips();updateFadeEdges(C)}} ,
   sort:id=>{if(id==='def'){sortBy='def';sortDir=1;const order=[...DL()];for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}randOrder=new Map(order.map((d,i)=>[d.id,i]))}else if(sortBy===id)sortDir=sortDir<0?1:-1;else{sortBy=id;sortDir=1}hap(6);updateSortControls();const L=$('#lst');L.innerHTML=list();hydrateImgs(L)},
   sclose:()=>{q='';if($('#qs'))$('#qs').value='';$('#lst').innerHTML=list();hydrateImgs($('#lst'));hydrateIcons($('#lst'));render()},
@@ -1315,7 +1315,7 @@ const A={
   tocart:(id,t)=>{fly(t);const p=S.cart[id]||0;S.cart[id]=Math.max(1,Math.round(p+(adm()?sv/dish(id).b:1)));save();dlg.close();patch(id,p==0,true);if(tab==0)fireCartEvt();T('Добавлено в корзину')},
   newdish:()=>form(),edit:id=>form(dish(id)),
   plquick:id=>{const days=planDays();const d=days[0];const k=adm()?'d':'d';planSet(d,k,[...(S.plan[d]?.[k]||[]),id]);save();T('Добавлено в план на сегодня');dlg.close()},
-  timeScalePick:(id,t)=>{if(!['fixed','portion'].includes(id))return;const input=$('#ftb');if(!input)return;input.value=id;dlg.querySelectorAll('[data-a="timeScalePick"]').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});const group=t.closest('.time-scale-options');group?.querySelectorAll('.time-scale-card').forEach(c=>c.classList.toggle('selected',c.contains(group.querySelector('[data-id="portion"]'))&&id==='portion'));const picks=group?.querySelector('.time-multiplier');if(picks)picks.hidden=id!=='portion';dlg._dirty=true},
+  timeScalePick:(id,t)=>{if(!['fixed','portion'].includes(id))return;const input=$('#ftb');if(!input)return;input.value=id;dlg.querySelectorAll('[data-a="timeScalePick"]').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});const group=t.closest('.time-scale-options');group?.querySelectorAll('.time-scale-card').forEach(c=>c.classList.toggle('selected',c.querySelector('[data-a="timeScalePick"]')?.dataset.id===id));const picks=group?.querySelector('.time-multiplier');if(picks)picks.hidden=id!=='portion';dlg._dirty=true},
   timeMultiplierPick:id=>{const v=+id;if(![1,1.5,2].includes(v))return;const input=$('#ftm');if(!input)return;input.value=String(v);dlg.querySelectorAll('.time-multiplier-pick').forEach(b=>{const on=+b.dataset.id===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});dlg._dirty=true},
   del:async id=>{if(await appConfirm({title:'Удалить блюдо?',message:'Блюдо будет удалено из меню.',accept:'Удалить'})){const d=dish(id);if(!d)return;d.d=1;d.ts=now();delete S.cart[id];save();dlg.close();render()}},
   tgdel:t=>{dlg._tags=(dlg._tags||[]).filter(x=>x!==t);dlg._dirty=true;tasteRender();const i=$('#fg');if(i)i.focus()} ,
@@ -1644,6 +1644,12 @@ function foodAutoPick(name,t){
   }else{el.value=name;el.dispatchEvent(new Event('input',{bubbles:true}))}
   box.hidden=true;el.focus();
 }
+/* Инструкция Google: отдельный capture-обработчик, чтобы открытие не зависело от делегированного списка действий. */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#gdriveGuideOpen');if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  try{showGoogleGuide()}catch(err){T('Не удалось открыть инструкцию Google. Закройте открытое окно и попробуйте ещё раз.')}
+},true);
 /* клики */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t)return;
@@ -1848,11 +1854,11 @@ document.addEventListener('pointerup',()=>{
   li.style.transition='transform .22s var(--e), opacity .22s var(--e)';
   if(dx<-72)removeNoteAnimated(k,wrap,dx);else{li.style.transform='';li.style.opacity=''}
 });
-/* Свайп вниз всей верхней поверхности диалога; скролл списков и нажатия на controls не перехватываем. */
+/* На ПК drag-to-dismiss разрешён только за ручку, чтобы выделение текста не тянуло окно; на сенсорных экранах свайп по поверхности сохранён. */
 let dg=null;
 const dragBlocked=t=>!!t.closest('button,a,input,textarea,select,[contenteditable="true"],[data-fade-scroll],.pick-options,.food-suggest,.plan-picker-list');
-function beginDialogDrag(d,target,y,id=null){
-  if(!d||['external-recipe','recipe-import'].includes(d.dataset.k)||d.scrollTop>1||dragBlocked(target))return false;
+function beginDialogDrag(d,target,y,id=null,allowBody=false){
+  if(!d||['external-recipe','recipe-import'].includes(d.dataset.k)||d.scrollTop>1||dragBlocked(target)||(!allowBody&&!target.closest('.hd')))return false;
   dg={d,target,y,dy:0,id};d.style.transition='none';d.style.willChange='transform';
   if(id!=null)try{target.setPointerCapture(id)}catch(_){ }
   return true;
@@ -1883,7 +1889,7 @@ document.addEventListener('pointermove',e=>moveDialogDrag(e.clientY,e,e.pointerI
 document.addEventListener('pointerup',e=>{if(dg&&(dg.id==null||e.pointerId===dg.id))finishDialogDrag()});
 document.addEventListener('pointercancel',e=>{if(dg&&(dg.id==null||e.pointerId===dg.id))finishDialogDrag(true)});
 document.addEventListener('touchstart',e=>{
-  const t=e.changedTouches[0],d=e.target.closest('dialog[open]');if(t&&d)beginDialogDrag(d,e.target,t.clientY,t.identifier);
+  const t=e.changedTouches[0],d=e.target.closest('dialog[open]');if(t&&d)beginDialogDrag(d,e.target,t.clientY,t.identifier,true);
 },{passive:true});
 document.addEventListener('touchmove',e=>{if(dg&&dg.id!=null){const t=[...e.touches].find(x=>x.identifier===dg.id);if(t)moveDialogDrag(t.clientY,e,dg.id)}},{passive:false});
 document.addEventListener('touchend',e=>{if(dg&&e.changedTouches[0]?.identifier===dg.id)finishDialogDrag()},{passive:true});
