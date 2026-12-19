@@ -747,7 +747,7 @@ function showCook(){
     </div>
   </div>`:''}
   <details class="dt" style="background:var(--s);border-radius:18px;padding:4px 14px;margin:12px 0"><summary style="padding:10px 0;font-weight:700;cursor:pointer">Продукты на ${n} ${pl(n,'порцию','порции','порций')}</summary>${ingT(P(d),n/d.b)}</details>
-  <div class="cook-nav"><button class="btn2 rp cook-back" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp cook-next" data-a="cn"><span>${last?'Всё готово':c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
+  <div class="cook-nav"><button class="btn2 rp cook-back" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp cook-next" data-a="cn"><span>${last?(c.orderId?'Отдать заказ':'Всё готово'):c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
   openD(dlg);updateFadeEdges(dlg);
   if(act){ensureTicker();tmrBar()}
 }
@@ -756,7 +756,7 @@ function cookStart(ids,orderId=null,resume=false){if(!ids||!ids.length){T('Сн�
 /* ================= Пуш-уведомления (единый канал «Едулька») ================= */
 const CH={id:'edulka_main',name:'Едулька'};
 async function pushNow(title,body){
-  const LN=window.Capacitor?.Plugins?.LocalNotifications;
+  const LN=capPlugin('LocalNotifications');
   try{
     if(LN){
       await LN.createChannel?.({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true});
@@ -764,17 +764,18 @@ async function pushNow(title,body){
     }else if('Notification' in window){
       if(Notification.permission=='granted')new Notification(title,{body,vibrate:[200,100,200]});
     }
-  }catch(e){}
+  }catch(e){return false}
+  return !!(LN||('Notification' in window&&Notification.permission==='granted'));
 }
 async function schedSys(){
-  const LN=window.Capacitor?.Plugins?.LocalNotifications;if(!LN||!S.notif)return;
+  const LN=capPlugin('LocalNotifications');if(!LN||!S.notif)return;
   try{
     await LN.createChannel?.({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true});
     const pr=await LN.getPending();if(pr.notifications.length)await LN.cancel({notifications:pr.notifications});
     const L=[];
     FR().forEach(f=>[2,0].forEach(b=>{const t=new Date(f.x+'T00:00');t.setDate(t.getDate()-b);t.setHours(S.nh||9,0,0,0);if(t>Date.now()&&L.length<60)L.push({id:L.length+1,title:b?'Скоро срок годности':'Сегодня последний день',body:`${f.n}: ${b?'осталось 2 дня':'используйте сегодня'}`,channelId:CH.id,schedule:{at:t}})}));
     if(L.length)await LN.schedule({notifications:L});
-  }catch(e){}
+  }catch(e){T(`Не удалось запланировать системные уведомления: ${e.message||e}`)}
 }
 
 /* ================= Telegram-пуши (необязательно, без своего сервера) ================= */
@@ -894,7 +895,8 @@ async function transport(url,options={},type='json',stage='Запрос к Ян�
       if(!r.ok){let body='';if(type!=='blob')try{body=await r.text()}catch{};throw syncErr(stage,{status:r.status,body})}
       return r;
     }catch(e){
-      if(e.status){if(e.status>=500&&attempt<2){last=e;await new Promise(r=>setTimeout(r,400*(attempt+1)));continue}throw e}last=syncErr(stage,{cause:e});if(attempt<2)await new Promise(r=>setTimeout(r,350*(attempt+1)));
+      if(e.code==='WEB_CORS')throw e;
+      if(e.status){if(e.status>=500&&attempt<2){last=e;await new Promise(r=>setTimeout(r,attempt===0?500:1500));continue}throw e}last=syncErr(stage,{cause:e});if(attempt<2)await new Promise(r=>setTimeout(r,attempt===0?500:1500));
     }
   }
   throw last;
@@ -902,21 +904,21 @@ async function transport(url,options={},type='json',stage='Запрос к Ян�
 async function diskGet(tok,path){
   const meta=await transport(`${YB}download?path=${encodeURIComponent(path)}`,{headers:yH(tok)},'json',`Получение ссылки для скачивания (${path.split('/').pop()||path})`);
   const {href}=await meta.json();if(typeof href!=='string'||!/^https:\/\//i.test(href))throw syncErr(`Ответ API без ссылки для скачивания (${path.split('/').pop()||path})`);
+  if(!IS_NATIVE){const e=new Error('Скачивание файлов по временной ссылке Яндекс.Диска недоступно в браузере из-за CORS; используйте APK.');e.code='WEB_CORS';throw e}
   const type=path.toLowerCase().endsWith('.json')?'json':'blob';
   return transport(href,{},type,`Скачивание файла (${path.split('/').pop()||path})`);
 }
 async function diskPut(tok,path,body,type='application/octet-stream'){
-    for(let attempt=0;attempt<3;attempt++){
-    const meta=await transport(`${YB}upload?path=${encodeURIComponent(path)}&overwrite=true`,{headers:yH(tok)},'json',`Получение ссылки для загрузки (${path.split('/').pop()||path})`);
-    const {href}=await meta.json();if(typeof href!=='string'||!/^https:\/\//i.test(href))throw syncErr(`Ответ API без ссылки для загрузки (${path.split('/').pop()||path})`);
-    try{return await transport(href,{method:'PUT',body,headers:{'Content-Type':type}},'text',`Передача файла (${path.split('/').pop()||path})`)}catch(e){if((e.status&&e.status<500)||attempt===2)throw e;await new Promise(r=>setTimeout(r,500*(attempt+1)))}
-  }
+  const label=path.split('/').pop()||path;
+  const meta=await transport(`${YB}upload?path=${encodeURIComponent(path)}&overwrite=true`,{headers:yH(tok)},'json',`Получение ссылки для загрузки (${label})`);
+  const {href}=await meta.json();if(typeof href!=='string'||!/^https:\/\//i.test(href))throw syncErr(`Ответ API без ссылки для загрузки (${label})`);
+  try{return await transport(href,{method:'PUT',body,headers:{'Content-Type':type}},'text',`Передача файла (${label})`)}catch(e){if(!IS_NATIVE){const webErr=new Error('Браузер не смог загрузить файл по временной ссылке Яндекс.Диска: вероятно, ограничение CORS. Попробуйте APK.');webErr.code='WEB_CORS';throw webErr}throw e}
 }
 const dataUrlToBlob=u=>{const m=u.match(/^data:([^;]+);base64,(.*)$/);if(!m)return null;return new Blob([b64bytes(m[2])],{type:m[1]})};
 const blobToDataUrl=async(b)=>'data:'+(b.type||'image/jpeg')+';base64,'+await bytesToB64(b);
 const dirOf=path=>{const i=path.lastIndexOf('/');return i<0?'app:/':path.slice(0,i+1)};
 const pathName=p=>p.split('/').pop()||p;
-async function rawRequest(url,options,type,stage){let last;for(let i=0;i<3;i++){try{const r=await yFetch(url,options,type,stage);if(r.status>=500&&i<2){await new Promise(x=>setTimeout(x,400*(i+1)));continue}return r}catch(e){last=e;if(i<2)await new Promise(r=>setTimeout(r,350*(i+1)))}}throw syncErr(stage,{cause:last})}
+async function rawRequest(url,options,type,stage){const tries=(options.method||'GET').toUpperCase()==='GET'?3:1;let last;for(let i=0;i<tries;i++){try{const r=await yFetch(url,options,type,stage);if(r.status>=500&&i<tries-1){await new Promise(x=>setTimeout(x,i===0?500:1500));continue}return r}catch(e){last=e;if(i<tries-1)await new Promise(r=>setTimeout(r,i===0?500:1500))}}throw syncErr(stage,{cause:last})}
 async function diskMkdir(tok,path){
   const stage=`Создание каталога (${pathName(path)})`,r=await rawRequest(`${YB}?path=${encodeURIComponent(path)}`,{method:'PUT',headers:yH(tok)},'json',stage);
   if(r.status===201||r.status===409||r.status===200)return;
@@ -983,8 +985,8 @@ async function syncPhotos(tok,root,id,deviceFiles,legacyPath){
   return{uploaded,downloaded};
 }
 async function sync(man){
-  S.yt=cleanTok(S.yt);if(!S.yt){man&&T('Укажите токен Яндекс Диска');return}
-  if(busy)return;const id=deviceId(),lock=acquireSyncLock(id);if(!lock){man&&T('Синхронизация уже выполняется на этом устройстве');return}busy=1;
+  S.yt=cleanTok(S.yt);if(!S.yt){S.err='Укажите токен Яндекс Диска';if(tab===4)render();man&&T(S.err);return false}
+  if(busy)return false;const id=deviceId(),lock=acquireSyncLock(id);if(!lock){man&&T('Синхронизация уже выполняется на этом устройстве');return false}busy=1;
   const legacy=(S.yf||'app:/kitchen-sync.json').trim(),prefix=legacy.startsWith('disk:/')?'disk:/':'app:/',otherPrefix=prefix==='app:/'?'disk:/':'app:/',heartbeat=setInterval(()=>lock.renew(),30000);
   const rootFor=p=>p+'edulka-sync'+(APP_CHANNEL==='beta'?'-beta':'');
   async function syncAtRoot(root){
@@ -1001,9 +1003,9 @@ async function sync(man){
     let photos;try{photos=await syncAtRoot(rootFor(prefix))}catch(e){if(e.code!==403)throw e;photos=await syncAtRoot(rootFor(otherPrefix));S.yf=otherPrefix+(legacy.startsWith('disk:/')?legacy.slice(6):legacy.slice(5))}
     S.last=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});S.err='';save(1);
     if(photos.uploaded||photos.downloaded){hydrateImgs(document);if(dlg.open&&dlg.dataset.k==='dish')hydrateImgs(dlg)}
-    if(!dlg.open)render();else chrome();man&&T(`Синхронизация завершена · фото: +${photos.downloaded} / −${photos.uploaded}`);
+    if(!dlg.open)render();else chrome();man&&T(`Синхронизация завершена · фото: +${photos.downloaded} / −${photos.uploaded}`);return true;
   }catch(e){
-    const msg=String(e?.message||e||'Ошибка синхронизации');S.err=msg;save(1);if(!dlg.open&&tab===4)render();man&&T(msg.slice(0,220));
+    const msg=String(e?.message||e||'Ошибка синхронизации');S.err=msg;save(1);if(!dlg.open&&tab===4)render();man&&T(msg.slice(0,220));return false;
   }finally{clearInterval(heartbeat);busy=0;lock.release()}
 }
 
@@ -1353,6 +1355,7 @@ const A={
   ocookit:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='cook';o.ts=now();o.cookTs=Date.now();S.cart={...o.c};save();tab=1;render();T('Готовим!');tgSend(`Данечка готовит заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&S.yt)setTimeout(()=>sync(),900);cookStart(cids(),id)},
   ocontinue:id=>{const o=OR().find(x=>x.id==id);if(!o||o.st!=='cook')return;S.cart={...o.c};const ids=Object.keys(o.c||{}).filter(x=>dish(x));save();tab=1;render();cookStart(ids,id,true)},
   oready:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='ready';o.ts=now();save();render();T('Отмечено: готово');pushNow('Заказ готов','Ждём Анечку');tgSend(`Готово! Заказ ${o.by} готов — забирай`);if(S.auto&&S.yt)setTimeout(()=>sync(),900)},
+  odel:id=>{if(!confirm('Удалить заказ из истории?'))return;const o=OR().find(x=>x.id==id);if(o){o.d=1;o.ts=now();save();render();T('Заказ удалён из истории')}},
   odone:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='done';o.ts=now();save();render();T('Заказ выполнен')},
   opicked:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='done';o.ts=now();save();render();T('Приятного аппетита!')},
   ocancel:id=>{const o=OR().find(x=>x.id==id);if(!o)return;const sum=ordItems(o);o.st='canceled';o.d=1;o.ts=now();save();render();T('Заказ отменён');tgSend(`Анечка отменила заказ: ${sum}`)},
@@ -1363,13 +1366,13 @@ const A={
   ctmrOpen:()=>{showTimer()},
   tmrCollapse:()=>dismissDialog(dlg),
 
-  cn:()=>{const cd=dish(CK.ids[CK.i]);if(!cd){showEnd();return}const L=stp(cd);CK.credit=1;if(CK.s<L.length-1)CK.s++;else if(CK.i<CK.ids.length-1){CK.i++;CK.s=0}else return showEnd();showCook()},
+  cn:()=>{const cd=dish(CK.ids[CK.i]);if(!cd){showEnd();return}const L=stp(cd);CK.credit=1;if(CK.s<L.length-1)CK.s++;else if(CK.i<CK.ids.length-1){CK.i++;CK.s=0}else{if(CK.orderId){const o=OR().find(x=>x.id==CK.orderId);if(o&&o.st==='cook'){o.st='ready';o.ts=now();save();if(tab===1)render()}}return showEnd()}showCook()},
   cdone:()=>{/* отметить шаг выполненным без перехода */CK.credit=1;showCook()},
   cp:()=>{if(!dish(CK.ids[CK.i]))return;CK.credit=0;if(CK.s>0)CK.s--;else if(CK.i>0){CK.i--;CK.s=stp(dish(CK.ids[CK.i])).length-1}showCook()},
   cj:id=>{CK.i=+id;CK.s=0;CK.credit=0;showCook()},
   tm:m=>{const d=dish(CK.ids[CK.i]),M=+m;S.tmr={ids:[...CK.ids],i:CK.i,s:CK.s,end:Date.now()+M*6e4,total:M*6e4,left:0,min:M,name:d?d.n:'Блюдо',ts:now()};tmrSave();ensureTicker();tmrBar();showCook();hap(12);T(`Таймер на ${M} мин — работает даже если закрыть экран`);pushNow('Едулька · таймер',`Поставлен на ${M} мин: ${d?.n||''}`)},
   tmstop:()=>{S.tmr=null;tmrSave();stopTicker();tmrBar();if(dlg.open&&dlg.dataset.k=='cook')showCook()},
-  cfin:id=>{if(id=='1')deduct();S.cart={};S.tmr=null;tmrSave();stopTicker();tmrBar();save();dlg.close();render();T(id=='1'?'Приятного аппетита! Продукты списаны':'Приятного аппетита!')},
+  cfin:id=>{if(id=='1')deduct();const order=CK.orderId&&OR().find(x=>x.id==CK.orderId);if(order){order.st='done';order.ts=now()}S.cart={};S.tmr=null;tmrSave();stopTicker();tmrBar();save();dlg.close();render();T(order?'Заказ отдан':id=='1'?'Приятного аппетита! Продукты списаны':'Приятного аппетита!')},
   /* план */
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
@@ -1407,22 +1410,22 @@ const A={
   hue:(id,t)=>{themeBlend(()=>{S.hue=+id;save(1);theme();render()})},
   tmode:(id,t)=>{hap(8);const dark=m=>m==='indigo'||m==='violet',prev=effMode(),next=id==='auto'?(sysDark()?'indigo':'yapkg'):id,apply=()=>{S.tmode=id;save(1);theme();render()};if(prev===next){apply();return}if(dark(prev)!==dark(next))themeSwap(apply,t);else themeBlend(apply)},
   notif:async(_,t)=>{
-    const LN=window.Capacitor?.Plugins?.LocalNotifications;
+    const LN=capPlugin('LocalNotifications');
     if(!S.notif){
       let ok=false;
-      try{if(LN){await LN.createChannel?.({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true});ok=(await LN.requestPermissions()).display=='granted'}else if('Notification' in window){ok=(await Notification.requestPermission())=='granted'}}catch(e){}
+      try{if(LN){await LN.createChannel?.({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true});const perm=await LN.requestPermissions();ok=perm.display==='granted'||perm.receive==='granted'}else if('Notification' in window){ok=(await Notification.requestPermission())=='granted'}}catch(e){T(`Не удалось запросить разрешение уведомлений: ${e.message||e}`);return}
       if(!ok){T('Системные пуши доступны в APK. Здесь работает колокольчик.');return}
     }
     t.classList.toggle('on',!S.notif);S.notif=!S.notif;save(1);schedSys();setTimeout(render,200);
   },
-  ntest:async()=>{await pushNow('Едулька','Пуш-уведомление работает отлично!');T('Пуш-уведомление отправлено')},
+  ntest:async()=>{const ok=await pushNow('Едулька','Пуш-уведомление работает отлично!');T(ok?'Пуш-уведомление отправлено':'Не удалось отправить системное уведомление — проверьте разрешения Android')},
   /* telegram */
   tgsave:()=>{const tk=($('#tgt')?.value||'').trim();const ch=($('#tgc')?.value||'').trim();if(!/^\d+:[\w-]+$/.test(tk))return T('Токен бота выглядит иначе: 123456:ABC-DEF');if(!/^-?\d+$/.test(ch))return T('Chat ID — это число (или -100… для канала)');S.tg={token:tk,chat:ch};save(1);T('Telegram-пуши включены')},
   tgtest:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID');const ok=await tgSend('Проверка связи — пуши работают!');T(ok?'Тестовое сообщение отправлено':'Не удалось отправить — проверьте токен и Chat ID')},
   tgsend:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID');const o=OR().slice(-1)[0];const ok=await tgSend(`${who()} на связи${o?`: заказ «${ordItems(o)}» — ${STL[o.st]||o.st}`:''}`);T(ok?'Статус отправлен':'Не удалось отправить')},
   /* синхронизация */
   auto:(_,t)=>{t.classList.toggle('on');S.auto=!S.auto;S.yt=cleanTok($('#yt').value);S.yf=$('#yf').value.trim();save(1);S.auto&&sync(1)},
-  syncnow:()=>{S.yt=cleanTok($('#yt').value);if($('#yt'))$('#yt').value=S.yt;S.yf=($('#yf')?.value.trim())||'app:/kitchen-sync.json';save(1);sync(1)},
+  syncnow:async()=>{const b=document.querySelector('[data-a=syncnow]');b?.classList.add('syncing');if($('#sync-status-text'))$('#sync-status-text').textContent='Синхронизация…';S.yt=cleanTok($('#yt').value);if($('#yt'))$('#yt').value=S.yt;S.yf=($('#yf')?.value.trim())||'app:/kitchen-sync.json';save(1);const ok=await sync(1);const btn=document.querySelector('[data-a=syncnow]');btn?.classList.remove('syncing');btn?.classList.toggle('sync-done',!!ok);setTimeout(()=>document.querySelector('[data-a=syncnow]')?.classList.remove('sync-done'),2600)},
   qr:showQR,
   qrscan:scanQR,
   qrstop:()=>{scanQR.stop&&scanQR.stop();dlg.close()},
@@ -1432,7 +1435,7 @@ const A={
   export:exportJSON,
   /* категории */
   cadd:()=>{const v=cap($('#nc').value);if(v&&!S.cats.includes(v)){S.cats.push(v);const u=($('#ncu')?.value||'').trim();S.catIc[v]=u||suggestCatIc(v);S.cu=now();save();render();T('Категория добавлена')}},
-  cdel:id=>{if(DL().some(d=>d.c==id))return T('В категории есть блюда');S.cats=S.cats.filter(c=>c!=id);delete S.catIc[id];S.cu=now();save();render()},
+  cdel:id=>{if(DL().some(d=>d.c==id))return T('В категории есть блюда');if(!confirm(`Удалить категорию «${id}»?`))return;S.cats=S.cats.filter(c=>c!=id);delete S.catIc[id];S.cu=now();save();render()},
   reset:()=>{if(confirm('Вернуть меню и холодильник к начальным?')){localStorage.removeItem(KEY);if(APP_CHANNEL!=='beta')try{localStorage.removeItem('dom3')}catch(e){}S=DEF();render();T('Сброшено')}}
 };
 
@@ -1530,13 +1533,13 @@ function showYGuide(){
 /* обратный отсчёт для гостя: «как курьер» — статус заказа и сколько ждать */
 function orderEta(o){
   const ids=Object.keys(o.c||{}).filter(id=>dish(id));
-  const total=ids.reduce((a,id)=>a+(dish(id).t||0)*(o.c[id]||1),0);
+  const total=ids.reduce((a,id)=>a+(dish(id).t||0),0);
   const cooked=(o.cookStart||o.ts||Date.now()), left=Math.max(0,total*60000-(Date.now()-cooked));
   return{total,left,ready:new Date(cooked+total*60000)};
 }
 function showEnd(){
   dlg.dataset.k='end';
-  dlg.innerHTML=`<div class="dc"><div class="hd"></div>${empty('check','<b style="font:800 22px/1.2 var(--fd);color:var(--os);display:block;margin-bottom:4px">Всё приготовлено!</b>Списать использованные продукты из холодильника?')}<div class="row center" style="margin-top:16px"><button class="btn2 rp" data-a="cfin" data-id="0">Не списывать</button><button class="btn rp" data-a="cfin" data-id="1">Списать продукты</button></div></div>`;
+  dlg.innerHTML=`<div class="dc"><div class="hd"></div>${empty('check','<b style="font:800 22px/1.2 var(--fd);color:var(--os);display:block;margin-bottom:4px">Всё приготовлено!</b>Списать использованные продукты из холодильника?')}<div class="row center" style="margin-top:16px"><button class="btn2 rp" data-a="cfin" data-id="0">${CK.orderId?'Отдать заказ':'Не списывать'}</button><button class="btn rp" data-a="cfin" data-id="1">${CK.orderId?'Списать и отдать заказ':'Списать продукты'}</button></div></div>`;
   openD(dlg);
 }
 function deduct(){need().forEach(i=>{let r=i.q;FR().filter(f=>key(f.n)==key(i.n)&&f.u==i.u&&dl(f.x)>=0).sort((a,b)=>dl(a.x)-dl(b.x)).forEach(f=>{const t=Math.min(f.q,r);f.q=fm(f.q-t);f.ts=now();r-=t})})}

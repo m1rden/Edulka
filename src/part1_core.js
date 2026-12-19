@@ -1,7 +1,10 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.5.8';
+const APP_VER='v7.5.9';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IS_NATIVE=!!window.Capacitor?.isNativePlatform?.();
+const capPlugin=name=>{if(!IS_NATIVE)return null;const c=window.Capacitor,p=c?.Plugins?.[name]||c?.[name];if(p)return p;if(typeof c?.nativePromise==='function')return new Proxy({},{get:(_,method)=>opts=>c.nativePromise(name,String(method),opts||{})});return null};
+console.info(`[Edulka] startup transport: ${IS_NATIVE?'CapacitorHttp/native':'browser fetch'}`);
 const p2=n=>String(n).padStart(2,'0'),uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3),now=()=>Date.now();
 const cap=s=>{const t=String(s??'').trim();return t?t[0].toUpperCase()+t.slice(1):''};
 const iso=d=>{const t=new Date(Date.now()+d*864e5);return`${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}`};
