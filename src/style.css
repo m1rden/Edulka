@@ -1951,3 +1951,31 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 .md-actions{bottom:0;margin:18px -4px 0;padding:24px 10px calc(14px + env(safe-area-inset-bottom,0px));border:0;background:linear-gradient(to bottom,color-mix(in srgb,var(--sc) 0%,transparent),color-mix(in srgb,var(--sc) 82%,transparent) 28px,var(--sc) 58px);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .md-actions .btn,.md-actions .btn2,.md-actions .btn3{min-height:44px}
 @media(prefers-reduced-motion:reduce){.sb-orbit::before,.sb-orbit::after,.sb-orbit i,.sb-status-panel::before,.sb-status-panel.is-on .sb-live-dot{animation:none!important}}
+
+/* Supabase setup cards: Material You orbital step markers and paste/copy affordances. */
+.sb-step{border-radius:28px;padding:17px;background:linear-gradient(145deg,color-mix(in srgb,var(--pc) 34%,var(--s)),var(--s) 58%);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--os) 6%,transparent),0 10px 28px color-mix(in srgb,var(--p) 7%,transparent)}
+.sb-step-head{gap:13px;margin-bottom:12px}
+.sb-step-orb{position:relative;width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 32% 25%,var(--s),color-mix(in srgb,var(--p) 22%,var(--pc)) 78%);color:var(--p);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p) 20%,transparent),0 4px 14px color-mix(in srgb,var(--p) 12%,transparent)}
+.sb-step-orb::before,.sb-step-orb::after{content:"";position:absolute;inset:-4px;border:1px solid color-mix(in srgb,var(--p) 21%,transparent);border-radius:50%;transform:rotate(-28deg) scaleX(1.18)}
+.sb-step-orb::after{inset:-7px;border-color:color-mix(in srgb,var(--p) 10%,transparent);transform:rotate(37deg) scaleX(1.22)}
+.sb-step-orb i{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--s);font-style:normal;box-shadow:0 2px 8px color-mix(in srgb,var(--os) 10%,transparent)}
+.sb-step-orb b{position:absolute;right:-4px;bottom:-3px;min-width:19px;height:19px;padding:0 3px;display:grid;place-items:center;border:2px solid var(--s);border-radius:99px;background:var(--p);color:var(--op);font:800 8px/1 var(--fm)}
+.sb-copy-sql,.sb-paste{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:35px;padding:0 11px;border:1px solid color-mix(in srgb,var(--p) 18%,transparent);border-radius:99px;background:var(--pc);color:var(--opc);font:700 10px/1.2 var(--f)}
+.sb-copy-sql{margin-top:9px}
+.sb-paste{margin:6px 0 9px;min-height:31px}
+.sb-status-panel.is-stopping .sb-orbit::before,.sb-status-panel.is-stopping .sb-orbit::after{animation:sbOrbitBrake 1.45s cubic-bezier(.08,.66,.16,1) both}
+@keyframes sbOrbitBrake{0%{transform:rotate(0) scaleX(1)}24%{transform:rotate(155deg) scaleX(1)}55%{transform:rotate(235deg) scaleX(1)}78%{transform:rotate(265deg) scaleX(1)}100%{transform:rotate(270deg) scaleX(1)}}
+.sb-status-panel.is-stopping .sb-orbit i{animation:sbCoreDim 1.3s ease-out both}
+@keyframes sbCoreDim{0%{transform:scale(1);filter:brightness(1)}50%{transform:scale(.92);filter:brightness(1.14)}100%{transform:scale(.84);filter:brightness(.96)}}
+.sb-status-panel.is-stopping .sb-orbit b,.sb-status-panel.is-stopping .sb-orbit em{animation:sbDotBrake 1.35s cubic-bezier(.08,.66,.16,1) both}
+@keyframes sbDotBrake{to{transform:rotate(270deg);opacity:.62}}
+.sb-status-actions .sb-action-stop svg{animation:sbStopTap .62s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sbStopTap{0%{transform:scale(.55);opacity:.5}65%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
+.sb-status-actions .sb-anim-write svg{transform-origin:50% 88%;animation:sbWriteTap 1.05s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sbWriteTap{0%{transform:translateY(4px) rotate(-12deg);opacity:.45}28%{transform:translateY(-2px) rotate(8deg);opacity:1}48%{transform:translateY(2px) rotate(-5deg)}70%{transform:translateY(-1px) rotate(3deg)}100%{transform:none}}
+.sb-status-actions .sb-anim-wrench svg{transform-origin:70% 28%;animation:sbWrenchTap .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sbWrenchTap{0%{transform:rotate(-55deg) scale(.78);opacity:.5}35%{transform:rotate(22deg) scale(1.12);opacity:1}58%{transform:rotate(-12deg)}78%{transform:rotate(6deg)}100%{transform:none}}
+.sb-status-actions button svg{flex:none}
+@media(prefers-reduced-motion:reduce){.sb-status-panel.is-stopping .sb-orbit::before,.sb-status-panel.is-stopping .sb-orbit::after,.sb-status-panel.is-stopping .sb-orbit i,.sb-status-panel.is-stopping .sb-orbit b,.sb-status-panel.is-stopping .sb-orbit em,.sb-status-actions .sb-action-stop svg,.sb-status-actions .sb-anim-write svg,.sb-status-actions .sb-anim-wrench svg{animation:none!important}}
+.sb-status-actions .sb-action-play svg{transform-origin:42% 50%;animation:sbPlayTap .62s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sbPlayTap{0%{transform:scale(.72) translateX(-2px);opacity:.5}65%{transform:scale(1.18) translateX(1px)}100%{transform:none;opacity:1}}
