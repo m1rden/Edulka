@@ -1,8 +1,10 @@
-name: Deploy GitHub Pages
+name: Publish HomeMenu beta
 
 on:
   push:
-    branches: [main]
+    branches:
+      - 'arena/**'
+      - 'beta/**'
   workflow_dispatch:
 
 permissions:
@@ -11,25 +13,53 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-beta
   cancel-in-progress: true
 
 jobs:
   deploy:
-    if: ${{ github.event.repository.private == false }}
+    # Publish the beta source only; the root page is copied unchanged from main
+    # so GitHub Pages keeps the existing stable channel intact.
+    if: ${{ github.event.repository.private == false && github.ref != 'refs/heads/main' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out stable baseline (unchanged main)
         uses: actions/checkout@v5
+        with:
+          ref: main
+          path: stable-src
+
+      - name: Check out beta source
+        uses: actions/checkout@v5
+        with:
+          path: beta-src
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build channels
+        run: |
+          (cd stable-src && node build.mjs)
+          (cd beta-src && node build.mjs)
+          mkdir -p site/beta
+          for f in index.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png; do
+            cp "stable-src/$f" "site/$f"
+            cp "beta-src/$f" "site/beta/$f"
+          done
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload static site
+
+      - name: Upload beta update with stable baseline
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
-      - name: Deploy
+          path: site
+
+      - name: Deploy beta update
         id: deployment
         uses: actions/deploy-pages@v4

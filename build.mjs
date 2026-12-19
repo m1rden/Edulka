@@ -13,12 +13,12 @@ const fonts=[
  fontFace('JetBrains Mono','jbmono-cyr.woff2','400 700',CYR),fontFace('JetBrains Mono','jbmono-lat.woff2','400 700',LAT)
 ].join('\n');
 const css=S('src/style.css');
-const js=['src/qr.js','src/wavy.js','src/part1_core.js','src/part1_shapes.js','src/part2_model.js','src/part3_ui.js','src/part4_act.js'].map(S).join('\n');
+const js=['src/qr.js','src/wavy.js','src/part1_core.js','src/part1_shapes.js','src/part2_model.js','src/part3_ui.js','src/part4_act.js','src/recipe_import_bridge.js'].map(S).join('\n');
 const html=`<!DOCTYPE html>
 <html lang="ru"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Едулька v7.4.3 — домашнее меню</title>
+<title>Едулька v7.5.3 — домашнее меню</title>
 <meta name="description" content="Едулька — домашнее меню, холодильник, корзина и заказы для Данечки и Анечки.">
 <meta name="theme-color" content="#FDFBFF">
 <meta name="color-scheme" content="light dark">
@@ -27,7 +27,7 @@ const html=`<!DOCTYPE html>
 <meta name="apple-mobile-web-app-title" content="Едулька">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="app-version" content="v7.4.3">
+<meta name="app-version" content="v7.5.3">
 <style>
 ${fonts}
 ${css}
@@ -39,7 +39,7 @@ ${css}
     <div class="brand-ic" id="brandIc"></div>
     <div class="brand-tx">
       <h1 id="ttl">Меню</h1>
-      <span class="ver" id="ver">ЕДУЛЬКА v7.4.3</span>
+      <span class="ver" id="ver">ЕДУЛЬКА v7.5.3</span>
     </div>
   </div>
   <div class="hr">
