@@ -1844,7 +1844,7 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 
 /* v7.5.10: explicit sync progress, unclipped dish photos and numeric alignment */
 .card .pic{overflow:hidden;border-radius:22px!important;-webkit-mask:none!important;mask:none!important}
-.card .pic img{object-fit:fill!important;object-position:center!important;transform:none!important}
+.card .pic img{object-fit:contain!important;object-position:center!important;transform:none!important}
 .sync-icon{display:inline-flex;align-items:center;justify-content:center;flex:none}
 .sync-ellipsis{display:none;width:0;overflow:hidden;white-space:nowrap}
 [data-a=syncnow].syncing .sync-icon svg{animation:syncSpin .85s linear infinite}
@@ -1852,7 +1852,7 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 [data-a=syncnow].syncing{cursor:wait;pointer-events:none;opacity:.85}
 [data-a=syncnow].syncing:disabled{filter:none}
 @keyframes syncDots{from{width:0}to{width:1.25em}}
-.nf-s{display:inline-flex;align-items:center;justify-content:center;height:1.2em;line-height:1;vertical-align:middle}
+.nf-s{display:inline-block;line-height:1.2em;vertical-align:baseline}
 .time-scale-field{margin-top:10px}
 .time-scale-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}
 .time-scale-option{min-width:0;min-height:60px;padding:9px 10px;border:1px solid color-mix(in srgb,var(--ol) 38%,transparent);border-radius:16px;background:var(--sc);color:var(--os);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:4px}
@@ -1867,7 +1867,7 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 .role-switch .role-indicator{box-sizing:border-box;width:calc(50% - 7.5px)}
 .role-switch.cook .role-indicator{transform:translateX(calc(100% + 5px))}
 .card .pic[data-icon]{position:relative;flex:0 0 82px;aspect-ratio:1;overflow:hidden;border-radius:22px!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important}
-.card .pic[data-icon] img.dish-card-photo{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;object-fit:fill!important;object-position:center!important;transform:none!important;border-radius:0!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important}
+.card .pic[data-icon] img.dish-card-photo{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;object-fit:contain!important;object-position:center!important;transform:none!important;border-radius:0!important;-webkit-mask:none!important;mask:none!important;clip-path:none!important}
 @media(max-width:520px){.card .pic[data-icon]{flex-basis:72px;width:72px;height:72px}}
 .gdrive-guide{max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
 .gdrive-guide h2{margin:0 0 6px}
@@ -2738,7 +2738,7 @@ imgOf=o=>({u:o.img||'',z:+o.iz||1,x:+o.ix||0,y:+o.iy||0,f:'cover',bg:o.ibg||'',f
 imO=()=>({img:IM.u,iz:+IM.z||1,ix:+IM.x||0,iy:+IM.y||0,ifit:'cover',ibg:IM.bg,ifig:IM.fig||'',ic:IM.ic||''});
 /* картинка: фото из IDB подставляется асинхронно; иконка — Tabler SVG или ссылка на свою картинку */
 const pic=(o,k,c='',m=0,attrs='')=>{
-  const ref=o.img||'',cardPhoto=/\bdata-icon\b/.test(attrs),photoStyle=cardPhoto?'object-fit:fill;object-position:center;transform:none':imgSt(o),photoAlt=cardPhoto?esc(o.n||'Фото блюда'):'';const cached=isRef(ref)?IMGC[ref.slice(5)]:'';
+  const ref=o.img||'',cardPhoto=/\bdata-icon\b/.test(attrs),photoStyle=cardPhoto?'object-fit:contain;object-position:center;transform:none':imgSt(o),photoAlt=cardPhoto?esc(o.n||'Фото блюда'):'';const cached=isRef(ref)?IMGC[ref.slice(5)]:'';
   const imgTag=ref?(isRef(ref)?(cached?`<img class="${cardPhoto?'dish-card-photo':''}" src="${esc(cached)}" alt="${photoAlt}" style="${photoStyle}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`:`<img class="${cardPhoto?'dish-card-photo':''}" data-ref="${ref.slice(5)}" alt="${photoAlt}" style="${photoStyle}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`):`<img class="${cardPhoto?'dish-card-photo':''}" src="${esc(ref)}" alt="${photoAlt}" style="${photoStyle}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`):'';
   const big=/\bbig\b/.test(c);
   return`<div class="pic m${m} ${c}"${attrs?' '+attrs:''}${o.ibg?` style="--ibg:${esc(o.ibg)}"`:''}>${big?`<span class="picbg"${ref?` style="background-image:url('${esc(isRef(ref)?(cached||''):ref)}')"`:''}></span>`:''}${fs(richIcon(k))}${imgTag}</div>`};

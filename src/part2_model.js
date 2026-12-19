@@ -161,7 +161,7 @@ imgOf=o=>({u:o.img||'',z:+o.iz||1,x:+o.ix||0,y:+o.iy||0,f:'cover',bg:o.ibg||'',f
 imO=()=>({img:IM.u,iz:+IM.z||1,ix:+IM.x||0,iy:+IM.y||0,ifit:'cover',ibg:IM.bg,ifig:IM.fig||'',ic:IM.ic||''});
 /* картинка: фото из IDB подставляется асинхронно; иконка — Tabler SVG или ссылка на свою картинку */
 const pic=(o,k,c='',m=0,attrs='')=>{
-  const ref=o.img||'',cardPhoto=/\bdata-icon\b/.test(attrs),photoStyle=cardPhoto?'object-fit:fill;object-position:center;transform:none':imgSt(o),photoAlt=cardPhoto?esc(o.n||'Фото блюда'):'';const cached=isRef(ref)?IMGC[ref.slice(5)]:'';
+  const ref=o.img||'',cardPhoto=/\bdata-icon\b/.test(attrs),photoStyle=cardPhoto?'object-fit:contain;object-position:center;transform:none':imgSt(o),photoAlt=cardPhoto?esc(o.n||'Фото блюда'):'';const cached=isRef(ref)?IMGC[ref.slice(5)]:'';
   const imgTag=ref?(isRef(ref)?(cached?`<img class="${cardPhoto?'dish-card-photo':''}" src="${esc(cached)}" alt="${photoAlt}" style="${photoStyle}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`:`<img class="${cardPhoto?'dish-card-photo':''}" data-ref="${ref.slice(5)}" alt="${photoAlt}" style="${photoStyle}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`):`<img class="${cardPhoto?'dish-card-photo':''}" src="${esc(ref)}" alt="${photoAlt}" style="${photoStyle}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`):'';
   const big=/\bbig\b/.test(c);
   return`<div class="pic m${m} ${c}"${attrs?' '+attrs:''}${o.ibg?` style="--ibg:${esc(o.ibg)}"`:''}>${big?`<span class="picbg"${ref?` style="background-image:url('${esc(isRef(ref)?(cached||''):ref)}')"`:''}></span>`:''}${fs(richIcon(k))}${imgTag}</div>`};
