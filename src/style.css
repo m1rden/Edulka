@@ -1842,7 +1842,7 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 #toast.bad{border-color:color-mix(in srgb,var(--er) 28%,transparent)}
 #toast.bad .ti{border-radius:50%!important;-webkit-mask:none!important;mask:none!important;background:color-mix(in srgb,var(--er) 18%,var(--s))!important;color:color-mix(in srgb,var(--er) 82%,var(--os))!important}
 #toast.bad .ti svg{color:inherit!important}
-@media(min-width:700px){dialog[data-k="form"] .hd{display:none}}
+@media(min-width:600px), (pointer:fine){dialog .hd{display:none!important}}
 
 /* v7.5.11: align the role pill to both inner edges and force dish images to the photo box */
 .role-switch .role-indicator{box-sizing:border-box;width:calc(50% - 7.5px)}
