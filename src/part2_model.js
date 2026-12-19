@@ -86,7 +86,7 @@ try{S.yt=(typeof cleanTok==='function'?cleanTok(S.yt):S.yt)||''}catch(e){}
 
 /* переносимый формат для файла/облака: понятные англ. ключи, без потери данных */
 const FM={
-  dishes:{id:'id',n:'n',cat:'c',min:'t',kcal:'k',taste:'tg',ing:'ing',steps:'st',serv:'b',size:'ps',timeByPortions:'timeByPortions',icon:'ic',photo:'img',zoom:'iz',px:'ix',py:'iy',fit:'ifit',bg:'ibg',ts:'ts',del:'d'},
+  dishes:{id:'id',n:'n',cat:'c',min:'t',kcal:'k',taste:'tg',ing:'ing',steps:'st',serv:'b',size:'ps',timeByPortions:'timeByPortions',timeMultiplier:'timeMultiplier',icon:'ic',photo:'img',zoom:'iz',px:'ix',py:'iy',fit:'ifit',bg:'ibg',ts:'ts',del:'d'},
   fridge:{id:'id',name:'n',qty:'q',unit:'u',max:'mx',min:'mn',until:'x',where:'loc',photo:'img',zoom:'iz',px:'ix',py:'iy',fit:'ifit',bg:'ibg',ts:'ts',del:'d'},
   shop:{id:'id',name:'n',ts:'ts',del:'d'},
   orders:{id:'id',items:'c',at:'at',by:'by',st:'st',ts:'ts',del:'d'}
@@ -125,7 +125,7 @@ function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let tab=(()=>{try{return Math.max(0,Math.min(4,+sessionStorage.getItem('edulka-tab')||0))}catch{return 0}})(),flt='Все',q='',sortBy='def',sortDir=1,cur=null,sv=2,fl='fr',IM={u:'',z:1,x:0,y:0,f:'cover',bg:''},PD={},CK={ids:[],i:0,s:0,end:0},TI,tmrT;
 const adm=()=>S.role=='admin',dish=id=>S.dishes.find(d=>d.id==id),DL=()=>S.dishes.filter(x=>!x.d),FR=()=>S.fridge.filter(x=>!x.d),SH=()=>S.shop.filter(x=>!x.d),OR=()=>S.orders.filter(x=>!x.d);
 const defaultTimeByPortions=category=>/(котлет|фрикадел|тефтел)/i.test(String(category||''));
-const recipeMinutes=(d,portions=1)=>{const t=Math.max(0,+d?.t||0);if(!d||!(d.timeByPortions??defaultTimeByPortions(d.c)))return t;const base=Math.max(1,+d.b||1),count=Math.max(1,+portions||1);return Math.ceil(t*Math.max(1,count/base))};
+const recipeMinutes=(d,portions=1)=>{const t=Math.max(0,+d?.t||0);if(!d||!(d.timeByPortions??defaultTimeByPortions(d.c)))return t;const base=Math.max(1,+d.b||1),count=Math.max(1,+portions||1),extra=Math.max(0,count/base-1),factor=[1,1.5,2].includes(+d.timeMultiplier)?+d.timeMultiplier:1;return Math.ceil(t*(1+extra*factor))};
 const syncConfigured=()=>IS_NATIVE?!!S.yt:!!S.gcid;
 
 /* ---------- парсеры (исправлены диапазоны «1–2 шт», ключи продуктов без коллизий) ---------- */
@@ -161,10 +161,9 @@ imgOf=o=>({u:o.img||'',z:+o.iz||1,x:+o.ix||0,y:+o.iy||0,f:'cover',bg:o.ibg||'',f
 imO=()=>({img:IM.u,iz:+IM.z||1,ix:+IM.x||0,iy:+IM.y||0,ifit:'cover',ibg:IM.bg,ifig:IM.fig||'',ic:IM.ic||''});
 /* картинка: фото из IDB подставляется асинхронно; иконка — Tabler SVG или ссылка на свою картинку */
 const pic=(o,k,c='',m=0,attrs='')=>{
-  const ref=o.img||'',cardPhoto=/\bdata-icon\b/.test(attrs),photoStyle=cardPhoto?'object-fit:contain;object-position:center;transform:none':imgSt(o),photoAlt=cardPhoto?esc(o.n||'Фото блюда'):'';const cached=isRef(ref)?IMGC[ref.slice(5)]:'';
+  const ref=o.img||'',cardPhoto=/\bdata-icon\b/.test(attrs),big=/\bbig\b/.test(c),photoStyle=(cardPhoto||big)?'object-fit:contain;object-position:center;transform:none':imgSt(o),photoAlt=cardPhoto?esc(o.n||'Фото блюда'):'';const cached=isRef(ref)?IMGC[ref.slice(5)]:'';
   const imgTag=ref?(isRef(ref)?(cached?`<img class="${cardPhoto?'dish-card-photo':''}" src="${esc(cached)}" alt="${photoAlt}" style="${photoStyle}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`:`<img class="${cardPhoto?'dish-card-photo':''}" data-ref="${ref.slice(5)}" alt="${photoAlt}" style="${photoStyle}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`):`<img class="${cardPhoto?'dish-card-photo':''}" src="${esc(ref)}" alt="${photoAlt}" style="${photoStyle}" onload="this.parentNode.classList.add('hasimg')" onerror="this.remove()">`):'';
-  const big=/\bbig\b/.test(c);
-  return`<div class="pic m${m} ${c}"${attrs?' '+attrs:''}${o.ibg?` style="--ibg:${esc(o.ibg)}"`:''}>${big?`<span class="picbg"${ref?` style="background-image:url('${esc(isRef(ref)?(cached||''):ref)}')"`:''}></span>`:''}${fs(richIcon(k))}${imgTag}</div>`};
+  return`<div class="pic m${m} ${c}"${attrs?' '+attrs:''}${o.ibg?` style="--ibg:${esc(o.ibg)}"`:''}>${fs(richIcon(k))}${imgTag}</div>`};
 /* если у иконки задан цвет-ссылка, но нужно поддержать кастомные эмодзи/ссылки: richIcon отдаёт ключ/url как есть */
 const richIcon=k=>k||'bowl-spoon';
 function hydrateIcons(){/* иконки рисуются сразу — ленивая подстановка больше не нужна */}
