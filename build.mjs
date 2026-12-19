@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const R=path.dirname(fileURLToPath(import.meta.url)), S=p=>fs.readFileSync(path.join(R,p),'utf8');
+const APP_VER=S('src/part1_core.js').match(/const APP_VER='([^']+)'/)?.[1]||'v0.0.0';
 const b64=f=>fs.readFileSync(path.join(R,'src/fonts/'+f)).toString('base64');
 const fontFace=(fam,file,weight,ur)=>`@font-face{font-family:'${fam}';font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${b64(file)}) format('woff2');${ur?`unicode-range:${ur};`:''}}`;
 const CYR='U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116';
@@ -18,7 +19,7 @@ const html=`<!DOCTYPE html>
 <html lang="ru"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Едулька v7.5.4 — домашнее меню</title>
+<title>Едулька ${APP_VER} — домашнее меню</title>
 <meta name="description" content="Едулька — домашнее меню, холодильник, корзина и заказы для Данечки и Анечки.">
 <meta name="theme-color" content="#FDFBFF">
 <meta name="color-scheme" content="light dark">
@@ -27,7 +28,7 @@ const html=`<!DOCTYPE html>
 <meta name="apple-mobile-web-app-title" content="Едулька">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="app-version" content="v7.5.4">
+<meta name="app-version" content="${APP_VER}">
 <style>
 ${fonts}
 ${css}
@@ -39,7 +40,7 @@ ${css}
     <div class="brand-ic" id="brandIc"></div>
     <div class="brand-tx">
       <h1 id="ttl">Меню</h1>
-      <span class="ver" id="ver">ЕДУЛЬКА v7.5.4</span>
+      <span class="ver" id="ver">ЕДУЛЬКА ${APP_VER}</span>
     </div>
   </div>
   <div class="hr">
