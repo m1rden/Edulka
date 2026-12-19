@@ -123,12 +123,24 @@ let tab=0,flt='Все',q='',sortBy='def',sortDir=1,cur=null,sv=2,fl='fr',IM={u:'
 const adm=()=>S.role=='admin',dish=id=>S.dishes.find(d=>d.id==id),DL=()=>S.dishes.filter(x=>!x.d),FR=()=>S.fridge.filter(x=>!x.d),SH=()=>S.shop.filter(x=>!x.d),OR=()=>S.orders.filter(x=>!x.d);
 
 /* ---------- парсеры (исправлены диапазоны «1–2 шт», ключи продуктов без коллизий) ---------- */
-const DS=/[\s]*[–—-][\s]*(?=\d)|\s+[–—-]\s+|\s*[–—-]\s*(?=\d)|(?<=\d)\s*[–—-]\s*/g;
+const DS=/\s*[–—-]\s*(?=\d)|(?<=\d)\s*[–—-]\s*/g;
 /* «яйца 1–2 шт» -> яйца, 2, шт (берём верхнюю границу диапазона) */
 const splitIng=s=>String(s||'').split(/\n|;|,(?!\d)/).map(x=>x.replace(DS,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
 const normIng=s=>splitIng(s).join(', ');
-const P=d=>splitIng(d.ing).map(s=>{const m=s.match(/^(.+?)\s+(\d+(?:[.,]\d+)?(?:\s*[–—-]\s*\d+(?:[.,]\d+)?)?)\s*(.*)$/);if(!m)return{n:cap(s),q:0,u:''};const rng=m[2].split(/[–—-]/);const q=+rng[rng.length-1].replace(',','.');return{n:cap(m[1]),q,u:m[3]}});
-const ingT=(L,k=1)=>L.length?`<table class=tb><tr><th>Продукт</th><th>Количество</th></tr>${L.map(i=>`<tr><td>${esc(i.n)}</td><td>${i.q?fm(i.q*k)+' '+esc(i.u):'по вкусу'}</td></tr>`).join('')}</table>`:'<div class=hint>Добавьте продукты — таблица появится здесь</div>';
+const P=d=>splitIng(d.ing).map(s=>{
+  const dash=s.match(/^(.+?)\s+[–—-]\s+(.+)$/);
+  if(dash){
+    const amount=dash[2].match(/^(\d+(?:[.,]\d+)?(?:\s*[–—-]\s*\d+(?:[.,]\d+)?)?)\s*(.*)$/);
+    if(!amount)return{n:cap(dash[1]),q:0,u:'',quantity:dash[2].trim()};
+    const rng=amount[1].split(/[–—-]/),q=+rng[rng.length-1].replace(',','.');
+    return{n:cap(dash[1]),q,u:amount[2]||'',quantity:dash[2].trim()};
+  }
+  const m=s.match(/^(.+?)\s+(\d+(?:[.,]\d+)?(?:\s*[–—-]\s*\d+(?:[.,]\d+)?)?)\s*(.*)$/);
+  if(!m)return{n:cap(s),q:0,u:''};
+  const rng=m[2].split(/[–—-]/),q=+rng[rng.length-1].replace(',','.');
+  return{n:cap(m[1]),q,u:m[3]};
+});
+const ingT=(L,k=1)=>L.length?`<table class=tb><tr><th>Продукт</th><th>Количество</th></tr>${L.map(i=>`<tr><td>${esc(i.n)}</td><td>${i.q?fm(i.q*k)+' '+esc(i.u):esc(i.quantity||'по вкусу')}</td></tr>`).join('')}</table>`:'<div class=hint>Добавьте продукты — таблица появится здесь</div>';
 /* ключ продукта: полное нормализованное имя (никаких «первых 5 букв») */
 const key=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').trim();
 const foodNames=()=>{const m=new Map();[...FR().map(x=>x.n),...SH().map(x=>x.n),...DL().flatMap(d=>P(d).map(i=>i.n))].filter(Boolean).forEach(n=>{const k=key(n);if(k&&!m.has(k))m.set(k,cap(n))});return[...m.values()]};
@@ -138,7 +150,7 @@ const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k
 const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
 /* фото «заполнить»: сдвиг/масштаб из редактора видны и в превью, и в карточке, и в окне блюда */
-const imgSt=o=>{const f=o.f||'cover';const z=+o.z||1,x=+o.x||0,y=+o.y||0;return`object-fit:${f};transform:translate(${x}%,${y}%) scale(${z})`},
+const imgSt=o=>{const f=o.f||o.ifit||'cover';const z=+(o.z??o.iz)||1,x=+(o.x??o.ix)||0,y=+(o.y??o.iy)||0;return`object-fit:${f};transform:translate(${x}%,${y}%) scale(${z})`},
 imgOf=o=>({u:o.img||'',z:+o.iz||1,x:+o.ix||0,y:+o.iy||0,f:'cover',bg:o.ibg||'',fig:o.ifig||'m2',ic:o.ic||''}),
 imO=()=>({img:IM.u,iz:+IM.z||1,ix:+IM.x||0,iy:+IM.y||0,ifit:'cover',ibg:IM.bg,ifig:IM.fig||'',ic:IM.ic||''});
 /* картинка: фото из IDB подставляется асинхронно; иконка — Tabler SVG или ссылка на свою картинку */

@@ -43,6 +43,59 @@
     return {title:cleanRecipeName(root.name||root.headline||''),description:cleanText(root.description||''),image:safeUrl(img),servings:cleanText(list(root.recipeYield)[0]||root.recipeYield||root.yield||'').match(/[\d.,]+/)?.[0]||null,cookMinutes:mins(root.cookTime),calories:mins(String(nutrition.calories||'').replace(/[^\d.,]/g,'')),ingredients,steps};
   }
   function collectRecipes(value,out,depth=0){if(!value||depth>15)return;if(Array.isArray(value)){value.forEach(x=>collectRecipes(x,out,depth+1));return}if(typeof value!=='object')return;const c=candidate(value);if(c?.title)out.push(c);for(const v of Object.values(value))if(v&&typeof v==='object')collectRecipes(v,out,depth+1)}
+  function srcsetUrl(value){
+    return String(value||'').split(',').map(part=>{const bits=part.trim().split(/\s+/);const weight=parseFloat(bits[1])||0;return{url:bits[0],weight}}).filter(x=>x.url).sort((a,b)=>b.weight-a.weight)[0]?.url||'';
+  }
+  function imageUrlFromElement(el){
+    if(!el)return'';
+    const attrs=['data-src','data-lazy-src','data-original','data-original-src','data-image','data-lazy','data-url'];
+    const direct=[el.currentSrc,el.getAttribute?.('src'),...attrs.map(a=>el.getAttribute?.(a))];
+    for(const raw of direct){if(!String(raw||'').trim())continue;const url=safeUrl(raw);if(url)return url}
+    const sets=[el.srcset,el.getAttribute?.('srcset'),el.getAttribute?.('data-srcset'),el.getAttribute?.('data-lazy-srcset'),el.getAttribute?.('data-original-srcset')];
+    const parent=el.parentElement?.tagName==='PICTURE'?el.parentElement:null;
+    if(parent)for(const source of parent.querySelectorAll('source'))sets.push(source.srcset,source.getAttribute('srcset'),source.getAttribute('data-srcset'));
+    for(const set of sets){const candidate=srcsetUrl(set);if(!candidate)continue;const url=safeUrl(candidate);if(url)return url}
+    return'';
+  }
+  const ingredientNoise=/^(?:г|гр|кг|мг|мл|л|шт|ст|ч|чайн|стол|ложк[аиуи]?|пучок|щепотка|по|вкус|вкусу|вкуса|для|свежий|свежая|свежее|молотый|молотая|молотое|тертый|тертая|тертое)$/i;
+  function ingredientTokens(value){
+    return cleanText(value).toLowerCase().replace(/ё/g,'е').replace(/[\d.,/]+/g,' ').replace(/\b(?:г|гр|кг|мг|мл|л|шт|ст|ч|ложк[аиуи]?)\b/gi,' ').replace(/[^a-zа-я]+/gi,' ').trim().split(/\s+/).filter(w=>w&&!ingredientNoise.test(w)).map(w=>{
+      let t=w.replace(/[ьъ]$/,'');
+      if(t.length>3)t=t.replace(/(?:иями|ями|ами|ого|его|ому|ему|ыми|ими|ую|юю|ая|яя|ое|ее|ые|ие|ый|ий|ой|ей|ым|им|ом|ем|ам|ям|ах|ях|ов|ев|ью|иям|иях|ами|ями|а|я|ы|и|у|ю|е|о)$/,'');
+      return t;
+    }).filter(Boolean);
+  }
+  const ingredientKey=value=>ingredientTokens(value).sort().join(' ');
+  function collectIngredientPhotos(){
+    const seen=new Set(),out=[];
+    for(const img of document.querySelectorAll('img[alt]')){
+      const name=cleanText(img.getAttribute('alt')||'');
+      if(!name)continue;
+      const image=imageUrlFromElement(img),key=ingredientKey(name);
+      if(!image||!key)continue;
+      const sig=key+'|'+image;if(seen.has(sig))continue;seen.add(sig);out.push({name,image,key,tokens:ingredientTokens(name)});
+    }
+    return out;
+  }
+  function matchIngredientPhoto(item,photos,used){
+    const key=ingredientKey(item.name),tokens=ingredientTokens(item.name);
+    if(!key||!tokens.length)return'';
+    const available=photos.filter(x=>!used.has(x.image));
+    const exact=available.filter(x=>x.key===key);
+    if(exact.length===1)return exact[0].image;
+    if(exact.length>1)return'';
+    const own=[...new Set(tokens)],ranked=available.map(photo=>{
+      const other=[...new Set(photo.tokens)],shared=own.filter(t=>other.includes(t)).length;
+      const coverage=shared/Math.max(own.length,other.length),precision=shared/Math.min(own.length,other.length);
+      const exactTokens=own.length===other.length&&shared===own.length;
+      return{photo,score:exactTokens?1:coverage,precision,shared};
+    }).filter(x=>x.shared>0&&(x.score>=.65&&x.precision>=.8)&&(own.length>1||x.score===1))
+      .sort((a,b)=>b.score-a.score||b.precision-a.precision);
+    if(!ranked.length)return'';
+    const best=ranked[0],next=ranked[1];
+    if(next&&best.score-next.score<.12&&best.precision-next.precision<.15)return'';
+    return best.photo.image;
+  }
   function domFallback(){
     const title=cleanRecipeName(document.querySelector('h1')?.textContent||document.querySelector('meta[property="og:title"]')?.content||document.title);
     const image=safeUrl(document.querySelector('meta[property="og:image"]')?.content||document.querySelector('article img,main img')?.src||'');
@@ -55,11 +108,11 @@
     const ingredientNodes=findSection(/ингредиент|состав|продукт/i,['[itemprop="recipeIngredient"]','[data-ingredient]','li','[class*="ingredient-item" i]','[class*="ingredient__item" i]','[class*="ingredient" i]']);
     const ingredients=ingredientNodes.map(node=>{
       const clone=node.cloneNode(true);clone.querySelectorAll('script,style').forEach(x=>x.remove());
-      const img=node.querySelector('img,picture img');
+      const img=node.querySelector('img[alt],picture img');
       const picture=node.querySelector('picture source');
       const bg=node.querySelector('[style*="background-image"]')?.style.backgroundImage||'';const bgUrl=bg.match(/url\(["']?(.*?)["']?\)/i)?.[1]||'';
-      const src=img?.currentSrc||img?.src||img?.getAttribute('data-src')||img?.getAttribute('data-lazy-src')||img?.getAttribute('data-original')||img?.getAttribute('data-image')||picture?.srcset?.split(',')[0]?.trim().split(/\s+/)[0]||bgUrl;
-      return parseIngredient({name:cleanText(clone.textContent),image:safeUrl(src)});
+      const src=img?imageUrlFromElement(img):picture?imageUrlFromElement(picture):safeUrl(bgUrl);
+      return parseIngredient({name:cleanText(img?.getAttribute('alt'))||cleanText(clone.textContent),image:src});
     }).filter(x=>x.name);
     const stepNodes=findSection(/приготов|как готов|шаг/i,['ol li','li','[class*="step-item" i]','[class*="instruction" i]']);
     const steps=stepNodes.map(x=>({text:cleanText(x.textContent).replace(/^\d+[.)\s]+/,''),durationMinutes:null,ingredientRefs:[]})).filter(x=>x.text);
@@ -71,18 +124,16 @@
     document.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{try{collectRecipes(JSON.parse(s.textContent),found)}catch(_){}});
     if(!found.length){for(const el of document.querySelectorAll('[type="application/json"],[data-state],[data-page]')){try{collectRecipes(JSON.parse(el.textContent||el.dataset.state||el.dataset.page),found)}catch(_){}}}
     const r=found.sort((a,b)=>(b.ingredients.length+b.steps.length)-(a.ingredients.length+a.steps.length))[0]||domFallback();
-    if(found.length){
-      const dom=domFallback();
-      if(dom.ingredients.length){
-        const norm=v=>cleanText(v).toLowerCase().replace(/ё/g,'е').replace(/[\d.,/]+/g,' ').replace(/\b(г|гр|кг|мл|л|шт|ст|ч|чайн|стол|ложка|ложки|ложек)\b/gi,' ').replace(/[^a-zа-я]+/gi,' ').trim();
-        r.ingredients=r.ingredients.map((item,i)=>{
-          if(item.image)return item;
-          const name=norm(item.name),match=dom.ingredients.find(x=>x.image&&(norm(x.name)===name||name&&norm(x.name).includes(name)||name&&name.includes(norm(x.name))));
-          const positional=dom.ingredients.length===r.ingredients.length?dom.ingredients[i]:null;
-          const image=match?.image||positional?.image||'';
-          return image?{...item,image}:item;
-        });
-      }
+    {
+      const used=new Set(r.ingredients.map(item=>item.image).filter(Boolean));
+      const photos=collectIngredientPhotos();
+      r.ingredients=r.ingredients.map(item=>{
+        if(item.image)return item;
+        const image=matchIngredientPhoto(item,photos,used);
+        if(!image)return item;
+        used.add(image);
+        return{...item,image};
+      });
     }
     r.title=cleanRecipeName(r.title);r.source='КУХНЯ.РФ';r.url=safeUrl(location.href);
     if(!r.title||!r.ingredients.length||!r.steps.length)return null;

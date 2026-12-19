@@ -1670,13 +1670,6 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(162px + env(safe-are
 .recipe-manual-body button{margin-top:8px}
 .pin-error{max-height:0;margin:0;overflow:hidden;opacity:0;transform:translateY(-4px);transition:max-height .24s ease,margin .24s ease,opacity .2s ease,transform .2s ease}
 .pin-error.show{max-height:32px;margin:6px 0 0;opacity:1;transform:translateY(0)}
-/* The editor's crop viewport mirrors the square figure used by menu cards. */
-#imgZone.img-zone{width:min(100%,240px);height:auto;aspect-ratio:1;margin:10px auto 0;border-radius:var(--r3)}
-#imgZone.m0{border-radius:50%!important;-webkit-mask:none!important;mask:none!important}
-#imgZone.m1{-webkit-mask:var(--m1) center/100% 100% no-repeat;mask:var(--m1) center/100% 100% no-repeat}
-#imgZone.m2{-webkit-mask:var(--m2) center/100% 100% no-repeat;mask:var(--m2) center/100% 100% no-repeat}
-#imgZone.m3{-webkit-mask:var(--m3) center/100% 100% no-repeat;mask:var(--m3) center/100% 100% no-repeat}
-#imgZone.m4{-webkit-mask:var(--m4) center/100% 100% no-repeat;mask:var(--m4) center/100% 100% no-repeat}
 @media(hover:hover) and (pointer:fine){.fi:hover .lv i:not(.on){background:color-mix(in srgb,var(--ol) 52%,var(--sc))}}
 .recipe-import-note{margin:4px 0 10px;font-size:11px;line-height:1.35}
 .recipe-import-guide{margin:6px 0 10px;font-size:12px;line-height:1.4}
