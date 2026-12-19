@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         КУХНЯ.РФ → Едулька
 // @namespace    https://m1rden.github.io/Edulka/
-// @version      1.0.0
+// @version      1.1.0
 // @description  Очередь рецептов КУХНЯ.РФ в Едульку с проверяемым предпросмотром
 // @match        https://xn--j1agri5c.xn--p1ai/*
 // @match        https://*.xn--j1agri5c.xn--p1ai/*
@@ -64,24 +64,73 @@
   const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
   function sendNext(){if(!isApp)return;const q=readQueue();const item=q.find(x=>!x.delivered);if(!item)return;item.delivered=true;writeQueue(q);window.postMessage({type:TYPE,id:item.id,recipe:item.recipe},location.origin)}
   function acknowledge(e){if(e.source!==window||e.origin!==location.origin||e.data?.type!==ACK||typeof e.data.id!=='string')return;const q=readQueue(),item=q.find(x=>x.id===e.data.id);if(!item)return;writeQueue(q.filter(x=>x.id!==item.id));if(e.data.imported){const seen=GM_getValue(SEEN,{});seen[item.url]=Date.now();GM_setValue(SEEN,seen)}setTimeout(sendNext,250)}
+  const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const escUrl=v=>escHtml(safeUrl(v));
+  function installStyles(){
+    if(document.getElementById('edulka-tm-style'))return;
+    const style=document.createElement('style');style.id='edulka-tm-style';style.textContent=`
+      @keyframes edulkaFabIn{from{transform:scale(0) rotate(-35deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+      @keyframes edulkaFabHover{to{transform:translateY(-2px)}}
+      #edulka-tm-tools{position:fixed;right:18px;bottom:18px;z-index:2147483646;display:flex;flex-direction:column;align-items:flex-end;gap:9px;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+      .edulka-tm-btn{min-height:50px;border:0;border-radius:999px;padding:0 18px;background:#ffd8e4;color:#48242a;font:700 14px/1 system-ui;box-shadow:0 6px 20px #d88da766;cursor:pointer;animation:edulkaFabIn .45s cubic-bezier(.16,1,.3,1) both;transition:transform .2s,box-shadow .2s}
+      .edulka-tm-btn:hover{transform:translateY(-2px);box-shadow:0 9px 24px #d88da788}
+      .edulka-tm-btn.queue{min-height:38px;padding:0 14px;font-size:12px;animation-delay:.08s;background:#fff;color:#48242a;border:1px solid #f0b8ca}
+      #edulka-tm-overlay{position:fixed;inset:0;z-index:2147483647;background:#160d15a8;backdrop-filter:blur(5px);display:grid;place-items:center;padding:14px;animation:edulkaFade .18s ease both}
+      @keyframes edulkaFade{from{opacity:0}to{opacity:1}}
+      .edulka-tm-panel{box-sizing:border-box;width:min(620px,100%);max-height:min(90vh,900px);overflow:auto;background:#fffafc;color:#32232a;border:1px solid #f0d9e1;border-radius:24px;padding:20px;box-shadow:0 24px 80px #0005;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+      .edulka-tm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.edulka-tm-head h2{font-size:20px;line-height:1.2;margin:0 0 4px}.edulka-tm-muted{color:#806e76;font-size:13px}.edulka-tm-close{width:36px;height:36px;border:0;border-radius:50%;background:#f8e9ef;color:#5a3c48;font-size:22px;cursor:pointer;flex:none}
+      .edulka-tm-hero{display:grid;grid-template-columns:minmax(100px,180px) 1fr;gap:14px;align-items:center;margin:10px 0 14px}.edulka-tm-hero img{display:block;width:100%;height:130px;object-fit:cover;border-radius:15px;background:#f4edf0}.edulka-tm-hero.no-image{grid-template-columns:1fr}.edulka-tm-hero h3{font-size:18px;line-height:1.25;margin:0 0 6px}.edulka-tm-meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.edulka-tm-chip{background:#f8e9ef;border-radius:99px;padding:5px 9px;font-size:12px}.edulka-tm-section{border-top:1px solid #efdee4;padding-top:12px;margin-top:12px}.edulka-tm-section h3{font-size:14px;margin:0 0 8px}.edulka-tm-list{padding-left:21px;margin:0}.edulka-tm-list li{padding:3px 0}.edulka-tm-ing{display:flex;align-items:center;gap:8px}.edulka-tm-ing img{width:38px;height:38px;object-fit:cover;border-radius:9px;background:#f3e9ed}.edulka-tm-steps{list-style:none;padding:0;margin:0;display:grid;gap:8px}.edulka-tm-steps li{background:#fff;border:1px solid #f1e2e7;border-radius:13px;padding:10px}.edulka-tm-steps img{max-width:100%;max-height:140px;border-radius:10px;margin-top:7px}.edulka-tm-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px;flex-wrap:wrap}.edulka-tm-action{min-height:42px;border:0;border-radius:999px;padding:0 16px;background:#f5e9ee;color:#553a44;font:700 13px system-ui;cursor:pointer}.edulka-tm-action.primary{background:#ffd8e4;color:#48242a}.edulka-tm-queue-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #f0e2e7}.edulka-tm-queue-row b{display:block}.edulka-tm-state{font-size:12px;color:#806e76}.edulka-tm-remove{border:0;border-radius:99px;background:#f8e9ef;color:#744b5b;padding:7px 11px;cursor:pointer;white-space:nowrap}
+      @media(max-width:520px){#edulka-tm-tools{right:12px;bottom:12px}.edulka-tm-panel{padding:16px;border-radius:20px}.edulka-tm-hero{grid-template-columns:100px 1fr;gap:11px}.edulka-tm-hero img{height:100px}.edulka-tm-head h2{font-size:18px}}
+    `;document.head.appendChild(style);
+  }
+  function closeOverlay(){document.getElementById('edulka-tm-overlay')?.remove()}
+  function renderLauncher(){
+    if(!isKitchen)return;
+    installStyles();let tools=document.getElementById('edulka-tm-tools');if(!tools){tools=document.createElement('div');tools.id='edulka-tm-tools';document.body.appendChild(tools)}
+    const count=readQueue().length;
+    tools.innerHTML=`<button class="edulka-tm-btn" id="edulka-import-recipe" type="button">＋ Добавить в Едульку</button><button class="edulka-tm-btn queue" id="edulka-queue-open" type="button">Очередь импорта · ${count}</button>`;
+    tools.querySelector('#edulka-import-recipe').addEventListener('click',()=>showPreview(extract()));
+    tools.querySelector('#edulka-queue-open').addEventListener('click',showQueue);
+  }
+  function showPreview(recipe){
+    if(!recipe){showMessage('Не удалось найти в этой странице полный рецепт: нужны название, ингредиенты и шаги.');return}
+    closeOverlay();installStyles();
+    const overlay=document.createElement('div');overlay.id='edulka-tm-overlay';
+    const meta=[recipe.totalMinutes!=null?`Всего: ${recipe.totalMinutes} мин`:null,recipe.prepMinutes!=null?`Подготовка: ${recipe.prepMinutes} мин`:null,recipe.cookMinutes!=null?`Готовка: ${recipe.cookMinutes} мин`:null,recipe.servings?`Порций: ${recipe.servings}`:null,recipe.calories!=null?`${recipe.calories} ккал`:null].filter(Boolean);
+    const ingredients=recipe.ingredients.map(x=>`<li><div class="edulka-tm-ing">${x.image?`<img src="${escUrl(x.image)}" alt="">`:''}<span>${escHtml([x.amount,x.unit,x.name].filter(Boolean).join(' '))}</span></div></li>`).join('');
+    const steps=recipe.steps.map((x,i)=>`<li><b>Шаг ${i+1}</b>${x.durationMinutes!=null?` <span class="edulka-tm-muted">· ${x.durationMinutes} мин</span>`:''}<div>${escHtml(x.text)}</div>${x.image?`<img src="${escUrl(x.image)}" alt="Фото шага">`:''}</li>`).join('');
+    overlay.innerHTML=`<section class="edulka-tm-panel" role="dialog" aria-modal="true" aria-labelledby="edulka-tm-title"><div class="edulka-tm-head"><div><h2 id="edulka-tm-title">Проверьте распознанный рецепт</h2><div class="edulka-tm-muted">Скрипт извлёк данные со страницы. В очередь попадут только эти поля, не HTML-код.</div></div><button class="edulka-tm-close" data-close aria-label="Закрыть">×</button></div><div class="edulka-tm-hero ${recipe.image?'':'no-image'}">${recipe.image?`<img src="${escUrl(recipe.image)}" alt="Фото блюда">`:''}<div><h3>${escHtml(recipe.title)}</h3>${recipe.description?`<div class="edulka-tm-muted">${escHtml(recipe.description)}</div>`:''}<div class="edulka-tm-meta">${meta.map(x=>`<span class="edulka-tm-chip">${escHtml(x)}</span>`).join('')}</div></div></div><section class="edulka-tm-section"><h3>Ингредиенты · ${recipe.ingredients.length}</h3><ul class="edulka-tm-list">${ingredients}</ul></section><section class="edulka-tm-section"><h3>Шаги · ${recipe.steps.length}</h3><ol class="edulka-tm-steps">${steps}</ol></section>${recipe.equipment.length?`<section class="edulka-tm-section"><h3>Оборудование</h3><div>${recipe.equipment.map(escHtml).join(', ')}</div></section>`:''}<section class="edulka-tm-section"><b>Как работает очередь?</b><div class="edulka-tm-muted">«В очередь» передаст рецепт в Едульку. Там откроется ещё один предпросмотр; блюдо сохранится только после нажатия «Импортировать рецепт». Несколько рецептов обрабатываются по одному.</div></section><div class="edulka-tm-actions"><button class="edulka-tm-action" data-close>Отмена</button><button class="edulka-tm-action primary" id="edulka-enqueue">Добавить в очередь</button></div></section>`;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('[data-close]'))closeOverlay()});
+    overlay.querySelector('#edulka-enqueue').addEventListener('click',()=>enqueueRecipe(recipe));
+  }
+  function showMessage(text){
+    closeOverlay();installStyles();const overlay=document.createElement('div');overlay.id='edulka-tm-overlay';overlay.innerHTML=`<section class="edulka-tm-panel" role="dialog" aria-modal="true"><div class="edulka-tm-head"><h2>Едулька</h2><button class="edulka-tm-close" data-close>×</button></div><p>${escHtml(text)}</p><div class="edulka-tm-actions"><button class="edulka-tm-action primary" data-close>Понятно</button></div></section>`;document.body.appendChild(overlay);overlay.addEventListener('click',e=>{if(e.target===overlay||e.target.closest('[data-close]'))closeOverlay()});
+  }
+  function enqueueRecipe(recipe){
+    const queue=readQueue(),seen=GM_getValue(SEEN,{});
+    if(seen[recipe.url]||queue.some(x=>x.url===recipe.url)){closeOverlay();showMessage('Этот рецепт уже импортирован или ожидает подтверждения. Откройте «Очередь импорта», чтобы посмотреть его статус.');return}
+    const id=hash(recipe.url+'|'+Date.now());queue.push({id,url:recipe.url,createdAt:Date.now(),delivered:false,recipe});writeQueue(queue);renderLauncher();closeOverlay();showMessage('Рецепт добавлен в очередь. Открываю Едульку: подтверди импорт в приложении, чтобы сохранить блюдо.');window.open('https://m1rden.github.io/Edulka/','_blank','noopener');
+  }
+  function showQueue(){
+    closeOverlay();installStyles();const queue=readQueue(),overlay=document.createElement('div');overlay.id='edulka-tm-overlay';
+    const rows=queue.length?queue.map(x=>`<div class="edulka-tm-queue-row"><div><b>${escHtml(x.recipe?.title||'Рецепт')}</b><div class="edulka-tm-state">${x.delivered?'Передан в Едульку · ждёт подтверждения':'Ожидает передачи'}</div></div><button class="edulka-tm-remove" data-remove="${escHtml(x.id)}">Убрать</button></div>`).join(''):`<p class="edulka-tm-muted">Очередь пуста. Откройте рецепт на КУХНЯ.РФ и нажмите «Добавить в Едульку».</p>`;
+    overlay.innerHTML=`<section class="edulka-tm-panel" role="dialog" aria-modal="true"><div class="edulka-tm-head"><div><h2>Очередь импорта · ${queue.length}</h2><div class="edulka-tm-muted">Она хранится в Tampermonkey и видна на страницах КУХНЯ.РФ и Едульки.</div></div><button class="edulka-tm-close" data-close>×</button></div><p class="edulka-tm-muted">Рецепты отправляются по одному. Статус «ждёт подтверждения» означает, что предпросмотр уже открыт в Едульке. Нажми там «Импортировать рецепт» — тогда блюдо сохранится и исчезнет из очереди.</p>${rows}<div class="edulka-tm-actions"><button class="edulka-tm-action" data-close>Закрыть</button>${queue.length?'<button class="edulka-tm-action" id="edulka-queue-clear">Очистить очередь</button>':''}</div></section>`;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click',e=>{
+      if(e.target===overlay||e.target.closest('[data-close]')){closeOverlay();return}
+      const remove=e.target.closest('[data-remove]');if(remove){const id=remove.dataset.remove;writeQueue(readQueue().filter(x=>x.id!==id));renderLauncher();showQueue();return}
+      if(e.target.closest('#edulka-queue-clear')){writeQueue([]);renderLauncher();showQueue()}
+    });
+  }
   if(isApp){
     window.addEventListener('message',acknowledge);
     GM_addValueChangeListener(STORE,()=>setTimeout(sendNext,80));
     setTimeout(sendNext,900);
   }
   if(isKitchen){
-    const addButton=()=>{
-      if(document.getElementById('edulka-import-recipe'))return;
-      const recipe=extract();if(!recipe)return;
-      const b=document.createElement('button');b.id='edulka-import-recipe';b.type='button';b.textContent='Добавить в Едульку';
-      b.style.cssText='position:fixed;z-index:2147483647;right:18px;bottom:18px;border:0;border-radius:999px;padding:13px 18px;background:#ffd8e4;color:#48242a;font:700 15px system-ui;box-shadow:0 6px 24px #0003;cursor:pointer';
-      b.addEventListener('click',()=>{
-        const queue=readQueue(),seen=GM_getValue(SEEN,{});
-        if(seen[recipe.url]||queue.some(x=>x.url===recipe.url)){b.textContent='Уже в очереди';return}
-        const id=hash(recipe.url+'|'+Date.now());queue.push({id,url:recipe.url,createdAt:Date.now(),delivered:false,recipe});writeQueue(queue);
-        b.textContent='Добавлено в очередь';b.disabled=true;window.open('https://m1rden.github.io/Edulka/','_blank','noopener');
-      });document.body.appendChild(b);
-    };
-    setTimeout(addButton,1200);setTimeout(addButton,3000);
+    const install=()=>{if(!document.body||!document.head){setTimeout(install,250);return}renderLauncher()};
+    install();
+    GM_addValueChangeListener(STORE,()=>{renderLauncher();if(document.getElementById('edulka-tm-overlay')?.querySelector('#edulka-queue-clear'))showQueue()});
   }
 })();
