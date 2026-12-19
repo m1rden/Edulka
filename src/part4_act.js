@@ -276,15 +276,17 @@ function parseRecipeHtml(html,url){
   return{name,ingredients:ing,steps:st,image:img,minutes:totalTime,servings:servings||0,calories:calories||0,url:canonical};
 }
 /* ============ Редактор блюда (M3: вкладки, outlined-поля, форма-фигура, перетаскивание фото) ============ */
-const BG_OPTS=[['','Тема'],['#FFFFFF','Белый'],['#FFF8E7','Кремовый'],['#D9F250','Лайм'],['#FFD8E4','Розовый'],['#E8DEF8','Лавандовый'],['#1E2238','Индиго'],['#212121','Графит']];
+const BG_OPTS=[['','Тема'],['transparent','Прозрачный'],['#FFF8F2','Молочный'],['#FCE4EC','Розовая пудра'],['#F3E5F5','Лиловый'],['#E8EAF6','Индиго'],['#E3F2FD','Небесный'],['#E0F2F1','Мятный'],['#F1F8E9','Фисташковый']];
+const PHOTO_PALETTE=[['Поверхности',[['#FBF8FF','Фарфор'],['#F1ECF7','Лаванда'],['#F5F0E8','Овсяный'],['#EAE7EF','Дымка'],['#E5E1EA','Камень']]],['Тёплые',[['#FCE4EC','Розовая пудра'],['#F8BBD0','Роза'],['#FBE9E7','Персик'],['#FFCCBC','Коралл'],['#FFF3E0','Абрикос']]],['Холодные',[['#EDE7F6','Сирень'],['#D1C4E9','Аметист'],['#E3F2FD','Небо'],['#BBDEFB','Лазурь'],['#E0F2F1','Мята']]],['Природные и тёмные',[['#F1F8E9','Фисташка'],['#DCEDC8','Шалфей'],['#FFF9C4','Ваниль'],['#263238','Графит'],['#25243A','Ночь']]]];
 const FIGS=[['m0','Круг'],['m1','Цветок'],['m2','Клякса'],['m3','Волна'],['m4','Скруглённый']];
 const mf=(id,lbl,inner,plain)=>`<div class="md-field"${plain?' style="margin-top:10px"':''}><label for="${id}">${lbl}</label>${inner}</div>`;
-const pickMenu=(id,val,opts,cls='')=>`<input type="hidden" id="${id}" value="${esc(val)}"><details class="pick-menu ${cls}"><summary><span>${esc((opts.find(o=>o[0]==val)||opts[0]||['',''])[1])}</span><i aria-hidden="true"></i></summary><div class="pick-options">${opts.map(([v,t])=>`<button type="button" class="pick-option ${v==val?'on':''}" data-a="pickOpt" data-id="${esc(id)}|${esc(v)}">${esc(t)}</button>`).join('')}</div></details>`;
+const pickMenu=(id,val,opts,cls='')=>{const rows=Array.isArray(opts)?opts.filter(o=>Array.isArray(o)&&o.length>1):[],selected=rows.find(o=>String(o[0])===String(val))||rows[0]||['','Не выбрано'];return`<input type="hidden" id="${id}" value="${esc(val)}"><details class="pick-menu ${cls}"><summary><span>${esc(selected[1]||'Не выбрано')}</span><i aria-hidden="true"></i></summary><div class="pick-options">${rows.map(([v,t])=>`<button type="button" class="pick-option ${String(v)===String(val)?'on':''}" data-a="pickOpt" data-id="${esc(id)}|${esc(v)}">${esc(t||'—')}</button>`).join('')}</div></details>`};
 const pickField=(id,lbl,val,opts)=>mf(id,lbl,pickMenu(id,val,opts));
 const mdTabs=()=>`<div class="md-tabs" role="tablist" aria-label="Разделы"><button type="button" role="tab" aria-selected="true" data-a="mtab" data-id="0">Основное</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="1">Состав</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="2">Фото и форма</button></div>`;
 const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 /* кружки цвета фона: M3-свотчи */
-const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c||'var(--md-sys-color-primary-container)'}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<label class="bg-custom" title="Свой цвет"><input type="color" id="ibg_custom" value="${IM.bg&&IM.bg.startsWith('#')?IM.bg:'#ffffff'}" aria-label="Свой цвет"><span>${ic('palette',18)}</span></label></div>`;
+const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''} ${c==='transparent'?'alpha-swatch':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c||'var(--pc)'}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<button type="button" class="bg-custom" data-a="ibgMore" title="Открыть палитру Material You" aria-label="Открыть палитру Material You">${ic('palette',18)}</button></div>`;
+function openPhotoPalette(){dlg2.classList.add('photo-palette-dialog');dlg2.dataset.k='photo-palette';dlg2.innerHTML=`<div class="dc photo-palette"><header class="photo-palette-head"><div><small>ФОН ЗА ФИГУРОЙ</small><h2>Палитра Material You</h2></div><button class="ib rp" data-a="cclose" aria-label="Закрыть">${ic('close',18)}</button></header><p class="hint">Выберите оттенок из палитры Едульки — системный цветовой диалог не открывается.</p><button type="button" class="photo-transparent-choice ${IM.bg==='transparent'?'on':''}" data-a="ibgPick" data-id="transparent"><span class="alpha-swatch"></span><b>Без заливки</b><small>Показывать поверхность сквозь прозрачные пиксели PNG</small></button>${PHOTO_PALETTE.map(([group,colors])=>`<section class="photo-palette-group"><h3>${esc(group)}</h3><div>${colors.map(([color,label])=>`<button type="button" class="photo-palette-swatch ${IM.bg===color?'on':''}" data-a="ibgPick" data-id="${color}" style="--sw:${color}" title="${label}" aria-label="${label}"><i>${IM.bg===color?ic('check',16):''}</i><small>${esc(label)}</small></button>`).join('')}</div></section>`).join('')}<div class="row end"><button class="btn3 rp" data-a="cclose">Закрыть</button></div></div>`;openD(dlg2)}
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
 const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
@@ -297,19 +299,20 @@ function prev(){
   if(pc){pc.style.background='';pc.classList.toggle('hasimg',!!isUrlPhoto(IM.u));const nm=$('#pvDishName'),meta=pc.querySelector('.pv-card-meta');if(nm)nm.textContent=$('#fn')?.value.trim()||'Название блюда';if(meta)meta.textContent=`${fm(+$('#ft')?.value||30)} мин · ${fm(+$('#fk')?.value||300)} ккал`}
   [pf].forEach((p,idx)=>{
     if(!p)return;
-    p.style.background=IM.bg||'';
+    p.style.background=IM.bg&&IM.bg!=='transparent'?IM.bg:(isUrlPhoto(IM.u)?'transparent':'');
     p.className=p.className.replace(/\bm[0-4]\b/g,'').trim()+' '+(IM.fig||'m2');
     p.classList.toggle('hasimg',!!isUrlPhoto(IM.u));
+    p.classList.toggle('alpha-preview',!!isUrlPhoto(IM.u)&&(!IM.bg||IM.bg==='transparent'));
     p.innerHTML=isUrlPhoto(IM.u)
-      ?`<img src="${esc(src)}" alt="" ${src?'':'hidden'} style="${imgSt(IM)}" onerror="this.hidden=true;this.closest('.md-pv-fig')?.classList.add('photo-error')">`
+      ?`<img src="${esc(src)}" alt="" ${src?'':'hidden'} style="${imgSt(IM)}" onload="this.hidden=false;this.closest('.md-pv-fig')?.classList.add('hasimg')" onerror="this.hidden=true;this.closest('.md-pv-fig')?.classList.add('photo-error')">`
       :`<span class="pv-ic">${fs(curIc||'bowl-spoon',idx==0?40:26)}</span>`;
     p.classList.toggle('photo-error',false);
   });
   if(pk){
     const slot=pk.querySelector('.pv-ic-slot');
     if(slot){
-      slot.innerHTML=isUrlPhoto(IM.u)?`<img src="${esc(src)}" alt="" ${src?'':'hidden'} style="${imgSt(IM)}" onerror="this.hidden=true">`:fs(curIc||'bowl-spoon',24);
-      slot.style.background=IM.bg||'';slot.classList.toggle('hasimg',isUrlPhoto(IM.u));
+      slot.innerHTML=isUrlPhoto(IM.u)?`<img src="${esc(src)}" alt="" ${src?'':'hidden'} style="${imgSt(IM)}" onload="this.hidden=false" onerror="this.hidden=true">`:fs(curIc||'bowl-spoon',24);
+      slot.style.background=IM.bg&&IM.bg!=='transparent'?IM.bg:(isUrlPhoto(IM.u)?'transparent':'');slot.classList.toggle('hasimg',isUrlPhoto(IM.u));slot.classList.toggle('alpha-preview',!!isUrlPhoto(IM.u)&&(!IM.bg||IM.bg==='transparent'));
     }
   }
   if(isRef(ref)&&!src){resolveImg(ref).then(url=>{if(IM.u!==ref||!dlg.isConnected)return;['#prev_fig img','#prev_card .pv-ic-slot img'].forEach(sel=>{const image=$(sel);if(image&&url){image.src=url;image.hidden=false}})})}
@@ -318,7 +321,6 @@ function prev(){
     if(!dz.children.length)dz.innerHTML=ied();
     else{
       $$('.bg-sw',dz).forEach(b=>{const on=b.dataset.id==(IM.bg||'');b.classList.toggle('on',on);b.innerHTML=on?ic('check',16,2.2):''});
-      const cc=$('#ibg_custom');if(cc&&IM.bg&&IM.bg.startsWith('#')&&document.activeElement!==cc)cc.value=IM.bg;
     }
   }
   const fg=$('#figRow');if(fg)fg.innerHTML=figRowFn();
@@ -342,20 +344,23 @@ function imgTab(){
       </div>
       <a class="btn2 rp find-photo" id="fsearch" href="${photoUrl(photoQuery())}" target="_blank" rel="noopener" data-a="findphoto">${ic('search',18)}<span>Найти фото</span></a>
       <input type="file" id="ffile" accept="image/*" class="vis-file" tabindex="-1" aria-hidden="true">
-      <div id="iuWrap"${has&&!isRef(IM.u)?'':' hidden'} style="margin-top:8px">${mf('iu','Ссылка на фото',`<input id="iu" data-in="iu" type="url" inputmode="url" autocomplete="off" value="${esc(!isRef(IM.u)?(IM.u||''):'')}">`,1)}</div>
+      <div id="iuWrap" class="photo-url-wrap ${has&&!isRef(IM.u)?'is-open':''}" aria-hidden="${!(has&&!isRef(IM.u))}" style="margin-top:8px">${mf('iu','Ссылка на фото',`<input id="iu" data-in="iu" type="url" inputmode="url" autocomplete="off" value="${esc(!isRef(IM.u)?(IM.u||''):'')}">`,1)}</div>
     </div>
+    <div id="figRow" class="md-pick"><div class="pv-cap">Форма</div>${figRowFn()}</div>
+    <div id="ied"></div>
+    <div id="imgControls">${imgControls()}</div>
     <div class="md-pv" aria-live="polite">
       <div class="md-pv-head"><span class="pv-cap">Предпросмотр фото и формы</span></div>
       <div class="md-pv-row"><div class="md-pv-frame"><div class="md-pv-fig m2" id="prev_fig"></div><button type="button" class="pv-remove" id="previewPhotoRemove" data-a="iclear" aria-label="Убрать фото" title="Убрать фото" hidden>${ic('close',18)}</button></div></div>
       <div class="md-pv-head pv-card-label"><span class="pv-cap">Карточка блюда</span></div>
       <div class="pv-card" id="prev_card"><span class="pv-ic-slot"></span><div class="pv-card-copy"><b id="pvDishName">${esc($('#fn')?.value||'Название блюда')}</b><span class="pv-card-meta">${fm(+$('#ft')?.value||30)} мин · ${fm(+$('#fk')?.value||300)} ккал</span><span class="pv-lines"><i></i><i></i></span></div></div>
-    </div>
-    <div id="figRow" class="md-pick"><div class="pv-cap">Форма</div>${figRowFn()}</div>
-    <div id="ied"></div>
-    <div id="imgControls">${imgControls()}</div>`;
+    </div>`;
 }
 function form(d){
+  ensureDishCategories();
   d=d||{n:'',c:S.cats[0],t:30,k:300,tg:'',ing:'',st:'',b:2,ic:'',img:'',ps:'',ibg:'',recipeUrl:''};
+  const formCats=(Array.isArray(S.cats)?S.cats:[]).map(categoryLabel).filter(Boolean),selectedCategory=formCats.find(c=>categoryKey(c)===categoryKey(d.c))||formCats[0]||'Блюда';
+  if(!formCats.length){formCats.push('Блюда');S.cats=formCats;save(1)}
   const scaleRecipeTime=d.timeByPortions??defaultTimeByPortions(d.c),timeMultiplier=[1,1.5,2].includes(+d.timeMultiplier)?+d.timeMultiplier:1;
   IM=imgOf(d);dlg._dirty=false;
   dlg._tags=(d.tg||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);TASTE_SEL=0;
@@ -365,7 +370,7 @@ function form(d){
   <div class="md-ctrl" data-tab="0">
     ${mf('fn','Название',`<input id="fn" value="${esc(d.n)}" autocomplete="off">`)}
     <div class="md-grid">
-      ${pickField('fc','Категория',d.c,S.cats.map(c=>[c,c]))}
+      ${pickField('fc','Категория',selectedCategory,formCats.map(c=>[c,c]))}
       ${mf('fp','Размер порции',`<input id="fp" value="${esc(d.ps||'')}">`)}
     </div>
     <div class="md-grid">
@@ -1145,7 +1150,7 @@ async function importJSON(file){
 function refreshImgTab(){
   const controls=$('#imgControls');if(controls)controls.innerHTML=imgControls();
   if(z)wavyInit&&wavyInit(z);
-  const w=$('#iuWrap');if(w)w.hidden=!isUrlPhoto(IM.u)||isRef(IM.u);
+  const w=$('#iuWrap');if(w&&isRef(IM.u)){w.classList.remove('is-open');w.setAttribute('aria-hidden','true')}
   const iu=$('#iu');if(iu&&!isRef(IM.u)&&document.activeElement!==iu&&iu.value!==(IM.u||''))iu.value=IM.u||'';
   const f=$('#ffile');if(f&&f.files&&f.files.length)f.value='';
   prev();
@@ -1168,7 +1173,7 @@ function appConfirm({title='Подтверждение',message='',accept='Уд�
     openD(dlg2);
   });
 }
-dlg2.addEventListener('close',()=>dlg2.classList.remove('sb-setup-dialog'));
+dlg2.addEventListener('close',()=>{dlg2.classList.remove('sb-setup-dialog','photo-palette-dialog');if(dlg2.dataset.k==='sb-guide')SB.guideOpen=false});
 dlg2.addEventListener('close',()=>{if(appConfirmResolve){const done=appConfirmResolve;appConfirmResolve=null;done(false)}});
 /* подтверждение выхода из редактора, если есть несохранённые изменения */
 function askDirty(d){
@@ -1273,13 +1278,22 @@ function deleteFridgeProduct(id){
   T('Продукт удалён');
 }
 
-function openSBGuide(){SB.guideOpen=true;dlg2.classList.add('sb-setup-dialog');dlg2.dataset.k='sb-guide';dlg2.innerHTML=`<div class="dc sb-guide-modal"><header class="sb-guide-modal-head"><span class="sb-guide-icon">${ic('tools',20)}</span><div><div class="sb-status-kicker">SUPABASE · НАСТРОЙКА</div><h2>Подключаем семейное облако</h2></div><button type="button" class="sb-guide-x" data-a="sbGuideClose" aria-label="Закрыть">${ic('close',19)}</button></header><p class="sb-guide-intro">Пройдите три шага. Все устройства семьи должны подключаться к одному и тому же проекту.</p>
-  <section class="sb-step"><div class="sb-step-head"><span class="sb-step-orb"><i>${ic('cloud',17)}</i><b>01</b></span><h4>Проект, таблица и хранилище фото</h4></div><p>Используйте свой проект Supabase или создайте новый, если хотите изолировать данные Едульки. Выполните SQL один раз: он создаст таблицу снимков, приватный bucket <code>edulka-photos</code> и RLS-политики.</p><div class="sb-link-row"><a class="sb-link" href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">Dashboard ${ic('r',15)}</a><a class="sb-link" href="https://github.com/m1rden/Edulka/blob/arena/d80e5ae9-homemenu/docs/supabase-pilot.sql" target="_blank" rel="noopener">SQL setup ${ic('r',15)}</a><a class="sb-link" href="https://github.com/m1rden/Edulka/blob/arena/d80e5ae9-homemenu/docs/SUPABASE_PILOT.md" target="_blank" rel="noopener">Полная инструкция ${ic('r',15)}</a></div><p class="sb-guide-tip">Затем в Authentication → Users создайте аккаунты семьи. Скопируйте SQL-шаблон ниже, замените адреса и запустите его в SQL Editor.</p><button class="sb-copy-sql" data-a="sbCopyMembersSql">${ic('list',16)}Скопировать SQL допуска участников</button></section>
-  <section class="sb-step"><div class="sb-step-head"><span class="sb-step-orb"><i>${ic('pin',17)}</i><b>02</b></span><h4>Вставьте URL и публичный ключ</h4></div><label class="l" for="sbUrl">Project URL</label><input class="in" id="sbUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://xxxx.supabase.co" value="${esc(SB.form.url)}"><button type="button" class="sb-paste" data-a="sbPaste" data-id="sbUrl">${ic('r',15)}Вставить URL из буфера</button><label class="l" for="sbKey">Publishable / anon key</label><input class="in" id="sbKey" autocomplete="off" placeholder="sb_publishable_… или legacy anon key" value="${esc(SB.form.key)}"><button type="button" class="sb-paste" data-a="sbPaste" data-id="sbKey">${ic('r',15)}Вставить ключ из буфера</button><p class="sb-guide-tip">Оба значения находятся в Project Settings → API. Вставляйте только публичный ключ. Никогда не вводите secret или service_role.</p></section>
-  <section class="sb-step"><div class="sb-step-head"><span class="sb-step-orb"><i>${ic('user',17)}</i><b>03</b></span><h4>Войдите и включите синхронизацию</h4></div><label class="l" for="sbEmail">Email семейного пользователя</label><input class="in" id="sbEmail" type="email" autocomplete="username" placeholder="email, созданный в Authentication"><label class="l" for="sbPassword">Пароль</label><input class="in" id="sbPassword" type="password" autocomplete="current-password" placeholder="Пароль не сохраняется в настройках"><div class="sb-actions"><button class="btn2 rp" data-a="sbLogin">${ic('user',18)}<span>Войти</span></button></div><p class="sb-guide-tip" id="sbGuideFeedback">После успешного входа закройте это окно и нажмите «Запустить» в статус-блоке. На остальных устройствах используйте тот же проект и разрешённые семейные аккаунты.</p></section>
-  <div class="sb-guide-modal-actions"><button class="btn3 rp" data-a="sbGuideClose">Готово</button></div></div>`;openD(dlg2);}
+function openSBGuide(step=SB.guideStep||1){
+  const urlField=$('#sbUrl'),keyField=$('#sbKey'),emailField=$('#sbEmail'),passwordField=$('#sbPassword');
+  if(urlField)SB.form.url=urlField.value;if(keyField)SB.form.key=keyField.value;if(emailField)SB.form.email=emailField.value;if(passwordField)SB.form.password=passwordField.value;
+  SB.guideOpen=true;SB.guideStep=Math.max(1,Math.min(3,+step||1));
+  const cards=[
+    `<section class="sb-wizard-card sb-step"><div class="sb-step-head"><span class="sb-step-orb"><i>${ic('sync',18)}</i><b>01</b></span><div><small class="sb-wizard-label">ШАГ 1 ИЗ 3</small><h3>Проект и хранилище фото</h3></div></div><p>Отдельный проект создавать необязательно: можно использовать ваш проект Supabase. Выполните SQL один раз — он добавит таблицу, закрытый bucket <code>edulka-photos</code> и правила доступа RLS.</p><div class="sb-link-row"><a class="sb-link" href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">Открыть Dashboard ${ic('r',15)}</a><a class="sb-link" href="https://github.com/m1rden/Edulka/blob/arena/d80e5ae9-homemenu/docs/supabase-pilot.sql" target="_blank" rel="noopener">SQL setup ${ic('r',15)}</a><a class="sb-link" href="https://github.com/m1rden/Edulka/blob/arena/d80e5ae9-homemenu/docs/SUPABASE_PILOT.md" target="_blank" rel="noopener">Инструкция ${ic('r',15)}</a></div><p class="sb-guide-tip">В Dashboard откройте SQL Editor, вставьте содержимое файла и выполните его. Потом в Authentication → Users создайте аккаунты семьи.</p><button class="sb-copy-sql" data-a="sbCopyMembersSql">${ic('list',16)}Скопировать SQL допуска семьи</button><p class="sb-guide-tip" id="sbGuideFeedback">В шаблоне допуска замените примеры email на адреса созданных пользователей, затем выполните SQL.</p></section>`,
+    `<section class="sb-wizard-card sb-step"><div class="sb-step-head"><span class="sb-step-orb"><i>${ic('pin',18)}</i><b>02</b></span><div><small class="sb-wizard-label">ШАГ 2 ИЗ 3</small><h3>Project URL и публичный ключ</h3></div></div><p>В Supabase откройте Project Settings → API. Скопируйте Project URL и только публичный publishable/anon key.</p><label class="l" for="sbUrl">Project URL</label><input class="in" id="sbUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://xxxx.supabase.co" value="${esc(SB.form.url)}"><button type="button" class="sb-paste" data-a="sbPaste" data-id="sbUrl">${ic('r',15)}Вставить URL из буфера</button><label class="l" for="sbKey">Publishable / anon key</label><input class="in" id="sbKey" autocomplete="off" placeholder="sb_publishable_… или legacy anon key" value="${esc(SB.form.key)}"><button type="button" class="sb-paste" data-a="sbPaste" data-id="sbKey">${ic('r',15)}Вставить ключ из буфера</button><p class="sb-guide-tip">Не используйте secret или service_role key. Буфер не доступен? Вставьте значения в поля вручную.</p></section>`,
+    `<section class="sb-wizard-card sb-step"><div class="sb-step-head"><span class="sb-step-orb"><i>${ic('user',18)}</i><b>03</b></span><div><small class="sb-wizard-label">ШАГ 3 ИЗ 3</small><h3>Вход и запуск</h3></div></div><p>Используйте email/пароль пользователя, которого создали в Authentication и добавили в список участников.</p><label class="l" for="sbEmail">Email семейного пользователя</label><input class="in" id="sbEmail" type="email" autocomplete="username" placeholder="email из Authentication" value="${esc(SB.form.email||'')}"><label class="l" for="sbPassword">Пароль</label><input class="in" id="sbPassword" type="password" autocomplete="current-password" placeholder="Вводится только для входа" value="${esc(SB.form.password||'')}"><div class="sb-actions"><button class="btn2 rp" data-a="sbLogin">${ic('user',18)}<span>Войти</span></button></div><p class="sb-guide-tip" id="sbGuideFeedback">После входа нажмите «Завершить», закройте окно и запустите синхронизацию в статус-блоке. Остальные устройства подключаются к этому же проекту.</p></section>`
+  ];
+  const i=SB.guideStep-1;
+  dlg2.classList.add('sb-setup-dialog');dlg2.dataset.k='sb-guide';
+  dlg2.innerHTML=`<div class="dc sb-guide-modal"><header class="sb-guide-modal-head"><span class="sb-guide-icon">${ic('tools',20)}</span><div><div class="sb-status-kicker">SUPABASE · ШАГ ${SB.guideStep}/3</div><h2>Настройка семейного облака</h2></div><button type="button" class="sb-guide-x" data-a="sbGuideClose" aria-label="Закрыть">${ic('close',19)}</button></header><div class="sb-wizard-progress" aria-label="Шаг ${SB.guideStep} из 3">${[1,2,3].map(n=>`<i class="${n<=SB.guideStep?'on':''}"></i>`).join('')}</div><div class="sb-wizard-backdrop"><span class="sb-wizard-shape shape-a"></span><span class="sb-wizard-shape shape-b"></span>${cards[i]}</div><div class="cook-nav sb-guide-nav"><button class="btn2 rp cook-back" data-a="sbGuidePrev" ${SB.guideStep===1?'disabled':''}>${ic('l',20)}<span>Назад</span></button>${SB.guideStep<3?`<button class="btn rp cook-next" data-a="sbGuideNext"><span>Далее</span>${ic('r',20)}</button>`:`<button class="btn rp cook-next" data-a="sbGuideClose"><span>Завершить</span>${ic('check',18)}</button>`}</div></div>`;
+  openD(dlg2);
+}
 function sbActionAnim(action,stopOrbit=false){clearTimeout(SB.animTimer);SB.animAction=action;SB.orbitStopping=!!stopOrbit;if(tab===4)render();SB.animTimer=setTimeout(()=>{SB.animAction='';SB.orbitStopping=false;if(tab===4)render()},1450)}
-async function sbPasteField(id){try{const value=await navigator.clipboard.readText(),input=$('#'+id);if(!value||!input)return;input.value=value.trim();SB.form[id==='sbUrl'?'url':'key']=value.trim();SB.statusMsg=`${id==='sbUrl'?'Project URL':'публичный ключ'} вставлен из буфера.`;if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg;render()}catch(e){SB.statusMsg='Не удалось прочитать буфер. Разрешите вставку в браузере или вставьте значение вручную.';if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg;render()}}
+async function sbPasteField(id){try{const value=await navigator.clipboard.readText(),input=$('#'+id);if(!value||!input)return;input.value=value.trim();SB.form[id==='sbUrl'?'url':'key']=value.trim();SB.statusMsg=`${id==='sbUrl'?'Project URL':'публичный ключ'} вставлен из буфера.`;if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}catch(e){SB.statusMsg='Не удалось прочитать буфер. Разрешите вставку в браузере или вставьте значение вручную.';if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}}
 const A={
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
   foodPick:(name,t)=>foodAutoPick(name,t),
@@ -1298,13 +1312,15 @@ const A={
     if(document.activeElement)document.activeElement.blur();
     f.click();
   },
-  iuPaste:async()=>{const w=$('#iuWrap'),iu=$('#iu');if(!w||!iu)return;w.hidden=false;let value=iu.value.trim()||(!isRef(IM.u)?IM.u:'');if(!value)try{value=(await navigator.clipboard.readText()).trim()}catch(e){}if(/^https?:\/\//i.test(value)){iu.value=value;IM.u=value;IM.z=1;IM.x=0;IM.y=0;IM.f='cover';dlg._dirty=true;refreshImgTab()}setTimeout(()=>{iu.focus();if(iu.value)iu.select()},40)},
+  iuPaste:async()=>{const w=$('#iuWrap'),iu=$('#iu');if(!w||!iu)return;w.classList.add('is-open');w.setAttribute('aria-hidden','false');let value=iu.value.trim()||(!isRef(IM.u)?IM.u:'');if(!value)try{value=(await navigator.clipboard.readText()).trim()}catch(e){}if(/^https?:\/\//i.test(value)){iu.value=value;IM.u=value;IM.z=1;IM.x=0;IM.y=0;IM.f='cover';dlg._dirty=true;refreshImgTab()}setTimeout(()=>{iu.focus();if(iu.value)iu.select()},40)},
   iclear:()=>{if(document.activeElement)document.activeElement.blur();IM.u='';IM.z=1;IM.x=0;IM.y=0;dlg._dirty=true;refreshImgTab()},
   ifig:k=>{if(document.activeElement)document.activeElement.blur();IM.fig=k;dlg._dirty=true;prev()},
   caticon:id=>{const L=SHAPE_LIST.map(x=>x[0]);const i=L.indexOf(S.catIc[id]);S.catIc[id]=L[(i+1)%L.length];save();render()},
   caturl:id=>{const el=$(`.cat-ln[data-id="${CSS.escape?CSS.escape(id):id}"]`);if(!el)return;const v=el.value.trim();if(v)S.catIc[id]=v;else S.catIc[id]=CI[id]||'bowl-spoon';save();render()},
   mtab:i=>switchTab(i),
   ibg:id=>{if(document.activeElement)document.activeElement.blur();IM.bg=id;dlg._dirty=true;prev()},
+  ibgMore:()=>openPhotoPalette(),
+  ibgPick:id=>{IM.bg=id;dlg._dirty=true;prev();dlg2.close()},
   tmrStart:()=>tmrStart(),
   tmrInline:x=>{if(CK.ids&&CK.ids.length)tmrStartInline(+x||S.tmrMin||25);else showTimer()},
   tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();const b=$('#tmr'),l=$('#ctLbl'),a=$('#ctMain'),r=$('#ctRing');if(b)b.textContent=tmrFmt(t.left);if(l)l.textContent='пауза';if(a){a.dataset.a='tmrResumeInline';a.setAttribute('aria-label','Продолжить');a.innerHTML=ic('play',20,2)}if(r)cpSet(r,t.left/(t.total||1))},
@@ -1507,7 +1523,9 @@ const A={
   auto:(_,t)=>{t.classList.toggle('on');S.auto=!S.auto;if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);S.yf=$('#yf')?.value.trim()||S.yf}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);S.auto&&syncConfigured()&&sync(1)},
   gconnect:async()=>{S.gcid=($('#gcid')?.value||S.gcid||'').trim();if(!S.gcid)return T('Введите Google OAuth Web Client ID');save(1);try{if(!googleIdentityReady()){const loaded=await loadGoogleIdentity();if(loaded!=='ready'){const reason=loaded==='network-error'?'Браузер не смог получить файл: возможны DNS, прокси, сеть или блокировщик.':loaded==='timeout'?'Загрузка не завершилась за 9 секунд: проверьте соединение, прокси и блокировщики.':'Файл пришёл, но API входа не появился; возможно, скрипт фильтруется или изменяется расширением.';throw new Error(`Google Identity Services (${reason}) · accounts.google.com/gsi/client. Это до OAuth Client ID и не связано с Authorized JavaScript origins.`)}T('Модуль входа Google готов. Нажмите «Подключить Google Drive» ещё раз.');return}await googleAccessToken(true);T('Google Drive подключён. Нажмите «Синхронизировать» для обмена данными')}catch(e){S.gErr=String(e?.message||e);if(tab===4)render();T(S.gErr)} },
   syncnow:async()=>{const b=document.querySelector('[data-a=syncnow]');if(!b||b.disabled)return;setSyncButtonBusy(true);if($('#sync-status-text'))$('#sync-status-text').textContent='Синхронизация…';if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);if($('#yt'))$('#yt').value=S.yt;S.yf=($('#yf')?.value.trim())||S.yf||'app:/kitchen-sync.json'}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);let ok=false;try{ok=await sync(1)}finally{setSyncButtonBusy(false);const btn=document.querySelector('[data-a=syncnow]');if(btn){btn.classList.toggle('sync-done',!!ok);setTimeout(()=>btn.classList.remove('sync-done'),2600)}}},
-  sbGuideToggle:()=>openSBGuide(),
+  sbGuideToggle:()=>openSBGuide(1),
+  sbGuidePrev:()=>openSBGuide(SB.guideStep-1),
+  sbGuideNext:()=>openSBGuide(SB.guideStep+1),
   sbGuideClose:()=>{SB.guideOpen=false;dlg2.close()},
   sbPaste:async id=>sbPasteField(id),
   sbCopyMembersSql:async()=>{const sql="insert into private.edulka_members (user_id)\nselect id from auth.users\nwhere lower(email) in (lower('FIRST_FAMILY_EMAIL'), lower('SECOND_FAMILY_EMAIL'))\non conflict (user_id) do nothing;";try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(sql);SB.statusMsg='SQL-шаблон скопирован. Замените адреса на email пользователей семьи и выполните его в SQL Editor.'}catch(e){const box=document.createElement('textarea');box.value=sql;box.style.cssText='position:fixed;opacity:0';document.body.appendChild(box);box.select();try{document.execCommand('copy');SB.statusMsg='SQL-шаблон скопирован. Замените адреса на email пользователей семьи и выполните его в SQL Editor.'}catch(_){SB.statusMsg='Буфер недоступен. Откройте docs/SUPABASE_PILOT.md и скопируйте шаблон вручную.'}box.remove()}if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg;render()},
@@ -1670,6 +1688,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('#googleDriveGuideButton');if(!b)return;
   e.preventDefault();e.stopPropagation();showGoogleGuide();
 },true);
+/* На touch-экранах крестик поверх превью появляется после касания самой фигуры. */
+let photoRemoveRevealTimer=0;
+document.addEventListener('pointerdown',e=>{if(!matchMedia('(hover: none)').matches)return;const frame=e.target.closest('.md-pv-frame');if(!frame)return;frame.classList.add('show-remove');clearTimeout(photoRemoveRevealTimer);photoRemoveRevealTimer=setTimeout(()=>frame.classList.remove('show-remove'),2600)},{passive:true});
 /* клики */
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t)return;
@@ -1766,7 +1787,6 @@ document.addEventListener('input',e=>{
     if(k=='iy'){IM.y=Math.max(-50,Math.min(50,IM.y));e.target.style.setProperty('--v',(IM.y+50)+'%')}
     dlg._dirty=true;paintImg();
   }
-  if(e.target.id=='ibg_custom'){IM.bg=e.target.value;dlg._dirty=true;prev()}
   if(k=='rad'){S.rad=Math.max(6,Math.min(40,+e.target.value||26));theme();e.target.style.setProperty('--v',((S.rad-6)/34*100).toFixed(1)+'%');const rv=$('#radv');if(rv)rv.textContent=S.rad+' px';save()}
   if(e.target.id==='fg'){dlg._dirty=true;TASTE_SEL=0;tasteRender()}
   if(k=='ing'){$('#ingp').innerHTML=ingT(splitIng(e.target.value).map(s=>(P({ing:s})[0])))}

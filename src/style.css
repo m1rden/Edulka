@@ -2019,3 +2019,77 @@ dialog.sb-setup-dialog::backdrop{background:#0008!important;-webkit-backdrop-fil
 .sb-guide-modal-actions{position:sticky;bottom:-18px;display:flex;justify-content:flex-end;padding:16px 0 0;background:linear-gradient(to bottom,transparent,var(--sc) 18px)}
 @media(max-width:520px){dialog.sb-setup-dialog{width:calc(100vw - 18px)!important;max-height:90dvh!important;border-radius:26px!important}.sb-guide-modal{padding:16px 14px calc(14px + env(safe-area-inset-bottom,0px))}.sb-guide-modal-head{margin:-16px -14px 12px;padding:14px}.sb-guide-modal-head h2{font-size:17px}.sb-guide-modal .sb-link-row{gap:6px}.sb-guide-modal .sb-link{font-size:10px;padding:0 8px}}
 @media(prefers-reduced-motion:reduce){dialog.sb-setup-dialog[open],dialog.sb-setup-dialog.closing{animation:none!important}}
+
+/* Robust category picker contrast and visible, tappable rows in embedded WebViews. */
+.pick-menu>summary{color:var(--os,#1d1b20)!important;-webkit-text-fill-color:var(--os,#1d1b20)!important}
+.pick-menu>summary span{display:block;min-width:0;color:var(--os,#1d1b20)!important;-webkit-text-fill-color:var(--os,#1d1b20)!important;opacity:1!important;visibility:visible!important}
+.pick-options{background:var(--sc,var(--md-sys-color-surface-container,#f3f0f7))!important;isolation:isolate}
+.pick-options .pick-option{display:flex!important;align-items:center;width:100%;min-height:44px;color:var(--os,#1d1b20)!important;-webkit-text-fill-color:var(--os,#1d1b20)!important;opacity:1!important;visibility:visible!important;font:600 14px/1.3 var(--f,system-ui)!important;text-align:left}
+.pick-options .pick-option.on{color:var(--opc,#241b35)!important;-webkit-text-fill-color:var(--opc,#241b35)!important}
+/* Keep the category menu readable even when WebView text-fill inheritance is broken. */
+.md-field .pick-menu>summary span,.md-field .pick-options .pick-option{color:#282532!important;-webkit-text-fill-color:#282532!important;opacity:1!important;visibility:visible!important}
+.md-field .pick-options{background:#f6f3fa!important;border-color:#d7d1e0!important}
+.md-field .pick-options .pick-option.on,.md-field .pick-options .pick-option:hover{background:#e8def8!important;color:#302148!important;-webkit-text-fill-color:#302148!important}
+.md-field .pick-options .pick-option{font-size:14px!important;line-height:1.35!important}
+
+/* One-step-at-a-time Supabase setup wizard, using the cooking step navigation. */
+dialog.sb-setup-dialog{width:min(480px,calc(100vw - 24px))!important;max-width:480px!important;max-height:min(88dvh,760px)!important}
+.sb-guide-modal{padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sb-guide-modal-head{margin:-16px -16px 10px;padding:14px 16px 12px}
+.sb-wizard-progress{display:flex;gap:6px;margin:0 2px 12px}
+.sb-wizard-progress i{height:4px;flex:1;border-radius:99px;background:var(--sch);transition:background .22s,transform .22s}
+.sb-wizard-progress i.on{background:var(--p);transform:scaleY(1.35)}
+.sb-wizard-backdrop{position:relative;isolation:isolate;overflow:hidden;border-radius:30px;padding:5px}
+.sb-wizard-shape{position:absolute;z-index:-1;pointer-events:none;display:block;border-radius:46% 54% 62% 38% / 44% 36% 64% 56%;opacity:.72}
+.sb-wizard-shape.shape-a{width:170px;height:170px;right:-56px;top:-53px;background:radial-gradient(circle at 35% 36%,color-mix(in srgb,var(--t) 36%,transparent),color-mix(in srgb,var(--pc) 55%,transparent) 68%,transparent);transform:rotate(24deg)}
+.sb-wizard-shape.shape-b{width:190px;height:150px;left:-70px;bottom:-74px;background:radial-gradient(circle at 55% 44%,color-mix(in srgb,var(--p) 18%,transparent),transparent 72%);transform:rotate(-24deg)}
+.sb-wizard-card{position:relative;z-index:1;min-height:275px;margin:0!important;border-radius:28px!important;background:color-mix(in srgb,var(--sc) 92%,var(--pc))!important;box-shadow:0 10px 30px color-mix(in srgb,var(--os) 8%,transparent),inset 0 1px 0 color-mix(in srgb,var(--s) 84%,transparent)!important;animation:sbWizardStepIn .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sbWizardStepIn{from{opacity:0;transform:translateX(12px) scale(.985)}to{opacity:1;transform:none}}
+.sb-wizard-card .sb-step-head h3{margin:2px 0 0;font:800 15px/1.2 var(--fd);color:var(--os)}
+.sb-wizard-label{color:var(--p);font:800 9px/1.2 var(--fm);letter-spacing:.12em}
+.sb-wizard-card>p{font-size:11.5px}
+.sb-guide-nav{margin-top:10px}
+.sb-guide-nav>button{height:52px!important;font-size:13px!important;border-radius:20px!important}
+.sb-guide-nav .cook-back{flex:0 0 42%}
+.sb-guide-nav .cook-next{flex:1}
+@media(max-width:520px){dialog.sb-setup-dialog{width:calc(100vw - 20px)!important;max-height:88dvh!important;border-radius:28px!important}.sb-guide-modal{padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px))}.sb-guide-modal-head{margin:-14px -12px 10px;padding:12px}.sb-wizard-card{min-height:250px}.sb-guide-nav>button{height:50px!important}}
+
+/* The in-app Material You photo palette replaces the platform color-wheel sheet. */
+.bg-custom{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--p) 35%,transparent);background:linear-gradient(145deg,var(--pc),var(--sc));color:var(--p);box-shadow:0 2px 7px color-mix(in srgb,var(--p) 12%,transparent)}
+.bg-sw.alpha-swatch,.alpha-swatch{background-color:var(--sc)!important;background-image:linear-gradient(45deg,color-mix(in srgb,var(--os) 13%,transparent) 25%,transparent 25%,transparent 75%,color-mix(in srgb,var(--os) 13%,transparent) 75%),linear-gradient(45deg,color-mix(in srgb,var(--os) 13%,transparent) 25%,transparent 25%,transparent 75%,color-mix(in srgb,var(--os) 13%,transparent) 75%)!important;background-size:12px 12px!important;background-position:0 0,6px 6px!important}
+.md-pv-fig.alpha-preview,.pv-ic-slot.alpha-preview{background-color:var(--sc)!important;background-image:linear-gradient(45deg,color-mix(in srgb,var(--os) 9%,transparent) 25%,transparent 25%,transparent 75%,color-mix(in srgb,var(--os) 9%,transparent) 75%),linear-gradient(45deg,color-mix(in srgb,var(--os) 9%,transparent) 25%,transparent 25%,transparent 75%,color-mix(in srgb,var(--os) 9%,transparent) 75%)!important;background-size:18px 18px!important;background-position:0 0,9px 9px!important}
+.photo-palette-dialog{width:min(430px,calc(100vw - 22px))!important;max-width:430px!important;max-height:82dvh!important;border-radius:30px!important}
+.photo-palette{padding:18px;overflow:auto}
+.photo-palette-head{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-18px -18px 8px;padding:15px 18px;background:var(--sc);border-bottom:1px solid color-mix(in srgb,var(--ol) 20%,transparent)}
+.photo-palette-head small{color:var(--p);font:800 9px/1.2 var(--fm);letter-spacing:.12em}
+.photo-palette-head h2{font:800 18px/1.2 var(--fd);margin:4px 0 0}
+.photo-transparent-choice{width:100%;display:grid;grid-template-columns:42px 1fr;align-items:center;column-gap:10px;padding:10px;margin:8px 0 14px;border:1px solid color-mix(in srgb,var(--ol) 30%,transparent);border-radius:18px;background:var(--s);color:var(--os);text-align:left}
+.photo-transparent-choice .alpha-swatch{grid-row:span 2;width:42px;height:42px;border-radius:14px}
+.photo-transparent-choice b{font:750 12px/1.2 var(--f)}
+.photo-transparent-choice small{font:500 10px/1.35 var(--f);color:var(--osv)}
+.photo-transparent-choice.on{border-color:var(--p);background:var(--pc)}
+.photo-palette-group{margin:10px 0 14px}
+.photo-palette-group h3{margin:0 0 7px;color:var(--osv);font:750 11px/1.2 var(--f)}
+.photo-palette-group>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.photo-palette-swatch{min-width:0;display:grid;justify-items:center;gap:5px;padding:4px;border:0;border-radius:14px;background:transparent;color:var(--os);font:600 9px/1.1 var(--f)}
+.photo-palette-swatch i{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--sw);color:var(--os);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--os) 13%,transparent)}
+.photo-palette-swatch.on i{outline:2px solid var(--sc);box-shadow:0 0 0 4px var(--p)}
+.photo-palette-dialog::backdrop{background:#0008!important}
+
+/* URL field expands/collapses smoothly; switching to a local photo closes it. */
+.photo-url-wrap{max-height:0;opacity:0;overflow:hidden;transform:translateY(-5px);visibility:hidden;pointer-events:none;transition:max-height .26s cubic-bezier(.2,.8,.2,1),opacity .18s ease,transform .22s ease,visibility .26s}
+.photo-url-wrap.is-open{max-height:100px;opacity:1;transform:none;visibility:visible;pointer-events:auto}
+
+/* Remove-photo affordance: quiet translucent gray, hover on desktop, tap reveals it on touch. */
+.pv-remove{background:color-mix(in srgb,var(--os) 35%,transparent)!important;color:var(--s)!important;border-color:color-mix(in srgb,var(--s) 70%,transparent)!important;opacity:0;transform:scale(.88);pointer-events:none;transition:opacity .16s ease,transform .18s ease,background .16s ease!important}
+.md-pv-frame:hover .pv-remove,.md-pv-frame:focus-within .pv-remove,.md-pv-frame.show-remove .pv-remove{opacity:.88;transform:none;pointer-events:auto}
+@media(hover:none){.md-pv-frame:hover .pv-remove{opacity:0;pointer-events:none}.md-pv-frame.show-remove .pv-remove,.md-pv-frame:focus-within .pv-remove{opacity:.9;transform:none;pointer-events:auto}}
+.sb-status-actions .sb-action-icon{width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,currentColor 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 16%,transparent)}
+.sb-status-actions .sb-action-icon svg{width:16px;height:16px}
+.sb-status-actions button{gap:7px}
+.sb-status-actions .sb-action-icon svg{animation:none}
+.sb-status-actions .sb-action-stop .sb-action-icon svg{animation:sbStopTap .62s cubic-bezier(.2,.8,.2,1) both}
+.sb-status-actions .sb-anim-write .sb-action-icon svg{transform-origin:50% 88%;animation:sbWriteTap 1.05s cubic-bezier(.2,.8,.2,1) both}
+.sb-status-actions .sb-anim-wrench .sb-action-icon svg{transform-origin:70% 28%;animation:sbWrenchTap .9s cubic-bezier(.2,.8,.2,1) both}
+.sb-status-actions .sb-action-play .sb-action-icon svg{transform-origin:42% 50%;animation:sbPlayTap .62s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.sb-status-actions .sb-action-icon svg{animation:none!important}}

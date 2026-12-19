@@ -83,12 +83,14 @@ let S;try{const saved=localStorage.getItem(KEY)||(APP_CHANNEL==='beta'?'':localS
 S=S||DEF();
 const categoryLabel=v=>{if(v&&typeof v==='object')v=v.name??v.label??v.title??v.value??v.id??'';return String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ')};
 const categoryKey=v=>categoryLabel(v).toLocaleLowerCase('ru').replace(/ё/g,'е');
+const dishCategoryLabel=d=>{let raw=d?.c;if(raw==null||raw==='')raw=d?.cat??d?.category??d?.categoryName??'';if(raw&&typeof raw==='object')raw=raw.name??raw.label??raw.title??raw.value??raw.id??'';if((typeof raw==='number'||/^\d+$/.test(String(raw)))&&S.cats?.[+raw]!=null)raw=S.cats[+raw];return categoryLabel(raw)};
+const dishCategoryKey=d=>categoryKey(dishCategoryLabel(d));
 function ensureDishCategories(){
   let changed=false;const unique=[],seen=new Map(),aliases=new Map();
   for(const raw of S.cats||[]){const name=categoryLabel(raw),key=categoryKey(name);if(name&&!seen.has(key)){seen.set(key,name);unique.push(name);if(raw&&typeof raw==='object'&&raw.id!=null)aliases.set(String(raw.id),name)}else if(name)changed=true}
   if(!unique.length)unique.push('Блюда');
   if(unique.length!==(S.cats||[]).length)changed=true;S.cats=unique;
-  for(const d of S.dishes||[]){let raw=d.c||d.cat||d.category||d.categoryName||'';if(typeof raw==='number')raw=unique[raw]||'';else if(raw&&typeof raw==='object')raw=raw.name??raw.label??raw.title??raw.value??raw.id??'';raw=categoryLabel(raw);if(aliases.has(raw))raw=aliases.get(raw);if(!raw)raw=unique[0]||'Блюда';const key=categoryKey(raw),match=seen.get(key);if(match){if(d.c!==match){d.c=match;changed=true}}else{unique.push(raw);seen.set(key,raw);d.c=raw;changed=true}}
+  for(const d of S.dishes||[]){let raw=d.c;if(raw==null||raw==='')raw=d.cat??d.category??d.categoryName??'';if(raw&&typeof raw==='object')raw=raw.name??raw.label??raw.title??raw.value??raw.id??'';const id=String(raw??'');if(aliases.has(id))raw=aliases.get(id);else if((typeof raw==='number'||/^\d+$/.test(id))&&unique[+raw]!=null)raw=unique[+raw];raw=categoryLabel(raw);if(!raw)raw=unique[0]||'Блюда';const key=categoryKey(raw),match=seen.get(key);if(match){if(d.c!==match){d.c=match;changed=true}}else{unique.push(raw);seen.set(key,raw);d.c=raw;changed=true}}
   if(changed){S.cats=unique;S.cu=Math.max(now(),(+S.cu||0)+1);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
   return changed;
 }

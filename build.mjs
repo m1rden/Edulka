@@ -23,6 +23,7 @@ const html=`<!DOCTYPE html>
 <meta name="description" content="Едулька — домашнее меню, холодильник, корзина и заказы для Данечки и Анечки.">
 <meta name="theme-color" content="#FDFBFF">
 <meta name="color-scheme" content="light dark">
+<script>(function(){try{const key=location.pathname.split('/').includes('beta')?'edulka-beta':'edulka',saved=localStorage.getItem(key)||localStorage.getItem('dom3')||'{}',prefs=JSON.parse(saved),mode=prefs.tmode||prefs.tm||(prefs.dark?'indigo':'yapkg'),prefersDark=matchMedia('(prefers-color-scheme: dark)').matches,dark=mode==='indigo'||mode==='violet'||mode==='auto'&&prefersDark,root=document.documentElement,hue=Number(prefs.hue)||262,surface=dark?(mode==='violet'?'hsl(282 44% 10%)':'hsl(222 30% 7%)'):mode==='cream'?'#FBF8F1':'hsl('+hue+' 30% 98%)',ink=dark?(mode==='violet'?'hsl(282 12% 90%)':'hsl(222 12% 90%)'):mode==='cream'?'#28241D':'hsl('+hue+' 16% 10%)';root.style.colorScheme=dark?'dark':'light';root.style.setProperty('--s',surface);root.style.setProperty('--os',ink);document.querySelector('meta[name=theme-color]').content=surface}catch(e){document.documentElement.style.colorScheme='light';document.documentElement.style.setProperty('--s','#FDFBFF');document.documentElement.style.setProperty('--os','#28241D')}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Едулька">
