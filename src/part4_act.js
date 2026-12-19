@@ -1026,13 +1026,13 @@ const GD={token:'',expiresAt:0,libraryPromise:null};
 const GD_SCOPE='https://www.googleapis.com/auth/drive.appdata';
 const googleIdentityReady=()=>!!window.google?.accounts?.oauth2?.initTokenClient;
 function loadGoogleIdentity(){
-  if(googleIdentityReady())return Promise.resolve(true);
+  if(googleIdentityReady())return Promise.resolve('ready');
   if(GD.libraryPromise)return GD.libraryPromise;
   GD.libraryPromise=new Promise(resolve=>{
     const script=document.createElement('script');let settled=false;
-    const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);resolve(!!ok&&googleIdentityReady())};
-    const timer=setTimeout(()=>finish(googleIdentityReady()),9000);
-    script.src='https://accounts.google.com/gsi/client';script.async=true;script.onload=()=>finish(true);script.onerror=()=>finish(false);
+    const finish=status=>{if(settled)return;settled=true;clearTimeout(timer);resolve(googleIdentityReady()?'ready':status)};
+    const timer=setTimeout(()=>finish('timeout'),9000);
+    script.src='https://accounts.google.com/gsi/client';script.async=true;script.onload=()=>finish('loaded-without-api');script.onerror=()=>finish('network-error');
     document.head.appendChild(script);
   }).finally(()=>{GD.libraryPromise=null});
   return GD.libraryPromise;
@@ -1503,7 +1503,7 @@ const A={
   tgsend:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID');const o=OR().slice(-1)[0];const ok=await tgSend(`${who()} на связи${o?`: заказ «${ordItems(o)}» — ${STL[o.st]||o.st}`:''}`);T(ok?'Статус отправлен':'Не удалось отправить')},
   /* синхронизация */
   auto:(_,t)=>{t.classList.toggle('on');S.auto=!S.auto;if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);S.yf=$('#yf')?.value.trim()||S.yf}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);S.auto&&syncConfigured()&&sync(1)},
-  gconnect:async()=>{S.gcid=($('#gcid')?.value||S.gcid||'').trim();if(!S.gcid)return T('Введите Google OAuth Web Client ID');save(1);try{if(!googleIdentityReady()){const loaded=await loadGoogleIdentity();if(!loaded)throw new Error(`Не загрузился скрипт Google Identity Services с accounts.google.com/gsi/client. ${navigator.onLine?'Похоже, адрес блокирует сеть, DNS или расширение браузера.':'Браузер сообщает, что нет соединения.'} Это не ошибка Authorized JavaScript origins; проверьте доступ и нажмите повторить.`);T('Модуль входа Google готов. Нажмите «Подключить Google Drive» ещё раз.');return}await googleAccessToken(true);T('Google Drive подключён. Нажмите «Синхронизировать» для обмена данными')}catch(e){S.gErr=String(e?.message||e);if(tab===4)render();T(S.gErr)} },
+  gconnect:async()=>{S.gcid=($('#gcid')?.value||S.gcid||'').trim();if(!S.gcid)return T('Введите Google OAuth Web Client ID');save(1);try{if(!googleIdentityReady()){const loaded=await loadGoogleIdentity();if(loaded!=='ready'){const reason=loaded==='network-error'?'Браузер не смог получить файл: возможны DNS, прокси, сеть или блокировщик.':loaded==='timeout'?'Загрузка не завершилась за 9 секунд: проверьте соединение, прокси и блокировщики.':'Файл пришёл, но API входа не появился; возможно, скрипт фильтруется или изменяется расширением.';throw new Error(`Google Identity Services (${reason}) · accounts.google.com/gsi/client. Это до OAuth Client ID и не связано с Authorized JavaScript origins.`)}T('Модуль входа Google готов. Нажмите «Подключить Google Drive» ещё раз.');return}await googleAccessToken(true);T('Google Drive подключён. Нажмите «Синхронизировать» для обмена данными')}catch(e){S.gErr=String(e?.message||e);if(tab===4)render();T(S.gErr)} },
   syncnow:async()=>{const b=document.querySelector('[data-a=syncnow]');if(!b||b.disabled)return;setSyncButtonBusy(true);if($('#sync-status-text'))$('#sync-status-text').textContent='Синхронизация…';if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);if($('#yt'))$('#yt').value=S.yt;S.yf=($('#yf')?.value.trim())||S.yf||'app:/kitchen-sync.json'}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);let ok=false;try{ok=await sync(1)}finally{setSyncButtonBusy(false);const btn=document.querySelector('[data-a=syncnow]');if(btn){btn.classList.toggle('sync-done',!!ok);setTimeout(()=>btn.classList.remove('sync-done'),2600)}}},
   code:()=>{dlg.dataset.k='';dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Код синхронизации</h2><div class="hint">Скопируйте код на другом устройстве, вставьте сюда и нажмите «Объединить».</div><textarea class="in code" id="sc">${esc(JSON.stringify(pack()))}</textarea><div class="row end"><button class="btn2 rp" data-a="ccopy">${ic('copy',20)}<span>Копировать</span></button><button class="btn rp" data-a="cmerge"><span>Объединить</span></button></div></div>`;openD(dlg)},
   ccopy:()=>{$('#sc').select();try{navigator.clipboard.writeText($('#sc').value)}catch(e){document.execCommand('copy')}T('Скопировано')},
