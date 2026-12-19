@@ -99,6 +99,7 @@ function parseRecipe(text){
   // «800 г» → одно число: диапазоны берём по нижней границе, чтобы не плодить лишние порции
   const asIngredient=(raw)=>{
     let L=frac(raw);
+    L=L.replace(/\s+[-–—]\s+(?=\d)/g,' ');
     L=L.replace(/^.*?(?:возьмите|возьми|понадобится|понадобятся|нужно|нужны|берите|берём|берем)\s+/i,'');
     L=L.replace(/\s+(и|или|а|плюс)\s*$/i,'');
     let qty=0,unit='',name='';
@@ -1253,7 +1254,7 @@ const A={
   },
   order:()=>{
     if(!cids().length)return T('Корзина пуста — добавьте блюда');
-    const o={id:uid(),c:{...S.cart},at:new Date().toLocaleString('ru',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}),by:($('#gn')?.value||S.guest||'Анечка').trim()||'Анечка',st:'new',ts:now()};
+    const o={id:uid(),c:{...S.cart},at:new Date().toLocaleString('ru',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}),by:($('#profile_name')?.value||S.guest||'Анечка').trim()||'Анечка',st:'new',ts:now()};
     S.orders.push(o);S.guest=o.by;S.cart={};save();
     const sum=ordItems(o);render();
     T('Заказ отправлен Данечке');pushNow('Заказ отправлен',sum);
@@ -1312,7 +1313,7 @@ const A={
   nshow:()=>{const r=dlg.open?dlg.getBoundingClientRect():null,restore=notes().filter(n=>S.dis[n.k]).map(n=>n.k);S.dis={};save(1);chrome();if(dlg.open)showBell(true,r,restore);else render()},
 
   /* профиль */
-  role:id=>{if(id=='admin'&&S.role!='admin'){showPinModal('login');return}if(id=='guest')S.guest=($('#gn')?.value||S.guest);applyRole(id)},
+  role:id=>{const name=$('#profile_name')?.value?.trim();if(name){if(S.role==='admin')S.cookName=name;else S.guest=name;save()}if(id=='admin'&&S.role!='admin'){showPinModal('login');return}applyRole(id)},
   pin:()=>showPinModal('change'),
   pin_ok:()=>{if(Date.now()<(dlg2._pinRejectUntil||0))return;const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){dlg2._pinRejectUntil=0;dlg2.close();applyRole('admin');T('Режим повара включён')}else{dlg2._pinRejectUntil=Date.now()+500;const i=$('#pin_inp'),m=$('#pinError');if(m){m.textContent='Неверный PIN-код';m.hidden=false;requestAnimationFrame(()=>{if(!m.hidden&&m.textContent)m.classList.add('show')})}if(i){i.value='';i.classList.remove('pin-invalid');void i.offsetWidth;i.classList.add('pin-invalid');i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
@@ -1353,17 +1354,17 @@ function bridgePreviewHtml(d){
   const ingredients=d.ingredients.map(x=>`<li class="bridge-preview-ing"><span class="bridge-preview-thumb">${x.image?`<img src="${esc(x.image)}" alt="">`:ic('photo',18)}</span><span><b>${esc(x.name||'Продукт')}</b><small>${esc([x.amount,x.unit].filter(Boolean).join(' ')||'по вкусу')}</small></span></li>`).join('');
   const steps=d.steps.map((x,i)=>`<li><b>Шаг ${i+1}</b><p>${esc(x.text||'')}</p></li>`).join('');
   const meta=[d.cookMinutes?`${d.cookMinutes} мин`:null,d.servings?`${d.servings} порц.`:null,d.calories?`${d.calories} ккал`:null].filter(Boolean);
-  return`<article class="bridge-live-card">${d.image?`<img class="bridge-live-hero" src="${esc(d.image)}" alt="Фото блюда">`:''}<div class="bridge-live-body"><div class="bridge-live-meta">${meta.map(x=>`<span>${esc(x)}</span>`).join('')}</div><h3>${esc(d.title||'Название блюда')}</h3>${d.description?`<p class="bridge-live-description">${esc(d.description)}</p>`:''}<section><h4>Ингредиенты · ${d.ingredients.length}</h4><ul class="bridge-preview-list">${ingredients||'<li class="bridge-empty">Нет ингредиентов</li>'}</ul></section><section><h4>Шаги · ${d.steps.length}</h4><ol class="bridge-preview-steps">${steps||'<li class="bridge-empty">Нет шагов</li>'}</ol></section></div></article>`;
+  return`<article class="bridge-live-card">${d.image?`<img class="bridge-live-hero" src="${esc(d.image)}" alt="Фото блюда">`:''}<div class="bridge-live-body"><div class="bridge-live-meta">${meta.map(x=>`<span>${esc(x)}</span>`).join('')}</div><h3>${esc(d.title||'Название блюда')}</h3><section><h4>Ингредиенты · ${d.ingredients.length}</h4><ul class="bridge-preview-list">${ingredients||'<li class="bridge-empty">Нет ингредиентов</li>'}</ul></section><section><h4>Шаги · ${d.steps.length}</h4><ol class="bridge-preview-steps">${steps||'<li class="bridge-empty">Нет шагов</li>'}</ol></section></div></article>`;
 }
 function renderBridgeEditor(){
   const d=dlg2._bridgeDraft;if(!d)return;
   const ingredientRows=d.ingredients.map((x,i)=>`<div class="bridge-ing-row" data-index="${i}"><span class="bridge-edit-thumb">${x.image?`<img src="${esc(x.image)}" alt="Фото: ${esc(x.name)}">`:ic('photo',20)}</span><div class="bridge-ing-fields"><label>Продукт<input class="in" data-ing-field="name" value="${esc(x.name||'')}" placeholder="Название продукта"></label><div class="bridge-ing-amount"><label>Количество<input class="in" data-ing-field="amount" value="${esc(x.amount||'')}" placeholder="Например, 200"></label><label>Единица<input class="in" data-ing-field="unit" value="${esc(x.unit||'')}" placeholder="г, мл, шт."></label></div></div><button type="button" class="bridge-remove" data-a="bridgeRemoveIngredient" data-id="${i}" aria-label="Удалить ингредиент">×</button></div>`).join('');
   const stepRows=d.steps.map((x,i)=>`<div class="bridge-step-row"><div class="bridge-step-title"><b>Шаг ${i+1}</b><button type="button" class="bridge-remove" data-a="bridgeRemoveStep" data-id="${i}" aria-label="Удалить шаг">×</button></div><textarea class="in bridge-step-text" data-step-index="${i}" rows="3" placeholder="Текст шага">${esc(x.text||'')}</textarea></div>`).join('');
-  dlg2.innerHTML=`<div class="dc bridge-dialog"><div class="hd"></div><div class="bridge-heading"><div><h2>Импорт рецепта</h2><p class="hint">Распознанные данные редактируются слева; справа показано, как они будут выглядеть в Едульке.</p></div><span class="bridge-source">${esc(d.source||'Рецепт')}</span></div><div class="bridge-workspace"><section class="bridge-editor"><div class="bridge-edit-block"><h3>Блюдо</h3><label class="l">Название<input class="in" id="bridge_title" value="${esc(d.title)}"></label><label class="l">Описание<textarea class="in" id="bridge_description" rows="2">${esc(d.description||'')}</textarea></label><div class="bridge-meta-grid"><label>Время, мин<input class="in" id="bridge_cook" type="number" min="0" value="${d.cookMinutes??''}"></label><label>Порций<input class="in" id="bridge_servings" type="number" min="1" value="${d.servings??''}"></label><label>Ккал<input class="in" id="bridge_calories" type="number" min="0" value="${d.calories??''}"></label></div></div><div class="bridge-edit-block"><div class="bridge-block-heading"><h3 data-bridge-heading="ingredients">Ингредиенты · ${d.ingredients.length}</h3><button type="button" class="btn3 rp" data-a="bridgeAddIngredient">＋ Добавить</button></div><div class="bridge-ing-list">${ingredientRows||'<p class="bridge-empty">Ингредиентов пока нет.</p>'}</div></div><div class="bridge-edit-block"><div class="bridge-block-heading"><h3 data-bridge-heading="steps">Шаги · ${d.steps.length}</h3><button type="button" class="btn3 rp" data-a="bridgeAddStep">＋ Добавить</button></div><div class="bridge-step-list">${stepRows||'<p class="bridge-empty">Шагов пока нет.</p>'}</div></div></section><aside class="bridge-preview-pane"><div class="bridge-preview-heading"><b>Предпросмотр блюда</b><span>Обновляется при редактировании</span></div><div id="bridge_live_preview">${bridgePreviewHtml(d)}</div></aside></div><div class="row end bridge-actions"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn rp" data-a="recipeBridgeApply">Импортировать рецепт</button></div></div>`;
+  dlg2.innerHTML=`<div class="dc bridge-dialog"><div class="hd"></div><div class="bridge-heading"><div><h2>Импорт рецепта</h2><p class="hint">Распознанные данные редактируются слева; справа показано, как они будут выглядеть в Едульке.</p></div><span class="bridge-source">${esc(d.source||'Рецепт')}</span></div><div class="bridge-workspace"><section class="bridge-editor"><div class="bridge-edit-block"><h3>Блюдо</h3><label class="l">Название<input class="in" id="bridge_title" value="${esc(d.title)}"></label><div class="bridge-meta-grid"><label>Время, мин<input class="in" id="bridge_cook" type="number" min="0" value="${d.cookMinutes??''}"></label><label>Порций<input class="in" id="bridge_servings" type="number" min="1" value="${d.servings??''}"></label><label>Ккал<input class="in" id="bridge_calories" type="number" min="0" value="${d.calories??''}"></label></div></div><div class="bridge-edit-block"><div class="bridge-block-heading"><h3 data-bridge-heading="ingredients">Ингредиенты · ${d.ingredients.length}</h3><button type="button" class="btn3 rp" data-a="bridgeAddIngredient">＋ Добавить</button></div><div class="bridge-ing-list">${ingredientRows||'<p class="bridge-empty">Ингредиентов пока нет.</p>'}</div></div><div class="bridge-edit-block"><div class="bridge-block-heading"><h3 data-bridge-heading="steps">Шаги · ${d.steps.length}</h3><button type="button" class="btn3 rp" data-a="bridgeAddStep">＋ Добавить</button></div><div class="bridge-step-list">${stepRows||'<p class="bridge-empty">Шагов пока нет.</p>'}</div></div></section><aside class="bridge-preview-pane"><div class="bridge-preview-heading"><b>Предпросмотр блюда</b><span>Обновляется при редактировании</span></div><div id="bridge_live_preview">${bridgePreviewHtml(d)}</div></aside></div><div class="row end bridge-actions"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn rp" data-a="recipeBridgeApply">Импортировать рецепт</button></div></div>`;
 }
 function bridgeSyncDraft(){
   const d=dlg2._bridgeDraft;if(!d)return;
-  d.title=$('#bridge_title')?.value.trim()||'';d.description=$('#bridge_description')?.value.trim()||'';
+  d.title=$('#bridge_title')?.value.trim()||'';
   d.cookMinutes=$('#bridge_cook')?.value||'';d.servings=$('#bridge_servings')?.value||'';d.calories=$('#bridge_calories')?.value||'';
   d.ingredients=[...dlg2.querySelectorAll('.bridge-ing-row')].map(row=>{const old=d.ingredients[+row.dataset.index]||{};const v=k=>row.querySelector(`[data-ing-field="${k}"]`)?.value.trim()||'';return{...old,name:v('name'),amount:v('amount'),unit:v('unit')}});
   d.steps=[...dlg2.querySelectorAll('[data-step-index]')].map(el=>({...d.steps[+el.dataset.stepIndex],text:el.value}));
@@ -1389,7 +1390,7 @@ A.recipeBridgeApply=async()=>{
   if(!title||!cleanIngredients.length||!stepLines.length){T('Нужны название, хотя бы один ингредиент с названием и один шаг');return}
   let image=d.image||'';
   if(image)try{const res=await fetch(image,{mode:'cors',credentials:'omit'});if(!res.ok)throw 0;const blob=await res.blob();if(!blob.type.startsWith('image/')||blob.size>8*1024*1024)throw 0;image=await new Promise((ok,no)=>readImg(blob,ok,no))}catch(e){/* keep remote URL if CORS blocks local storage */}
-  const ing=ingredientLines.join('\n'),st=stepLines.join('|'),data={...r,title,description:d.description,cookMinutes,servings,calories,ingredients:cleanIngredients.map(x=>({...x})),steps:d.steps.filter(x=>x.text.trim()).map(x=>({...x}))};
+  const ing=ingredientLines.join('\n'),st=stepLines.join('|'),data={...r,title,cookMinutes,servings,calories,ingredients:cleanIngredients.map(x=>({...x})),steps:d.steps.filter(x=>x.text.trim()).map(x=>({...x}))};
   const o={id:'d'+uid(),n:cap(title),c:S.cats[0],t:cookMinutes||0,k:calories||0,b:Math.max(1,servings||2),ps:'',tg:'',ing,st,img:image,ibg:'',ts:now(),recipeData:data};
   S.dishes.unshift(o);save();dlg2.close();render();const remotePhotos=image.startsWith('http')||d.ingredients.some(x=>x.image);T(remotePhotos?'Рецепт добавлен; фото ингредиентов показаны в данных рецепта и могут требовать сети':'Рецепт импортирован');
   window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:p.id,imported:true},location.origin);
@@ -1535,6 +1536,7 @@ document.addEventListener('beforeinput',e=>{
   if(e.target.id==='pin_inp'&&e.inputType?.startsWith('insert')&&e.data&&/\D/.test(e.data))e.preventDefault();
 });
 document.addEventListener('input',e=>{
+  if(e.target.id==='profile_name'){const v=e.target.value.trim();if(S.role==='admin')S.cookName=v||'Данечка';else S.guest=v||'Анечка';save();const rl=$('#rl');if(rl)rl.innerHTML=`<span class="role-dot"></span>`+esc(S.role==='admin'?S.cookName:S.guest)}
   if(e.target.id==='pin_inp'&&dlg2.dataset.k==='pin'){
     const i=e.target,clean=i.value.replace(/\D/g,'').slice(0,8);
     if(i.value!==clean)i.value=clean;

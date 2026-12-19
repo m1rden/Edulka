@@ -6,7 +6,7 @@
 Один файл `index.html` (без сборщиков и внешних запросов): открывается в браузере, на телефоне и в APK через Capacitor.
 
 <p align="center"><img src="icon.svg" alt="Едулька" width="92"></p>
-<p align="center"><strong>Бета-версия · v7.5.4</strong><br><a href="https://m1rden.github.io/Edulka/beta/">Открыть Едульку</a></p>
+<p align="center"><strong>Бета-версия · v7.5.5</strong><br><a href="https://m1rden.github.io/Edulka/beta/">Открыть Едульку</a></p>
 
 ## Домашняя кухня для двоих
 
