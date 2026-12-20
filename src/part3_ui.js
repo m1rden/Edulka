@@ -196,7 +196,7 @@ const V=[
 const TT=['Меню','Корзина','Холодильник','План','Аккаунт'];
 const NAV_SOLID=[
   '<path d="M5 3h2v5h2V3h2v6a3 3 0 0 1-3 3v9H6v-9a3 3 0 0 1-3-3V3h2v5h2z"/><path d="M17 3c-2.2 2.2-2.5 5.1-2.5 8.2v1.3H17v8.5h3V3z"/>',
-  '<path d="M20.8 3.2C12.4 3.3 5.8 5.2 3.6 10.1c-1.8 4 1.2 7.3 5.1 6.3 5.8-1.5 9-7.6 12.1-13.2Z"/><path d="M3.4 21c3.1-5.1 7.5-8.9 13.1-12.2" fill="none" stroke="var(--s)" stroke-width="1.5" stroke-linecap="round"/>',
+  '<path d="M4 5h17l-1.8 11.5H6.2z"/><path d="M3 3H1v2h2l2.2 13.5h14v-2H6.9z"/><circle cx="8" cy="21" r="1.8"/><circle cx="17" cy="21" r="1.8"/>',
   '<path d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M4 11h16" fill="none" stroke="var(--s)" stroke-width="1.5"/><path d="M7 6v3m0 5v4" fill="none" stroke="var(--s)" stroke-width="1.7" stroke-linecap="round"/>',
   '<path d="M6 3h12a2 2 0 0 1 2 2v16H4V5a2 2 0 0 1 2-2z"/><path d="M4 8h16" fill="none" stroke="var(--s)" stroke-width="1.7"/><path d="M8 2v4m8-4v4" fill="none" stroke="var(--s)" stroke-width="2" stroke-linecap="round"/><path d="M7 11h3v3H7zm7 0h3v3h-3zm-7 5h3v3H7zm7 0h3v3h-3z" fill="var(--s)"/>',
   '<circle cx="12" cy="8" r="4.2"/><path d="M3 21a9 9 0 0 1 18 0z"/>'
@@ -208,9 +208,9 @@ const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:
 let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false;
 $('#bell').innerHTML=ic('bell')+'<em class="bd" id="bb" hidden></em>';
 
-/* MaterialShapes-style polar paths: Cookie · Clover · Pentagon · Flower · Sunny */
+/* MaterialShapes-style polar paths: Cookie · Leaf · Pentagon · Flower · Sunny */
 const BSH=[[9,.06],[4,.26],[5,.09],[8,.2],[12,.12]],BN=120,
-BR=BSH.map(([k,a])=>Array.from({length:BN},(_,i)=>(1+a*Math.cos(k*2*Math.PI*i/BN))/(1+a)));
+BR=BSH.map(([k,a],shape)=>Array.from({length:BN},(_,i)=>{const th=2*Math.PI*i/BN-Math.PI/2;return shape===1 ? .58+.42*Math.cos(2*(th-Math.PI/4)) :(1+a*Math.cos(k*th))/(1+a)}));
 const brandD=(f,t,p)=>{let d='';for(let i=0;i<BN;i++){const th=2*Math.PI*i/BN-Math.PI/2,r=BR[f][i]+(BR[t][i]-BR[f][i])*p;d+=(i?'L':'M')+(r*Math.cos(th)).toFixed(3)+' '+(r*Math.sin(th)).toFixed(3)}return d+'Z'};
 function brandShape(i,animate){
   const el=$('#brandIc');if(!el)return;
