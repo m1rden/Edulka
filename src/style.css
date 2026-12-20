@@ -1011,16 +1011,21 @@ dialog[data-k="tmr"] .tmr-go:active, dialog[data-k="tmr"] .btn3:active{transform
 /* ---- 6. таймер: секунды у минут ---- */
 .tmr-num{position:relative;display:inline-grid;place-items:center}
 .tmr-sec{position:absolute;right:-30px;top:6px;font:700 13px/1 var(--fm);font-style:normal;color:var(--p);font-variant-numeric:tabular-nums;opacity:.9}
-.flip-changing{position:relative;display:inline-block;vertical-align:baseline;perspective:7em;transform-style:preserve-3d}
-.flip-changing .flip-base{display:inline-block}
-.flip-changing .flip-overlay{position:absolute;inset:0;display:block;pointer-events:none;transform-style:preserve-3d}
-.flip-changing .flip-face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;transform-style:preserve-3d}
-.flip-changing .flip-base{visibility:hidden}
-.flip-changing .flip-old{transform-origin:bottom center;animation:flipDigitOut .26s cubic-bezier(.35,.05,.75,.35) both}
-.flip-changing .flip-new{transform-origin:top center;animation:flipDigitIn .3s cubic-bezier(.2,.72,.25,1) .2s both}
-@keyframes flipDigitOut{to{transform:rotateX(-90deg);opacity:0}}
-@keyframes flipDigitIn{from{transform:rotateX(90deg);opacity:0}to{transform:rotateX(0);opacity:1}}
-@media(prefers-reduced-motion:reduce){.flip-changing .flip-old,.flip-changing .flip-new{animation:none!important;transform:none!important}}
+.flip-number{display:inline-flex;align-items:center;gap:.045em;white-space:nowrap;vertical-align:middle}
+.flip-digit{position:relative;display:inline-grid;place-items:center;min-width:.58em;height:1em;line-height:1;overflow:hidden;border:1px solid color-mix(in srgb,var(--os) 12%,transparent);border-radius:.13em;background:linear-gradient(180deg,color-mix(in srgb,var(--s) 84%,var(--p) 16%),color-mix(in srgb,var(--s) 95%,var(--os) 5%));box-shadow:inset 0 1px color-mix(in srgb,#fff 22%,transparent),0 1px 2px color-mix(in srgb,var(--os) 12%,transparent);perspective:8em}
+.flip-digit::after{content:"";position:absolute;z-index:8;left:0;right:0;top:50%;height:1px;background:color-mix(in srgb,var(--os) 17%,transparent);box-shadow:0 1px color-mix(in srgb,#fff 12%,transparent);pointer-events:none}
+.flip-sep{display:inline-block;min-width:.22em;text-align:center;opacity:.78}
+.flip-half{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden;transform-style:preserve-3d}
+.flip-half>span{position:absolute;left:0;right:0;height:1em;display:grid;place-items:center;line-height:1}
+.flip-half.flip-top{top:0}
+.flip-half.flip-top>span{top:0}
+.flip-half.flip-bottom{bottom:0}
+.flip-half.flip-bottom>span{top:-.5em}
+.flip-top.flip-old{z-index:4;transform-origin:bottom center;animation:flipCardTop .24s cubic-bezier(.35,.05,.75,.35) both}
+.flip-bottom.flip-new{z-index:5;transform:rotateX(90deg);transform-origin:top center;animation:flipCardBottom .28s cubic-bezier(.2,.72,.25,1) .22s both}
+@keyframes flipCardTop{to{transform:rotateX(-90deg);filter:brightness(.75)}}
+@keyframes flipCardBottom{to{transform:rotateX(0);filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.flip-top.flip-old,.flip-bottom.flip-new{animation:none!important;transform:none!important}}
 .tmr-ring .cpw{width:100%;height:100%;position:absolute;inset:0}
 .tmr-ring .cpw svg{width:100%;height:100%;overflow:visible}
 
