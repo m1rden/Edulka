@@ -2247,7 +2247,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable both-edges}
 dialog[data-k="form"][data-tab="2"],dialog[data-k="fform"][data-tab="2"]{height:min(88dvh,820px);max-height:92dvh;overflow-anchor:none}
 dialog[data-k="form"] .md-ctrl[data-tab="2"],dialog[data-k="fform"] .md-ctrl[data-tab="2"]{overflow-anchor:none}
 
-.sb-status-actions .sb-anim-write .sb-action-icon svg{transform-origin:50% 50%!important;animation:sbSyncSpinSharp .82s cubic-bezier(.2,.65,.25,1) both!important}
-@keyframes sbSyncSpinSharp{from{transform:rotate(-45deg)}to{transform:rotate(315deg)}}
+.sb-status-actions .sb-anim-write .sb-action-icon svg{transform-origin:50% 50%!important;animation:sbSyncSpinSharp 1.45s cubic-bezier(.2,.65,.25,1) both!important}
+@keyframes sbSyncSpinSharp{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .md-color{padding-left:11px;padding-right:11px;scroll-padding-inline:11px}
 .md-color .bg-sw{scroll-snap-align:center}

@@ -83,7 +83,7 @@ const SB={
   },
   async localizePhotos(snapshot){
     const copy=JSON.parse(JSON.stringify(snapshot)),seen=new Map();
-    const visit=async obj=>{if(!obj||typeof obj!=='object')return;
+    const visit=async obj=>{if(!obj||typeof obj!=='object')return obj;
       if(Array.isArray(obj)){for(let i=0;i<obj.length;i++)obj[i]=await visit(obj[i]);return obj}
       for(const k of Object.keys(obj)){const v=obj[k];if(k==='photo'&&typeof v==='string'&&v.startsWith('@sb:')){
           const path=v.slice(4);let ref=seen.get(path);if(!ref){const id='sb-'+path.replace(/[^a-z0-9-]/gi,'-');let blob=await PH.get(id);if(!(blob instanceof Blob)){const {data,error}=await this.client.storage.from('edulka-photos').download(path);if(error)throw error;blob=data;await PH.set(id,blob)}if(!IMGC[id])IMGC[id]=URL.createObjectURL(blob);ref='@idb:'+id;seen.set(path,ref)}obj[k]=ref;
@@ -91,10 +91,15 @@ const SB={
     return visit(copy);
   },
   async snapshotForCloud(){
-    const snapshot=pack(),cache=new Map();
-    const visit=async obj=>{if(!obj||typeof obj!=='object')return;
+    const snapshot=JSON.parse(JSON.stringify(pack())),cache=new Map();
+    const visit=async obj=>{
+      if(!obj||typeof obj!=='object')return obj;
       if(Array.isArray(obj)){for(let i=0;i<obj.length;i++)obj[i]=await visit(obj[i]);return obj}
-      for(const k of Object.keys(obj)){const v=obj[k];if(k==='photo'&&isRef(v)){const key=v.slice(5);let remote=cache.get(key);if(!remote){if(!await PH.get(key))throw new Error(`Локальный файл фото «${key}» не найден — облачный снимок не будет записан без изображения`);remote=await this.uploadPhoto(key);cache.set(key,remote)}obj[k]=remote}else if(v&&typeof v==='object')obj[k]=await visit(v)}return obj};
+      for(const k of Object.keys(obj)){const v=obj[k];
+        if(k==='photo'&&isRef(v)){const key=v.slice(5);let remote=cache.get(key);if(!remote){if(!await PH.get(key)){obj[k]='';continue}remote=await this.uploadPhoto(key);cache.set(key,remote)}obj[k]=remote}
+        else if(v&&typeof v==='object')obj[k]=await visit(v)}
+      return obj;
+    };
     return visit(snapshot);
   },
   async syncPlanOnly(){

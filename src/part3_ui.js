@@ -208,9 +208,9 @@ const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:
 let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false;
 $('#bell').innerHTML=ic('bell')+'<em class="bd" id="bb" hidden></em>';
 
-/* MaterialShapes-style polar paths: Cookie · Circle (v7.5.6 cart) · Pentagon · Flower · Sunny */
-const BSH=[[9,.06],[4,.26],[5,.09],[8,.2],[12,.12]],BN=120,
-BR=BSH.map(([k,a],shape)=>Array.from({length:BN},(_,i)=>{const th=2*Math.PI*i/BN-Math.PI/2;return shape===1 ? 1 :(1+a*Math.cos(k*th))/(1+a)}));
+/* MaterialShapes-style polar paths: Cookie · stable m0 Clover · Pentagon · Flower · Sunny */
+const BSH=[[9,.06],[4,.18],[5,.09],[8,.2],[12,.12]],BN=120,
+BR=BSH.map(([k,a])=>Array.from({length:BN},(_,i)=>{const th=2*Math.PI*i/BN-Math.PI/2;return(1+a*Math.cos(k*th))/(1+a)}));
 const brandD=(f,t,p)=>{let d='';for(let i=0;i<BN;i++){const th=2*Math.PI*i/BN-Math.PI/2,r=BR[f][i]+(BR[t][i]-BR[f][i])*p;d+=(i?'L':'M')+(r*Math.cos(th)).toFixed(3)+' '+(r*Math.sin(th)).toFixed(3)}return d+'Z'};
 function brandShape(i,animate){
   const el=$('#brandIc');if(!el)return;

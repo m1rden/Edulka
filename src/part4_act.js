@@ -281,7 +281,7 @@ const PHOTO_PALETTE=[['Поверхности',[['#FFFFFF','Белый'],['#FBF8
 let photoPaletteOpen=false,photoValue=100,photoHueValue=0,photoSatValue=0;
 const colorHsv=hex=>{const n=String(hex||'#FFFFFF').replace('#',''),r=parseInt(n.slice(0,2),16)/255,g=parseInt(n.slice(2,4),16)/255,b=parseInt(n.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0,s=0;if(d){s=mx?d/mx:0;h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(h<0)h+=360}return{h:Math.round(h),s:Math.round(s*100),v:Math.max(18,Math.round(mx*100))}};
 const photoHex=(h,s,v=photoValue)=>{const c=v/100*s/100,x=c*(1-Math.abs((h/60)%2-1)),m=v/100-c,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return '#'+[r,g,b].map(q=>Math.round((q+m)*255).toString(16).padStart(2,'0')).join('').toUpperCase()};
-const photoControls=()=>{const {h,s,v}=colorHsv(/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF');photoValue=v;photoHueValue=h;photoSatValue=s;const current=IM.bg&&/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';return `<div class="photo-inline-panel ${photoPaletteOpen?'is-open':''}" id="photoInlinePanel" aria-hidden="${!photoPaletteOpen}"><div class="photo-inline-ranges"><label><span>Оттенок</span><input id="photoHue" class="photo-inline-range photo-hue-range" type="range" min="0" max="360" value="${h}" aria-label="Оттенок" style="--thumb:${photoHex(h,100,v)}"></label><label><span>Насыщенность</span><input id="photoSat" class="photo-inline-range photo-sat-range" type="range" min="0" max="100" value="${s}" aria-label="Насыщенность" style="--thumb:${current};--sat-gradient:linear-gradient(90deg,${photoHex(h,0,v)},${photoHex(h,100,v)})"></label></div></div>`};
+const photoControls=()=>{const hasColor=/^#[0-9a-f]{6}$/i.test(IM.bg),seed=hasColor?IM.bg:photoHex(180,50,100),{h,s,v}=hasColor?colorHsv(seed):{h:180,s:50,v:100};photoValue=v;photoHueValue=h;photoSatValue=s;const current=seed;return `<div class="photo-inline-panel ${photoPaletteOpen?'is-open':''}" id="photoInlinePanel" aria-hidden="${!photoPaletteOpen}"><div class="photo-inline-ranges"><label><span>Оттенок</span><input id="photoHue" class="photo-inline-range photo-hue-range" type="range" min="0" max="360" value="${h}" aria-label="Оттенок" style="--thumb:${photoHex(h,100,v)}"></label><label><span>Насыщенность</span><input id="photoSat" class="photo-inline-range photo-sat-range" type="range" min="0" max="100" value="${s}" aria-label="Насыщенность" style="--thumb:${current};--sat-gradient:linear-gradient(90deg,${photoHex(h,0,v)},${photoHex(h,100,v)})"></label></div></div>`};
 const FIGS=[['m0','Круг'],['m1','Цветок'],['m2','Клякса'],['m3','Волна'],['m4','Скруглённый']];
 const mf=(id,lbl,inner,plain)=>`<div class="md-field"${plain?' style="margin-top:10px"':''}><label for="${id}">${lbl}</label>${inner}</div>`;
 const pickMenu=(id,val,opts,cls='')=>{const rows=Array.isArray(opts)?opts.filter(o=>Array.isArray(o)&&o.length>1):[],selected=rows.find(o=>String(o[0])===String(val))||rows[0]||['','Не выбрано'];return`<input type="hidden" id="${id}" value="${esc(val)}"><details class="pick-menu ${cls}"><summary><span>${esc(selected[1]||'Не выбрано')}</span><i aria-hidden="true"></i></summary><div class="pick-options">${rows.map(([v,t])=>`<button type="button" class="pick-option ${String(v)===String(val)?'on':''}" data-a="pickOpt" data-id="${esc(id)}|${esc(v)}">${esc(t||'—')}</button>`).join('')}</div></details>`};
@@ -289,10 +289,10 @@ const pickField=(id,lbl,val,opts)=>mf(id,lbl,pickMenu(id,val,opts));
 const mdTabs=()=>`<div class="md-tabs" role="tablist" aria-label="Разделы"><button type="button" role="tab" aria-selected="true" data-a="mtab" data-id="0">Основное</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="1">Состав</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="2">Фото и форма</button></div>`;
 const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 /* кружки цвета фона: M3-свотчи */
-const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<button type="button" class="bg-custom" data-a="ibgMore" title="Настроить цвет" aria-label="Настроить цвет" aria-expanded="${photoPaletteOpen}" aria-controls="photoInlinePanel">${ic('palette',16)}</button><span class="bg-current-color" aria-label="Текущий цвет фона" style="background:${/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF'}"></span></div>${photoControls()}`;
+const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<button type="button" class="bg-custom" data-a="ibgMore" title="Настроить цвет" aria-label="Настроить цвет" aria-expanded="${photoPaletteOpen}" aria-controls="photoInlinePanel">${ic('palette',16)}</button><span class="bg-current-color" aria-label="Текущий цвет фона" style="background:${/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:photoHex(180,50,100)}"></span></div>${photoControls()}`;
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
 const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
-function refreshBgPalette(syncSliders=false){const row=$('.md-color'),panel=$('#photoInlinePanel'),btn=$('.bg-custom'),dot=$('.bg-current-color');if(!panel||!row)return;panel.classList.toggle('is-open',photoPaletteOpen);panel.setAttribute('aria-hidden',String(!photoPaletteOpen));btn?.setAttribute('aria-expanded',String(photoPaletteOpen));if(dot)dot.style.background=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';row.querySelectorAll('.bg-sw').forEach(b=>{const on=b.dataset.id===IM.bg;b.classList.toggle('on',on);b.innerHTML=on?ic('check',16,2.2):''});const hue=$('#photoHue'),sat=$('#photoSat');if(syncSliders&&/^#[0-9a-f]{6}$/i.test(IM.bg)){const parsed=colorHsv(IM.bg);photoHueValue=parsed.h;photoSatValue=parsed.s;photoValue=parsed.v;if(hue&&sat){hue.value=photoHueValue;sat.value=photoSatValue}}else if(hue&&sat){photoHueValue=+hue.value;photoSatValue=+sat.value}if(hue&&sat){const color=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';hue.style.setProperty('--thumb',photoHex(photoHueValue,100,photoValue));sat.style.setProperty('--thumb',color);sat.style.setProperty('--sat-gradient',`linear-gradient(90deg,${photoHex(photoHueValue,0,photoValue)},${photoHex(photoHueValue,100,photoValue)})`)}}
+function refreshBgPalette(syncSliders=false){const row=$('.md-color'),panel=$('#photoInlinePanel'),btn=$('.bg-custom'),dot=$('.bg-current-color');if(!panel||!row)return;panel.classList.toggle('is-open',photoPaletteOpen);panel.setAttribute('aria-hidden',String(!photoPaletteOpen));btn?.setAttribute('aria-expanded',String(photoPaletteOpen));if(dot)dot.style.background=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:photoHex(180,50,100);row.querySelectorAll('.bg-sw').forEach(b=>{const on=b.dataset.id===IM.bg;b.classList.toggle('on',on);b.innerHTML=on?ic('check',16,2.2):''});const hue=$('#photoHue'),sat=$('#photoSat');if(syncSliders&&/^#[0-9a-f]{6}$/i.test(IM.bg)){const parsed=colorHsv(IM.bg);photoHueValue=parsed.h;photoSatValue=parsed.s;photoValue=parsed.v;if(hue&&sat){hue.value=photoHueValue;sat.value=photoSatValue}}else if(hue&&sat){photoHueValue=+hue.value;photoSatValue=+sat.value}if(hue&&sat){const color=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';hue.style.setProperty('--thumb',photoHex(photoHueValue,100,photoValue));sat.style.setProperty('--thumb',color);sat.style.setProperty('--sat-gradient',`linear-gradient(90deg,${photoHex(photoHueValue,0,photoValue)},${photoHex(photoHueValue,100,photoValue)})`)}}
 function updatePhotoColor(){const hue=$('#photoHue'),sat=$('#photoSat');if(!hue||!sat)return;const h=photoHueValue=+hue.value,s=photoSatValue=+sat.value,color=photoHex(h,s);hue.style.setProperty('--thumb',photoHex(h,100,photoValue));sat.style.setProperty('--thumb',color);sat.style.setProperty('--sat-gradient',`linear-gradient(90deg,${photoHex(h,0,photoValue)},${photoHex(h,100,photoValue)})`);IM.bg=color;dlg._dirty=true;refreshBgPalette();prev()}
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
 let previewEpoch=0;
@@ -853,10 +853,15 @@ function mergePlanDay(local,incoming){
   }
   out.ts=Math.max(+local?.ts||0,+incoming?.ts||0,...Object.values(stamps).map(x=>+x||0));out.stamps=stamps;out.empty=!slots.some(k=>(out[k]||[]).length);return out;
 }
+function cleanPlan(){
+  Object.values(S.plan||{}).forEach(P=>{if(!P||typeof P!=='object')return;['b','l','d','s'].forEach(k=>{if(Array.isArray(P[k])){P[k]=P[k].filter(x=>typeof x==='string'&&x);if(!P[k].length)delete P[k]}})});
+  if(Array.isArray(S.cats))S.cats=S.cats.filter(x=>typeof x==='string'&&x);
+}
 /* merge: LWW + уведомления о новых заказах и смене статусов; tombstones остаются записями */
 function merge(raw,source='local'){
   const r=normSync(raw);if(!r)throw Error('Данные синхронизации не распознаны');
   normalizeRecords(S);
+  cleanPlan();
   const before=new Map(S.orders.map(o=>[o.id,o.st]));
   S.dishes=lwwList(S.dishes,r.dishes);S.fridge=lwwList(S.fridge,r.fridge);S.shop=lwwList(S.shop,r.shop);S.orders=lwwList(S.orders,r.orders);
   normalizeRecords(S);
@@ -864,7 +869,8 @@ function merge(raw,source='local'){
   if(r.cats&&r.cu>S.cu){S.cats=r.cats;S.cu=r.cu}
   ensureDishCategories();
   if(r.plan)Object.entries(r.plan).forEach(([d,P])=>{
-    const guard=planRecentEdits.get(d);let incoming={...(P||{}),stamps:{...(P?.stamps||{})}};
+    P={...(P||{})};['b','l','d','s'].forEach(k=>{if(Array.isArray(P[k]))P[k]=P[k].filter(x=>typeof x==='string'&&x)});
+    const guard=planRecentEdits.get(d);let incoming={...P,stamps:{...(P?.stamps||{})}};
     if(guard&&guard.until>now()){
       const legacyClear=!!incoming.empty&&!['b','l','d','s'].some(k=>Array.isArray(incoming[k]))&&!Object.keys(incoming.stamps).length;
       for(const k of ['b','l','d','s']){
@@ -1382,7 +1388,7 @@ const A={
   caturl:id=>{const el=$(`.cat-ln[data-id="${CSS.escape?CSS.escape(id):id}"]`);if(!el)return;const v=el.value.trim();if(v)S.catIc[id]=v;else S.catIc[id]=CI[id]||'bowl-spoon';save();render()},
   mtab:i=>switchTab(i),
   ibg:id=>{if(document.activeElement)document.activeElement.blur();IM.bg=id;photoPaletteOpen=false;dlg._dirty=true;refreshBgPalette(true);prev()},
-  ibgMore:()=>{photoPaletteOpen=!photoPaletteOpen;refreshBgPalette()},
+  ibgMore:()=>{photoPaletteOpen=!photoPaletteOpen;if(photoPaletteOpen&&!/^#[0-9a-f]{6}$/i.test(IM.bg)){IM.bg=photoHex(photoHueValue,photoSatValue,photoValue);dlg._dirty=true;prev()}refreshBgPalette()},
   tmrStart:()=>tmrStart(),
   tmrInline:x=>{if(CK.ids&&CK.ids.length)tmrStartInline(+x||S.tmrMin||25);else showTimer()},
   tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();const b=$('#tmr'),l=$('#ctLbl'),a=$('#ctMain'),r=$('#ctRing');if(b)b.textContent=tmrFmt(t.left);if(l)l.textContent='пауза';if(a){a.dataset.a='tmrResumeInline';a.setAttribute('aria-label','Продолжить');a.innerHTML=ic('play',20,2)}if(r)cpSet(r,t.left/(t.total||1))},
@@ -1990,6 +1996,7 @@ Promise.resolve().then(async function init(){
   window.scrollTo(0,0);
   /* Стартуем после инициализации всех модулей, включая SB; открытие IndexedDB не должно оставлять пустой кадр. */
   tmrLoad();
+  cleanPlan();
   render(1);
   if(tmrActive()){ensureTicker();tmrBar()}
   schedSys();
