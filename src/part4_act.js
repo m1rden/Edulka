@@ -617,7 +617,7 @@ function tmrBar(){
   }
   if(b.showPopover){try{if(!b.matches(':popover-open'))b.showPopover()}catch(e){}}
 }
-function ensureTicker(){if(TI)return;TI=setInterval(()=>{tmrTick();digestTick()},250)}
+function ensureTicker(){if(TI)return;TI=setInterval(tmrTick,250)}
 function stopTicker(){if(TI){clearInterval(TI);TI=0}}
 function tmrTick(){
   if(!tmrActive()){stopTicker();tmrBar();return}
@@ -633,7 +633,7 @@ function tmrTick(){
   if(dlg.open&&dlg.dataset.k=='tmr')timerPaint(left);
   if(!S.tmr.paused&&left<=0){
     const name=S.tmr.name||'Блюдо';S.tmr=null;tmrSave();stopTicker();tmrBar();
-    T(`Таймер: ${name} — время вышло!`);tmrBeep();pushNow('Едулька · таймер',`${name}: время вышло! Проверьте блюдо.`);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+    T(`Таймер: ${name} — время вышло!`);tmrBeep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
     if(dlg.open&&dlg.dataset.k=='tmr')showTimer();
     if(dlg.open&&dlg.dataset.k=='cook')showCook();
   }
@@ -719,13 +719,13 @@ function tmrStart(mins){
   const m=+($('#tmrSel')?.value||mins||45);
   const cur=dish(CK.ids?.[CK.i]);const nm=cur?cur.n:(adm()?'Готовка':'Таймер');
   S.tmr={ids:CK.ids&&CK.ids.length?[...CK.ids]:[],i:CK.i||0,s:CK.s||0,end:Date.now()+m*6e4,total:m*6e4,left:0,min:m,name:nm,ts:now()};
-  tmrSave();ensureTicker();tmrBar();showTimer();hap(12);
-  T(`Таймер на ${m} мин запущен`);
+  tmrSave();scheduleTimerNotification();ensureTicker();tmrBar();showTimer();hap(12);
+  T(`Таймер на ${m} мин запущен${S.notif?' — Android покажет уведомление по окончании':' — включите системные уведомления для сигнала в фоне'}`);
 }
 function tmrStartInline(mins){
   const m=+mins||25;const cur=dish(CK.ids?.[CK.i]);const nm=cur?cur.n:'Готовка';
   S.tmr={ids:CK.ids&&CK.ids.length?[...CK.ids]:[],i:CK.i||0,s:CK.s||0,end:Date.now()+m*6e4,total:m*6e4,left:0,min:m,name:nm,ts:now()};
-  tmrSave();ensureTicker();tmrBar();showCook();hap(12);T(`Таймер на ${m} мин запущен`);wrRing();
+  tmrSave();scheduleTimerNotification();ensureTicker();tmrBar();showCook();hap(12);T(`Таймер на ${m} мин запущен${S.notif?' — Android покажет уведомление по окончании':' — включите системные уведомления для сигнала в фоне'}`);wrRing();
 }
 function scaleIngs(d,portions){
   return P(d).map(i=>i.q?{n:i.n,q:fm(i.q*portions/d.b),u:i.u}:null).filter(Boolean);
@@ -778,7 +778,7 @@ function creditSkippedCookTimer(){
     if(CK.orderId){const order=OR().find(x=>x.id==CK.orderId),key=`${id}:${CK.s}`;if(order){const keys=Array.isArray(order.cookCreditedSteps)?order.cookCreditedSteps:[];if(!keys.includes(key)){order.cookSavedMs=Math.max(0,+order.cookSavedMs||0)+credit;order.cookCreditedSteps=[...keys,key];order.ts=now();save()}}}
     else CK.savedMs=Math.max(0,+CK.savedMs||0)+credit;
   }
-  S.tmr=null;tmrSave();stopTicker();tmrBar();
+  S.tmr=null;tmrSave();stopTicker();tmrBar();cancelTimerNotification();
 }
 function cookStart(ids,orderId=null,resume=false){
   if(!ids||!ids.length){T('Сначала добавьте блюда в корзину');return}
@@ -794,34 +794,87 @@ function cookStart(ids,orderId=null,resume=false){
   CK={ids:[...ids],i,s,credit:0,orderId,active:true,done:false,startedAt:Date.now(),savedMs:0};showCook();
 }
 
-/* ================= Пуш-уведомления (единый канал «Едулька») ================= */
+/* ================= Локальные уведомления Android ================= */
 const CH={id:'edulka_main',name:'Едулька'};
-let pushChannelReady=null;
+const NID={expiryFirst:1,expiryLast:60,timerDone:900001};
+let pushChannelReady=null,sysScheduleSignature='';
 async function ensurePushChannel(LN){
   if(!LN?.createChannel)return;
   if(!pushChannelReady)pushChannelReady=LN.createChannel({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true}).catch(e=>{pushChannelReady=null;throw e});
   await pushChannelReady;
 }
+async function cancelPendingWhere(LN,predicate){
+  const pending=await LN.getPending(),notifications=(pending?.notifications||[]).filter(predicate).map(n=>({id:n.id}));
+  if(notifications.length)await LN.cancel({notifications});
+}
+async function removeDeliveredIds(LN,ids){
+  if(!LN?.getDeliveredNotifications||!LN?.removeDeliveredNotifications)return;
+  const delivered=await LN.getDeliveredNotifications(),notifications=(delivered?.notifications||[]).filter(n=>ids.includes(n.id));
+  if(notifications.length)await LN.removeDeliveredNotifications({notifications});
+}
+async function cancelTimerNotification(){
+  const LN=capPlugin('LocalNotifications');if(!LN)return;
+  try{
+    await cancelPendingWhere(LN,n=>n.id===NID.timerDone);
+    await removeDeliveredIds(LN,[NID.timerDone]);
+  }catch(e){console.info('[Edulka] timer notification cleanup:',e?.message||e)}
+}
+async function scheduleTimerNotification(){
+  const LN=capPlugin('LocalNotifications');if(!LN)return false;
+  const t=S.tmr;
+  try{
+    if(!S.notif||!t||t.paused||!Number.isFinite(+t.end)){
+      await cancelTimerNotification();return false;
+    }
+    const end=+t.end;
+    if(end<=Date.now()){
+      // После возвращения из фона не теряем уже ожидающее или показанное уведомление.
+      const pending=await LN.getPending(),hasPending=(pending?.notifications||[]).some(n=>n.id===NID.timerDone);
+      const delivered=LN.getDeliveredNotifications?await LN.getDeliveredNotifications():{notifications:[]};
+      const hasDelivered=(delivered?.notifications||[]).some(n=>n.id===NID.timerDone);
+      if(!hasPending&&!hasDelivered){
+        await ensurePushChannel(LN);
+        await LN.schedule({notifications:[{id:NID.timerDone,title:'Едулька · таймер',body:`${t.name||'Блюдо'}: время вышло! Проверьте блюдо.`,channelId:CH.id,schedule:{at:new Date(Date.now()+500),allowWhileIdle:true}}]});
+      }
+      return true;
+    }
+    await cancelTimerNotification();
+    await ensurePushChannel(LN);
+    await LN.schedule({notifications:[{id:NID.timerDone,title:'Едулька · таймер',body:`${t.name||'Блюдо'}: время вышло! Проверьте блюдо.`,channelId:CH.id,schedule:{at:new Date(end),allowWhileIdle:true}}]});
+    return true;
+  }catch(e){console.warn('[Edulka] timer notification:',e?.message||e);T(`Не удалось поставить сигнал таймера: ${String(e?.message||e).slice(0,140)}`);return false}
+}
 async function pushNow(title,body){
+  if(!S.notif)return false;
   const LN=capPlugin('LocalNotifications');
   try{
     if(LN){
       await ensurePushChannel(LN);
       await LN.schedule({notifications:[{id:Math.floor(Math.random()*80000)+1000,title,body,channelId:CH.id,schedule:{at:new Date(Date.now()+500),allowWhileIdle:true}}]});
-    }else if('Notification' in window){
-      if(Notification.permission=='granted')new Notification(title,{body,vibrate:[200,100,200]});
+      return true;
     }
+    if('Notification' in window&&Notification.permission==='granted'){new Notification(title,{body,vibrate:[200,100,200]});return true}
   }catch(e){return false}
-  return !!(LN||('Notification' in window&&Notification.permission==='granted'));
+  return false;
 }
-async function schedSys(){
-  const LN=capPlugin('LocalNotifications');if(!LN||!S.notif)return;
+async function schedSys(force=false){
+  const LN=capPlugin('LocalNotifications');if(!LN)return;
+  const signature=JSON.stringify([!!S.notif,+S.nh||9,FR().map(f=>[f.id,f.n,f.x])]);
+  if(!force&&signature===sysScheduleSignature)return;
   try{
-    await ensurePushChannel(LN);
-    const pr=await LN.getPending();if(pr.notifications.length)await LN.cancel({notifications:pr.notifications});
-    const L=[];
-    FR().forEach(f=>[2,0].forEach(b=>{const t=new Date(f.x+'T00:00');t.setDate(t.getDate()-b);t.setHours(S.nh||9,0,0,0);if(t>Date.now()&&L.length<60)L.push({id:L.length+1,title:b?'Скоро срок годности':'Сегодня последний день',body:`${f.n}: ${b?'осталось 2 дня':'используйте сегодня'}`,channelId:CH.id,schedule:{at:t,allowWhileIdle:true}})}));
-    if(L.length)await LN.schedule({notifications:L});
+    // Отменяем только известный диапазон напоминаний о сроках, не тестовые push и таймер.
+    await cancelPendingWhere(LN,n=>n.id>=NID.expiryFirst&&n.id<=NID.expiryLast);
+    if(S.notif){
+      await ensurePushChannel(LN);
+      const candidates=[];
+      FR().forEach(f=>[2,0].forEach(b=>{
+        const at=new Date(f.x+'T00:00');at.setDate(at.getDate()-b);at.setHours(S.nh||9,0,0,0);
+        if(at>Date.now())candidates.push({at,title:b?'Скоро срок годности':'Сегодня последний день',body:`${f.n}: ${b?'осталось 2 дня':'используйте сегодня'}`});
+      }));
+      const max=NID.expiryLast-NID.expiryFirst+1,list=candidates.sort((a,b)=>a.at-b.at).slice(0,max).map((n,i)=>({id:NID.expiryFirst+i,title:n.title,body:n.body,channelId:CH.id,schedule:{at:n.at,allowWhileIdle:true}}));
+      if(list.length)await LN.schedule({notifications:list});
+    }
+    sysScheduleSignature=signature;
   }catch(e){T(`Не удалось запланировать системные уведомления: ${e.message||e}`)}
 }
 
@@ -1462,14 +1515,14 @@ const A={
   ibgMore:()=>{photoPaletteOpen=!photoPaletteOpen;if(photoPaletteOpen&&(!/^#[0-9a-f]{6}$/i.test(IM.bg)||colorHsv(IM.bg).s<5)){photoHueValue=180;photoSatValue=50;photoValue=100;IM.bg=photoHex(photoHueValue,photoSatValue,photoValue);dlg._dirty=true;prev()}refreshBgPalette(true)},
   tmrStart:()=>tmrStart(),
   tmrInline:x=>{if(CK.ids&&CK.ids.length)tmrStartInline(+x||S.tmrMin||25);else showTimer()},
-  tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();const b=$('#tmr'),l=$('#ctLbl'),a=$('#ctMain'),r=$('#ctRing');if(b)b.textContent=tmrFmt(t.left);if(l)l.textContent='пауза';if(a){a.dataset.a='tmrResumeInline';a.setAttribute('aria-label','Продолжить');a.innerHTML=ic('play',20,2)}if(r)cpSet(r,t.left/(t.total||1))},
-  tmrResumeInline:()=>{const t=S.tmr;if(!t||!t.paused)return;t.end=Date.now()+Math.max(0,t.left||0);delete t.paused;tmrSave();ensureTicker();tmrBar();const l=$('#ctLbl'),a=$('#ctMain');if(l)l.textContent=t.name||'идёт';if(a){a.dataset.a='tmrPauseInline';a.setAttribute('aria-label','Пауза');a.innerHTML=ic('pause',20,2)}},
+  tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();cancelTimerNotification();tmrBar();const b=$('#tmr'),l=$('#ctLbl'),a=$('#ctMain'),r=$('#ctRing');if(b)b.textContent=tmrFmt(t.left);if(l)l.textContent='пауза';if(a){a.dataset.a='tmrResumeInline';a.setAttribute('aria-label','Продолжить');a.innerHTML=ic('play',20,2)}if(r)cpSet(r,t.left/(t.total||1))},
+  tmrResumeInline:()=>{const t=S.tmr;if(!t||!t.paused)return;t.end=Date.now()+Math.max(0,t.left||0);delete t.paused;tmrSave();scheduleTimerNotification();ensureTicker();tmrBar();const l=$('#ctLbl'),a=$('#ctMain');if(l)l.textContent=t.name||'идёт';if(a){a.dataset.a='tmrPauseInline';a.setAttribute('aria-label','Пауза');a.innerHTML=ic('pause',20,2)}},
   tmrClose:()=>dismissDialog(dlg),
   tmrPick:m=>{const M=+m;$('#tmrSel').value=M;const b=$('#tmrBig');if(b)b.textContent=M;const u=$('#tmrUnit');if(u)u.textContent=pl(M,'минута','минуты','минут');$$('#tmrChips .chip').forEach(x=>x.classList.toggle('on',+x.dataset.id==M));if(!S.tmr){const e=$('#tmrEnd span');if(e)e.textContent='—'}if(document.activeElement)document.activeElement.blur()},
-  tmrPause:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();timerPaint(t.left);const b=$('#tmrGo');if(b){b.dataset.a='tmrResume';b.innerHTML=ic('play',20,2.1)+'<span>Продолжить</span>';b.classList.add('paused')}},
-  tmrResume:()=>{const t=S.tmr;if(!t||!t.paused)return;t.end=Date.now()+Math.max(0,t.left||0);delete t.paused;tmrSave();ensureTicker();tmrBar();timerPaint(tmrLeft());const b=$('#tmrGo');if(b){b.dataset.a='tmrPause';b.innerHTML=ic('pause',20,2.1)+'<span>Пауза</span>';b.classList.remove('paused')}},
-  tmrAdd:m=>{const t=S.tmr;if(!t)return;const add=(+m||0)*60000;if(!add)return;if(t.paused)t.left=Math.max(0,t.left||0)+add;else t.end=(t.end||Date.now())+add;t.total=Math.max(1,+t.total||0)+add;t.min=Math.ceil(t.total/60000);tmrSave();timerPaint(tmrLeft());tmrBar();},
-  tmrReset:()=>{S.tmr=null;tmrSave();stopTicker();tmrBar();showTimer();T('Таймер сброшен')},
+  tmrPause:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();cancelTimerNotification();tmrBar();timerPaint(t.left);const b=$('#tmrGo');if(b){b.dataset.a='tmrResume';b.innerHTML=ic('play',20,2.1)+'<span>Продолжить</span>';b.classList.add('paused')}},
+  tmrResume:()=>{const t=S.tmr;if(!t||!t.paused)return;t.end=Date.now()+Math.max(0,t.left||0);delete t.paused;tmrSave();scheduleTimerNotification();ensureTicker();tmrBar();timerPaint(tmrLeft());const b=$('#tmrGo');if(b){b.dataset.a='tmrPause';b.innerHTML=ic('pause',20,2.1)+'<span>Пауза</span>';b.classList.remove('paused')}},
+  tmrAdd:m=>{const t=S.tmr;if(!t)return;const add=(+m||0)*60000;if(!add)return;if(t.paused)t.left=Math.max(0,t.left||0)+add;else t.end=(t.end||Date.now())+add;t.total=Math.max(1,+t.total||0)+add;t.min=Math.ceil(t.total/60000);tmrSave();scheduleTimerNotification();timerPaint(tmrLeft());tmrBar();},
+  tmrReset:()=>{S.tmr=null;tmrSave();cancelTimerNotification();stopTicker();tmrBar();showTimer();T('Таймер сброшен')},
   timer:()=>{showTimer()},
 
   tab:id=>{dlg.open&&dlg.close();dlg2.open&&dlg2.close();const dx=+id>tab?1:+id<tab?-1:0;tab=+id;hap(6);render(1,dx);scrollTo({top:0});if(tab===3&&S.sbPilot&&SB.user)setTimeout(()=>SB.syncPlanOnly().catch(e=>{SB.fail(e,false);T(`План не обновлён из Supabase: ${String(e?.message||e).slice(0,170)}`)}),0)},
@@ -1613,9 +1666,9 @@ const A={
   cdone:()=>{/* отметить шаг выполненным без перехода */CK.credit=1;showCook()},
   cp:()=>{if(!dish(CK.ids[CK.i]))return;CK.credit=0;if(CK.s>0)CK.s--;else if(CK.i>0){CK.i--;CK.s=stp(dish(CK.ids[CK.i])).length-1}showCook()},
   cj:id=>{CK.i=+id;CK.s=0;CK.credit=0;showCook()},
-  tm:m=>{const d=dish(CK.ids[CK.i]),M=+m;S.tmr={ids:[...CK.ids],i:CK.i,s:CK.s,end:Date.now()+M*6e4,total:M*6e4,left:0,min:M,name:d?d.n:'Блюдо',ts:now()};tmrSave();ensureTicker();tmrBar();showCook();hap(12);T(`Таймер на ${M} мин — работает даже если закрыть экран`);pushNow('Едулька · таймер',`Поставлен на ${M} мин: ${d?.n||''}`)},
-  tmstop:()=>{S.tmr=null;tmrSave();stopTicker();tmrBar();if(dlg.open&&dlg.dataset.k=='cook')showCook()},
-  cfin:id=>{const order=CK.orderId&&OR().find(x=>x.id==CK.orderId);if(id=='1')deduct(order?order.c:S.cart);if(order){order.st='done';order.ts=now()}else S.cart={};CK.active=false;S.tmr=null;tmrSave();stopTicker();tmrBar();save();dlg.close();render();T(order?'Заказ отдан':id=='1'?'Приятного аппетита! Продукты списаны':'Приятного аппетита!')},
+  tm:m=>{const d=dish(CK.ids[CK.i]),M=+m;S.tmr={ids:[...CK.ids],i:CK.i,s:CK.s,end:Date.now()+M*6e4,total:M*6e4,left:0,min:M,name:d?d.n:'Блюдо',ts:now()};tmrSave();scheduleTimerNotification();ensureTicker();tmrBar();showCook();hap(12);T(`Таймер на ${M} мин запущен${S.notif?' — Android покажет уведомление по окончании':' — включите системные уведомления для сигнала в фоне'}`)},
+  tmstop:()=>{S.tmr=null;tmrSave();cancelTimerNotification();stopTicker();tmrBar();if(dlg.open&&dlg.dataset.k=='cook')showCook()},
+  cfin:id=>{const order=CK.orderId&&OR().find(x=>x.id==CK.orderId);if(id=='1')deduct(order?order.c:S.cart);if(order){order.st='done';order.ts=now()}else S.cart={};CK.active=false;S.tmr=null;tmrSave();cancelTimerNotification();stopTicker();tmrBar();save();dlg.close();render();T(order?'Заказ отдан':id=='1'?'Приятного аппетита! Продукты списаны':'Приятного аппетита!')},
   /* план */
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
@@ -1660,7 +1713,7 @@ const A={
       try{if(LN){await ensurePushChannel(LN);const perm=await LN.requestPermissions();ok=perm.display==='granted'||perm.receive==='granted'}else if('Notification' in window){ok=(await Notification.requestPermission())=='granted'}}catch(e){T(`Не удалось запросить разрешение уведомлений: ${e.message||e}`);return}
       if(!ok){T('Системные пуши доступны в APK. Здесь работает колокольчик.');return}
     }
-    t.classList.toggle('on',!S.notif);S.notif=!S.notif;save(1);schedSys();setTimeout(render,200);
+    t.classList.toggle('on',!S.notif);S.notif=!S.notif;save(1);await schedSys(true);if(S.notif)await scheduleTimerNotification();else await cancelTimerNotification();setTimeout(render,200);
   },
   ntest:async()=>{const ok=await pushNow('Едулька','Пуш-уведомление работает отлично!');T(ok?'Пуш-уведомление отправлено':'Не удалось отправить системное уведомление — проверьте разрешения Android')},
   /* telegram */
@@ -2077,7 +2130,7 @@ Promise.resolve().then(async function init(){
   cleanPlan();
   render(1);
   if(tmrActive()){ensureTicker();tmrBar()}
-  schedSys();
+  schedSys(true);scheduleTimerNotification();
   await PH.open();
   await migratePhotos();
   hydrateImgs(document);
@@ -2089,7 +2142,7 @@ Promise.resolve().then(async function init(){
 });
 setInterval(()=>{document.querySelectorAll('[data-eta]').forEach(e=>{const total=+e.dataset.total*60000,left=Math.max(0,total-(Date.now()-+e.dataset.start));if(!left){e.textContent='вот-вот готово';return}const m=Math.ceil(left/60000);e.textContent='~'+m+' '+pl(m,'минута','минуты','минут')})},1000);
 setInterval(()=>{S.auto&&syncConfigured()&&!document.hidden&&sync();if(S.tmr&&S.tmr.end>0&&!TI){ensureTicker()}},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.auto&&syncConfigured()&&sync();try{chrome()}catch(e){}if(tmrActive()){ensureTicker();tmrBar()}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.auto&&syncConfigured()&&sync();try{chrome()}catch(e){}if(tmrActive()){ensureTicker();tmrBar()}schedSys(true);scheduleTimerNotification()}});
 
 /* PWA: офлайн-кэш и установка на домашний экран (если сайт открыт по http/https) */
 if(!IS_NATIVE&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
