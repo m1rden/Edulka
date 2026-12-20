@@ -1911,8 +1911,8 @@ document.addEventListener('touchend',e=>{if(dg&&e.changedTouches[0]?.identifier=
 document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifier===dg.id)finishDialogDrag(true)},{passive:true});
 
 /* ================= Бутстрап ================= */
-(async function init(){
-  /* Отрисовываем оболочку сразу: открытие IndexedDB не должно оставлять пустой кадр. */
+Promise.resolve().then(async function init(){
+  /* Стартуем после инициализации всех модулей, включая SB; открытие IndexedDB не должно оставлять пустой кадр. */
   tmrLoad();
   render(1);
   if(tmrActive()){ensureTicker();tmrBar()}
@@ -1924,7 +1924,7 @@ document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifi
   if(S.auto&&syncConfigured())sync();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{/* после шрифтов пересчитать --hh */try{chrome()}catch(e){}});
   /* Уведомления при старте не показываем; они доступны вручную через колокольчик. */
-})();
+});
 setInterval(()=>{document.querySelectorAll('[data-eta]').forEach(e=>{const total=+e.dataset.total*60000,left=Math.max(0,total-(Date.now()-+e.dataset.start));if(!left){e.textContent='вот-вот готово';return}const m=Math.ceil(left/60000);e.textContent='~'+m+' '+pl(m,'минута','минуты','минут')})},1000);
 setInterval(()=>{S.auto&&syncConfigured()&&!document.hidden&&sync();if(S.tmr&&S.tmr.end>0&&!TI){ensureTicker()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.auto&&syncConfigured()&&sync();try{chrome()}catch(e){}if(tmrActive()){ensureTicker();tmrBar()}}});
