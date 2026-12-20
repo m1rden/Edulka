@@ -278,6 +278,7 @@ function render(first){
   oldFridge?._fridgeRO?.disconnect();oldFridge?._fridgeMO?.disconnect();
   m.innerHTML=V[tab]();
   if(first)enterAnim(m);
+  else m.querySelectorAll('.wbp-live[data-mode="determinate"]').forEach(w=>w.dataset.noEntry='1');
   hydrateImgs(m);hydrateIcons(m);wavyInit&&wavyInit(m);updateFadeEdges(m);
   if(tab===2){const box=m.querySelector('.fridge-items'),active=m.querySelector('.fridge-pane:not([inert])');if(box&&active)resizeFridge(box,active,false)}
 }
@@ -294,12 +295,12 @@ function patch(id,first,up){
   }else if(tab==1){
     if(!n){
       const row=$(`[data-cm="${id}"]`)?.closest('.fi');if(!row){render();return}
-      if(!cids().length){
-        [['#ctot',0],['#cneed',0]].forEach(([selector])=>{const box=$(selector);if(!box)return;const h=box.getBoundingClientRect().height;if(h<1)return;box.style.overflow='hidden';box.animate?.([{height:h+'px',opacity:1,transform:'translateY(0) scale(1)',clipPath:'inset(0 0 0 0 round 22px)'},{height:'0px',opacity:0,transform:'translateY(-5px) scale(.985)',clipPath:'inset(0 0 50% 0 round 22px)',marginBlockEnd:'0px',paddingBlock:'0px'}],{duration:380,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'})});
-      }
-      clearTimeout(row._removeT);row.style.overflow='hidden';const h=row.getBoundingClientRect().height;
-      const anim=row.animate?.([{height:h+'px',opacity:1,transform:'translateY(0) scale(1)',paddingTop:'10px',paddingBottom:'10px',marginTop:'0px',marginBottom:'0px'},{height:'0px',opacity:0,transform:'translateY(-5px) scale(.99)',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px'}],{duration:380,easing:'cubic-bezier(.2,.8,.25,1)'});
-      if(anim)anim.onfinish=()=>{clearTimeout(row._removeT);if(row.isConnected)render()};else row._removeT=setTimeout(()=>{if(row.isConnected)render()},390);return
+      const last=!cids().length,blocks=last?[row.closest('.sec'),$('#ctot'),$('#cneed'),$('.row.center')].filter(Boolean):[row];
+      clearTimeout(row._removeT);
+      const animations=blocks.map((el,i)=>{const h=el.getBoundingClientRect().height;if(h<1)return null;el.style.overflow='hidden';return el.animate?.([{height:h+'px',opacity:1,transform:'translateY(0) scale(1)',paddingBlock:getComputedStyle(el).paddingBlock,marginBlock:getComputedStyle(el).marginBlock,borderWidth:getComputedStyle(el).borderWidth,clipPath:'inset(0 0 0 0 round 22px)'},{height:'0px',opacity:0,transform:'translateY(-4px) scale(.99)',paddingBlock:'0px',marginBlock:'0px',borderWidth:'0px',clipPath:'inset(0 0 50% 0 round 22px)'}],{duration:last?420:380,delay:last?i*18:0,easing:'cubic-bezier(.2,.78,.25,1)',fill:'forwards'})}).filter(Boolean);
+      const finish=()=>{clearTimeout(row._removeT);if(row.isConnected)render()};
+      if(animations.length)Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(finish);else row._removeT=setTimeout(finish,last?460:390);
+      return
     }
     const b=$(`[data-cr="${id}"]`);if(b){roll(b,n,up);const row=b.closest('.fi');if(row?._removeT){clearTimeout(row._removeT);row._removeT=0;row.getAnimations?.().forEach(a=>a.cancel());row.style.overflow=''}}
     const m=$(`[data-cm="${id}"]`);if(m)m.innerHTML=rowMeta(d,n);
@@ -319,8 +320,9 @@ function fly(t){
 }
 
 /* ---------- планировщик: 7 дней от сегодня ---------- */
+const planRecentEdits=new Map();
 function planDays(){const a=[],t=new Date();t.setHours(0,0,0,0);for(let i=0;i<7;i++){const d=new Date(t);d.setDate(d.getDate()+i);a.push(isoD(d))}return a}
-function planSet(d,k,ids){S.plan[d]=S.plan[d]||{};S.plan[d].ts=Math.max(now(),(+S.plan[d].ts||0)+1);if(ids&&ids.length){S.plan[d][k]=ids;delete S.plan[d].empty}else delete S.plan[d][k];if(!SLOTS.some(([kk])=>S.plan[d][kk]))S.plan[d].empty=true;}
+function planSet(d,k,ids){S.plan[d]=S.plan[d]||{};S.plan[d].ts=Math.max(now(),(+S.plan[d].ts||0)+1);planRecentEdits.set(d,{ts:+S.plan[d].ts,until:now()+30000});if(ids&&ids.length){S.plan[d][k]=ids;delete S.plan[d].empty}else delete S.plan[d][k];if(!SLOTS.some(([kk])=>S.plan[d][kk]))S.plan[d].empty=true;}
 function planAuto(){
   const days=planDays(),used=new Set();
   const byCat=c=>DL().filter(d=>d.c==c);

@@ -183,7 +183,7 @@ const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k
 const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
 /* Сдвиг и масштаб применяются в редакторе и рецепте; карточка меню показывает фото целиком в своём контейнере. */
-const imgSt=o=>{const z=Math.max(.5,Math.min(4,+o?.z||1)),x=Math.max(-50,Math.min(50,+o?.x||0)),y=Math.max(-50,Math.min(50,+o?.y||0));return`object-fit:contain;object-position:center;transform:translate(${x}%,${y}%) scale(${z})`},
+const imgSt=o=>{const z=Math.max(.5,Math.min(4,+(o?.z??o?.iz)||1)),x=Math.max(-50,Math.min(50,+(o?.x??o?.ix)||0)),y=Math.max(-50,Math.min(50,+(o?.y??o?.iy)||0));return`object-fit:contain;object-position:center;transform:translate(${x}%,${y}%) scale(${z})`},
 imgOf=o=>({u:o.img||'',z:Math.max(.5,Math.min(4,+o.iz||1)),x:Math.max(-50,Math.min(50,+o.ix||0)),y:Math.max(-50,Math.min(50,+o.iy||0)),f:'contain',bg:o.ibg==='transparent'?'#FFFFFF':o.ibg||'#FFFFFF',fig:o.ifig||'m2',ic:o.ic||''}),
 imO=()=>({img:IM.u,iz:+IM.z||1,ix:+IM.x||0,iy:+IM.y||0,ifit:IM.f||'cover',ibg:IM.bg,ifig:IM.fig||'',ic:IM.ic||''});
 /* картинка: фото из IDB подставляется асинхронно; иконка — Tabler SVG или ссылка на свою картинку */

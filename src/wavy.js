@@ -451,7 +451,8 @@
     const makePath=(color,width)=>{const p=document.createElementNS(NS,'path');p.setAttribute('fill','none');p.setAttribute('stroke',color);p.setAttribute('stroke-width',String(width));p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');svg.appendChild(p);return p};
     const track=makePath('var(--sch)',trackStroke),active=makePath('var(--p)',stroke),measure=makePath('none',0);measure.setAttribute('visibility','hidden');measure.setAttribute('stroke-width','0');
     el.replaceChildren(svg);el.style.display='block';el.style.width='100%';el.style.height=height+'px';
-    let width=0,pathLength=0,pathWidth=0,pathScale=1,raf=0,observer=null,p=0,target=Math.max(0,Math.min(1,+el.dataset.progress||0)),fromP=0,changeAt=performance.now(),start=performance.now();
+    const targetInitial=Math.max(0,Math.min(1,+el.dataset.progress||0)),skipEntry=el.dataset.noEntry==='1';
+    let width=0,pathLength=0,pathWidth=0,pathScale=1,raf=0,observer=null,p=skipEntry?targetInitial:0,target=targetInitial,fromP=p,changeAt=performance.now(),start=performance.now();
     const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
     function rebuild(){
       const w=el.getBoundingClientRect().width;if(w<1)return;

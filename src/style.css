@@ -2001,7 +2001,9 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 @keyframes pvRemoveIn{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
 .md-pv .pv-card-label{margin-top:12px}
 .md-pv .pv-card{margin:0 auto;max-width:360px}
-#imgControls{display:grid;gap:2px}
+#imgControls{display:grid;gap:2px;min-height:208px;box-sizing:border-box}
+.img-controls-placeholder{min-height:208px;box-sizing:border-box;display:grid;place-items:center;padding:14px;border:1px dashed color-mix(in srgb,var(--ol) 36%,transparent);border-radius:18px;color:var(--osv);font:500 12px/1.4 var(--f);text-align:center}
+.pv-photo-placeholder svg{width:54%;height:54%;margin:auto}
 #iuWrap:not([hidden]){display:block}
 .md-file .btn2{min-height:42px}
 .md-actions{background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,var(--sc) 48%,transparent) 22px,var(--sc) 62px)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

@@ -288,7 +288,7 @@ const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''} ${c==='transparent'?'alpha-swatch':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c||'var(--pc)'}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<button type="button" class="bg-custom" data-a="ibgMore" title="Открыть палитру Material You" aria-label="Открыть палитру Material You">${ic('palette',18)}</button></div>`;
 function openPhotoPalette(){dlg2.classList.add('photo-palette-dialog');dlg2.dataset.k='photo-palette';const seed=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';let sh=210,ss=0,sl=100;{const [r,g,b]=[1,3,5].map(i=>parseInt(seed.slice(i,i+2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;sl=(mx+mn)/2;ss=d?d/(1-Math.abs(2*sl-1)):0;sh=d===0?210:mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(sh<0)sh+=360;sh=Math.round(sh);ss=Math.round(ss*100);sl=Math.round(sl*100)}dlg2.innerHTML=`<div class="dc photo-palette"><header class="photo-palette-head"><div><small>ФОН ЗА ФИГУРОЙ</small><h2>Настроить цвет</h2></div><button class="ib rp" data-a="cclose" aria-label="Закрыть">${ic('close',18)}</button></header><div class="photo-color-preview" id="photoColorPreview" style="--preview:#ffffff"><span></span><b id="photoColorValue">#FFFFFF</b></div><div class="photo-color-controls"><label>Оттенок <input id="photoHue" type="range" min="0" max="360" value="${sh}"></label><label>Насыщенность <input id="photoSat" type="range" min="0" max="100" value="${ss}"></label><label>Тонкая настройка <input id="photoFine" type="range" min="25" max="100" value="${sl}"></label></div><div class="row end"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn rp" data-a="photoColorApply">Применить</button></div></div>`;const update=()=>{const h=+$('#photoHue').value,s=+$('#photoSat').value,l=+$('#photoFine').value, c=(1-Math.abs(2*l/100-1))*s/100,x=c*(1-Math.abs((h/60)%2-1)),m=l/100-c/2,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x],hex='#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('').toUpperCase(),preview=$('#photoColorPreview');preview.style.setProperty('--preview',hex);$('#photoColorValue').textContent=hex;preview.dataset.color=hex};openD(dlg2);['photoHue','photoSat','photoFine'].forEach(id=>$('#'+id).addEventListener('input',update));update()}
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
-const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
+const imgControls=()=>!isUrlPhoto(IM.u)?`<div class="img-controls-placeholder">Настройки масштаба и положения появятся после загрузки фото</div>`:`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
 let previewEpoch=0;
 function prev(){
@@ -847,7 +847,7 @@ function merge(raw,source='local'){
   S.orders.forEach(o=>{if(o.c&&typeof o.c==='object')o.c=Object.fromEntries(Object.entries(o.c).filter(([id,n])=>dish(id)&&Number.isFinite(+n)&&+n>0))});
   if(r.cats&&r.cu>S.cu){S.cats=r.cats;S.cu=r.cu}
   ensureDishCategories();
-  if(r.plan)Object.entries(r.plan).forEach(([d,P])=>{if(!S.plan[d]||(P.ts||0)>(S.plan[d].ts||0)||((P.ts||0)===(S.plan[d].ts||0)&&stableJSON(P)>stableJSON(S.plan[d])))S.plan[d]=P});
+  if(r.plan)Object.entries(r.plan).forEach(([d,P])=>{const guard=planRecentEdits.get(d);if(guard&&guard.until>now()&&(+P.ts||0)<=guard.ts)return;if(guard&&guard.until<=now())planRecentEdits.delete(d);if(!S.plan[d]||(P.ts||0)>(S.plan[d].ts||0)||((P.ts||0)===(S.plan[d].ts||0)&&stableJSON(P)>stableJSON(S.plan[d])))S.plan[d]=P});
   if(r.rad)S.rad=Math.max(6,Math.min(40,Math.round(+r.rad)||26));
   if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
   if(r.hue)S.hue=+r.hue;
@@ -1154,10 +1154,14 @@ function clearPhotoPreview(){
   if(!isUrlPhoto(IM.u))return;
   if(document.activeElement)document.activeElement.blur();
   IM.u='';dlg._dirty=true;
-  const ticket=++previewEpoch,targets=[$('#prev_fig img'),$('#prev_card .pv-ic-slot img')].filter(Boolean);
-  const animations=targets.map(el=>el.animate?.([{opacity:1,transform:'scale(1)',filter:'blur(0)'},{opacity:0,transform:'scale(.94)',filter:'blur(4px)'}],{duration:240,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'})).filter(Boolean);
+  const ticket=++previewEpoch,fig=$('#prev_fig'),slot=$('#prev_card .pv-ic-slot'),iconKey=IM.ic||(cur&&dish(cur)?icOf(dish(cur)):'bowl-spoon'),images=[],icons=[];
+  const figImg=fig?.querySelector('img');
+  if(fig&&figImg){const icon=document.createElement('span');icon.className='pv-ic pv-photo-placeholder';icon.innerHTML=fs(iconKey,40);icon.style.cssText='position:absolute;inset:0;z-index:2;display:grid;place-items:center;opacity:0;pointer-events:none';fig.appendChild(icon);fig.classList.remove('hasimg','alpha-preview','photo-error');images.push(figImg);icons.push(icon)}
+  const cardImg=slot?.querySelector('img');
+  if(slot&&cardImg){slot.insertAdjacentHTML('beforeend',fs(iconKey,24));const icon=slot.lastElementChild;if(icon){icon.style.cssText+=';position:relative;z-index:2;opacity:0;pointer-events:none';icons.push(icon)}slot.classList.remove('hasimg','alpha-preview');$('#prev_card')?.classList.remove('hasimg');images.push(cardImg)}
+  const animations=[...images.map(el=>el.animate?.([{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(3px)'}],{duration:220,easing:'ease-out',fill:'forwards'})),...icons.map(el=>el.animate?.([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'scale(1)'}],{duration:220,easing:'ease-out',fill:'forwards'}))].filter(Boolean);
   if(!animations.length){refreshImgTab();return}
-  Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(()=>{if(ticket===previewEpoch&&IM.u==='')refreshImgTab()});
+  Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(()=>{if(ticket!==previewEpoch||IM.u!=='')return;images.forEach(el=>el.remove());refreshImgTab()});
 }
 function refreshImgTab(){
   const controls=$('#imgControls');if(controls)controls.innerHTML=imgControls();
@@ -1495,7 +1499,7 @@ const A={
   /* план */
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
-  planClear:async()=>{if(await appConfirm({title:'Очистить план?',message:'Все блюда, запланированные на неделю, будут удалены из плана.',accept:'Очистить'})){const ts=now();S.plan=Object.fromEntries(Object.keys(S.plan).map(d=>[d,{ts:Math.max(ts,(+S.plan[d]?.ts||0)+1),empty:true}]));S.cu=now();save();render();T('План очищен')}},
+  planClear:async()=>{if(await appConfirm({title:'Очистить план?',message:'Все блюда, запланированные на неделю, будут удалены из плана.',accept:'Очистить'})){const ts=now();S.plan=Object.fromEntries(Object.keys(S.plan).map(d=>{const nextTs=Math.max(ts,(+S.plan[d]?.ts||0)+1);planRecentEdits.set(d,{ts:nextTs,until:now()+30000});return[d,{ts:nextTs,empty:true}]}));S.cu=now();save();render();T('План очищен')}},
   pladd:d=>{dlg2.dataset.pick=d;picker(d)},
   plpick:dkid=>{const [d,k,id]=dkid.split('|');const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(d);if(tab==3)render()},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
