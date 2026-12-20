@@ -6,7 +6,7 @@
 <meta name="description" content="Едулька — домашнее меню, холодильник, корзина и заказы для Данечки и Анечки.">
 <meta name="theme-color" content="#FDFBFF">
 <meta name="color-scheme" content="light dark">
-<script>(function(){try{const key=location.pathname.split('/').includes('beta')?'edulka-beta':'edulka',saved=localStorage.getItem(key)||localStorage.getItem('dom3')||'{}',prefs=JSON.parse(saved),mode=prefs.tmode||prefs.tm||(prefs.dark?'indigo':'yapkg'),prefersDark=matchMedia('(prefers-color-scheme: dark)').matches,km=mode==='auto'?(prefersDark?'indigo':'yapkg'):mode,dark=km==='indigo'||km==='violet',root=document.documentElement,hue=Number(km==='yapkg'?prefs.hue:(prefs.hueBy&&prefs.hueBy[km]!=null?prefs.hueBy[km]:({cream:32,indigo:228,violet:276}[km]||prefs.hue)))||262,surface=dark?(km==='violet'?'hsl(282 44% 10%)':'hsl(222 30% 7%)'):km==='cream'?'#FBF8F1':'hsl('+hue+' 30% 98%)',ink=dark?(km==='violet'?'hsl(282 12% 90%)':'hsl(222 12% 90%)'):km==='cream'?'#28241D':'hsl('+hue+' 16% 10%)';root.style.colorScheme=dark?'dark':'light';root.style.setProperty('--s',surface);root.style.setProperty('--os',ink);document.querySelector('meta[name=theme-color]').content=surface}catch(e){document.documentElement.style.colorScheme='light';document.documentElement.style.setProperty('--s','#FDFBFF');document.documentElement.style.setProperty('--os','#28241D')}})();</script>
+<script>(function(){try{const key=window.__EDULKA_CHANNEL__==='beta'||location.pathname.split('/').includes('beta')?'edulka-beta':'edulka',saved=localStorage.getItem(key)||localStorage.getItem('dom3')||'{}',prefs=JSON.parse(saved),mode=prefs.tmode||prefs.tm||(prefs.dark?'indigo':'yapkg'),prefersDark=matchMedia('(prefers-color-scheme: dark)').matches,km=mode==='auto'?(prefersDark?'indigo':'yapkg'):mode,dark=km==='indigo'||km==='violet',root=document.documentElement,hue=Number(km==='yapkg'?prefs.hue:(prefs.hueBy&&prefs.hueBy[km]!=null?prefs.hueBy[km]:({cream:32,indigo:228,violet:276}[km]||prefs.hue)))||262,surface=dark?(km==='violet'?'hsl(282 44% 10%)':'hsl(222 30% 7%)'):km==='cream'?'#FBF8F1':'hsl('+hue+' 30% 98%)',ink=dark?(km==='violet'?'hsl(282 12% 90%)':'hsl(222 12% 90%)'):km==='cream'?'#28241D':'hsl('+hue+' 16% 10%)';root.style.colorScheme=dark?'dark':'light';root.style.setProperty('--s',surface);root.style.setProperty('--os',ink);document.querySelector('meta[name=theme-color]').content=surface}catch(e){document.documentElement.style.colorScheme='light';document.documentElement.style.setProperty('--s','#FDFBFF');document.documentElement.style.setProperty('--os','#28241D')}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Едулька">
@@ -3121,7 +3121,7 @@ const R=[
 ['Какао','Напитки',10,190,'сладкое,нежное','молоко 400 мл,какао 20 г,сахар 20 г','Растереть какао с сахаром|Влить горячее молоко, взбить']];
 
 
-const APP_CHANNEL=location.pathname.split('/').includes('beta')?'beta':'stable';
+const APP_CHANNEL=window.__EDULKA_CHANNEL__||(location.pathname.split('/').includes('beta')?'beta':'stable');
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
   role:'guest',hue:262,hueBy:{},tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
@@ -3993,10 +3993,10 @@ function suggestBase(d){
 function parseRecipe(text){
   const FRAC=/\d+\s*\/\s*\d+|½|¼|¾|⅓|⅔/g;
   const frac=s=>String(s).replace(/(\d+)\s*(\d+)\s*\/\s*(\d+)/g,(_,w,a,b)=>String(+(+w+(+a/+b)).toFixed(2))).replace(/(\d+)\s*([½¼¾⅓⅔])/g,(_,w,f)=>String(+(+w+({'½':.5,'¼':.25,'¾':.75,'⅓':.33,'⅔':.67}[f])).toFixed(2))).replace(/(\d+)\s*\/\s*(\d+)/g,(_,a,b)=>String(+(((+a)/(+b)).toFixed(2)))).replace(/½/g,'0.5').replace(/¼/g,'0.25').replace(/¾/g,'0.75').replace(/⅓/g,'0.33').replace(/⅔/g,'0.67');
-  const U='(?:кг|гр|г|грамм(?:ов|а)?|мл|литр(?:а|ов)?|л|штук[иа]?|шт|ст\\.?\\s*л\\.?|столов(?:ая|ые)\\s+ложк[аи]?|ч\\.?\\s*л\\.?|чайн(?:ая|ые)\\s+ложк[аи]?|зубчик(?:а|ов)?|зуб\\.?|щепотк[аи]?|щеп\\.?|стакан(?:а|ов)?|дольк[аи]?|пуч(?:ок|ка|ков)?|банк[аи]?|упаковк[аи]?|кус(?:ок|ка|ков)?|веточк[аи]?|лист(?:а|ов|ьев)?|ломтик(?:а|ов)?)';
-  const reBefore=new RegExp('^(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*('+U+')?\\.?\\s+(.+)$','i');
-  const reAfter=new RegExp('^(.+?)\\s+(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*('+U+')?\\.?\\s*$','i');
-  const reQty=new RegExp('(?:^|\\s)(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*'+U+'\\.?(?=[\\s.,;)]|$)','i');
+  const U='(?:кг|гр|г|грамм(?:ов|а)?|мл|литр(?:а|ов)?|л|штук[иа]?|шт|ст\.?\\s*л\.?|столов(?:ая|ые)\\s+ложк[аи]?|ч\.?\\s*л\.?|чайн(?:ая|ые)\\s+ложк[аи]?|зубчик(?:а|ов)?|зуб\.?|щепотк[аи]?|щеп\.?|стакан(?:а|ов)?|дольк[аи]?|пуч(?:ок|ка|ков)?|банк[аи]?|упаковк[аи]?|кус(?:ок|ка|ков)?|веточк[аи]?|лист(?:а|ов|ьев)?|ломтик(?:а|ов)?)';
+  const reBefore=new RegExp('^(\d+(?:[.,]\d+)?)(?:\\s*[-–—]\\s*(\d+(?:[.,]\d+)?))?\\s*('+U+')?\.?\\s+(.+)$','i');
+  const reAfter=new RegExp('^(.+?)\\s+(\d+(?:[.,]\d+)?)(?:\\s*[-–—]\\s*(\d+(?:[.,]\d+)?))?\\s*('+U+')?\.?\\s*$','i');
+  const reQty=new RegExp('(?:^|\\s)(\d+(?:[.,]\d+)?)(?:\\s*[-–—]\\s*(\d+(?:[.,]\d+)?))?\\s*'+U+'\.?(?=[\\s.,;)]|$)','i');
   const VERB=/^(смеш|взбей|взбить|нарез|нарезать|обжар|обжарить|варить|отварить|туш|запек|запечь|добав|вылож|посол|поперч|перемеш|довед|сними|снять|подава|подать|сформ|разогрей|разогреть|просей|растоп|очист|помой|промой|закипят|вскипят|залей|налей|полож|убав|прибав|накрой|дай|остав|постав|жарь|пеки|мешай|готовь|соедин|распредел|смажь|приправ|украс|охлад|остудить|протри|раздел|раскат|заверн|слегка|затем|после|теперь|когда|пока|чтобы|если|взять|возьмите|влейте|замесите|смешайте|добавьте|выложите|обжарьте|тушите|варите|доведите|подавайте)/i;
   const ING_HEAD=/^(состав|ингредиент|продукты|нам понадоб|понадобит|для этого|что нужно|что понадобит)/i;
   const STEP_HEAD=/^(приготовлен|инструкц|шаги|способ|как готов|процесс)/i;
@@ -5285,6 +5285,48 @@ function sbFinishSyncSpin(){if(SB.animAction!=='sbSync')return;clearTimeout(SB.a
 document.addEventListener('animationend',e=>{if(e.animationName==='sbSyncSpinSharp'&&e.target?.isConnected&&e.target.closest('.sb-anim-write'))sbFinishSyncSpin()});
 function sbActionAnim(action,stopOrbit=false){clearTimeout(SB.animTimer);SB.animAction=action;SB.orbitStopping=!!stopOrbit;if(action==='sbSync'){SB.animStartedAt=performance.now();if(matchMedia('(prefers-reduced-motion: reduce)').matches)SB.animTimer=setTimeout(sbFinishSyncSpin,0);return}SB.animStartedAt=0;if(tab===4)render();SB.animTimer=setTimeout(()=>{SB.animAction='';SB.orbitStopping=false;if(tab===4)render()},1650)}
 async function sbPasteField(id){try{const value=await navigator.clipboard.readText(),input=$('#'+id);if(!value||!input)return;input.value=value.trim();SB.form[id==='sbUrl'?'url':'key']=value.trim();SB.statusMsg=`${id==='sbUrl'?'Project URL':'публичный ключ'} вставлен из буфера.`;if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}catch(e){SB.statusMsg='Не удалось прочитать буфер. Разрешите вставку в браузере или вставьте значение вручную.';if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}}
+const OTA_BASE='https://m1rden.github.io/Edulka/beta/ota/';
+const OTA_DISMISSED_KEY='edulka-beta-ota-dismissed';
+let otaPromptVersion='';
+const otaPlugin=()=>APP_CHANNEL==='beta'&&IS_NATIVE?capPlugin('CapacitorUpdater'):null;
+async function otaJson(url){
+  const r=await transport(url,{},'json','Проверка обновления');
+  return r.json();
+}
+async function otaCheck(){
+  const updater=otaPlugin();if(!updater)return;
+  try{
+    const result=await otaJson(`${OTA_BASE}manifest.json?t=${Date.now()}`);
+    const version=String(result?.version||'');
+    if(!/^\d+\.\d+\.\d+-beta\.\d+$/.test(version)||typeof result.bundleUrl!=='string'||typeof result.notes!=='string')return;
+    const bundleUrl=new URL(result.bundleUrl);
+    if(bundleUrl.origin!=='https://m1rden.github.io'||!bundleUrl.pathname.startsWith('/Edulka/beta/ota/'))return;
+    const current=await updater.current();
+    if(current?.bundle?.version===version||localStorage.getItem(OTA_DISMISSED_KEY)===version)return;
+    otaPromptVersion=version;
+    dlg2.dataset.k='ota-update';
+    dlg2.innerHTML=`<div class="dc"><div class="hd"></div><div class="meta" style="margin:0 0 6px">Обновление Едульки</div><h2>Вышло обновление</h2><p class="hint" style="margin:10px 0 14px">Версия ${esc(version)}<br>${esc(result.notes).replace(/\n/g,'<br>')}</p><div class="row end"><button class="btn3 rp" data-a="otaLater">Позже</button><button class="btn rp" data-a="otaDownload">Скачать</button></div></div>`;
+    openD(dlg2);
+  }catch(e){console.info('[Edulka] beta update check skipped:',e?.message||e)}
+}
+async function otaDownload(){
+  const updater=otaPlugin(),button=dlg2.querySelector('[data-a="otaDownload"]');
+  if(!updater||!otaPromptVersion||!button)return;
+  const version=otaPromptVersion,manifest=await otaJson(`${OTA_BASE}manifest.json?t=${Date.now()}`).catch(()=>null);
+  if(!manifest||manifest.version!==version||typeof manifest.bundleUrl!=='string')return T('Не удалось проверить обновление. Попробуйте позже.');
+  button.disabled=true;button.textContent='Скачиваем…';
+  try{
+    const url=new URL(manifest.bundleUrl);
+    if(url.origin!=='https://m1rden.github.io'||!url.pathname.startsWith('/Edulka/beta/ota/'))throw new Error('Некорректная ссылка обновления');
+    const bundle=await updater.download({url:url.href,version});
+    await updater.next({id:bundle.id});
+    T('Обновление скачано. Перезапускаем Едульку…');
+    await updater.reload();
+  }catch(e){
+    button.disabled=false;button.textContent='Скачать';
+    T(`Не удалось скачать обновление: ${String(e?.message||e).slice(0,110)}`);
+  }
+}
 const A={
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
   foodPick:(name,t)=>foodAutoPick(name,t),
@@ -5326,6 +5368,8 @@ const A={
   tab:id=>{dlg.open&&dlg.close();dlg2.open&&dlg2.close();const dx=+id>tab?1:+id<tab?-1:0;tab=+id;hap(6);render(1,dx);scrollTo({top:0});if(tab===3&&S.sbPilot&&SB.user)setTimeout(()=>SB.syncPlanOnly().catch(e=>{SB.fail(e,false);T(`План не обновлён из Supabase: ${String(e?.message||e).slice(0,170)}`)}),0)},
   close:()=>{if((dlg.dataset.k=='form'||dlg.dataset.k=='fform')&&dlg._dirty){askDirty(dlg);return}dlg.close()},
   cclose:()=>{if(dlg2.dataset.k==='external-recipe'&&dlg2._externalRecipe)window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:dlg2._externalRecipe.id,imported:false},location.origin);dlg2.close()},
+  otaLater:()=>{if(otaPromptVersion)try{localStorage.setItem(OTA_DISMISSED_KEY,otaPromptVersion)}catch{}dlg2.close()},
+  otaDownload:()=>otaDownload(),
   appConfirmYes:()=>finishAppConfirm(true),
   appConfirmNo:()=>finishAppConfirm(false),
   askYes:()=>{dlg2.close();dlg._dirty=false;dlg.close()},
@@ -5551,10 +5595,10 @@ function bridgePreviewHtml(d){
 }
 function normalizeBridgeIngredient(item){
   const x={...(item||{})};let name=String(x.name||'').trim(),amount=String(x.amount||'').trim(),unit=String(x.unit||'').trim();
-  const unitRe='(г|гр|грамм(?:а|ов)?|кг|мл|л|шт\\.?|ст\\.?\\s*л\\.?|ч\\.?\\s*л\\.?)';
-  const tail=new RegExp('^(.*?)(?:\\s*[-–—]\\s*|\\s+)(\\d+(?:[.,]\\d+)?)\\s*'+unitRe+'\\s*$','i').exec(name);
+  const unitRe='(г|гр|грамм(?:а|ов)?|кг|мл|л|шт\.?|ст\.?\\s*л\.?|ч\.?\\s*л\.?)';
+  const tail=new RegExp('^(.*?)(?:\\s*[-–—]\\s*|\\s+)(\d+(?:[.,]\d+)?)\\s*'+unitRe+'\\s*$','i').exec(name);
   if(tail){name=tail[1].trim();if(!amount)amount=tail[2].replace(',','.');if(!unit)unit=tail[3]}
-  const qty=new RegExp('^\\s*[-–—]?\\s*(\\d+(?:[.,]\\d+)?)\\s*'+unitRe+'?\\s*$','i').exec(amount);
+  const qty=new RegExp('^\\s*[-–—]?\\s*(\d+(?:[.,]\d+)?)\\s*'+unitRe+'?\\s*$','i').exec(amount);
   if(qty){amount=qty[1].replace(',','.');if(!unit)unit=qty[2]||''}
   unit=unit.toLowerCase().replace(/\./g,'').trim();
   if(/^(г|гр|грамм(а|ов)?)$/.test(unit))unit='г';else if(unit==='кг')unit='кг';else if(unit==='мл')unit='мл';else if(unit==='л')unit='л';else if(/^шт/.test(unit))unit='шт';else if(/^ст\s*л$/.test(unit))unit='ст. л.';else if(/^ч\s*л$/.test(unit))unit='ч. л.';
@@ -5914,6 +5958,8 @@ document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifi
 
 /* ================= Бутстрап ================= */
 Promise.resolve().then(async function init(){
+  /* Сразу подтверждаем рабочий запуск OTA-пакета: если он сломался, плагин откатит его. */
+  const updater=otaPlugin();if(updater)try{await updater.notifyAppReady()}catch(e){console.warn('[Edulka] updater ready check:',e?.message||e)}
   /* Не восстанавливаем прежнюю прокрутку при F5: контент гидратируется асинхронно. */
   try{history.scrollRestoration='manual'}catch{}
   window.scrollTo(0,0);
@@ -5930,6 +5976,7 @@ Promise.resolve().then(async function init(){
   if(S.auto&&syncConfigured())sync();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{/* после шрифтов пересчитать --hh */try{chrome()}catch(e){}});
   /* Уведомления при старте не показываем; они доступны вручную через колокольчик. */
+  if(updater)setTimeout(()=>{if(!document.hidden&&!dlg.open&&!dlg2.open)otaCheck()},1800);
 });
 setInterval(()=>{document.querySelectorAll('[data-eta]').forEach(e=>{const total=+e.dataset.total*60000,left=Math.max(0,total-(Date.now()-+e.dataset.start));if(!left){e.textContent='вот-вот готово';return}const m=Math.ceil(left/60000);e.textContent='~'+m+' '+pl(m,'минута','минуты','минут')})},1000);
 setInterval(()=>{S.auto&&syncConfigured()&&!document.hidden&&sync();if(S.tmr&&S.tmr.end>0&&!TI){ensureTicker()}},60000);

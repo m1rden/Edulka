@@ -1,4 +1,4 @@
-const APP_CHANNEL=location.pathname.split('/').includes('beta')?'beta':'stable';
+const APP_CHANNEL=window.__EDULKA_CHANNEL__||(location.pathname.split('/').includes('beta')?'beta':'stable');
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
   role:'guest',hue:262,hueBy:{},tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,

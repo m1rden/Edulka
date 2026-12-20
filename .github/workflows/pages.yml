@@ -46,11 +46,19 @@ jobs:
         run: |
           (cd stable-src && node build.mjs)
           (cd beta-src && node build.mjs)
-          mkdir -p site/beta
+          mkdir -p site/beta/ota bundle
           for f in index.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png; do
             cp "stable-src/$f" "site/$f"
             cp "beta-src/$f" "site/beta/$f"
+            cp "beta-src/$f" "bundle/$f"
           done
+          node -e 'const fs=require("fs");const f="bundle/index.html";let h=fs.readFileSync(f,"utf8");h=h.replace("</head>",`<script>window.__EDULKA_CHANNEL__="beta";</script></head>`);fs.writeFileSync(f,h);'
+          base=$(sed -n "s/.*const APP_VER='\\([^']*\\)'.*/\\1/p" beta-src/src/part1_core.js | sed 's/^v//')
+          version="${base}-beta.${GITHUB_RUN_NUMBER}"
+          notes=$(git -C beta-src log -1 --pretty=%s)
+          (cd bundle && zip -q -r "../site/beta/ota/${version}.zip" .)
+          OTA_VERSION="$version" OTA_NOTES="$notes" node -e 'const fs=require("fs");const version=process.env.OTA_VERSION,base="https://m1rden.github.io/Edulka/beta/ota/";fs.writeFileSync("site/beta/ota/manifest.json",JSON.stringify({version,bundleUrl:`${base}${version}.zip`,notes:process.env.OTA_NOTES||"Обновление и исправления",publishedAt:new Date().toISOString()},null,2)+"\n")'
+          echo "Prepared beta OTA bundle $version"
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

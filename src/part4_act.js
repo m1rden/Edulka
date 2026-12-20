@@ -1378,6 +1378,48 @@ function sbFinishSyncSpin(){if(SB.animAction!=='sbSync')return;clearTimeout(SB.a
 document.addEventListener('animationend',e=>{if(e.animationName==='sbSyncSpinSharp'&&e.target?.isConnected&&e.target.closest('.sb-anim-write'))sbFinishSyncSpin()});
 function sbActionAnim(action,stopOrbit=false){clearTimeout(SB.animTimer);SB.animAction=action;SB.orbitStopping=!!stopOrbit;if(action==='sbSync'){SB.animStartedAt=performance.now();if(matchMedia('(prefers-reduced-motion: reduce)').matches)SB.animTimer=setTimeout(sbFinishSyncSpin,0);return}SB.animStartedAt=0;if(tab===4)render();SB.animTimer=setTimeout(()=>{SB.animAction='';SB.orbitStopping=false;if(tab===4)render()},1650)}
 async function sbPasteField(id){try{const value=await navigator.clipboard.readText(),input=$('#'+id);if(!value||!input)return;input.value=value.trim();SB.form[id==='sbUrl'?'url':'key']=value.trim();SB.statusMsg=`${id==='sbUrl'?'Project URL':'публичный ключ'} вставлен из буфера.`;if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}catch(e){SB.statusMsg='Не удалось прочитать буфер. Разрешите вставку в браузере или вставьте значение вручную.';if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}}
+const OTA_BASE='https://m1rden.github.io/Edulka/beta/ota/';
+const OTA_DISMISSED_KEY='edulka-beta-ota-dismissed';
+let otaPromptVersion='';
+const otaPlugin=()=>APP_CHANNEL==='beta'&&IS_NATIVE?capPlugin('CapacitorUpdater'):null;
+async function otaJson(url){
+  const r=await transport(url,{},'json','Проверка обновления');
+  return r.json();
+}
+async function otaCheck(){
+  const updater=otaPlugin();if(!updater)return;
+  try{
+    const result=await otaJson(`${OTA_BASE}manifest.json?t=${Date.now()}`);
+    const version=String(result?.version||'');
+    if(!/^\d+\.\d+\.\d+-beta\.\d+$/.test(version)||typeof result.bundleUrl!=='string'||typeof result.notes!=='string')return;
+    const bundleUrl=new URL(result.bundleUrl);
+    if(bundleUrl.origin!=='https://m1rden.github.io'||!bundleUrl.pathname.startsWith('/Edulka/beta/ota/'))return;
+    const current=await updater.current();
+    if(current?.bundle?.version===version||localStorage.getItem(OTA_DISMISSED_KEY)===version)return;
+    otaPromptVersion=version;
+    dlg2.dataset.k='ota-update';
+    dlg2.innerHTML=`<div class="dc"><div class="hd"></div><div class="meta" style="margin:0 0 6px">Обновление Едульки</div><h2>Вышло обновление</h2><p class="hint" style="margin:10px 0 14px">Версия ${esc(version)}<br>${esc(result.notes).replace(/\n/g,'<br>')}</p><div class="row end"><button class="btn3 rp" data-a="otaLater">Позже</button><button class="btn rp" data-a="otaDownload">Скачать</button></div></div>`;
+    openD(dlg2);
+  }catch(e){console.info('[Edulka] beta update check skipped:',e?.message||e)}
+}
+async function otaDownload(){
+  const updater=otaPlugin(),button=dlg2.querySelector('[data-a="otaDownload"]');
+  if(!updater||!otaPromptVersion||!button)return;
+  const version=otaPromptVersion,manifest=await otaJson(`${OTA_BASE}manifest.json?t=${Date.now()}`).catch(()=>null);
+  if(!manifest||manifest.version!==version||typeof manifest.bundleUrl!=='string')return T('Не удалось проверить обновление. Попробуйте позже.');
+  button.disabled=true;button.textContent='Скачиваем…';
+  try{
+    const url=new URL(manifest.bundleUrl);
+    if(url.origin!=='https://m1rden.github.io'||!url.pathname.startsWith('/Edulka/beta/ota/'))throw new Error('Некорректная ссылка обновления');
+    const bundle=await updater.download({url:url.href,version});
+    await updater.next({id:bundle.id});
+    T('Обновление скачано. Перезапускаем Едульку…');
+    await updater.reload();
+  }catch(e){
+    button.disabled=false;button.textContent='Скачать';
+    T(`Не удалось скачать обновление: ${String(e?.message||e).slice(0,110)}`);
+  }
+}
 const A={
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
   foodPick:(name,t)=>foodAutoPick(name,t),
@@ -1419,6 +1461,8 @@ const A={
   tab:id=>{dlg.open&&dlg.close();dlg2.open&&dlg2.close();const dx=+id>tab?1:+id<tab?-1:0;tab=+id;hap(6);render(1,dx);scrollTo({top:0});if(tab===3&&S.sbPilot&&SB.user)setTimeout(()=>SB.syncPlanOnly().catch(e=>{SB.fail(e,false);T(`План не обновлён из Supabase: ${String(e?.message||e).slice(0,170)}`)}),0)},
   close:()=>{if((dlg.dataset.k=='form'||dlg.dataset.k=='fform')&&dlg._dirty){askDirty(dlg);return}dlg.close()},
   cclose:()=>{if(dlg2.dataset.k==='external-recipe'&&dlg2._externalRecipe)window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:dlg2._externalRecipe.id,imported:false},location.origin);dlg2.close()},
+  otaLater:()=>{if(otaPromptVersion)try{localStorage.setItem(OTA_DISMISSED_KEY,otaPromptVersion)}catch{}dlg2.close()},
+  otaDownload:()=>otaDownload(),
   appConfirmYes:()=>finishAppConfirm(true),
   appConfirmNo:()=>finishAppConfirm(false),
   askYes:()=>{dlg2.close();dlg._dirty=false;dlg.close()},
@@ -2007,6 +2051,8 @@ document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifi
 
 /* ================= Бутстрап ================= */
 Promise.resolve().then(async function init(){
+  /* Сразу подтверждаем рабочий запуск OTA-пакета: если он сломался, плагин откатит его. */
+  const updater=otaPlugin();if(updater)try{await updater.notifyAppReady()}catch(e){console.warn('[Edulka] updater ready check:',e?.message||e)}
   /* Не восстанавливаем прежнюю прокрутку при F5: контент гидратируется асинхронно. */
   try{history.scrollRestoration='manual'}catch{}
   window.scrollTo(0,0);
@@ -2023,6 +2069,7 @@ Promise.resolve().then(async function init(){
   if(S.auto&&syncConfigured())sync();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{/* после шрифтов пересчитать --hh */try{chrome()}catch(e){}});
   /* Уведомления при старте не показываем; они доступны вручную через колокольчик. */
+  if(updater)setTimeout(()=>{if(!document.hidden&&!dlg.open&&!dlg2.open)otaCheck()},1800);
 });
 setInterval(()=>{document.querySelectorAll('[data-eta]').forEach(e=>{const total=+e.dataset.total*60000,left=Math.max(0,total-(Date.now()-+e.dataset.start));if(!left){e.textContent='вот-вот готово';return}const m=Math.ceil(left/60000);e.textContent='~'+m+' '+pl(m,'минута','минуты','минут')})},1000);
 setInterval(()=>{S.auto&&syncConfigured()&&!document.hidden&&sync();if(S.tmr&&S.tmr.end>0&&!TI){ensureTicker()}},60000);

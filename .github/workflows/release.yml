@@ -38,6 +38,13 @@ jobs:
           echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
           test -d "$sdk_root" || { echo "Android SDK not found at $sdk_root"; exit 1; }
           "$sdk_root/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0"
+      - name: Choose APK update channel
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/arena/* || "$GITHUB_REF" == refs/heads/beta/* ]]; then
+            echo "EDULKA_CHANNEL=beta" >> "$GITHUB_ENV"
+          else
+            echo "EDULKA_CHANNEL=stable" >> "$GITHUB_ENV"
+          fi
       - name: Build the single-file web app
         run: node build.mjs
       - name: Prepare Capacitor project
@@ -45,10 +52,13 @@ jobs:
           mkdir -p apkbuild/www
           cp index.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png apkbuild/www/
           cd apkbuild
+          node -e 'const fs=require("fs");const f="www/index.html";let h=fs.readFileSync(f,"utf8");h=h.replace("</head>",`<script>window.__EDULKA_CHANNEL__="${process.env.EDULKA_CHANNEL}";</script></head>`);fs.writeFileSync(f,h);'
           npm init -y
-          npm install --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/status-bar@7 @capacitor/local-notifications@7
+          plugins=( @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/status-bar@7 @capacitor/local-notifications@7 )
+          if [ "$EDULKA_CHANNEL" = beta ]; then plugins+=( @capgo/capacitor-updater@7 ); fi
+          npm install --no-audit --no-fund "${plugins[@]}"
           npx cap init "Едулька" app.edulka.menu --web-dir www
-          node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("capacitor.config.json","utf8"));p.plugins={...(p.plugins||{}),CapacitorHttp:{enabled:true}};fs.writeFileSync("capacitor.config.json",JSON.stringify(p,null,2));'
+          node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("capacitor.config.json","utf8"));p.plugins={...(p.plugins||{}),CapacitorHttp:{enabled:true}};if(process.env.EDULKA_CHANNEL==="beta"){const h=fs.readFileSync("www/index.html","utf8"),v=h.match(/name="app-version" content="([^"]+)/)?.[1]?.replace(/^v/,"")||"1.0.0";p.plugins.CapacitorUpdater={autoUpdate:false,version:v}}fs.writeFileSync("capacitor.config.json",JSON.stringify(p,null,2));'
           npx cap add android
           npx cap sync android
       - name: Build debug APK
