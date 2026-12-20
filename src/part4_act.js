@@ -609,12 +609,13 @@ function tmrBar(){
   }
   b.hidden=false;
   const pct=Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1)));
-  const sig=[tmrFmt(tmrLeft()),S.tmr?.name||'',S.tmr?.paused?1:0].join('|');
+  const sig=[S.tmr?.name||'',S.tmr?.paused?1:0].join('|');
   if(b._sig!==sig||!b.firstChild){
     b._sig=sig;
-    const ring=b.querySelector('.tb-ring');
-    b.innerHTML=`<span class="tb-ring">${ring?ring.innerHTML:cwRing(pct,{size:34,strokeWidth:3.5,amplitude:.85,wavelength:15,trackColor:'var(--sch)',color:'var(--p)',animated:false})}</span><span class="tb-txt"><b id="tmrBarTxt">${tmrFmt(tmrLeft())}</b><i>${esc(S.tmr.name||'Таймер')}${S.tmr.paused?' · пауза':''}</i></span><span class="tb-ic">${ic('timer',17)}</span>`;
+    b.innerHTML=`<span class="tb-ring">${cpRing(pct,'cp-mini','Остаток времени таймера')}</span><span class="tb-txt"><b id="tmrBarTxt">${tmrFmt(tmrLeft())}</b><i>${esc(S.tmr.name||'Таймер')}${S.tmr.paused?' · пауза':''}</i></span><span class="tb-ic">${ic('timer',17)}</span>`;
   }
+  const barText=b.querySelector('#tmrBarTxt');if(barText)barText.textContent=tmrFmt(tmrLeft());
+  b.querySelector('m3e-circular-progress')?.setAttribute('value',String(pct));
   if(b.showPopover){try{if(!b.matches(':popover-open'))b.showPopover()}catch(e){}}
 }
 function ensureTicker(){if(TI)return;TI=setInterval(()=>{tmrTick();digestTick()},250)}
@@ -624,7 +625,7 @@ function tmrTick(){
   const left=tmrLeft();
   const existingBar=$('#tmrbar');if(!dlg.open&&existingBar?.hidden&&!S.tmr.paused)tmrBar();
   const bt=$('#tmrBarTxt');if(bt)bt.textContent=tmrFmt(left);
-  const bb=$('#tmrbar');if(bb&&bb._sig){const bt2=$('#tmrBarTxt');if(bt2&&bt2.textContent!==tmrFmt(left)){bt2.textContent=tmrFmt(left);const ring=bb.querySelector('.tb-ring');if(ring)ring.innerHTML=cwRing(Math.max(0,Math.min(1,left/(S.tmr?.total||1))),{size:34,strokeWidth:3.5,amplitude:.85,wavelength:15,trackColor:'var(--sch)',color:'var(--p)',animated:false})}}
+  const bb=$('#tmrbar');if(bb&&bb._sig){const bt2=$('#tmrBarTxt');if(bt2&&bt2.textContent!==tmrFmt(left))bt2.textContent=tmrFmt(left);bb.querySelector('m3e-circular-progress')?.setAttribute('value',String(Math.max(0,Math.min(1,left/(S.tmr?.total||1)))))}
   if(dlg.open&&dlg.dataset.k=='cook'){
     const e=$('#tmr');if(e)e.textContent=tmrFmt(left);
     const r=$('#ctRing');if(r)cpSet(r,Math.max(0,Math.min(1,left/(S.tmr.total||1))));
@@ -641,18 +642,17 @@ function tmrTick(){
 /* круговой индикатор Material 3 (как «загрузка» у Гугла): трек + дуга с круглыми концами */
 /* Material 3 Expressive: волнистое кольцо прогресса (порт WavyProgressIndicator) */
 const CP={r:20,C:+(2*Math.PI*20).toFixed(2)};
-const cpRing=(pct,cls='')=>{
-  const f=Math.max(0,Math.min(1,pct));
-  const big=cls.includes('cp-big'),mini=cls.includes('cp-mini'),stk=cls.includes('cp-mini-stk'),full=stk||cls.includes('cp-big-full');
-  const O={size:big?216:(mini?56:120),strokeWidth:big?10:(mini?5:7),amplitude:1,wavelength:big?46:(mini?22:34),color:'var(--p)',trackColor:'var(--sch)',animated:false,fullTrack:full};
-  const attrs=`data-progress="${f}"${stk?' data-settle="2.2" data-track="full"':''}`;
-  return`<span class="cpw ${cls}" ${attrs} aria-hidden="true">${cwRing(f,O)}</span>`;
+const cpRing=(pct,cls='',label='Прогресс')=>{
+  const f=Math.max(0,Math.min(1,pct)),big=cls.includes('cp-big'),mini=cls.includes('cp-mini'),stk=cls.includes('cp-mini-stk'),full=stk||cls.includes('cp-big-full'),size=big?216:(mini?56:120);
+  const attrs=`class="cpw ${cls}" value="${f}" shape="wavy" thickness="${big?'thick':'default'}" data-size="${size}"${stk?' data-settle="2.2" data-track="full"':''}${full&&!stk?' data-track="full"':''}`;
+  return`<m3e-circular-progress ${attrs} aria-label="${esc(label)}"></m3e-circular-progress>`;
 };
 /* довод значения без перерисовки разметки: анимируем через WAVY (плавно + волна) */
 function cpSet(el,pct){
   if(!el)return;
   const f=Math.max(0,Math.min(1,pct));
-  const w=el.querySelector('.cpw')||el;
+  const w=el.querySelector('m3e-circular-progress')||el.querySelector('.cpw')||el;
+  if(w?.matches?.('m3e-circular-progress')){w.setAttribute('value',String(f));return}
   const ip=el.querySelector('.cp-ind');
   if(ip){ip.style.strokeDashoffset=(CP.C*(1-f)).toFixed(1);return}
   if(w&&w.dataset.progress!==undefined){
@@ -674,7 +674,7 @@ function showTimer(){
   dlg.innerHTML=`<div class="dc tmr-sheet">
     <div class="hd"></div>
     <div class="tmr-head"><h2 class="tmr-title">Таймер</h2><span class="tmr-sub">${t?esc(t.name||''):'Выберите время'}</span></div>
-    <div class="tmr-ring" id="tmrRing">${cpRing(1,'cp-big')}<div class="tmr-num"><b id="tmrBig">${mins}</b><span id="tmrUnit">${pl(mins,'минута','минуты','минут')}</span><i class="tmr-sec" id="tmrSec">${t?tmrFmt(tmrLeft()):''}</i></div></div>
+    <div class="tmr-ring" id="tmrRing">${cpRing(1,'cp-big','Остаток времени таймера')}<div class="tmr-num"><b id="tmrBig">${mins}</b><span id="tmrUnit">${pl(mins,'минута','минуты','минут')}</span><i class="tmr-sec" id="tmrSec">${t?tmrFmt(tmrLeft()):''}</i></div></div>
     <div class="tmr-end" id="tmrEnd">${ic('clock',16)}<span>${t?(paused?'Пауза':tmrEndLabel(t)):'—'}</span></div>
     <div class="tmr-chips" id="tmrChips" role="radiogroup" aria-label="Время таймера">${chips}</div>
     <div class="tmr-acts">
@@ -755,7 +755,7 @@ function showCook(){
   <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')}</div><div class="stepc cook-step-card"><div class="step-number"><span class="step-tag">ШАГ</span><b>${c.s+1}<small>из ${L.length}</small></b></div><div class="step-copy"><strong>${esc(L[c.s]||'')}</strong></div><div class="cook-step-art" aria-hidden="true"><i class="cook-step-ring ring-a"></i><i class="cook-step-ring ring-b"></i>${pic(d,icOf(d),'big',mOf(d))}</div></div>
   ${ing.length?`<div class="cook-ing ci-${Math.min(3,ing.length)}">${ing.map(i=>`<div class="ci-tile"><b>${i.q} ${esc(i.u)}</b><span>${esc(cap(i.n))}</span></div>`).join('')}</div>`:''}
   ${showTmr?`<div class="cook-timer" id="cookTimer">
-    <div class="ct-ring" id="ctRing">${cpRing(act?Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1))):1,'cp-mini')}<span class="ct-clock">${ic('clock',23,1.8)}</span></div>
+    <div class="ct-ring" id="ctRing">${cpRing(act?Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1))):1,'cp-mini','Остаток времени таймера шага')}<span class="ct-clock">${ic('clock',23,1.8)}</span></div>
     <div class="ct-meta"><b id="tmr">${act?tmrFmt(tmrLeft()):'Таймер'}</b><span id="ctLbl">${act?(S.tmr.paused?'пауза':(S.tmr.name||'идёт')):('на '+(m?m[1]:S.tmrMin||25)+' мин')}</span></div>
     <div class="ct-acts">
       ${act?`<button class="ct-btn rp" id="ctMain" data-a="${S.tmr.paused?'tmrResumeInline':'tmrPauseInline'}" aria-label="${S.tmr.paused?'Продолжить':'Пауза'}">${ic(S.tmr.paused?'play':'pause',20,2)}</button>`

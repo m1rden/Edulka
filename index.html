@@ -2666,6 +2666,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     const O=it.o;
     if(el.dataset.bar){el.innerHTML=cwBar(it.p,{w:O.w,h:O.h,strokeWidth:O.strokeWidth,amplitude:O.amplitude,wavelength:O.wavelength,color:O.color,trackColor:O.trackColor});return}
     el.innerHTML=ringSVG(O,it.p,it.phase);
+    if(el.closest?.('m3e-circular-progress')){const svg=el.querySelector('svg');if(svg){svg.setAttribute('aria-hidden','true');svg.removeAttribute('role');svg.removeAttribute('aria-valuemin');svg.removeAttribute('aria-valuemax');svg.removeAttribute('aria-valuenow')}}
   }
   function attach(el,o){
     if(typeof el==='string')el=el&&document.querySelector(el);
@@ -2677,7 +2678,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     paint(el,it);
     C.items.set(el,it);
     if((O.animated||O.force||O.settle)&&!C.reduce&&typeof requestAnimationFrame==='function')ensure();
-    it.set=x=>{it.target=Math.max(0,Math.min(1,+x||0));it.dirty=true;ensure()};
+    it.set=x=>{it.target=Math.max(0,Math.min(1,+x||0));it.dirty=true;if(C.reduce){it.p=it.target;paint(el,it);it.prev={p:it.p,ph:it.phase};it.dirty=false;return}ensure()};
     it.stop=()=>{C.items.delete(el)};
     return it;
   }
@@ -2835,6 +2836,38 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   root.cwRing=cwRing;root.cwBar=cwBar;root.wavyInit=wavyInit;
   root.WAVY={attach,opt:O=>Object.assign({},DEF,O||{}),morphPoints,circlePoly,starPoly,shapesFor,C};
+  if(root.customElements&&!root.customElements.get('m3e-circular-progress')){
+    class M3ECircularProgress extends root.HTMLElement{
+      static get observedAttributes(){return['value','shape','thickness','amplitude','wavelength','wave-speed','data-size','data-settle','data-track']}
+      connectedCallback(){
+        this.style.display='inline-block';this.style.position='relative';this.style.flex='none';this.style.verticalAlign='middle';
+        this.setAttribute('role','progressbar');this.setAttribute('aria-valuemin','0');this.setAttribute('aria-valuemax','100');
+        this._canvas=document.createElement('span');this._canvas.className='m3e-circular-canvas';this._canvas.style.cssText='display:block;width:100%;height:100%';this.replaceChildren(this._canvas);this._sync(true);
+      }
+      disconnectedCallback(){this._cw?.stop?.();this._cw=null}
+      attributeChangedCallback(name,oldValue,newValue){if(oldValue!==newValue&&this.isConnected)this._sync(name!=='value')}
+      get value(){return this.hasAttribute('value')?Math.max(0,Math.min(1,+this.getAttribute('value')||0)):undefined}
+      set value(v){if(v==null)this.removeAttribute('value');else this.setAttribute('value',String(v))}
+      get shape(){return this.getAttribute('shape')||'flat'}set shape(v){this.setAttribute('shape',v==='wavy'?'wavy':'flat')}
+      get thickness(){return this.getAttribute('thickness')||'default'}set thickness(v){this.setAttribute('thickness',v==='thick'?'thick':'default')}
+      get amplitude(){return this._amplitudeFn||(this.hasAttribute('amplitude')?+this.getAttribute('amplitude'):undefined)}set amplitude(v){if(typeof v==='function'){this._amplitudeFn=v;this._sync(true)}else{this._amplitudeFn=null;this.setAttribute('amplitude',String(v))}}
+      get wavelength(){return +this.getAttribute('wavelength')||undefined}set wavelength(v){this.setAttribute('wavelength',String(v))}
+      get waveSpeed(){return +this.getAttribute('wave-speed')||undefined}set waveSpeed(v){this.setAttribute('wave-speed',String(v))}
+      _sync(rebuild){
+        if(!this._canvas)return;
+        const determinate=this.hasAttribute('value'),p=determinate?this.value:.25,shape=this.getAttribute('shape')==='wavy'?'wavy':'flat';
+        const size=Math.max(24,+this.getAttribute('data-size')||this.clientWidth||52),settle=Math.max(0,+this.getAttribute('data-settle')||0);
+        let amplitude=this._amplitudeFn?Math.max(0,Math.min(1,+this._amplitudeFn(p)||0)):(this.hasAttribute('amplitude')?Math.max(0,Math.min(1,+this.getAttribute('amplitude')||0)):(shape==='wavy'?(determinate&&(p<=.1||p>=.95)?0:1):0));
+        const O={size,strokeWidth:this.getAttribute('thickness')==='thick'?8:4,amplitude,wavelength:Math.max(8,+this.getAttribute('wavelength')||Math.max(16,size*.72)),waveSpeed:Math.max(.1,+this.getAttribute('wave-speed')||14),color:'var(--p)',trackColor:'var(--sch)',animated:!determinate||(shape==='wavy'&&!settle),settle,fullTrack:this.getAttribute('data-track')==='full'};
+        this.setAttribute('aria-valuemin','0');this.setAttribute('aria-valuemax','100');
+        if(determinate)this.setAttribute('aria-valuenow',String(Math.round(p*100)));else this.removeAttribute('aria-valuenow');
+        if(rebuild||!this._cw){this._cw?.stop?.();this._cw=root.WAVY.attach(this._canvas,O);this._canvas.style.width='100%';this._canvas.style.height='100%';this._cw?.set?.(p)}
+        else if(this._cw){this._cw.o.amplitude=amplitude;this._cw.o.animated=O.animated;this._cw.o.settle=settle;this._cw.set(p)}
+        const svg=this._canvas.querySelector('svg');if(svg){svg.setAttribute('aria-hidden','true');svg.removeAttribute('role');svg.removeAttribute('aria-valuemin');svg.removeAttribute('aria-valuemax');svg.removeAttribute('aria-valuenow')}
+      }
+    }
+    root.customElements.define('m3e-circular-progress',M3ECircularProgress);
+  }
 })(window);
 
 /* ================= ЕДУЛЬКА · ядро ================= */
@@ -3886,7 +3919,7 @@ function stock(){
   rows.sort((a,b)=>b.pct-a.pct||a.d.t-b.d.t);
   const full=rows.filter(r=>r.pct==1),part=rows.filter(r=>r.pct<1&&r.pct>=.5);
   let idx=0;
-  const row=r=>`<div class="stk-row" style="--i:${Math.min(idx++,10)}"><span class="wring ${r.pct==1?'ring-full':''}">${cpRing(r.pct,'cp-mini-stk')}<b>${Math.round(r.pct*100)}%</b></span><div style="flex:1;min-width:0"><b>${esc(r.d.n)}</b><div class="hint" style="margin:2px 0 0">${r.d.t} мин · ${r.d.k} ккал · ${esc(r.d.c)}</div>${r.miss.length?`<div class="stk-miss">не хватает: ${esc(r.miss.join(', '))}${r.missAll>r.miss.length?' …':''}</div>`:''}</div><button class="plus rp" data-a="open" data-id="${r.d.id}" aria-label="Открыть">${ic('r')}</button></div>`;
+  const row=r=>`<div class="stk-row" style="--i:${Math.min(idx++,10)}"><span class="wring ${r.pct==1?'ring-full':''}">${cpRing(r.pct,'cp-mini-stk',`${r.d.n}: доступно продуктов ${Math.round(r.pct*100)} процентов`)}<b>${Math.round(r.pct*100)}%</b></span><div style="flex:1;min-width:0"><b>${esc(r.d.n)}</b><div class="hint" style="margin:2px 0 0">${r.d.t} мин · ${r.d.k} ккал · ${esc(r.d.c)}</div>${r.miss.length?`<div class="stk-miss">не хватает: ${esc(r.miss.join(', '))}${r.missAll>r.miss.length?' …':''}</div>`:''}</div><button class="plus rp" data-a="open" data-id="${r.d.id}" aria-label="Открыть">${ic('r')}</button></div>`;
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Что приготовить из того, что есть</h2><div class="hint" style="margin:4px 0 2px">Одна порция · по холодильнику и морозилке</div>
   ${full.length?`<h3 style="margin:14px 0 4px">${ic('circle_check',18)}Можно готовить сейчас</h3>${full.map(row).join('')}`:''}
   ${part.length?`<h3 style="margin:16px 0 4px">${ic('pot',18)}Почти всё есть</h3>${part.map(row).join('')}`:''}
@@ -4516,12 +4549,13 @@ function tmrBar(){
   }
   b.hidden=false;
   const pct=Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1)));
-  const sig=[tmrFmt(tmrLeft()),S.tmr?.name||'',S.tmr?.paused?1:0].join('|');
+  const sig=[S.tmr?.name||'',S.tmr?.paused?1:0].join('|');
   if(b._sig!==sig||!b.firstChild){
     b._sig=sig;
-    const ring=b.querySelector('.tb-ring');
-    b.innerHTML=`<span class="tb-ring">${ring?ring.innerHTML:cwRing(pct,{size:34,strokeWidth:3.5,amplitude:.85,wavelength:15,trackColor:'var(--sch)',color:'var(--p)',animated:false})}</span><span class="tb-txt"><b id="tmrBarTxt">${tmrFmt(tmrLeft())}</b><i>${esc(S.tmr.name||'Таймер')}${S.tmr.paused?' · пауза':''}</i></span><span class="tb-ic">${ic('timer',17)}</span>`;
+    b.innerHTML=`<span class="tb-ring">${cpRing(pct,'cp-mini','Остаток времени таймера')}</span><span class="tb-txt"><b id="tmrBarTxt">${tmrFmt(tmrLeft())}</b><i>${esc(S.tmr.name||'Таймер')}${S.tmr.paused?' · пауза':''}</i></span><span class="tb-ic">${ic('timer',17)}</span>`;
   }
+  const barText=b.querySelector('#tmrBarTxt');if(barText)barText.textContent=tmrFmt(tmrLeft());
+  b.querySelector('m3e-circular-progress')?.setAttribute('value',String(pct));
   if(b.showPopover){try{if(!b.matches(':popover-open'))b.showPopover()}catch(e){}}
 }
 function ensureTicker(){if(TI)return;TI=setInterval(()=>{tmrTick();digestTick()},250)}
@@ -4531,7 +4565,7 @@ function tmrTick(){
   const left=tmrLeft();
   const existingBar=$('#tmrbar');if(!dlg.open&&existingBar?.hidden&&!S.tmr.paused)tmrBar();
   const bt=$('#tmrBarTxt');if(bt)bt.textContent=tmrFmt(left);
-  const bb=$('#tmrbar');if(bb&&bb._sig){const bt2=$('#tmrBarTxt');if(bt2&&bt2.textContent!==tmrFmt(left)){bt2.textContent=tmrFmt(left);const ring=bb.querySelector('.tb-ring');if(ring)ring.innerHTML=cwRing(Math.max(0,Math.min(1,left/(S.tmr?.total||1))),{size:34,strokeWidth:3.5,amplitude:.85,wavelength:15,trackColor:'var(--sch)',color:'var(--p)',animated:false})}}
+  const bb=$('#tmrbar');if(bb&&bb._sig){const bt2=$('#tmrBarTxt');if(bt2&&bt2.textContent!==tmrFmt(left))bt2.textContent=tmrFmt(left);bb.querySelector('m3e-circular-progress')?.setAttribute('value',String(Math.max(0,Math.min(1,left/(S.tmr?.total||1)))))}
   if(dlg.open&&dlg.dataset.k=='cook'){
     const e=$('#tmr');if(e)e.textContent=tmrFmt(left);
     const r=$('#ctRing');if(r)cpSet(r,Math.max(0,Math.min(1,left/(S.tmr.total||1))));
@@ -4548,18 +4582,17 @@ function tmrTick(){
 /* круговой индикатор Material 3 (как «загрузка» у Гугла): трек + дуга с круглыми концами */
 /* Material 3 Expressive: волнистое кольцо прогресса (порт WavyProgressIndicator) */
 const CP={r:20,C:+(2*Math.PI*20).toFixed(2)};
-const cpRing=(pct,cls='')=>{
-  const f=Math.max(0,Math.min(1,pct));
-  const big=cls.includes('cp-big'),mini=cls.includes('cp-mini'),stk=cls.includes('cp-mini-stk'),full=stk||cls.includes('cp-big-full');
-  const O={size:big?216:(mini?56:120),strokeWidth:big?10:(mini?5:7),amplitude:1,wavelength:big?46:(mini?22:34),color:'var(--p)',trackColor:'var(--sch)',animated:false,fullTrack:full};
-  const attrs=`data-progress="${f}"${stk?' data-settle="2.2" data-track="full"':''}`;
-  return`<span class="cpw ${cls}" ${attrs} aria-hidden="true">${cwRing(f,O)}</span>`;
+const cpRing=(pct,cls='',label='Прогресс')=>{
+  const f=Math.max(0,Math.min(1,pct)),big=cls.includes('cp-big'),mini=cls.includes('cp-mini'),stk=cls.includes('cp-mini-stk'),full=stk||cls.includes('cp-big-full'),size=big?216:(mini?56:120);
+  const attrs=`class="cpw ${cls}" value="${f}" shape="wavy" thickness="${big?'thick':'default'}" data-size="${size}"${stk?' data-settle="2.2" data-track="full"':''}${full&&!stk?' data-track="full"':''}`;
+  return`<m3e-circular-progress ${attrs} aria-label="${esc(label)}"></m3e-circular-progress>`;
 };
 /* довод значения без перерисовки разметки: анимируем через WAVY (плавно + волна) */
 function cpSet(el,pct){
   if(!el)return;
   const f=Math.max(0,Math.min(1,pct));
-  const w=el.querySelector('.cpw')||el;
+  const w=el.querySelector('m3e-circular-progress')||el.querySelector('.cpw')||el;
+  if(w?.matches?.('m3e-circular-progress')){w.setAttribute('value',String(f));return}
   const ip=el.querySelector('.cp-ind');
   if(ip){ip.style.strokeDashoffset=(CP.C*(1-f)).toFixed(1);return}
   if(w&&w.dataset.progress!==undefined){
@@ -4581,7 +4614,7 @@ function showTimer(){
   dlg.innerHTML=`<div class="dc tmr-sheet">
     <div class="hd"></div>
     <div class="tmr-head"><h2 class="tmr-title">Таймер</h2><span class="tmr-sub">${t?esc(t.name||''):'Выберите время'}</span></div>
-    <div class="tmr-ring" id="tmrRing">${cpRing(1,'cp-big')}<div class="tmr-num"><b id="tmrBig">${mins}</b><span id="tmrUnit">${pl(mins,'минута','минуты','минут')}</span><i class="tmr-sec" id="tmrSec">${t?tmrFmt(tmrLeft()):''}</i></div></div>
+    <div class="tmr-ring" id="tmrRing">${cpRing(1,'cp-big','Остаток времени таймера')}<div class="tmr-num"><b id="tmrBig">${mins}</b><span id="tmrUnit">${pl(mins,'минута','минуты','минут')}</span><i class="tmr-sec" id="tmrSec">${t?tmrFmt(tmrLeft()):''}</i></div></div>
     <div class="tmr-end" id="tmrEnd">${ic('clock',16)}<span>${t?(paused?'Пауза':tmrEndLabel(t)):'—'}</span></div>
     <div class="tmr-chips" id="tmrChips" role="radiogroup" aria-label="Время таймера">${chips}</div>
     <div class="tmr-acts">
@@ -4662,7 +4695,7 @@ function showCook(){
   <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')}</div><div class="stepc cook-step-card"><div class="step-number"><span class="step-tag">ШАГ</span><b>${c.s+1}<small>из ${L.length}</small></b></div><div class="step-copy"><strong>${esc(L[c.s]||'')}</strong></div><div class="cook-step-art" aria-hidden="true"><i class="cook-step-ring ring-a"></i><i class="cook-step-ring ring-b"></i>${pic(d,icOf(d),'big',mOf(d))}</div></div>
   ${ing.length?`<div class="cook-ing ci-${Math.min(3,ing.length)}">${ing.map(i=>`<div class="ci-tile"><b>${i.q} ${esc(i.u)}</b><span>${esc(cap(i.n))}</span></div>`).join('')}</div>`:''}
   ${showTmr?`<div class="cook-timer" id="cookTimer">
-    <div class="ct-ring" id="ctRing">${cpRing(act?Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1))):1,'cp-mini')}<span class="ct-clock">${ic('clock',23,1.8)}</span></div>
+    <div class="ct-ring" id="ctRing">${cpRing(act?Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1))):1,'cp-mini','Остаток времени таймера шага')}<span class="ct-clock">${ic('clock',23,1.8)}</span></div>
     <div class="ct-meta"><b id="tmr">${act?tmrFmt(tmrLeft()):'Таймер'}</b><span id="ctLbl">${act?(S.tmr.paused?'пауза':(S.tmr.name||'идёт')):('на '+(m?m[1]:S.tmrMin||25)+' мин')}</span></div>
     <div class="ct-acts">
       ${act?`<button class="ct-btn rp" id="ctMain" data-a="${S.tmr.paused?'tmrResumeInline':'tmrPauseInline'}" aria-label="${S.tmr.paused?'Продолжить':'Пауза'}">${ic(S.tmr.paused?'play':'pause',20,2)}</button>`
