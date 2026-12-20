@@ -25,7 +25,7 @@ function normalizeRecords(o){
     if(f.q==null&&f.qty!=null)f.q=f.qty;if(f.u==null&&f.unit!=null)f.u=f.unit;
     if(f.mx==null&&f.max!=null)f.mx=f.max;if(f.mn==null&&f.min!=null)f.mn=f.min;
     if(f.loc==null&&f.where!=null)f.loc=f.where;if(f.x==null&&f.until!=null)f.x=f.until;
-    f.n=cap(f.n);f.q=Number.isFinite(+f.q)?+f.q:0;f.u=f.u||'г';f.mx=Math.max(+f.mx||0,f.q,1);f.mn=+f.mn||0;f.loc=f.loc||'fr';f.x=f.x||iso(7);delete f.name;delete f.qty;delete f.unit;delete f.max;delete f.min;delete f.where;delete f.until;return f;
+    f.n=cap(f.n);f.q=Number.isFinite(+f.q)?+f.q:0;if(f.q<=0)f.d=1;f.u=f.u||'г';f.mx=Math.max(+f.mx||0,f.q,1);f.mn=+f.mn||0;f.loc=f.loc||'fr';f.x=f.x||iso(7);delete f.name;delete f.qty;delete f.unit;delete f.max;delete f.min;delete f.where;delete f.until;return f;
   }).filter(f=>f.n||f.d);
   o.shop=(Array.isArray(o.shop)?o.shop:[]).map(x=>{
     x=typeof x==='string'?{n:x}:{...x};x.id=x.id||uid();if(!x.n&&x.name!=null)x.n=x.name;x.n=cap(x.n);delete x.name;return x;

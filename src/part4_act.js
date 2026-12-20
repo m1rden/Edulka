@@ -39,6 +39,8 @@ window.addEventListener('blur',()=>{if(dlg._picking)dlg._lostFocus=1});
 window.addEventListener('focus',()=>{if(dlg._picking){clearTimeout(dlg._pt);dlg._pt=setTimeout(()=>{dlg._picking=0},650)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dlg._picking){clearTimeout(dlg._pt);dlg._pt=setTimeout(()=>{dlg._picking=0},650)}});
 history.replaceState({root:true},'');
+// Keep an in-app history entry so Android's first back gesture is handled here.
+history.pushState({app:true},'');
 window.addEventListener('popstate',()=>{
   const openModal=dlg2.open?dlg2:dlg.open?dlg:null;
   if(openModal){dismissDialog(openModal);history.pushState({app:true},'');return}
@@ -503,7 +505,7 @@ function fform(id,nm){
   <div class="md-ctrl" data-tab="0">
     <div class="md-field product-name-field"><label class="pn-caption" for="pn">Название</label><div class="food-auto"><input id="pn" autocomplete="off" value="${esc(cap(f.n))}"><div class="food-suggest" id="pnSug" hidden></div></div></div>
     <div class="md-grid">
-      ${mf('pq','Количество',`<input type="number" id="pq" value="${f.q}" inputmode="decimal">`)}
+      ${mf('pq','Количество',`<input type="number" id="pq" min="0.001" step="any" value="${f.q}" inputmode="decimal">`)}
       ${pickField('pu','Ед.',f.u,['г','мл','шт'].map(u=>[u,u]))}
     </div>
     <div class="md-grid">
@@ -1682,7 +1684,7 @@ const A={
     if(seg){seg.classList.toggle('fz',id==='fz');seg.classList.toggle('fr',id==='fr');seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
     if(box){const panes=box.querySelectorAll('.fridge-pane'),to=panes[id==='fz'?1:0];panes.forEach(p=>p.toggleAttribute('inert',p!==to));resizeFridge(box,to,true)}
     hap(4)},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.classList.toggle('fz',id==='fz');t.parentElement.classList.toggle('fr',id==='fr');t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
-  fsave:id=>{const g=x=>$('#'+x).value,n=cap(g('pn'));if(!n)return T('Введите название');const q=+g('pq')||0,old=id?FR().find(x=>x.id==id):null,o={n:foodName(n),q,u:g('pu'),x:g('px'),mn:old?.mn||0,loc:g('pl'),...imO(),ts:now()};if(id){Object.assign(old,o);old.mx=Math.max(old.mx||0,q,1)}else S.fridge.push({id:'f'+uid(),mx:Math.max(q,1),...o});fl=o.loc;save();dlg._dirty=false;dlg.close();render()},
+  fsave:id=>{const g=x=>$('#'+x).value,n=cap(g('pn'));if(!n)return T('Введите название');const q=Number(g('pq'));if(!Number.isFinite(q)||q<=0)return T('Количество должно быть больше нуля');const old=id?FR().find(x=>x.id==id):null,o={n:foodName(n),q,u:g('pu'),x:g('px'),mn:old?.mn||0,loc:g('pl'),...imO(),ts:now()};if(id){Object.assign(old,o);old.mx=Math.max(old.mx||0,q,1)}else S.fridge.push({id:'f'+uid(),mx:Math.max(q,1),...o});fl=o.loc;save();dlg._dirty=false;dlg.close();render()},
   fdel:id=>deleteFridgeProduct(id),
   pickdate:()=>{const x=$('#px').value,d=new Date(x+'T00:00');PD={y:d.getFullYear(),m:d.getMonth(),sel:x};cal()},
   cm:id=>{PD.m+=+id;if(PD.m<0){PD.m=11;PD.y--}if(PD.m>11){PD.m=0;PD.y++}cal()},cpick:id=>{PD.sel=id;cal()},
@@ -1854,7 +1856,7 @@ function showEnd(){
   dlg.innerHTML=`<div class="dc"><div class="hd"></div>${empty('check','<b style="font:800 22px/1.2 var(--fd);color:var(--os);display:block;margin-bottom:4px">Всё приготовлено!</b>Списать использованные продукты из холодильника?')}<div class="row center" style="margin-top:16px"><button class="btn2 rp" data-a="cfin" data-id="0">${CK.orderId?'Отдать заказ':'Не списывать'}</button><button class="btn rp" data-a="cfin" data-id="1">${CK.orderId?'Списать и отдать заказ':'Списать продукты'}</button></div></div>`;
   openD(dlg);
 }
-function deduct(c=S.cart){need(c).forEach(i=>{let r=i.q;FR().filter(f=>key(f.n)==key(i.n)&&f.u==i.u&&dl(f.x)>=0).sort((a,b)=>dl(a.x)-dl(b.x)).forEach(f=>{const t=Math.min(f.q,r);f.q=fm(f.q-t);f.ts=now();r-=t})})}
+function deduct(c=S.cart){need(c).forEach(i=>{let r=i.q;FR().filter(f=>key(f.n)==key(i.n)&&f.u==i.u&&dl(f.x)>=0).sort((a,b)=>dl(a.x)-dl(b.x)).forEach(f=>{const t=Math.min(f.q,r);f.q=fm(f.q-t);f.ts=now();if(f.q<=0){f.q=0;f.d=1}r-=t})})}
 
 /* Автоподсказки продукта: общий каталог названий из рецептов, холодильника и покупок. */
 function foodAutoUpdate(el){
