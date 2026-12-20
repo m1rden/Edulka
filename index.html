@@ -1298,7 +1298,7 @@ main{padding-bottom:132px}
 
 #tmrbar{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ord-progress{margin-top:8px;padding:0 1px}
-.ord-progress .wbp-live{display:block;width:100%;height:18px}
+.ord-progress .wbp-live{display:block;width:100%;height:10px}
 .ord-track{height:5px;border-radius:99px;background:var(--sch);overflow:hidden}
 .ord-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--p),color-mix(in srgb,var(--p) 65%,#88A6FF));transition:width .45s var(--e)}
 .ord-progress-foot{display:flex;justify-content:space-between;margin-top:5px;font:500 10px/1.2 var(--fm);color:var(--osv)}
@@ -2579,6 +2579,81 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if(O.bar)return cwBar(progress,O);
     return ringSVG(O,Math.max(0,Math.min(1,+progress||0)),0);
   }
+  /*
+   * M3 Expressive indeterminate linear indicator, ported from the official AndroidX implementation:
+   * androidx.compose.material3.internal.LinearWavyProgressModifiers.kt and
+   * androidx.compose.material3.ProgressIndicator.kt (AOSP, Apache-2.0).
+   * https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/LinearWavyProgressModifiers.kt
+   * Geometry is the same alternating quadratic path; the two active segments use the same
+   * 1750ms keyframe timings/easing and the wave phase advances one 20px wavelength per second.
+   */
+  function m3BezierY(x,x1=.3,y1=0,x2=.8,y2=.15){
+    const curve=(t,a,b)=>3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t;
+    const slope=(t,a,b)=>3*(1-t)*(1-t)*a+6*(1-t)*t*(b-a)+3*t*t*(1-b);
+    let t=x;
+    for(let i=0;i<6;i++){const dx=curve(t,x1,x2)-x,ds=slope(t,x1,x2);if(Math.abs(dx)<1e-6||Math.abs(ds)<1e-6)break;t=Math.max(0,Math.min(1,t-dx/ds))}
+    let lo=0,hi=1;for(let i=0;i<12;i++){const v=curve(t,x1,x2);if(Math.abs(v-x)<1e-7)break;if(v<x)lo=t;else hi=t;t=(lo+hi)/2}
+    return curve(t,y1,y2);
+  }
+  function m3Keyframe(time,delay,duration){if(time<=delay)return 0;if(time>=delay+duration)return 1;return m3BezierY((time-delay)/duration)}
+  function attachM3IndeterminateLinear(el){
+    if(el._m3Wavy)return;
+    const NS='http://www.w3.org/2000/svg',height=Math.max(1,+el.dataset.h||10),stroke=Math.max(1,+el.dataset.sw||4),trackStroke=stroke,gap=4,wavelength=Math.max(1,+el.dataset.wl||20),cycle=1750;
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('preserveAspectRatio','none');svg.style.cssText=`display:block;width:100%;height:${height}px;overflow:hidden`;
+    const makePath=(className,color,width)=>{const p=document.createElementNS(NS,'path');p.setAttribute('class',className);p.setAttribute('fill','none');p.setAttribute('stroke',color);p.setAttribute('stroke-width',String(width));p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');svg.appendChild(p);return p};
+    const track=makePath('m3w-track','var(--pc)',trackStroke),lineA=makePath('m3w-active','var(--p)',stroke),lineB=makePath('m3w-active','var(--p)',stroke),measure=makePath('m3w-measure','none',0);
+    measure.setAttribute('visibility','hidden');el.replaceChildren(svg);el.style.display='block';el.style.width='100%';el.style.height=height+'px';
+    let pathWidth=0,pathLength=0,pathScale=1,lastWidth=0,raf=0;
+    const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+    function rebuild(){
+      const width=el.getBoundingClientRect().width;if(width<1)return;
+      if(Math.abs(width-lastWidth)<.25)return;
+      lastWidth=width;const half=wavelength/2,mid=height/2;let ax=half,cx=half/2,cy=height-stroke,d=`M 0 ${mid}`,lastX=0;
+      while(ax<=width+wavelength*2){d+=` Q ${cx} ${cy+mid} ${ax} ${mid}`;lastX=ax;ax+=half;cx+=half;cy=-cy}
+      measure.setAttribute('d',d);lineA.setAttribute('d',d);lineB.setAttribute('d',d);
+      svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+      try{pathLength=measure.getTotalLength();pathWidth=measure.getBBox().width||lastX}catch{pathLength=0;pathWidth=lastX}
+      pathScale=pathLength/Math.max(1e-6,pathWidth);
+    }
+    function updateSegment(path,startX,endX,waveShift){
+      const from=(startX+waveShift)*pathScale,to=(endX+waveShift)*pathScale,len=Math.max(0,to-from),rest=Math.max(.001,pathLength-len);
+      path.setAttribute('stroke-dasharray',`${len} ${rest}`);path.setAttribute('stroke-dashoffset',`${-from}`);
+      path.setAttribute('transform',`translate(${-waveShift} 0) scale(1 1)`);
+    }
+    function frame(now){
+      if(!el.isConnected){if(observer)observer.disconnect();return}
+      rebuild();if(pathLength>0&&pathWidth>0){
+        const width=lastWidth,elapsed=Math.max(0,now-start),time=elapsed%cycle,waveShift=(elapsed%1000)/1000*wavelength,capWidth=height>width?0:Math.max(stroke/2,trackStroke/2),mid=height/2;
+        const tails=[m3Keyframe(time,250,1000),m3Keyframe(time,900,850)],heads=[m3Keyframe(time,0,1000),m3Keyframe(time,650,850)];
+        const fractions=[[tails[0],heads[0]],[tails[1],heads[1]]];
+        let gapNow=gap,nextEnd=width-capWidth,trackD=`M ${nextEnd} ${mid}`;
+        for(let i=0;i<fractions.length;i++){
+          const [tail,head]=fractions[i],barTail=tail*width,barHead=head*width;
+          if(i===0){gapNow=barHead<capWidth?0:Math.min(barHead-capWidth,gap);}
+          const adjustedHead=clamp(barHead,capWidth,width-capWidth),adjustedTail=clamp(barTail,capWidth,width-capWidth),visible=barHead>=capWidth,spacing=visible?gapNow+capWidth*2:gapNow;
+          if(head>tail){
+            const path=i===0?lineA:lineB;
+            updateSegment(path,adjustedTail,adjustedHead,waveShift);
+            path.style.display='';
+          }else (i===0?lineA:lineB).style.display='none';
+          if(nextEnd>adjustedHead+spacing)trackD+=` L ${Math.max(capWidth,adjustedHead+spacing)} ${mid}`;
+          if(barHead>barTail){nextEnd=Math.max(capWidth,adjustedTail-spacing);trackD+=` M ${nextEnd} ${mid}`}
+        }
+        if(nextEnd>capWidth)trackD+=` L ${capWidth} ${mid}`;
+        track.setAttribute('d',trackD);
+      }
+      raf=requestAnimationFrame(frame);
+    }
+    const start=performance.now(),reduce=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch{return false}})();
+    let observer=null;
+    if(typeof ResizeObserver==='function'){observer=new ResizeObserver(rebuild);observer.observe(el)}
+    el._m3Wavy={stop(){cancelAnimationFrame(raf);observer?.disconnect()}};
+    rebuild();
+    if(reduce){
+      // Keep a calm static segment when the OS requests reduced motion.
+      const width=lastWidth,cap=height>width?0:stroke/2;updateSegment(lineA,width*.12,width*.46,0);lineB.style.display='none';track.setAttribute('d',`M ${width-cap} ${height/2} L ${width*.52} ${height/2} M ${width*.06} ${height/2} L ${cap} ${height/2}`);
+    }else raf=requestAnimationFrame(frame);
+  }
   function wavyInit(root){
     if(!root||!root.querySelectorAll)return;
     root.querySelectorAll('.cpw[data-progress]').forEach(w=>{
@@ -2593,7 +2668,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         animated:!settle,settle:settle,fullTrack:w.dataset.track==='full'});
       if(w._cw&&w._cw.set)w._cw.set(p);
     });
-    root.querySelectorAll('.wbp-live[data-progress]').forEach(w=>{
+    root.querySelectorAll('.wbp-live[data-mode="indeterminate"]').forEach(attachM3IndeterminateLinear);
+    root.querySelectorAll('.wbp-live[data-progress]:not([data-mode="indeterminate"])').forEach(w=>{
       if(w._cw)return;
       w.style.width='';w.style.height='';
       const wd=Math.max(120,w.clientWidth||220);
@@ -3211,8 +3287,7 @@ const rowMeta=(d,n)=>`${n} ${pl(n,'порция','порции','порций')}
 function ordName(o){return o.by||'Гость'}
 function ordItems(o){return Object.entries(o.c||{}).map(([id,n])=>(dish(id)?.n||'?')+' ×'+n).join(', ')}
 function ordSteps(st){
-  const i=['new','taken','cook','ready'].indexOf(st),p=[.08,.34,.64,1][Math.max(0,i)];
-  return`<div class="ord-progress" role="img" aria-label="Этап заказа: ${esc(STL[st]||st)}"><div class="wbp-live" data-bar="1" data-progress="${p}" data-h="18" data-sw="6" data-wl="26"></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
+  return`<div class="ord-progress" role="img" aria-label="Этап заказа: ${esc(STL[st]||st)}"><div class="wbp-live" data-mode="indeterminate" data-h="10" data-sw="4" data-wl="20"></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
 }
 function ordCard(o,cook){
   const st=o.st||'new',items=ordItems(o);

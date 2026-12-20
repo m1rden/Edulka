@@ -47,8 +47,7 @@ const rowMeta=(d,n)=>`${n} ${pl(n,'порция','порции','порций')}
 function ordName(o){return o.by||'Гость'}
 function ordItems(o){return Object.entries(o.c||{}).map(([id,n])=>(dish(id)?.n||'?')+' ×'+n).join(', ')}
 function ordSteps(st){
-  const i=['new','taken','cook','ready'].indexOf(st),p=[.08,.34,.64,1][Math.max(0,i)];
-  return`<div class="ord-progress" role="img" aria-label="Этап заказа: ${esc(STL[st]||st)}"><div class="wbp-live" data-bar="1" data-progress="${p}" data-h="18" data-sw="6" data-wl="26"></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
+  return`<div class="ord-progress" role="img" aria-label="Этап заказа: ${esc(STL[st]||st)}"><div class="wbp-live" data-mode="indeterminate" data-h="10" data-sw="4" data-wl="20"></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
 }
 function ordCard(o,cook){
   const st=o.st||'new',items=ordItems(o);
