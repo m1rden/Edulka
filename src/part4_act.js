@@ -802,15 +802,6 @@ async function ensurePushChannel(LN){
   if(!pushChannelReady)pushChannelReady=LN.createChannel({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true}).catch(e=>{pushChannelReady=null;throw e});
   await pushChannelReady;
 }
-async function ensureExactAlarmAccess(LN){
-  if(!IS_NATIVE||!LN?.checkExactNotificationSetting||!LN?.changeExactNotificationSetting)return true;
-  const exact=await LN.checkExactNotificationSetting();
-  if(exact.exact_alarm==='granted')return true;
-  const open=await appConfirm({title:'Убрать задержки уведомлений?',message:'Android может откладывать напоминания. Разрешите Едульке точные будильники в системных настройках — это поможет показывать пуши вовремя.',accept:'Открыть настройки'});
-  if(!open)return false;
-  const updated=await LN.changeExactNotificationSetting();
-  return updated.exact_alarm==='granted';
-}
 async function pushNow(title,body){
   const LN=capPlugin('LocalNotifications');
   try{
@@ -1668,11 +1659,10 @@ const A={
       let ok=false;
       try{if(LN){await ensurePushChannel(LN);const perm=await LN.requestPermissions();ok=perm.display==='granted'||perm.receive==='granted'}else if('Notification' in window){ok=(await Notification.requestPermission())=='granted'}}catch(e){T(`Не удалось запросить разрешение уведомлений: ${e.message||e}`);return}
       if(!ok){T('Системные пуши доступны в APK. Здесь работает колокольчик.');return}
-      if(IS_NATIVE&&LN)try{if(!await ensureExactAlarmAccess(LN))T('Без точных будильников Android может задерживать напоминания')}catch(e){console.info('[Edulka] exact alarm setting:',e?.message||e)}
     }
     t.classList.toggle('on',!S.notif);S.notif=!S.notif;save(1);schedSys();setTimeout(render,200);
   },
-  ntest:async()=>{const LN=capPlugin('LocalNotifications');if(IS_NATIVE&&LN)try{if(!await ensureExactAlarmAccess(LN)){T('Без точных будильников Android может задерживать уведомления');return}}catch(e){console.info('[Edulka] exact alarm check:',e?.message||e)}const ok=await pushNow('Едулька','Пуш-уведомление работает отлично!');T(ok?'Пуш-уведомление отправлено':'Не удалось отправить системное уведомление — проверьте разрешения Android')},
+  ntest:async()=>{const ok=await pushNow('Едулька','Пуш-уведомление работает отлично!');T(ok?'Пуш-уведомление отправлено':'Не удалось отправить системное уведомление — проверьте разрешения Android')},
   /* telegram */
   tgsave:()=>{const tk=($('#tgt')?.value||'').trim();const ch=($('#tgc')?.value||'').trim();if(!/^\d+:[\w-]+$/.test(tk))return T('Токен бота выглядит иначе: 123456:ABC-DEF');if(!/^-?\d+$/.test(ch))return T('Chat ID — это число (или -100… для канала)');S.tg={token:tk,chat:ch};save(1);T('Telegram-пуши включены')},
   tgtest:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID');const ok=await tgSend('Проверка связи — пуши работают!');T(ok?'Тестовое сообщение отправлено':'Не удалось отправить — проверьте токен и Chat ID')},
