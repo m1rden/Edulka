@@ -244,7 +244,7 @@ function updateFadeEdges(root=document){
   const nodes=root.matches?.('[data-fade-scroll]')?[root,...root.querySelectorAll('[data-fade-scroll]')]:[...root.querySelectorAll?.('[data-fade-scroll]')||[]];
   nodes.forEach(el=>{const max=el.scrollWidth-el.clientWidth;el.classList.toggle('fade-left',max>1&&el.scrollLeft>1);el.classList.toggle('fade-right',max>1&&el.scrollLeft<max-1)});
 }
-document.addEventListener('scroll',e=>{if(e.target?.matches?.('[data-fade-scroll]'))updateFadeEdges(e.target)},true);
+document.addEventListener('scroll',e=>{if(e.target?.matches?.('[data-fade-scroll]'))updateFadeEdges(e.target);if(e.target?.matches?.('#fi,#fs'))e.target.closest('.md-field')?.classList.toggle('has-top-fade',e.target.scrollTop>1)},true);
 window.addEventListener('resize',()=>updateFadeEdges());
 function enterAnim(m){
   if(!m.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
