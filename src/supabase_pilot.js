@@ -1,6 +1,6 @@
 /* ================= Supabase pilot: opt-in only; keeps the existing Yandex/Google sync intact ================= */
 const SB={
-  client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,guideOpen:false,guideStep:1,statusMsg:'',animAction:'',animTimer:0,orbitStopping:false,
+  client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,photoVerified:new Set(),lastWriteError:'',guideOpen:false,guideStep:1,statusMsg:'',animAction:'',animTimer:0,orbitStopping:false,
   form:{url:S.sbUrl||'',key:S.sbKey||'',email:'',password:''},
   configure(url,key){
     const cleanUrl=String(url||'').trim().replace(/\/+$/,'');
@@ -12,7 +12,7 @@ const SB={
     const jwt=cleanKey.split('.')[1];if(jwt)try{const encoded=jwt.replace(/-/g,'+').replace(/_/g,'/');const payload=JSON.parse(atob(encoded.padEnd(Math.ceil(encoded.length/4)*4,'=')));if(payload.role==='service_role')throw new Error('Нельзя использовать service_role key в браузере. Нужен только publishable/anon key.')}catch(e){if(String(e?.message||'').includes('service_role'))throw e}
     if(this.client&&this.url===cleanUrl&&this.key===cleanKey)return this.client;
     if(this.client&&(this.url!==cleanUrl||this.key!==cleanKey)&&S.sbPilot){S.sbPilot=false;clearTimeout(this.saveTimer);save(1)}
-    this.stopChannel();this.client=null;this.user=null;
+    this.stopChannel();this.client=null;this.user=null;this.photoVerified.clear();
     const storageKey=`edulka-sb-${APP_CHANNEL}-${parsed.hostname.replace(/[^a-z0-9]/gi,'-')}`;
     this.client=window.supabase.createClient(cleanUrl,cleanKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey}});
     this.url=cleanUrl;this.key=cleanKey;
@@ -57,13 +57,17 @@ const SB={
   },
   photoPath(key){const prefix=`sb-${APP_CHANNEL}-`;return `${APP_CHANNEL}/${key.startsWith(prefix)?key.slice(prefix.length):key}`},
   async uploadPhoto(key){
-    const path=this.photoPath(key),remoteKey=key.startsWith(`sb-${APP_CHANNEL}-`);
-    if(remoteKey)return `@sb:${path}`;
+    const path=this.photoPath(key),remoteKey=key.startsWith(`sb-${APP_CHANNEL}-`),bucket=this.client.storage.from('edulka-photos');
+    if(remoteKey||this.photoVerified.has(key))return `@sb:${path}`;
     let body=await PH.get(key);if(!body)throw new Error('Исходный файл фотографии не найден в локальном хранилище');
     if(typeof body==='string'&&body.startsWith('data:'))body=await(await fetch(body)).blob();
     if(!(body instanceof Blob))throw new Error('Локальная фотография имеет неизвестный формат');
-    const {error}=await this.client.storage.from('edulka-photos').upload(path,body,{contentType:body.type||'application/octet-stream',upsert:true});
-    if(error)throw error;await PH.set('sb-uploaded-'+key,true);return `@sb:${path}`;
+    if(await PH.get('sb-uploaded-'+key)){
+      const {data,error}=await bucket.list(APP_CHANNEL,{search:key,limit:1});
+      if(!error&&(data||[]).some(item=>item.name===key)){this.photoVerified.add(key);return `@sb:${path}`}
+    }
+    const {error}=await bucket.upload(path,body,{contentType:body.type||'application/octet-stream',upsert:true});
+    if(error)throw error;await PH.set('sb-uploaded-'+key,true);this.photoVerified.add(key);return `@sb:${path}`;
   },
   async localizePhotos(snapshot){
     const copy=JSON.parse(JSON.stringify(snapshot)),seen=new Map();
@@ -123,8 +127,8 @@ const SB={
     if(!S.sbPilot||!this.user)return;
     if(this.writeBusy){this.writeAgain=true;return}
     this.writeBusy=true;
-    try{await this.writeSnapshot()}
-    catch(e){this.fail(e)}
+    try{await this.writeSnapshot();this.lastWriteError=''}
+    catch(e){const message=String(e?.message||e||'Ошибка Supabase');this.fail(e);if(this.lastWriteError!==message){T(`Supabase: ${message.slice(0,150)}`);this.lastWriteError=message}}
     finally{this.writeBusy=false;if(this.writeAgain){this.writeAgain=false;this.scheduleWrite()}}
   },
   async syncNow(){

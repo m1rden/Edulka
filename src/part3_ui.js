@@ -47,8 +47,8 @@ const rowMeta=(d,n)=>`${n} ${pl(n,'порция','порции','порций')}
 function ordName(o){return o.by||'Гость'}
 function ordItems(o){return Object.entries(o.c||{}).map(([id,n])=>(dish(id)?.n||'?')+' ×'+n).join(', ')}
 function ordSteps(st,o={}){
-  const cook=o.cookStep,base={new:0,taken:.12,cook:.12,ready:.92,done:1},total=Math.max(1,+cook?.total||1),completed=Math.max(0,Math.min(total,(+cook?.step||1)-1)),pct=st==='cook'&&cook?Math.min(.9,.12+.78*(completed/total)):(base[st]??0),value=Math.round(pct*100);
-  return`<div class="ord-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" aria-label="Этап заказа: ${esc(STL[st]||st)} · ${value}%"><div class="ord-track"><i style="width:${value}%"></i></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
+  const cook=o.cookStep,base={new:.04,taken:.1,cook:.12,ready:.94,done:1},total=Math.max(1,+cook?.total||1),completed=Math.max(0,Math.min(total,(+cook?.step||1)-1)),pct=st==='cook'&&cook?Math.min(.92,.12+.8*(completed/total)):(base[st]??0),value=Math.round(pct*100);
+  return`<div class="ord-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" aria-label="Этап заказа: ${esc(STL[st]||st)} · ${value}%"><div class="ord-track"><div class="ord-wave-fill" style="width:${value}%"><div class="wbp-live" data-mode="indeterminate" data-h="10" data-sw="4" data-wl="20"></div></div></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
 }
 function ordCard(o,cook){
   const st=o.st||'new',items=ordItems(o);
@@ -280,7 +280,15 @@ function patch(id,first,up){
     if(navC){const n=cnt();if(navC.textContent!=String(n)){navC.textContent=n;navC.hidden=!n}}
     const seal=$('.yap-seal-txt b');if(seal)seal.textContent=DL().length;
   }else if(tab==1){
-    if(!n){const row=$(`[data-cm="${id}"]`)?.closest('.fi');if(!row){render();return}if(!cids().length){const total=$('#ctot');if(total){total.style.overflow='hidden';const th=total.getBoundingClientRect().height;total.animate?.([{height:th+'px',opacity:1,transform:'translateY(0)'},{height:'0px',opacity:0,transform:'translateY(-8px)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'})}}clearTimeout(row._removeT);row.style.overflow='hidden';const h=row.getBoundingClientRect().height;const anim=row.animate?.([{height:h+'px',opacity:1,transform:'translateY(0)',paddingBlock:'10px'},{height:'0px',opacity:0,transform:'translateY(-4px)',paddingBlock:'0px'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});if(anim)anim.onfinish=()=>{clearTimeout(row._removeT);if(row.isConnected)render()};else row._removeT=setTimeout(()=>{if(row.isConnected)render()},320);return}
+    if(!n){
+      const row=$(`[data-cm="${id}"]`)?.closest('.fi');if(!row){render();return}
+      if(!cids().length){
+        [['#ctot',0],['#cneed',0]].forEach(([selector])=>{const box=$(selector);if(!box)return;const h=box.getBoundingClientRect().height;if(h<1)return;box.style.overflow='hidden';box.animate?.([{height:h+'px',opacity:1,transform:'translateY(0)'},{height:'0px',opacity:0,transform:'translateY(-10px)'}],{duration:430,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'})});
+      }
+      clearTimeout(row._removeT);row.style.overflow='hidden';const h=row.getBoundingClientRect().height;
+      const anim=row.animate?.([{height:h+'px',opacity:1,transform:'translateY(0) scale(1)',paddingTop:'10px',paddingBottom:'10px',marginTop:'0px',marginBottom:'0px'},{height:'0px',opacity:0,transform:'translateY(-8px) scale(.985)',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px'}],{duration:430,easing:'cubic-bezier(.22,1,.36,1)'});
+      if(anim)anim.onfinish=()=>{clearTimeout(row._removeT);if(row.isConnected)render()};else row._removeT=setTimeout(()=>{if(row.isConnected)render()},440);return
+    }
     const b=$(`[data-cr="${id}"]`);if(b){roll(b,n,up);const row=b.closest('.fi');if(row?._removeT){clearTimeout(row._removeT);row._removeT=0;row.getAnimations?.().forEach(a=>a.cancel());row.style.overflow=''}}
     const m=$(`[data-cm="${id}"]`);if(m)m.innerHTML=rowMeta(d,n);
     updTot(up);
