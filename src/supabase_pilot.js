@@ -19,7 +19,10 @@ const SB={
     this.client.auth.onAuthStateChange((_event,session)=>{this.user=session?.user||null;if(!this.user&&S.sbPilot){S.sbPilot=false;save(1)}if(tab===4)render()});
     return this.client;
   },
-  deviceId(){const owner=this.user?.id||'anonymous',key=`edulka-sb-device-id-${APP_CHANNEL}-${owner}`;let id=localStorage.getItem(key);if(!id){id=window.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});localStorage.setItem(key,id)}return id},
+  deviceKey(){return `edulka-sb-device-id-${APP_CHANNEL}-${this.user?.id||'anonymous'}`},
+  newDeviceId(){return window.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})},
+  deviceId(){const key=this.deviceKey();let id=localStorage.getItem(key);if(!id){id=this.newDeviceId();localStorage.setItem(key,id)}return id},
+  rotateDeviceId(){const id=this.newDeviceId();localStorage.setItem(this.deviceKey(),id);return id},
   stopChannel(){if(this.channel&&this.client){try{this.client.removeChannel(this.channel)}catch(e){}}this.channel=null},
   async resume(){
     if(!S.sbUrl||!S.sbKey||!window.supabase?.createClient)return;
@@ -66,8 +69,10 @@ const SB={
       const {data,error}=await bucket.list(APP_CHANNEL,{search:key,limit:1});
       if(!error&&(data||[]).some(item=>item.name===key)){this.photoVerified.add(key);return `@sb:${path}`}
     }
-    const {error}=await bucket.upload(path,body,{contentType:body.type||'application/octet-stream',upsert:true});
-    if(error)throw error;await PH.set('sb-uploaded-'+key,true);this.photoVerified.add(key);return `@sb:${path}`;
+    const {data,error}=await bucket.upload(path,body,{contentType:body.type||'application/octet-stream',upsert:true});
+    if(error)throw error;
+    if(!data?.path||data.path!==path)throw new Error('Supabase не подтвердил путь загруженного фото');
+    await PH.set('sb-uploaded-'+key,true);this.photoVerified.add(key);return `@sb:${path}`;
   },
   async localizePhotos(snapshot){
     const copy=JSON.parse(JSON.stringify(snapshot)),seen=new Map();
@@ -82,7 +87,7 @@ const SB={
     const snapshot=pack(),cache=new Map();
     const visit=async obj=>{if(!obj||typeof obj!=='object')return;
       if(Array.isArray(obj)){for(let i=0;i<obj.length;i++)obj[i]=await visit(obj[i]);return obj}
-      for(const k of Object.keys(obj)){const v=obj[k];if(k==='photo'&&isRef(v)){const key=v.slice(5);let remote=cache.get(key);if(!remote){if(!await PH.get(key)){obj[k]='';continue}remote=await this.uploadPhoto(key);cache.set(key,remote)}obj[k]=remote}else if(v&&typeof v==='object')obj[k]=await visit(v)}return obj};
+      for(const k of Object.keys(obj)){const v=obj[k];if(k==='photo'&&isRef(v)){const key=v.slice(5);let remote=cache.get(key);if(!remote){if(!await PH.get(key))throw new Error(`Локальный файл фото «${key}» не найден — облачный снимок не будет записан без изображения`);remote=await this.uploadPhoto(key);cache.set(key,remote)}obj[k]=remote}else if(v&&typeof v==='object')obj[k]=await visit(v)}return obj};
     return visit(snapshot);
   },
   async fullSync(writeBack=true){
@@ -104,8 +109,14 @@ const SB={
   async writeSnapshot(){
     this.requireReady();
     const snapshot=await this.snapshotForCloud();
-    const {error}=await this.client.from('edulka_device_snapshots').upsert({channel:APP_CHANNEL,device_id:this.deviceId(),owner_id:this.user.id,snapshot,updated_at:new Date().toISOString()},{onConflict:'channel,device_id'});
-    if(error)throw error;
+    const saveRow=()=>this.client.from('edulka_device_snapshots').upsert({channel:APP_CHANNEL,device_id:this.deviceId(),owner_id:this.user.id,snapshot,updated_at:new Date().toISOString()},{onConflict:'channel,device_id'});
+    let result=await saveRow();
+    /* Old releases shared one device id across accounts. If that collides with a row
+       owned by another family account, retry once under this account's own fresh id. */
+    if(result.error&&/edulka_device_snapshots/i.test(result.error.message||'')&&/USING expression/i.test(result.error.message||'')){
+      this.rotateDeviceId();result=await saveRow();
+    }
+    if(result.error)throw result.error;
     S.sbLast=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});S.sbErr='';save(1);
   },
   async startPilot(){
@@ -144,7 +155,9 @@ const SB={
     await this.pause();if(this.client)await this.client.auth.signOut();this.user=null;return true;
   },
   fail(error,persist=true){
-    const message=String(error?.message||error||'Ошибка Supabase').replace(/[\r\n\t]+/g,' ').slice(0,240);
+    const raw=String(error?.message||error||'Ошибка Supabase').replace(/[\r\n\t]+/g,' ');
+    const isSnapshotRls=/edulka_device_snapshots/i.test(raw)&&/row-level security|policy/i.test(raw);
+    const message=(isSnapshotRls?`${raw} · Проверьте отдельный SQL-допуск пользователя в private.edulka_members (шаг 3 гайда Supabase).`:raw).slice(0,320);
     S.sbErr=message;this.statusMsg=message;if(persist)save(1);if(tab===4)render();return false;
   }
 };

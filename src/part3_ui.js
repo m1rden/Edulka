@@ -73,11 +73,11 @@ function ordCard(o,cook){
   }
   const eta=(()=>{if(cook||st=='done'||st=='ready'||!o.cookTs&&st!='cook'&&!o.cookTs)return'';const ids=Object.keys(o.c||{}).filter(id=>dish(id));const total=ids.reduce((a,id)=>a+recipeMinutes(dish(id),o.c[id]),0);if(!total)return'';const start=o.cookTs||o.ts||0;const left=Math.max(0,total*60000-(Date.now()-start));if(!start||!left)return'';const m=Math.ceil(left/60000);return`<span class="eta">${ic('clock',13)}<span data-eta="${o.id}" data-start="${start}" data-total="${total}">~${m} ${pl(m,'минута','минуты','минут')}</span></span>`})();
   const cooking=st==='cook'&&cook?(()=>{
-    const p=o.cookStep||{},dishId=p.dishId||Object.keys(o.c||{}).find(x=>dish(x)),d0=dish(dishId);
+    const p=o.cookStep||{},dishId=p.dishId||Object.keys(o.c||{}).find(x=>dish(x)),d0=dish(dishId),stepNo=Math.max(1,+p.step||1),stepTotal=Math.max(1,+p.total||(d0?stp(d0).length:1));
     const ids=Object.keys(o.c||{}).filter(x=>dish(x)),totMin=ids.reduce((a,x)=>a+recipeMinutes(dish(x),o.c[x]),0),t0=o.cookTs||o.ts||0;
     const left=t0&&totMin?Math.max(0,Math.ceil((totMin*60000-(Date.now()-t0))/60000)):0,h=Math.floor(left/60),mm=left%60;
     const time=left?`<div class="cd-time">${h?`<span>${h}<small>ч</small></span>`:''}<span>${mm}<small>мин</small></span></div><em class="cd-left">осталось</em>`:`<div class="cd-time"><span>${p.step||1}<small>из ${p.total||'—'}</small></span></div>`;
-    return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong><span class="cook-step-meta">Шаг ${Math.max(1,+p.step||1)} из ${Math.max(1,+p.total||(d0?stp(d0).length:1)||1)}</span></div>${cookPhotoArt(d0,o.id)}<div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}" aria-label="Продолжить готовку с шага ${Math.max(1,+p.step||1)}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
+    return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong><span class="cook-step-meta">Шаг ${stepNo} из ${stepTotal}</span><div class="cook-step-wave wbp-live" data-mode="determinate" data-progress="${(stepNo/stepTotal).toFixed(4)}" data-h="10" data-sw="5" data-wl="18" role="progressbar" aria-valuemin="0" aria-valuemax="${stepTotal}" aria-valuenow="${Math.min(stepNo,stepTotal)}" aria-label="Шаг ${stepNo} из ${stepTotal}"></div></div>${cookPhotoArt(d0,o.id)}<div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}" aria-label="Продолжить готовку с шага ${Math.max(1,+p.step||1)}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
   const progress=!cook&&st!='done'?`<div class="ord-guest-progress">${ordSteps(st,o)}${st=='cook'&&o.cookStep?`<div class="ord-cook-step"><b>Сейчас готовит</b><span>${esc(o.cookStep.dish||'Блюдо')} · шаг ${o.cookStep.step}/${o.cookStep.total}</span><small>${esc(o.cookStep.text||'')}</small></div>`:''}</div>`:'';
   return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${cooking||progress}${btns?`<div class="row ord-actions" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }
@@ -258,6 +258,11 @@ function enterAnim(m){
     });
     return;
   }
+  if(tab===1){
+    const blocks=[...m.querySelectorAll(':scope>.sec,:scope>.sum,:scope>#cneed,:scope>.row.center')].slice(0,5);
+    blocks.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,delay:i*28,easing:'cubic-bezier(.2,.75,.25,1)',fill:'backwards'}));
+    return;
+  }
   const nodes=[];
   [...m.children].forEach(e=>{
     if(e.id==='lst'||e.id==='stk')return;
@@ -290,11 +295,11 @@ function patch(id,first,up){
     if(!n){
       const row=$(`[data-cm="${id}"]`)?.closest('.fi');if(!row){render();return}
       if(!cids().length){
-        [['#ctot',0],['#cneed',0]].forEach(([selector])=>{const box=$(selector);if(!box)return;const h=box.getBoundingClientRect().height;if(h<1)return;box.style.overflow='hidden';box.animate?.([{height:h+'px',opacity:1,transform:'translateY(0)'},{height:'0px',opacity:0,transform:'translateY(-10px)'}],{duration:430,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'})});
+        [['#ctot',0],['#cneed',0]].forEach(([selector])=>{const box=$(selector);if(!box)return;const h=box.getBoundingClientRect().height;if(h<1)return;box.style.overflow='hidden';box.animate?.([{height:h+'px',opacity:1,transform:'translateY(0) scale(1)',clipPath:'inset(0 0 0 0 round 22px)'},{height:'0px',opacity:0,transform:'translateY(-5px) scale(.985)',clipPath:'inset(0 0 50% 0 round 22px)',marginBlockEnd:'0px',paddingBlock:'0px'}],{duration:380,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'})});
       }
       clearTimeout(row._removeT);row.style.overflow='hidden';const h=row.getBoundingClientRect().height;
-      const anim=row.animate?.([{height:h+'px',opacity:1,transform:'translateY(0) scale(1)',paddingTop:'10px',paddingBottom:'10px',marginTop:'0px',marginBottom:'0px'},{height:'0px',opacity:0,transform:'translateY(-8px) scale(.985)',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px'}],{duration:430,easing:'cubic-bezier(.22,1,.36,1)'});
-      if(anim)anim.onfinish=()=>{clearTimeout(row._removeT);if(row.isConnected)render()};else row._removeT=setTimeout(()=>{if(row.isConnected)render()},440);return
+      const anim=row.animate?.([{height:h+'px',opacity:1,transform:'translateY(0) scale(1)',paddingTop:'10px',paddingBottom:'10px',marginTop:'0px',marginBottom:'0px'},{height:'0px',opacity:0,transform:'translateY(-5px) scale(.99)',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px'}],{duration:380,easing:'cubic-bezier(.2,.8,.25,1)'});
+      if(anim)anim.onfinish=()=>{clearTimeout(row._removeT);if(row.isConnected)render()};else row._removeT=setTimeout(()=>{if(row.isConnected)render()},390);return
     }
     const b=$(`[data-cr="${id}"]`);if(b){roll(b,n,up);const row=b.closest('.fi');if(row?._removeT){clearTimeout(row._removeT);row._removeT=0;row.getAnimations?.().forEach(a=>a.cancel());row.style.overflow=''}}
     const m=$(`[data-cm="${id}"]`);if(m)m.innerHTML=rowMeta(d,n);

@@ -295,7 +295,7 @@ function prev(){
   const ticket=++previewEpoch,pf=$('#prev_fig'),pk=$('#prev_card');
   const curIc=IM.ic||(cur&&dish(cur)?icOf(dish(cur)):'');
   const ref=IM.u,src=isRef(ref)?(IMGC[ref.slice(5)]||''):ref;
-  const clearBtn=$('#previewPhotoRemove');if(clearBtn){clearBtn.hidden=!isUrlPhoto(IM.u);clearBtn.onclick=e=>{e.preventDefault();e.stopPropagation();if(document.activeElement)document.activeElement.blur();IM.u='';IM.z=1;IM.x=0;IM.y=0;dlg._dirty=true;refreshImgTab()}}
+  const clearBtn=$('#previewPhotoRemove');if(clearBtn)clearBtn.hidden=!isUrlPhoto(IM.u)
   const pc=$('#prev_card');
   if(pc){pc.style.background='';pc.classList.toggle('hasimg',!!isUrlPhoto(IM.u));const nm=$('#pvDishName'),meta=pc.querySelector('.pv-card-meta');if(nm)nm.textContent=$('#fn')?.value.trim()||'Название блюда';if(meta)meta.textContent=`${fm(+$('#ft')?.value||30)} мин · ${fm(+$('#fk')?.value||300)} ккал`}
   [pf].forEach((p,idx)=>{
@@ -387,9 +387,9 @@ function form(d){
   </div>
   <div class="md-ctrl" data-tab="1" hidden>
     <button type="button" class="btn2 rp" style="margin:0 0 4px" data-a="pasteOpen">${ic('list',18)}<span>Вставить рецепт текстом</span></button>
-    <div class="md-field ingredient-editor-field"><label for="fi">Состав: продукт, количество, единица</label><div class="food-auto"><textarea id="fi" data-in="ing" rows="5" aria-label="Состав: продукт, количество, единица" placeholder="Состав: продукт, количество, единица">${esc(d.ing.replace(/,(?!\d) ?/g,'\n'))}</textarea><div class="food-suggest" id="fiSug" hidden></div></div></div>
+    <div class="md-field ingredient-editor-field"><label for="fi">Состав: продукт, количество, единица</label><div class="food-auto"><textarea id="fi" data-in="ing" rows="5" aria-label="Состав: продукт, количество, единица" placeholder="Например: мука 300 г&#10;яйца 2 шт">${esc(d.ing.replace(/,(?!\d) ?/g,'\n'))}</textarea><div class="food-suggest" id="fiSug" hidden></div></div></div>
     <div id="ingp" style="margin-top:8px">${ingT(P(d))}</div>
-    <div class="md-field recipe-steps-editor-field"><label for="fs">Шаги рецепта, каждый с новой строки</label><textarea id="fs" rows="4" aria-label="Шаги рецепта, каждый с новой строки" placeholder="Шаги рецепта, каждый с новой строки">${esc(d.st.replace(/\|/g,'\n'))}</textarea></div>
+    <div class="md-field recipe-steps-editor-field"><label for="fs">Шаги рецепта, каждый с новой строки</label><textarea id="fs" rows="4" aria-label="Шаги рецепта, каждый с новой строки" placeholder="Например: Нарежьте овощи&#10;Обжарьте до золотистого цвета">${esc(d.st.replace(/\|/g,'\n'))}</textarea></div>
   </div>
   <div class="md-ctrl" data-tab="2" hidden>${imgTab()}</div>
   <div class="md-actions"><button class="btn3 rp" data-a="close">Отмена</button><button class="btn rp grow" data-a="save" data-id="${d.id||''}">Сохранить</button></div></div>`;
@@ -1148,6 +1148,15 @@ async function importJSON(file){
 
 /* ================= Действия ================= */
 /* редактор: перерисовать блок фото/формы (после выбора файла, ссылки, сброса) */
+function clearPhotoPreview(){
+  if(!isUrlPhoto(IM.u))return;
+  if(document.activeElement)document.activeElement.blur();
+  IM.u='';IM.z=1;IM.x=0;IM.y=0;dlg._dirty=true;
+  const ticket=++previewEpoch,targets=[$('#prev_fig')?.closest('.md-pv-frame'),$('#prev_card')].filter(Boolean);
+  const animations=targets.map(el=>el.animate?.([{opacity:1,transform:'scale(1)',filter:'blur(0)'},{opacity:0,transform:'scale(.94)',filter:'blur(4px)'}],{duration:240,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'})).filter(Boolean);
+  if(!animations.length){refreshImgTab();return}
+  Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(()=>{if(ticket===previewEpoch&&IM.u==='')refreshImgTab()});
+}
 function refreshImgTab(){
   const controls=$('#imgControls');if(controls)controls.innerHTML=imgControls();
   if(z)wavyInit&&wavyInit(z);
@@ -1319,7 +1328,7 @@ const A={
     f.click();
   },
   iuPaste:async()=>{const w=$('#iuWrap'),iu=$('#iu');if(!w||!iu)return;w.classList.add('is-open');w.setAttribute('aria-hidden','false');let value=iu.value.trim()||(!isRef(IM.u)?IM.u:'');if(!value)try{value=(await navigator.clipboard.readText()).trim()}catch(e){}if(/^https?:\/\//i.test(value)){iu.value=value;IM.u=value;IM.z=1;IM.x=0;IM.y=0;IM.f='cover';dlg._dirty=true;refreshImgTab()}setTimeout(()=>{iu.focus();if(iu.value)iu.select()},40)},
-  iclear:()=>{if(document.activeElement)document.activeElement.blur();IM.u='';IM.z=1;IM.x=0;IM.y=0;dlg._dirty=true;refreshImgTab()},
+  iclear:()=>clearPhotoPreview(),
   ifig:k=>{if(document.activeElement)document.activeElement.blur();IM.fig=k;dlg._dirty=true;prev()},
   caticon:id=>{const L=SHAPE_LIST.map(x=>x[0]);const i=L.indexOf(S.catIc[id]);S.catIc[id]=L[(i+1)%L.length];save();render()},
   caturl:id=>{const el=$(`.cat-ln[data-id="${CSS.escape?CSS.escape(id):id}"]`);if(!el)return;const v=el.value.trim();if(v)S.catIc[id]=v;else S.catIc[id]=CI[id]||'bowl-spoon';save();render()},
@@ -1446,7 +1455,7 @@ const A={
     syncCatIc(o);save(syncPhoto?1:undefined);dlg._dirty=false;dlg.close();render();
     if(syncPhoto){T('Сохранено · отправляем фото');try{await SB.writeSerial();T('Фото и блюдо синхронизированы')}catch(e){const message=String(e?.message||e||'ошибка Supabase').slice(0,150);SB.fail(e);T(`Фото не синхронизировано: ${message}`)}}
     else if(localPhoto&&S.sbPilot&&!SB.user)T('Фото сохранено локально: войдите в Supabase для синхронизации');
-    else if(localPhoto&&SB.user&&!S.sbPilot)T('Фото сохранено локально: запустите синхронизацию Supabase');
+    else if(localPhoto)T('Блюдо сохранено локально; фото не отправлено. Войдите в Supabase и запустите синхронизацию.');
     else T('Сохранено')
   },
   order:()=>{
@@ -1542,7 +1551,7 @@ const A={
   sbGuideClose:()=>{SB.guideOpen=false;dlg2.close()},
   sbPaste:async id=>sbPasteField(id),
   sbCopyMembersSql:async()=>{const sql="insert into private.edulka_members (user_id)\nselect id from auth.users\nwhere lower(email) in (lower('FIRST_FAMILY_EMAIL'), lower('SECOND_FAMILY_EMAIL'))\non conflict (user_id) do nothing;";try{if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');await navigator.clipboard.writeText(sql);SB.statusMsg='SQL-шаблон скопирован. Замените адреса на email пользователей семьи и выполните его в SQL Editor.'}catch(e){const box=document.createElement('textarea');box.value=sql;box.style.cssText='position:fixed;opacity:0';document.body.appendChild(box);box.select();try{document.execCommand('copy');SB.statusMsg='SQL-шаблон скопирован. Замените адреса на email пользователей семьи и выполните его в SQL Editor.'}catch(_){SB.statusMsg='Буфер недоступен. Откройте docs/SUPABASE_PILOT.md и скопируйте шаблон вручную.'}box.remove()}if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg;render()},
-  sbLogin:async()=>{const url=$('#sbUrl')?.value??SB.form.url,key=$('#sbKey')?.value??SB.form.key,email=$('#sbEmail')?.value??SB.form.email,password=$('#sbPassword')?.value??SB.form.password;SB.form={url,key,email,password};S.sbUrl=String(url).trim();S.sbKey=String(key).trim();save(1);SB.statusMsg='Подключаем семейный аккаунт…';render();try{await SB.signIn(S.sbUrl,S.sbKey,email,password);if(S.sbPilot){await SB.attachChannel();await SB.fullSync(true)}S.sbErr='';SB.statusMsg='Вход выполнен. Можно запустить синхронизацию.';SB.form.password='';if($('#sbPassword'))$('#sbPassword').value='';if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg;render()}catch(e){SB.fail(e);if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}},
+  sbLogin:async()=>{const url=$('#sbUrl')?.value??SB.form.url,key=$('#sbKey')?.value??SB.form.key,email=$('#sbEmail')?.value??SB.form.email,password=$('#sbPassword')?.value??SB.form.password;SB.form={url,key,email,password};S.sbUrl=String(url).trim();S.sbKey=String(key).trim();save(1);SB.statusMsg='Подключаем семейный аккаунт…';render();try{await SB.signIn(S.sbUrl,S.sbKey,email,password);SB.form.password='';if($('#sbPassword'))$('#sbPassword').value='';if(S.sbPilot){try{await SB.attachChannel();await SB.fullSync(true)}catch(e){SB.fail(e);SB.statusMsg=`Вход выполнен, но синхронизация запрещена RLS: ${SB.statusMsg}`;if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg;render();return}}S.sbErr='';SB.statusMsg='Вход выполнен. Можно запустить синхронизацию.';if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg;render()}catch(e){SB.fail(e);if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}},
   sbStart:async()=>{if(!SB.user){SB.statusMsg='Сначала войдите в семейный аккаунт.';render();return}if(!await appConfirm({title:'Запустить синхронизацию?',message:'Данные на этом устройстве объединятся с Supabase. Google Drive и Яндекс.Диск останутся включены.',accept:'Запустить'}))return;sbActionAnim('sbStart');SB.statusMsg='Запускаем синхронизацию и Realtime…';render();try{await SB.startPilot();SB.statusMsg='Синхронизация и Realtime включены.';render()}catch(e){SB.fail(e)}},
   sbSync:async()=>{sbActionAnim('sbSync');SB.statusMsg='Сверяем данные и фотографии…';render();try{await SB.syncNow();SB.statusMsg='Сверка завершена.';render()}catch(e){SB.fail(e)}},
   sbRepair:async()=>{if(!SB.user){SB.statusMsg='Войдите, чтобы переподключить Supabase.';render();return}sbActionAnim('sbRepair');SB.statusMsg='Переподключаем Realtime и проверяем Storage…';render();try{SB.stopChannel();await SB.attachChannel();await SB.fullSync(true);S.sbErr='';SB.statusMsg='Связь восстановлена, проверка завершена.';render()}catch(e){SB.fail(e)}},
