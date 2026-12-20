@@ -2277,84 +2277,6 @@ dialog[data-k="form"] .md-ctrl[data-tab="2"],dialog[data-k="fform"] .md-ctrl[dat
 .md-color{padding-left:11px;padding-right:11px;scroll-padding-inline:11px}
 .md-color .bg-sw{scroll-snap-align:center}
 
-/* Cooking resume card: Boxlore-inspired horizontal Material You */
-.cook-digest{
-  --cd-bg:#062c3d;
-  --cd-text:#f1f5fb;
-  --cd-muted:#aabfca;
-  --cd-cyan:#0d799a;
-  --cd-accent:#8bd0ff;
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  padding:clamp(20px,3vw,30px);
-  min-height:278px;
-  width:100%;
-  box-sizing:border-box;
-  color:var(--cd-text);
-  background:radial-gradient(ellipse at 85% -15%,#164d66 0%,transparent 46%),var(--cd-bg);
-  border-radius:30px;
-  box-shadow:0 12px 34px rgba(0,32,46,.13);
-  display:grid;
-  grid-template-rows:minmax(108px,1fr) auto;
-  gap:8px;
-  animation:cd-enter .62s cubic-bezier(.2,.8,.2,1) both;
-}
-.cook-digest .cd-topline{display:grid;grid-template-columns:minmax(0,1fr) 38%;min-height:106px;position:relative}
-.cook-digest .cd-copy{position:relative;z-index:2;align-self:start;max-width:none}
-.cook-digest .cook-eyebrow{display:block;font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--cd-muted);margin-bottom:9px}
-.cook-digest .cd-time{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;font-size:clamp(30px,4vw,44px);font-weight:520;line-height:1.05;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
-.cook-digest .cd-time span{white-space:nowrap}
-.cook-digest .cd-time small{font-size:.54em;margin-left:3px;letter-spacing:-.01em}
-.cook-digest .cd-left{display:block;margin-top:8px;font-size:13px;color:var(--cd-muted);font-style:normal}
-.cook-digest .cd-bottom{position:relative;z-index:2;width:min(100%,510px)}
-.cook-digest .cd-title{display:block;margin:0 0 9px;font-size:clamp(24px,3.6vw,35px);line-height:1.04;font-weight:530;letter-spacing:-.035em;text-wrap:pretty;overflow-wrap:anywhere}
-.cook-digest .cd-progress-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:5px;font-size:12px;color:var(--cd-muted)}
-.cook-digest .cook-step-meta{color:var(--cd-muted)}
-.cook-digest .cook-step-wave{width:100%;min-height:10px;margin-bottom:16px;overflow:hidden;border-radius:999px;background:rgba(169,219,237,.14)}
-.cook-digest .cook-step-wave:empty::before{content:"";display:block;width:calc(100% * var(--fallback-progress,.35));height:10px;border-radius:inherit;background:var(--cd-accent)}
-.cook-digest .cd-acts{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:10px;align-items:stretch}
-.cook-digest .cd-acts button{min-width:0;min-height:52px;border:0;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:transform .22s ease,background-color .22s ease,box-shadow .22s ease}
-.cook-digest .cd-main{color:#073145;background:var(--cd-accent);font:inherit;font-weight:650;padding:11px 14px}
-.cook-digest .cd-arrow{color:#d4f1ff;background:#075477;padding:0}
-.cook-digest .cd-acts button:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.16)}
-.cook-digest .cd-acts button:active{transform:scale(.97)}
-.cook-digest .cd-acts button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.cook-digest .cook-art{position:absolute;z-index:1;top:-10px;right:-8px;width:clamp(182px,32%,330px);height:clamp(170px,74%,244px);pointer-events:none}
-.cook-digest .cook-mask-defs{position:absolute;width:0;height:0}
-.cook-digest .cook-photo-mask{position:absolute;inset:0;overflow:hidden;background:#d9e3e8;filter:saturate(1.12)}
-.cook-digest .cook-photo-mask img,.cook-digest .cook-photo-mask picture{display:block;width:100%;height:100%;object-fit:cover}
-.cook-digest .cook-photo-mask img{animation:cd-photo-in .8s cubic-bezier(.18,.8,.25,1) both}
-.cook-digest .cook-photo-mask>.pic.big{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;margin:0!important;border-radius:0!important;-webkit-mask:none!important;mask:none!important;background:transparent}
-.cook-digest .cook-photo-mask>.pic.big img{object-fit:cover!important;object-position:center!important;transform:none!important;padding:0!important}
-.cook-digest .cook-photo-mask>.pic.big svg{width:62%;height:62%}
-.cook-digest .cook-art-contours{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 2px rgba(0,0,0,.1))}
-.cook-digest .contour{vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;fill:none}
-.cook-digest .contour-back{stroke:#087b9f;stroke-width:7;opacity:.65;transform:translate(-5px,4px);animation:cd-contour-breathe 5s ease-in-out infinite}
-.cook-digest .contour-front{stroke:#1592b0;stroke-width:3.5;opacity:.92;animation:cd-contour-breathe 5s ease-in-out -1s infinite}
-.cook-digest .cook-haze{position:absolute;inset:8% 5%;background:#17a2c3;filter:blur(30px);opacity:.16}
-@keyframes cd-enter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes cd-photo-in{from{transform:scale(1.08);opacity:.75}to{transform:scale(1);opacity:1}}
-@keyframes cd-contour-breathe{0%,100%{opacity:.6}50%{opacity:1}}
-@media(min-width:760px){
-  .cook-digest{min-height:258px;grid-template-rows:1fr auto}
-  .cook-digest .cd-topline{grid-template-columns:minmax(0,1fr) 44%}
-  .cook-digest .cook-art{width:clamp(240px,38%,390px);height:100%;top:-12px;right:-12px}
-  .cook-digest .cd-bottom{width:min(58%,515px)}
-}
-@media(max-width:480px){
-  .cook-digest{min-height:360px;border-radius:26px;padding:20px}
-  .cook-digest .cook-art{width:57%;height:190px;right:-12px;top:-10px}
-  .cook-digest .cd-copy{max-width:44%}
-  .cook-digest .cd-time{gap:3px 10px}
-  .cook-digest .cd-bottom{width:100%}
-  .cook-digest .cd-acts{grid-template-columns:minmax(0,1fr) 52px}
-  .cook-digest .cd-main span{overflow-wrap:anywhere}
-}
-@media(prefers-reduced-motion:reduce){
-  .cook-digest,.cook-digest *,.cook-digest *::before,.cook-digest *::after{animation:none!important;transition:none!important}
-}
-
 </style>
 </head><body>
 
@@ -3545,7 +3467,7 @@ const COOK_PHOTO_CLIP='M .467 .029 C .34 .023 .327 .098 .313 .172 C .3 .253 .22 
 const COOK_PHOTO_OUTLINE='M 64 0 C 46 0 43 15 42 28 C 40 42 29 47 17 56 C 5 66 7 77 15 89 C 24 102 24 112 25 123 C 27 139 43 149 58 145 C 72 141 82 147 96 145 C 115 143 132 136 137 121 C 141 109 135 100 142 89 L 150 77';
 function cookPhotoArt(d,orderId){
   const id='cook-photo-'+String(orderId||'order').replace(/[^a-zA-Z0-9_-]/g,'');
-  return`<div class="cook-art" aria-hidden="true"><span class="cook-haze"></span><svg class="cook-mask-defs" width="0" height="0" focusable="false" aria-hidden="true"><defs><clipPath id="${id}" clipPathUnits="objectBoundingBox"><path d="${COOK_PHOTO_CLIP}" /></clipPath></defs></svg><svg class="cook-art-contours" viewBox="0 0 150 174" preserveAspectRatio="none" aria-hidden="true"><path class="contour contour-back" d="${COOK_PHOTO_OUTLINE}" /><path class="contour contour-front" d="${COOK_PHOTO_PATH}" fill="none" /></svg><div class="cook-photo-mask" style="clip-path:url(#${id})">${d?pic(d,icOf(d),'big',mOf(d)):ic('pot',32)}</div></div>`;
+  return`<div class="cook-art" aria-hidden="true"><span class="cook-haze"></span><svg class="cook-mask-defs" aria-hidden="true"><defs><clipPath id="${id}" clipPathUnits="objectBoundingBox"><path d="${COOK_PHOTO_CLIP}"/></clipPath></defs></svg><svg class="cook-art-contours" viewBox="0 0 150 174" preserveAspectRatio="none" aria-hidden="true"><path class="contour contour-back" d="${COOK_PHOTO_OUTLINE}"/><path class="contour contour-front" d="${COOK_PHOTO_PATH}" fill="none"/></svg><div class="cook-photo-mask" style="clip-path:url(#${id})">${d?pic(d,icOf(d),'big',mOf(d)):ic('pot',32)}</div></div>`;
 }
 function ordSteps(st,o={}){
   const cook=o.cookStep,base={new:.04,taken:.1,cook:.12,ready:.94,done:1},total=Math.max(1,+cook?.total||1),completed=Math.max(0,Math.min(total,(+cook?.step||1)-1)),pct=st==='cook'&&cook?Math.min(.92,.12+.8*(completed/total)):(base[st]??0),value=Math.round(pct*100);
@@ -3567,11 +3489,11 @@ function ordCard(o,cook){
   }
   const eta=(()=>{if(cook||st=='done'||st=='ready'||!o.cookTs&&st!='cook'&&!o.cookTs)return'';const ids=Object.keys(o.c||{}).filter(id=>dish(id));const total=ids.reduce((a,id)=>a+recipeMinutes(dish(id),o.c[id]),0);if(!total)return'';const start=o.cookTs||o.ts||0;const left=Math.max(0,total*60000-(Date.now()-start));if(!start||!left)return'';const m=Math.ceil(left/60000);return`<span class="eta">${ic('clock',13)}<span data-eta="${o.id}" data-start="${start}" data-total="${total}">~${m} ${pl(m,'минута','минуты','минут')}</span></span>`})();
   const cooking=st==='cook'&&cook?(()=>{
-    const p=o.cookStep||{},dishId=p.dishId||Object.keys(o.c||{}).find(x=>dish(x)),d0=dish(dishId),stepTotal=Math.max(1,+p.total||(d0?stp(d0).length:1)),stepNo=Math.min(stepTotal,Math.max(1,+p.step||1));
+    const p=o.cookStep||{},dishId=p.dishId||Object.keys(o.c||{}).find(x=>dish(x)),d0=dish(dishId),stepNo=Math.max(1,+p.step||1),stepTotal=Math.max(1,+p.total||(d0?stp(d0).length:1));
     const ids=Object.keys(o.c||{}).filter(x=>dish(x)),totMin=ids.reduce((a,x)=>a+recipeMinutes(dish(x),o.c[x]),0),t0=o.cookTs||o.ts||0;
-    const left=t0&&totMin?Math.max(0,Math.ceil((totMin*60000-(Date.now()-t0))/60000)):0,hours=Math.floor(left/60),minutes=left%60,stepProgress=Math.min(1,stepNo/stepTotal),title=esc(p.dish||d0?.n||'Ваш заказ');
-    const time=left?`<div class="cd-time">${hours?`<span>${hours}<small>ч</small></span>`:''}<span>${minutes}<small>мин</small></span></div><span class="cd-left">осталось</span>`:`<div class="cd-time"><span>${stepNo}<small>из ${stepTotal}</small></span></div><span class="cd-left">текущий шаг</span>`;
-    return`<section class="cook-digest" aria-label="Сейчас готовится: ${title}"><div class="cd-topline"><div class="cd-copy"><span class="cook-eyebrow">Сейчас готовится</span>${time}</div>${cookPhotoArt(d0,o.id)}</div><div class="cd-bottom"><strong class="cd-title">${title}</strong><div class="cd-progress-heading"><span>Рецепт</span><span class="cook-step-meta">Шаг ${stepNo} из ${stepTotal}</span></div><div class="cook-step-wave wbp-live" data-wave-key="${o.id}:cook-step" data-mode="determinate" data-progress="${stepProgress.toFixed(4)}" data-h="10" data-sw="5" data-wl="18" style="--fallback-progress:${stepProgress}" role="progressbar" aria-valuemin="0" aria-valuemax="${stepTotal}" aria-valuenow="${stepNo}" aria-label="Шаг ${stepNo} из ${stepTotal}"></div><div class="cd-acts"><button type="button" class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}" aria-label="Продолжить готовку с шага ${stepNo}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button type="button" class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div></section>`})():'';
+    const left=t0&&totMin?Math.max(0,Math.ceil((totMin*60000-(Date.now()-t0))/60000)):0,h=Math.floor(left/60),mm=left%60;
+    const time=left?`<div class="cd-time">${h?`<span>${h}<small>ч</small></span>`:''}<span>${mm}<small>мин</small></span></div><em class="cd-left">осталось</em>`:`<div class="cd-time"><span>${p.step||1}<small>из ${p.total||'—'}</small></span></div>`;
+    return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong><span class="cook-step-meta">Шаг ${stepNo} из ${stepTotal}</span><div class="cook-step-wave wbp-live" data-wave-key="${o.id}:cook-step" data-mode="determinate" data-progress="${(stepNo/stepTotal).toFixed(4)}" data-h="10" data-sw="5" data-wl="18" role="progressbar" aria-valuemin="0" aria-valuemax="${stepTotal}" aria-valuenow="${Math.min(stepNo,stepTotal)}" aria-label="Шаг ${stepNo} из ${stepTotal}"></div></div>${cookPhotoArt(d0,o.id)}<div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}" aria-label="Продолжить готовку с шага ${Math.max(1,+p.step||1)}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
   const progress=!cook&&st!='done'?`<div class="ord-guest-progress">${ordSteps(st,o)}${st=='cook'&&o.cookStep?`<div class="ord-cook-step"><b>Сейчас готовит</b><span>${esc(o.cookStep.dish||'Блюдо')} · шаг ${o.cookStep.step}/${o.cookStep.total}</span><small>${esc(o.cookStep.text||'')}</small></div>`:''}</div>`:'';
   return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${cooking||progress}${btns?`<div class="row ord-actions" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }
