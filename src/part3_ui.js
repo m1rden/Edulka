@@ -381,11 +381,18 @@ function stock(){
 }
 
 /* ---------- пикер блюда для плана ---------- */
-function picker(dk){
-  const [d,k]=dk.split('|');
-  const cur=S.plan[d]?.[k]||[];
-  const list=DL().map(x=>`<button class="chip rp ${cur.includes(x.id)?'on':''}" data-a="plpick" data-id="${d}|${k}|${x.id}">${cur.includes(x.id)?ic('check',14):''}<span class="picker-name">${esc(x.n)}</span></button>`).join('');
-  dlg2.dataset.k='picker';dlg2.dataset.dk=dk;
-  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>${SLOTS.find(s=>s[0]==k)?.[1]||''} · ${fS(d)}</h2><div class="hint">Нажмите на блюдо, чтобы добавить или убрать</div><div class="chips plan-picker-list">${list}</div><div class="row end"><button class="btn rp" data-a="cclose">Готово</button></div></div>`;
-  openD(dlg2);
+let planPickerCat='Все',planPickerQuery='';
+function pickerOptions(d,k){
+  const selected=S.plan[d]?.[k]||[],query=key(planPickerQuery);
+  const rows=DL().filter(x=>(planPickerCat==='Все'||x.c===planPickerCat)&&(!query||key(x.n).includes(query)));
+  return rows.length?rows.map(x=>`<button type="button" class="chip rp plan-picker-item ${selected.includes(x.id)?'on':''}" data-a="plpick" data-id="${esc(`${d}|${k}|${x.id}`)}">${selected.includes(x.id)?ic('check',15):''}${pic(x,icOf(x),'plan-picker-thumb',mOf(x),'data-icon')}<span class="plan-picker-copy"><b class="picker-name">${esc(x.n)}</b><small>${esc(x.c||'Без категории')}</small></span></button>`).join(''):'<div class="plan-picker-empty">Блюд не найдено. Измените поиск или категорию.</div>';
+}
+function picker(dk,reset=false){
+  const [d,k]=String(dk||'').split('|');if(!d||!k)return;
+  if(reset){planPickerCat='Все';planPickerQuery=''}
+  const categories=['Все',...new Set(DL().map(x=>x.c).filter(Boolean))];
+  if(planPickerCat!=='Все'&&!categories.includes(planPickerCat))planPickerCat='Все';
+  dlg2.dataset.k='picker';dlg2.dataset.dk=`${d}|${k}`;
+  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>${SLOTS.find(s=>s[0]===k)?.[1]||''} · ${fS(d)}</h2><div class="hint">Нажмите на блюдо, чтобы добавить или убрать</div><label class="plan-picker-search">${ic('search',18)}<input id="planPickerSearch" type="search" autocomplete="off" placeholder="Найти блюдо по названию" value="${esc(planPickerQuery)}"></label><div class="plan-picker-cats" role="group" aria-label="Категории">${categories.map(c=>`<button type="button" class="chip rp ${planPickerCat===c?'on':''}" data-a="plpickcat" data-id="${esc(c)}" aria-pressed="${planPickerCat===c}">${c==='Все'?ic('grid',15):fs(catIc(c),15)}<span>${esc(c)}</span></button>`).join('')}</div><div id="planPickerList" class="chips plan-picker-list">${pickerOptions(d,k)}</div><div class="row end"><button class="btn rp" data-a="cclose">Готово</button></div></div>`;
+  openD(dlg2);hydrateImgs(dlg2);
 }

@@ -1361,7 +1361,7 @@ on conflict (user_id) do nothing;</code></pre><button class="sb-copy-sql" data-a
   dlg2.innerHTML=`<div class="dc sb-guide-modal"><header class="sb-guide-modal-head"><span class="sb-guide-icon">${ic('tools',20)}</span><div><div class="sb-status-kicker">SUPABASE · ШАГ ${SB.guideStep}/5</div><h2>Подключение облака</h2></div><button type="button" class="sb-guide-x" data-a="sbGuideClose" aria-label="Закрыть">${ic('close',19)}</button></header><div class="sb-wizard-progress" aria-label="Шаг ${SB.guideStep} из 5">${[1,2,3,4,5].map(n=>`<i class="${n<=SB.guideStep?'on':''}"></i>`).join('')}</div><div class="sb-wizard-backdrop"><span class="sb-wizard-shape shape-a"></span><span class="sb-wizard-shape shape-b"></span>${cards[i]}</div><div class="cook-nav sb-guide-nav"><button class="btn2 rp cook-back" data-a="sbGuidePrev" ${SB.guideStep===1?'disabled':''}>${ic('l',20)}<span>Назад</span></button>${SB.guideStep<5?`<button class="btn rp cook-next" data-a="sbGuideNext"><span>Далее</span>${ic('r',20)}</button>`:`<button class="btn rp cook-next" data-a="sbGuideClose"><span>Завершить</span>${ic('check',18)}</button>`}</div></div>`;
   openD(dlg2);
 }
-function sbActionAnim(action,stopOrbit=false){clearTimeout(SB.animTimer);SB.animAction=action;SB.orbitStopping=!!stopOrbit;if(tab===4)render();SB.animTimer=setTimeout(()=>{SB.animAction='';SB.orbitStopping=false;if(tab===4)render()},1450)}
+function sbActionAnim(action,stopOrbit=false){clearTimeout(SB.animTimer);SB.animAction=action;SB.orbitStopping=!!stopOrbit;if(tab===4)render();SB.animTimer=setTimeout(()=>{SB.animAction='';SB.orbitStopping=false;if(tab===4)render()},1650)}
 async function sbPasteField(id){try{const value=await navigator.clipboard.readText(),input=$('#'+id);if(!value||!input)return;input.value=value.trim();SB.form[id==='sbUrl'?'url':'key']=value.trim();SB.statusMsg=`${id==='sbUrl'?'Project URL':'публичный ключ'} вставлен из буфера.`;if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}catch(e){SB.statusMsg='Не удалось прочитать буфер. Разрешите вставку в браузере или вставьте значение вручную.';if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}}
 const A={
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
@@ -1388,7 +1388,7 @@ const A={
   caturl:id=>{const el=$(`.cat-ln[data-id="${CSS.escape?CSS.escape(id):id}"]`);if(!el)return;const v=el.value.trim();if(v)S.catIc[id]=v;else S.catIc[id]=CI[id]||'bowl-spoon';save();render()},
   mtab:i=>switchTab(i),
   ibg:id=>{if(document.activeElement)document.activeElement.blur();IM.bg=id;photoPaletteOpen=false;dlg._dirty=true;refreshBgPalette(true);prev()},
-  ibgMore:()=>{photoPaletteOpen=!photoPaletteOpen;if(photoPaletteOpen&&!/^#[0-9a-f]{6}$/i.test(IM.bg)){IM.bg=photoHex(photoHueValue,photoSatValue,photoValue);dlg._dirty=true;prev()}refreshBgPalette()},
+  ibgMore:()=>{photoPaletteOpen=!photoPaletteOpen;if(photoPaletteOpen&&(!/^#[0-9a-f]{6}$/i.test(IM.bg)||colorHsv(IM.bg).s<5)){photoHueValue=180;photoSatValue=50;photoValue=100;IM.bg=photoHex(photoHueValue,photoSatValue,photoValue);dlg._dirty=true;prev()}refreshBgPalette(true)},
   tmrStart:()=>tmrStart(),
   tmrInline:x=>{if(CK.ids&&CK.ids.length)tmrStartInline(+x||S.tmrMin||25);else showTimer()},
   tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();const b=$('#tmr'),l=$('#ctLbl'),a=$('#ctMain'),r=$('#ctRing');if(b)b.textContent=tmrFmt(t.left);if(l)l.textContent='пауза';if(a){a.dataset.a='tmrResumeInline';a.setAttribute('aria-label','Продолжить');a.innerHTML=ic('play',20,2)}if(r)cpSet(r,t.left/(t.total||1))},
@@ -1546,8 +1546,9 @@ const A={
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
   planClear:async()=>{if(await appConfirm({title:'Очистить план?',message:'Все блюда, запланированные на неделю, будут удалены из плана.',accept:'Очистить'})){const ts=now();S.plan=Object.fromEntries(Object.keys(S.plan).map(d=>{const nextTs=Math.max(ts,(+S.plan[d]?.ts||0)+1),stamps=Object.fromEntries(['b','l','d','s'].map(k=>[k,nextTs]));planRecentEdits.set(d,{ts:nextTs,slots:{b:nextTs,l:nextTs,d:nextTs,s:nextTs},until:now()+30000});return[d,{ts:nextTs,empty:true,stamps,b:[],l:[],d:[],s:[]}]}));S.cu=now();save();render();T('План очищен')}},
-  pladd:d=>{dlg2.dataset.pick=d;picker(d)},
-  plpick:dkid=>{const [d,k,id]=dkid.split('|');const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(d);if(tab==3)render()},
+  pladd:d=>picker(d,true),
+  plpick:dkid=>{const [d,k,id]=dkid.split('|');if(!d||!k||!id)return;const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(`${d}|${k}`);if(tab==3)render()},
+  plpickcat:id=>{planPickerCat=id||'Все';const list=$('#planPickerList'),[d,k]=String(dlg2.dataset.dk||'').split('|');if(list){list.innerHTML=pickerOptions(d,k);hydrateImgs(list)}$$('.plan-picker-cats [data-a="plpickcat"]',dlg2).forEach(b=>{const on=b.dataset.id===planPickerCat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
   /* холодильник */
   floc:(id,t)=>{fl=id;const card=$('.fridge-card'),seg=$('.fridge-switch'),box=$('.fridge-items');
@@ -1853,6 +1854,9 @@ document.addEventListener('input',e=>{
   const k=e.target.dataset.in;
   if(['fn','ft','fk','pn','pq'].includes(e.target.id)&&$('#prev_card'))prev();
   if(k=='q'){ q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){let x=sb.querySelector('[data-a="sclose"]');if(q&&!x){x=document.createElement('button');x.className='ib rp';x.style.cssText='width:34px;height:34px';x.dataset.a='sclose';x.setAttribute('aria-label','Очистить');x.innerHTML=ic('close',18);sb.appendChild(x)}else if(!q&&x)x.remove()}},120)}
+  if(e.target.id==='planPickerSearch'&&dlg2.dataset.k==='picker'){
+    planPickerQuery=e.target.value;const list=$('#planPickerList'),[d,k]=String(dlg2.dataset.dk||'').split('|');if(list){const top=list.scrollTop;list.innerHTML=pickerOptions(d,k);list.scrollTop=top;hydrateImgs(list)}
+  }
   if(e.target.id==='photo_custom'){IM.bg=e.target.value.toUpperCase();dlg._dirty=true;prev();const value=$('#photoCustomValue');if(value)value.textContent=IM.bg}
   if(k=='iu'){
     const value=e.target.value.trim(),had=isUrlPhoto(IM.u),wasRef=isRef(IM.u);

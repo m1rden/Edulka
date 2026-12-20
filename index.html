@@ -1548,9 +1548,20 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(172px + env(safe-are
 
 /* План: перенос названий и fade у границ, без обрезания содержимого */
 .plan-picker-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));align-content:start;gap:8px;overflow-x:hidden!important;overflow-y:auto!important;max-height:min(52dvh,420px);margin-top:10px;padding:16px 3px 24px;scroll-padding-block:18px;overscroll-behavior:contain;mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 22px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 22px),transparent 100%)}
-.plan-picker-list>.chip{width:100%;min-width:0;height:auto;min-height:40px;padding:9px 12px;justify-content:flex-start;align-items:center;text-align:left;white-space:normal;line-height:1.25;font-size:12.5px}
-.plan-picker-list>.chip svg{flex:none}
+.plan-picker-list>.chip{width:100%;min-width:0;height:auto;min-height:66px;padding:7px;justify-content:flex-start;align-items:center;gap:9px;text-align:left;white-space:normal;line-height:1.25;font-size:12.5px}
+.plan-picker-item .pic{width:48px;height:48px;flex:0 0 48px;overflow:hidden;border-radius:13px;background:color-mix(in srgb,var(--pc) 45%,var(--sc))}
+.plan-picker-item .pic>svg{width:22px;height:22px}
+.plan-picker-item .pic .dish-card-photo{width:100%;height:100%;position:absolute;inset:0}
+.plan-picker-copy{display:grid;gap:3px;min-width:0}
+.plan-picker-copy b{font-weight:750}
+.plan-picker-copy small{font-size:10px;color:var(--osv)}
 .plan-picker-list .picker-name{min-width:0;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
+.plan-picker-search{display:flex;align-items:center;gap:9px;margin:12px 0 8px;padding:0 12px;min-height:44px;border:1px solid color-mix(in srgb,var(--p) 22%,var(--ol));border-radius:15px;background:var(--sc);color:var(--osv)}
+.plan-picker-search input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:var(--os)!important;font:600 13px var(--f)!important;box-shadow:none!important}
+.plan-picker-cats{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 7px;scrollbar-width:none}
+.plan-picker-cats::-webkit-scrollbar{display:none}
+.plan-picker-cats .chip{flex:none;min-height:34px;height:auto;padding:6px 10px;font-size:11px}
+.plan-picker-empty{grid-column:1/-1;padding:22px 12px;text-align:center;color:var(--osv);font-size:12px}
 
 /* Новый продукт: подпись «Название» всегда видна */
 .product-name-field{margin:12px 0 4px}
@@ -2249,7 +2260,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable both-edges}
 .md-color .bg-sw{width:30px;height:30px;flex:0 0 30px;border-radius:50%!important}
 .md-color .bg-custom{width:34px;height:34px;flex:0 0 34px;position:relative;overflow:hidden;display:grid;place-items:center;border-radius:50%;background:var(--sc);color:var(--os);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ol) 50%,transparent)}
 .md-color .bg-custom svg{position:relative;z-index:1;width:16px;height:16px}
-.md-color .bg-current-color{position:relative;inset:auto;width:28px;height:28px;flex:0 0 28px;display:block;border:2px solid var(--sc);border-radius:50%;box-shadow:0 0 0 1px color-mix(in srgb,var(--ol) 45%,transparent)}
+.md-color .bg-current-color{position:relative;inset:auto;width:28px;height:28px;flex:0 0 28px;display:block;border:2px solid var(--sc);border-radius:50%;box-shadow:0 0 0 1px color-mix(in srgb,var(--ol) 45%,transparent);opacity:0;transform:scale(.65);visibility:hidden;transition:opacity .22s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s}
+.md-color:has(.bg-custom[aria-expanded="true"]) .bg-current-color{opacity:1;transform:scale(1);visibility:visible;transition:opacity .22s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s}
 .photo-inline-panel{max-height:0;opacity:0;overflow:hidden;transform:translateY(-5px);transition:max-height .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .photo-inline-panel.is-open{max-height:145px;opacity:1;transform:translateY(0);pointer-events:auto}
 .photo-inline-ranges{display:grid;gap:10px;padding:9px 12px 13px;margin:1px 0 5px;border:1px solid color-mix(in srgb,var(--p) 19%,var(--ol));border-radius:16px;background:color-mix(in srgb,var(--sc) 72%,var(--pc))}
@@ -2269,8 +2281,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable both-edges}
 dialog[data-k="form"][data-tab="2"],dialog[data-k="fform"][data-tab="2"]{height:min(88dvh,820px);max-height:92dvh;overflow-anchor:none}
 dialog[data-k="form"] .md-ctrl[data-tab="2"],dialog[data-k="fform"] .md-ctrl[data-tab="2"]{overflow-anchor:none}
 
-.sb-status-actions .sb-anim-write .sb-action-icon svg{transform-origin:50% 50%!important;animation:sbSyncSpinSharp 1.45s cubic-bezier(.2,.65,.25,1) both!important}
-@keyframes sbSyncSpinSharp{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.sb-status-actions .sb-anim-write .sb-action-icon svg{transform-origin:50% 50%!important;animation:sbSyncSpinSharp 1.55s cubic-bezier(.18,.65,.28,1) both!important}
+@keyframes sbSyncSpinSharp{0%{transform:rotate(0deg)}76%{transform:rotate(300deg)}100%{transform:rotate(360deg)}}
 .md-color{padding-left:11px;padding-right:11px;scroll-padding-inline:11px}
 .md-color .bg-sw{scroll-snap-align:center}
 
@@ -3784,13 +3796,20 @@ function stock(){
 }
 
 /* ---------- пикер блюда для плана ---------- */
-function picker(dk){
-  const [d,k]=dk.split('|');
-  const cur=S.plan[d]?.[k]||[];
-  const list=DL().map(x=>`<button class="chip rp ${cur.includes(x.id)?'on':''}" data-a="plpick" data-id="${d}|${k}|${x.id}">${cur.includes(x.id)?ic('check',14):''}<span class="picker-name">${esc(x.n)}</span></button>`).join('');
-  dlg2.dataset.k='picker';dlg2.dataset.dk=dk;
-  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>${SLOTS.find(s=>s[0]==k)?.[1]||''} · ${fS(d)}</h2><div class="hint">Нажмите на блюдо, чтобы добавить или убрать</div><div class="chips plan-picker-list">${list}</div><div class="row end"><button class="btn rp" data-a="cclose">Готово</button></div></div>`;
-  openD(dlg2);
+let planPickerCat='Все',planPickerQuery='';
+function pickerOptions(d,k){
+  const selected=S.plan[d]?.[k]||[],query=key(planPickerQuery);
+  const rows=DL().filter(x=>(planPickerCat==='Все'||x.c===planPickerCat)&&(!query||key(x.n).includes(query)));
+  return rows.length?rows.map(x=>`<button type="button" class="chip rp plan-picker-item ${selected.includes(x.id)?'on':''}" data-a="plpick" data-id="${esc(`${d}|${k}|${x.id}`)}">${selected.includes(x.id)?ic('check',15):''}${pic(x,icOf(x),'plan-picker-thumb',mOf(x),'data-icon')}<span class="plan-picker-copy"><b class="picker-name">${esc(x.n)}</b><small>${esc(x.c||'Без категории')}</small></span></button>`).join(''):'<div class="plan-picker-empty">Блюд не найдено. Измените поиск или категорию.</div>';
+}
+function picker(dk,reset=false){
+  const [d,k]=String(dk||'').split('|');if(!d||!k)return;
+  if(reset){planPickerCat='Все';planPickerQuery=''}
+  const categories=['Все',...new Set(DL().map(x=>x.c).filter(Boolean))];
+  if(planPickerCat!=='Все'&&!categories.includes(planPickerCat))planPickerCat='Все';
+  dlg2.dataset.k='picker';dlg2.dataset.dk=`${d}|${k}`;
+  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>${SLOTS.find(s=>s[0]===k)?.[1]||''} · ${fS(d)}</h2><div class="hint">Нажмите на блюдо, чтобы добавить или убрать</div><label class="plan-picker-search">${ic('search',18)}<input id="planPickerSearch" type="search" autocomplete="off" placeholder="Найти блюдо по названию" value="${esc(planPickerQuery)}"></label><div class="plan-picker-cats" role="group" aria-label="Категории">${categories.map(c=>`<button type="button" class="chip rp ${planPickerCat===c?'on':''}" data-a="plpickcat" data-id="${esc(c)}" aria-pressed="${planPickerCat===c}">${c==='Все'?ic('grid',15):fs(catIc(c),15)}<span>${esc(c)}</span></button>`).join('')}</div><div id="planPickerList" class="chips plan-picker-list">${pickerOptions(d,k)}</div><div class="row end"><button class="btn rp" data-a="cclose">Готово</button></div></div>`;
+  openD(dlg2);hydrateImgs(dlg2);
 }
 
 /* ================= Диалоги ================= */
@@ -5156,7 +5175,7 @@ on conflict (user_id) do nothing;</code></pre><button class="sb-copy-sql" data-a
   dlg2.innerHTML=`<div class="dc sb-guide-modal"><header class="sb-guide-modal-head"><span class="sb-guide-icon">${ic('tools',20)}</span><div><div class="sb-status-kicker">SUPABASE · ШАГ ${SB.guideStep}/5</div><h2>Подключение облака</h2></div><button type="button" class="sb-guide-x" data-a="sbGuideClose" aria-label="Закрыть">${ic('close',19)}</button></header><div class="sb-wizard-progress" aria-label="Шаг ${SB.guideStep} из 5">${[1,2,3,4,5].map(n=>`<i class="${n<=SB.guideStep?'on':''}"></i>`).join('')}</div><div class="sb-wizard-backdrop"><span class="sb-wizard-shape shape-a"></span><span class="sb-wizard-shape shape-b"></span>${cards[i]}</div><div class="cook-nav sb-guide-nav"><button class="btn2 rp cook-back" data-a="sbGuidePrev" ${SB.guideStep===1?'disabled':''}>${ic('l',20)}<span>Назад</span></button>${SB.guideStep<5?`<button class="btn rp cook-next" data-a="sbGuideNext"><span>Далее</span>${ic('r',20)}</button>`:`<button class="btn rp cook-next" data-a="sbGuideClose"><span>Завершить</span>${ic('check',18)}</button>`}</div></div>`;
   openD(dlg2);
 }
-function sbActionAnim(action,stopOrbit=false){clearTimeout(SB.animTimer);SB.animAction=action;SB.orbitStopping=!!stopOrbit;if(tab===4)render();SB.animTimer=setTimeout(()=>{SB.animAction='';SB.orbitStopping=false;if(tab===4)render()},1450)}
+function sbActionAnim(action,stopOrbit=false){clearTimeout(SB.animTimer);SB.animAction=action;SB.orbitStopping=!!stopOrbit;if(tab===4)render();SB.animTimer=setTimeout(()=>{SB.animAction='';SB.orbitStopping=false;if(tab===4)render()},1650)}
 async function sbPasteField(id){try{const value=await navigator.clipboard.readText(),input=$('#'+id);if(!value||!input)return;input.value=value.trim();SB.form[id==='sbUrl'?'url':'key']=value.trim();SB.statusMsg=`${id==='sbUrl'?'Project URL':'публичный ключ'} вставлен из буфера.`;if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}catch(e){SB.statusMsg='Не удалось прочитать буфер. Разрешите вставку в браузере или вставьте значение вручную.';if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}}
 const A={
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
@@ -5183,7 +5202,7 @@ const A={
   caturl:id=>{const el=$(`.cat-ln[data-id="${CSS.escape?CSS.escape(id):id}"]`);if(!el)return;const v=el.value.trim();if(v)S.catIc[id]=v;else S.catIc[id]=CI[id]||'bowl-spoon';save();render()},
   mtab:i=>switchTab(i),
   ibg:id=>{if(document.activeElement)document.activeElement.blur();IM.bg=id;photoPaletteOpen=false;dlg._dirty=true;refreshBgPalette(true);prev()},
-  ibgMore:()=>{photoPaletteOpen=!photoPaletteOpen;if(photoPaletteOpen&&!/^#[0-9a-f]{6}$/i.test(IM.bg)){IM.bg=photoHex(photoHueValue,photoSatValue,photoValue);dlg._dirty=true;prev()}refreshBgPalette()},
+  ibgMore:()=>{photoPaletteOpen=!photoPaletteOpen;if(photoPaletteOpen&&(!/^#[0-9a-f]{6}$/i.test(IM.bg)||colorHsv(IM.bg).s<5)){photoHueValue=180;photoSatValue=50;photoValue=100;IM.bg=photoHex(photoHueValue,photoSatValue,photoValue);dlg._dirty=true;prev()}refreshBgPalette(true)},
   tmrStart:()=>tmrStart(),
   tmrInline:x=>{if(CK.ids&&CK.ids.length)tmrStartInline(+x||S.tmrMin||25);else showTimer()},
   tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();const b=$('#tmr'),l=$('#ctLbl'),a=$('#ctMain'),r=$('#ctRing');if(b)b.textContent=tmrFmt(t.left);if(l)l.textContent='пауза';if(a){a.dataset.a='tmrResumeInline';a.setAttribute('aria-label','Продолжить');a.innerHTML=ic('play',20,2)}if(r)cpSet(r,t.left/(t.total||1))},
@@ -5341,8 +5360,9 @@ const A={
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
   planClear:async()=>{if(await appConfirm({title:'Очистить план?',message:'Все блюда, запланированные на неделю, будут удалены из плана.',accept:'Очистить'})){const ts=now();S.plan=Object.fromEntries(Object.keys(S.plan).map(d=>{const nextTs=Math.max(ts,(+S.plan[d]?.ts||0)+1),stamps=Object.fromEntries(['b','l','d','s'].map(k=>[k,nextTs]));planRecentEdits.set(d,{ts:nextTs,slots:{b:nextTs,l:nextTs,d:nextTs,s:nextTs},until:now()+30000});return[d,{ts:nextTs,empty:true,stamps,b:[],l:[],d:[],s:[]}]}));S.cu=now();save();render();T('План очищен')}},
-  pladd:d=>{dlg2.dataset.pick=d;picker(d)},
-  plpick:dkid=>{const [d,k,id]=dkid.split('|');const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(d);if(tab==3)render()},
+  pladd:d=>picker(d,true),
+  plpick:dkid=>{const [d,k,id]=dkid.split('|');if(!d||!k||!id)return;const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(`${d}|${k}`);if(tab==3)render()},
+  plpickcat:id=>{planPickerCat=id||'Все';const list=$('#planPickerList'),[d,k]=String(dlg2.dataset.dk||'').split('|');if(list){list.innerHTML=pickerOptions(d,k);hydrateImgs(list)}$$('.plan-picker-cats [data-a="plpickcat"]',dlg2).forEach(b=>{const on=b.dataset.id===planPickerCat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
   /* холодильник */
   floc:(id,t)=>{fl=id;const card=$('.fridge-card'),seg=$('.fridge-switch'),box=$('.fridge-items');
@@ -5648,6 +5668,9 @@ document.addEventListener('input',e=>{
   const k=e.target.dataset.in;
   if(['fn','ft','fk','pn','pq'].includes(e.target.id)&&$('#prev_card'))prev();
   if(k=='q'){ q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){let x=sb.querySelector('[data-a="sclose"]');if(q&&!x){x=document.createElement('button');x.className='ib rp';x.style.cssText='width:34px;height:34px';x.dataset.a='sclose';x.setAttribute('aria-label','Очистить');x.innerHTML=ic('close',18);sb.appendChild(x)}else if(!q&&x)x.remove()}},120)}
+  if(e.target.id==='planPickerSearch'&&dlg2.dataset.k==='picker'){
+    planPickerQuery=e.target.value;const list=$('#planPickerList'),[d,k]=String(dlg2.dataset.dk||'').split('|');if(list){const top=list.scrollTop;list.innerHTML=pickerOptions(d,k);list.scrollTop=top;hydrateImgs(list)}
+  }
   if(e.target.id==='photo_custom'){IM.bg=e.target.value.toUpperCase();dlg._dirty=true;prev();const value=$('#photoCustomValue');if(value)value.textContent=IM.bg}
   if(k=='iu'){
     const value=e.target.value.trim(),had=isUrlPhoto(IM.u),wasRef=isRef(IM.u);
