@@ -1,7 +1,7 @@
 const APP_CHANNEL=location.pathname.split('/').includes('beta')?'beta':'stable';
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
-  role:'guest',hue:262,tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
+  role:'guest',hue:262,hueBy:{},tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
   sbUrl:'',sbKey:'',sbPilot:false,sbLast:'',sbErr:'',
   last:'',err:'',gLast:'',gErr:'',guest:'',cookName:'',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
   cats:['Блюда','Гарниры','Котлеты','Супы','Топпинг','Напитки'],
@@ -56,6 +56,8 @@ function mig(o){
   if(!o.catIc||typeof o.catIc!=='object')o.catIc={};
   o.cats.forEach(c=>{if(!o.catIc[c])o.catIc[c]=(typeof CI!=='undefined'&&CI[c])||'bowl-spoon'});
   (o.dishes||[]).forEach(d=>{if(d.c&&!o.catIc[d.c])o.catIc[d.c]=(typeof CI!=='undefined'&&CI[d.c])||'bowl-spoon'});
+  if(!o.hueBy||typeof o.hueBy!=='object'||Array.isArray(o.hueBy))o.hueBy={};
+  else o.hueBy=Object.fromEntries(['cream','indigo','violet'].filter(m=>Number.isFinite(+o.hueBy[m])).map(m=>[m,Math.max(0,Math.min(359,+o.hueBy[m]))]));
   delete o.accSat;
   return Object.assign(DEF(),o);
 }
@@ -138,7 +140,7 @@ function normSync(r){
   const d=g(r.dishes||r.d, 'dishes').filter(x=>x.n||x.d), f=g(r.fridge||r.f,'fridge').filter(x=>x.n||x.d), sh=g(r.shop||r.s,'shop').filter(x=>x.n||x.d), o=g(r.orders||r.o,'orders');
   if(!d.length&&!f.length&&!sh.length&&!o.length&&!r.cats&&!r.plan&&!r.p)return null;
   const pl=r.plan||r.p||{};
-  return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats.filter(x=>typeof x==='string'&&x):null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,photos:r._photos||null};
+  return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats.filter(x=>typeof x==='string'&&x):null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,hueBy:r.hueBy&&typeof r.hueBy==='object'?r.hueBy:null,photos:r._photos||null};
 }
 /* глубокое равенство JSON-значений (для выбора свежей записи) */
 const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -181,7 +183,7 @@ const foodNames=()=>{const m=new Map();[...FR().map(x=>x.n),...SH().map(x=>x.n),
 const foodName=s=>{const n=cap(s),k=key(n);return foodNames().find(x=>key(x)===k)||n};
 const canonicalIngredients=s=>splitIng(s).map(line=>{const m=line.match(/^(.+?)(?=\s+\d|$)/),n=m?.[1]?.trim();return n?foodName(n)+line.slice(n.length):line}).join(', ');
 const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k>1&&k<5?b:c};
-const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
+const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{if(d.ifig==='m0')return'round';const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
 /* Сдвиг и масштаб применяются в редакторе и рецепте; карточка меню показывает фото целиком в своём контейнере. */
 const imgSt=o=>{const z=Math.max(.5,Math.min(4,+(o?.z??o?.iz)||1)),x=Math.max(-50,Math.min(50,+(o?.x??o?.ix)||0)),y=Math.max(-50,Math.min(50,+(o?.y??o?.iy)||0));return`object-fit:contain;object-position:center;transform:translate(${x}%,${y}%) scale(${z})`},
@@ -230,8 +232,16 @@ function PAL(h,mode){
 }
 const sysDark=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}};
 function effMode(){return S.tmode==='auto'?(sysDark()?'indigo':'yapkg'):S.tmode}
+const THEME_ACC={
+  yapkg:[[262,'Фиалковый'],[225,'Синий'],[150,'Зелёный'],[24,'Терракотовый'],[340,'Малиновый'],[45,'Золотой']],
+  cream:[[32,'Карамель'],[14,'Терракота'],[52,'Мёд'],[92,'Оливка'],[350,'Ягодный'],[196,'Дымчатый синий']],
+  indigo:[[228,'Индиго'],[205,'Лазурь'],[176,'Бирюза'],[262,'Аметист'],[324,'Фуксия'],[18,'Коралл']],
+  violet:[[276,'Фиалка'],[300,'Орхидея'],[332,'Малина'],[252,'Лаванда'],[196,'Циан'],[44,'Янтарь']]
+};
+const accHue=m=>m==='yapkg'||!THEME_ACC[m]?S.hue:((S.hueBy&&S.hueBy[m]!=null)?S.hueBy[m]:THEME_ACC[m][0][0]);
+const setAccHue=h=>{const m=effMode();if(m==='yapkg'||!THEME_ACC[m])S.hue=h;else(S.hueBy=S.hueBy||{})[m]=h};
 function theme(){
-  const v=PAL(S.hue,effMode()),r=document.documentElement.style;
+  const mm=effMode(),v=PAL(accHue(mm),mm),r=document.documentElement.style;
   for(const k in v)r.setProperty('--'+k,v[k]);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',v.s);
   const dark=effMode()==='indigo'||effMode()==='violet',status=capPlugin('StatusBar');

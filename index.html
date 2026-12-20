@@ -6,7 +6,7 @@
 <meta name="description" content="Едулька — домашнее меню, холодильник, корзина и заказы для Данечки и Анечки.">
 <meta name="theme-color" content="#FDFBFF">
 <meta name="color-scheme" content="light dark">
-<script>(function(){try{const key=location.pathname.split('/').includes('beta')?'edulka-beta':'edulka',saved=localStorage.getItem(key)||localStorage.getItem('dom3')||'{}',prefs=JSON.parse(saved),mode=prefs.tmode||prefs.tm||(prefs.dark?'indigo':'yapkg'),prefersDark=matchMedia('(prefers-color-scheme: dark)').matches,dark=mode==='indigo'||mode==='violet'||mode==='auto'&&prefersDark,root=document.documentElement,hue=Number(prefs.hue)||262,surface=dark?(mode==='violet'?'hsl(282 44% 10%)':'hsl(222 30% 7%)'):mode==='cream'?'#FBF8F1':'hsl('+hue+' 30% 98%)',ink=dark?(mode==='violet'?'hsl(282 12% 90%)':'hsl(222 12% 90%)'):mode==='cream'?'#28241D':'hsl('+hue+' 16% 10%)';root.style.colorScheme=dark?'dark':'light';root.style.setProperty('--s',surface);root.style.setProperty('--os',ink);document.querySelector('meta[name=theme-color]').content=surface}catch(e){document.documentElement.style.colorScheme='light';document.documentElement.style.setProperty('--s','#FDFBFF');document.documentElement.style.setProperty('--os','#28241D')}})();</script>
+<script>(function(){try{const key=location.pathname.split('/').includes('beta')?'edulka-beta':'edulka',saved=localStorage.getItem(key)||localStorage.getItem('dom3')||'{}',prefs=JSON.parse(saved),mode=prefs.tmode||prefs.tm||(prefs.dark?'indigo':'yapkg'),prefersDark=matchMedia('(prefers-color-scheme: dark)').matches,km=mode==='auto'?(prefersDark?'indigo':'yapkg'):mode,dark=km==='indigo'||km==='violet',root=document.documentElement,hue=Number(km==='yapkg'?prefs.hue:(prefs.hueBy&&prefs.hueBy[km]!=null?prefs.hueBy[km]:({cream:32,indigo:228,violet:276}[km]||prefs.hue)))||262,surface=dark?(km==='violet'?'hsl(282 44% 10%)':'hsl(222 30% 7%)'):km==='cream'?'#FBF8F1':'hsl('+hue+' 30% 98%)',ink=dark?(km==='violet'?'hsl(282 12% 90%)':'hsl(222 12% 90%)'):km==='cream'?'#28241D':'hsl('+hue+' 16% 10%)';root.style.colorScheme=dark?'dark':'light';root.style.setProperty('--s',surface);root.style.setProperty('--os',ink);document.querySelector('meta[name=theme-color]').content=surface}catch(e){document.documentElement.style.colorScheme='light';document.documentElement.style.setProperty('--s','#FDFBFF');document.documentElement.style.setProperty('--os','#28241D')}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Едулька">
@@ -110,6 +110,7 @@ main{padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px));max-width:10
 .pic.big svg{width:92px;height:92px}
 .m0,.m1,.m2,.m3{border-radius:0}
 .m0{-webkit-mask:var(--m0) center/100% 100% no-repeat;mask:var(--m0) center/100% 100% no-repeat}
+.mround{border-radius:50%!important;-webkit-mask:none!important;mask:none!important}
 .m1{-webkit-mask:var(--m1) center/100% 100% no-repeat;mask:var(--m1) center/100% 100% no-repeat}
 .m2{-webkit-mask:var(--m2) center/100% 100% no-repeat;mask:var(--m2) center/100% 100% no-repeat}
 .m3{-webkit-mask:var(--m3) center/100% 100% no-repeat;mask:var(--m3) center/100% 100% no-repeat}
@@ -1548,20 +1549,9 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(172px + env(safe-are
 
 /* План: перенос названий и fade у границ, без обрезания содержимого */
 .plan-picker-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));align-content:start;gap:8px;overflow-x:hidden!important;overflow-y:auto!important;max-height:min(52dvh,420px);margin-top:10px;padding:16px 3px 24px;scroll-padding-block:18px;overscroll-behavior:contain;mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 22px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 22px),transparent 100%)}
-.plan-picker-list>.chip{width:100%;min-width:0;height:auto;min-height:66px;padding:7px;justify-content:flex-start;align-items:center;gap:9px;text-align:left;white-space:normal;line-height:1.25;font-size:12.5px}
-.plan-picker-item .pic{width:48px;height:48px;flex:0 0 48px;overflow:hidden;border-radius:13px;background:color-mix(in srgb,var(--pc) 45%,var(--sc))}
-.plan-picker-item .pic>svg{width:22px;height:22px}
-.plan-picker-item .pic .dish-card-photo{width:100%;height:100%;position:absolute;inset:0}
-.plan-picker-copy{display:grid;gap:3px;min-width:0}
-.plan-picker-copy b{font-weight:750}
-.plan-picker-copy small{font-size:10px;color:var(--osv)}
+.plan-picker-list>.chip{width:100%;min-width:0;height:auto;min-height:40px;padding:9px 12px;justify-content:flex-start;align-items:center;text-align:left;white-space:normal;line-height:1.25;font-size:12.5px}
+.plan-picker-list>.chip svg{flex:none}
 .plan-picker-list .picker-name{min-width:0;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
-.plan-picker-search{display:flex;align-items:center;gap:9px;margin:12px 0 8px;padding:0 12px;min-height:44px;border:1px solid color-mix(in srgb,var(--p) 22%,var(--ol));border-radius:15px;background:var(--sc);color:var(--osv)}
-.plan-picker-search input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:var(--os)!important;font:600 13px var(--f)!important;box-shadow:none!important}
-.plan-picker-cats{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 7px;scrollbar-width:none}
-.plan-picker-cats::-webkit-scrollbar{display:none}
-.plan-picker-cats .chip{flex:none;min-height:34px;height:auto;padding:6px 10px;font-size:11px}
-.plan-picker-empty{grid-column:1/-1;padding:22px 12px;text-align:center;color:var(--osv);font-size:12px}
 
 /* Новый продукт: подпись «Название» всегда видна */
 .product-name-field{margin:12px 0 4px}
@@ -2282,7 +2272,8 @@ dialog[data-k="form"][data-tab="2"],dialog[data-k="fform"][data-tab="2"]{height:
 dialog[data-k="form"] .md-ctrl[data-tab="2"],dialog[data-k="fform"] .md-ctrl[data-tab="2"]{overflow-anchor:none}
 
 .sb-status-actions .sb-anim-write .sb-action-icon svg{transform-origin:50% 50%!important;animation:sbSyncSpinSharp 1.55s cubic-bezier(.18,.65,.28,1) both!important}
-@keyframes sbSyncSpinSharp{0%{transform:rotate(0deg)}76%{transform:rotate(300deg)}100%{transform:rotate(360deg)}}
+.sb-status-actions .sb-sync-done .sb-action-icon svg{transform-origin:50% 50%;transform:rotate(36deg)}
+@keyframes sbSyncSpinSharp{0%{transform:rotate(0deg)}76%{transform:rotate(330deg)}100%{transform:rotate(396deg)}}
 .md-color{padding-left:11px;padding-right:11px;scroll-padding-inline:11px}
 .md-color .bg-sw{scroll-snap-align:center}
 
@@ -3130,7 +3121,7 @@ const R=[
 const APP_CHANNEL=location.pathname.split('/').includes('beta')?'beta':'stable';
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
-  role:'guest',hue:262,tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
+  role:'guest',hue:262,hueBy:{},tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
   sbUrl:'',sbKey:'',sbPilot:false,sbLast:'',sbErr:'',
   last:'',err:'',gLast:'',gErr:'',guest:'',cookName:'',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
   cats:['Блюда','Гарниры','Котлеты','Супы','Топпинг','Напитки'],
@@ -3185,6 +3176,8 @@ function mig(o){
   if(!o.catIc||typeof o.catIc!=='object')o.catIc={};
   o.cats.forEach(c=>{if(!o.catIc[c])o.catIc[c]=(typeof CI!=='undefined'&&CI[c])||'bowl-spoon'});
   (o.dishes||[]).forEach(d=>{if(d.c&&!o.catIc[d.c])o.catIc[d.c]=(typeof CI!=='undefined'&&CI[d.c])||'bowl-spoon'});
+  if(!o.hueBy||typeof o.hueBy!=='object'||Array.isArray(o.hueBy))o.hueBy={};
+  else o.hueBy=Object.fromEntries(['cream','indigo','violet'].filter(m=>Number.isFinite(+o.hueBy[m])).map(m=>[m,Math.max(0,Math.min(359,+o.hueBy[m]))]));
   delete o.accSat;
   return Object.assign(DEF(),o);
 }
@@ -3267,7 +3260,7 @@ function normSync(r){
   const d=g(r.dishes||r.d, 'dishes').filter(x=>x.n||x.d), f=g(r.fridge||r.f,'fridge').filter(x=>x.n||x.d), sh=g(r.shop||r.s,'shop').filter(x=>x.n||x.d), o=g(r.orders||r.o,'orders');
   if(!d.length&&!f.length&&!sh.length&&!o.length&&!r.cats&&!r.plan&&!r.p)return null;
   const pl=r.plan||r.p||{};
-  return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats.filter(x=>typeof x==='string'&&x):null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,photos:r._photos||null};
+  return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats.filter(x=>typeof x==='string'&&x):null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,hueBy:r.hueBy&&typeof r.hueBy==='object'?r.hueBy:null,photos:r._photos||null};
 }
 /* глубокое равенство JSON-значений (для выбора свежей записи) */
 const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -3310,7 +3303,7 @@ const foodNames=()=>{const m=new Map();[...FR().map(x=>x.n),...SH().map(x=>x.n),
 const foodName=s=>{const n=cap(s),k=key(n);return foodNames().find(x=>key(x)===k)||n};
 const canonicalIngredients=s=>splitIng(s).map(line=>{const m=line.match(/^(.+?)(?=\s+\d|$)/),n=m?.[1]?.trim();return n?foodName(n)+line.slice(n.length):line}).join(', ');
 const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k>1&&k<5?b:c};
-const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
+const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{if(d.ifig==='m0')return'round';const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
 /* Сдвиг и масштаб применяются в редакторе и рецепте; карточка меню показывает фото целиком в своём контейнере. */
 const imgSt=o=>{const z=Math.max(.5,Math.min(4,+(o?.z??o?.iz)||1)),x=Math.max(-50,Math.min(50,+(o?.x??o?.ix)||0)),y=Math.max(-50,Math.min(50,+(o?.y??o?.iy)||0));return`object-fit:contain;object-position:center;transform:translate(${x}%,${y}%) scale(${z})`},
@@ -3359,8 +3352,16 @@ function PAL(h,mode){
 }
 const sysDark=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}};
 function effMode(){return S.tmode==='auto'?(sysDark()?'indigo':'yapkg'):S.tmode}
+const THEME_ACC={
+  yapkg:[[262,'Фиалковый'],[225,'Синий'],[150,'Зелёный'],[24,'Терракотовый'],[340,'Малиновый'],[45,'Золотой']],
+  cream:[[32,'Карамель'],[14,'Терракота'],[52,'Мёд'],[92,'Оливка'],[350,'Ягодный'],[196,'Дымчатый синий']],
+  indigo:[[228,'Индиго'],[205,'Лазурь'],[176,'Бирюза'],[262,'Аметист'],[324,'Фуксия'],[18,'Коралл']],
+  violet:[[276,'Фиалка'],[300,'Орхидея'],[332,'Малина'],[252,'Лаванда'],[196,'Циан'],[44,'Янтарь']]
+};
+const accHue=m=>m==='yapkg'||!THEME_ACC[m]?S.hue:((S.hueBy&&S.hueBy[m]!=null)?S.hueBy[m]:THEME_ACC[m][0][0]);
+const setAccHue=h=>{const m=effMode();if(m==='yapkg'||!THEME_ACC[m])S.hue=h;else(S.hueBy=S.hueBy||{})[m]=h};
 function theme(){
-  const v=PAL(S.hue,effMode()),r=document.documentElement.style;
+  const mm=effMode(),v=PAL(accHue(mm),mm),r=document.documentElement.style;
   for(const k in v)r.setProperty('--'+k,v[k]);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',v.s);
   const dark=effMode()==='indigo'||effMode()==='violet',status=capPlugin('StatusBar');
@@ -3575,11 +3576,10 @@ const V=[
 },
 /* 4: Аккаунт */
 ()=>{
-  const cook=adm();
-  const HUES=[[262,'Фиалковый'],[225,'Синий'],[150,'Зелёный'],[24,'Терракотовый'],[340,'Малиновый'],[45,'Золотой']];
-  const sw=HUES.map(([h,nm])=>{const p=PAL(h,effMode()),on=S.hue==h;return`<button class="sw ${on?'on':''}" data-a="hue" data-id="${h}" aria-label="${nm}" title="${nm}"><span class="swi" style="background:${p.p}"><span class="swi2" style="background:${p.pc};color:${p.opc}">${on?ic('check',22,2.4):''}</span></span></button>`}).join('');
+  const cook=adm(),mk=effMode(),HUES=THEME_ACC[mk]||THEME_ACC.yapkg;
+  const sw=HUES.map(([h,nm])=>{const p=PAL(h,mk),on=accHue(mk)==h&&S.accSat==null;return`<button class="sw ${on?'on':''}" data-a="hue" data-id="${h}" aria-label="${nm}" title="${nm}"><span class="swi" style="background:${p.p}"><span class="swi2" style="background:${p.pc};color:${p.opc}">${on?ic('check',22,2.4):''}</span></span></button>`}).join('');
   const MODES=[['yapkg','Фиалковая YapKG'],['cream','Кремовая тёплая'],['indigo','Синяя Индиго (Тёмная)'],['violet','Фиолетовая (Тёмная)'],['auto','Как в системе']];
-  const modes=MODES.map(([k,lbl])=>{const p=PAL(S.hue,k==='auto'?(sysDark()?'indigo':'yapkg'):k);return`<button class="tbtn ${S.tmode==k?'on':''}" data-a="tmode" data-id="${k}" aria-pressed="${S.tmode==k}"><i class="theme-sample" style="--sample-bg:${p.s};--sample-accent:${p.p}"><b></b></i><span>${lbl}${k=='auto'?' · '+(sysDark()?'тёмная':'светлая'):''}</span></button>`}).join('');
+  const modes=MODES.map(([k,lbl])=>{const km=k==='auto'?(sysDark()?'indigo':'yapkg'):k,p=PAL(accHue(km),km);return`<button class="tbtn ${S.tmode==k?'on':''}" data-a="tmode" data-id="${k}" aria-pressed="${S.tmode==k}"><i class="theme-sample" style="--sample-bg:${p.s};--sample-accent:${p.p}"><b></b></i><span>${lbl}${k=='auto'?' · '+(sysDark()?'тёмная':'светлая'):''}</span></button>`}).join('');
   const tg=(a,on)=>`<button class="tg ${on?'on':''}" data-a="${a}" role="switch" aria-checked="${on?'true':'false'}"></button>`,row=(i,t,s)=>`<span style="display:flex;align-items:center;gap:12px">${ic(i)}<span>${t}${s?`<small class="hint" style="display:block;margin:0">${s}</small>`:''}</span></span>`;
   const catsBlock=cook?`<div class="sec"><h3>${ic('tag',20)}Категории</h3><div class="cat-edit">${S.cats.map(c=>`<div class="cat-row"><span class="cat-ic" data-a="caticon" data-id="${esc(c)}" title="Сменить иконку">${fs(catIc(c),22)}</span><input class="in cat-nm" data-in="catname" data-id="${esc(c)}" value="${esc(c)}" aria-label="Название категории"><input class="in cat-ln" data-in="caturl" data-id="${esc(c)}" placeholder="ссылка на иконку" aria-label="Ссылка на иконку для ${esc(c)}" value="${/^https?:|^data:/.test(S.catIc[c]||'')?esc(S.catIc[c]):''}"><button class="ib rp" data-a="cdel" data-id="${esc(c)}" aria-label="Удалить категорию">${ic('close',18)}</button></div>`).join('')}</div>
   <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input class="in" id="nc" placeholder="Новая категория" aria-label="Название новой категории" style="flex:1"><input class="in" id="ncu" placeholder="Ссылка на иконку" aria-label="Ссылка на иконку" style="flex:1"><button class="ib rp cat-add" data-a="cadd" aria-label="Добавить категорию">${ic('add',20)}</button></div><div class="hint">Иконка: нажмите слева, выберите в наборе <a href="https://tabler.io/icons" target="_blank" rel="noopener">tabler.io/icons</a> или вставьте ссылку.</div></div>`:'';
@@ -3589,7 +3589,7 @@ const V=[
   const sbStatusTitle=S.sbErr?'Нужно проверить подключение':S.sbPilot?'Облако подключено':SB.user?'Можно запускать':'Supabase не подключён';
   const sbStatusText=SB.statusMsg||S.sbErr||(S.sbPilot?`Realtime активен · последнее обновление ${S.sbLast||'только что'}`:SB.user?'Вход выполнен. Запустите пилот для синхронизации.':'Нажмите «Настроить Supabase», чтобы пройти короткие шаги.');
   const sbPilotBlock=`<div class="sec sb-wizard"><button type="button" class="sb-guide-toggle" data-a="sbGuideToggle" aria-haspopup="dialog"><span class="sb-guide-icon">${ic('tools',20)}</span><span><b>Настроить Supabase</b><small>Пошаговая настройка проекта и фото</small></span><i class="sb-guide-chevron">${ic('r',18)}</i></button>
-    <div class="sb-status-panel ${SB.orbitStopping?'is-stopping ':''}${S.sbErr?'has-error':S.sbPilot?'is-on':''}"><div class="sb-status-main"><div class="sb-orbit" aria-hidden="true"><i>${ic(S.sbErr?'warn':S.sbPilot?'sync':'cube',25)}</i><b></b><em></em></div><div class="sb-status-copy"><div class="sb-status-kicker">SUPABASE · ${S.sbPilot?'REALTIME':'СОСТОЯНИЕ'}</div><h4>${esc(sbStatusTitle)}</h4><p>${esc(sbStatusText)}</p></div><span class="sb-live-dot" aria-hidden="true"></span></div><div class="sb-service-grid"><div><span class="sb-service-icon">${ic('chart',16)}</span><b>Данные</b><small>${SB.user?'доступ есть':'ждут настройки'}</small></div><div><span class="sb-service-icon">${ic('bowl',16)}</span><b>Фото</b><small>${S.sbPilot?'передача включена':'ожидает запуска'}</small></div><div><span class="sb-service-icon">${ic('spark',16)}</span><b>Realtime</b><small>${S.sbPilot?'слушает изменения':'ожидает запуска'}</small></div></div><div class="sb-actions sb-status-actions"><button class="btn rp sb-action-${SB.animAction==='sbStart'?'play':SB.animAction==='sbPause'?'stop':''}" data-a="${S.sbPilot?'sbPause':'sbStart'}" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic(S.sbPilot?'stopc':'playc',17)}</span><span>${S.sbPilot?'Остановить':'Запустить'}</span></button><button class="btn2 rp ${SB.animAction==='sbSync'?'is-busy sb-anim-write':''}" data-a="sbSync" ${!SB.user||!S.sbPilot?'disabled':''}><span class="sb-action-icon">${ic('reconcile',17)}</span><span>Сверить</span></button><button class="btn3 rp ${SB.animAction==='sbRepair'?'is-busy sb-anim-wrench':''}" data-a="sbRepair" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic('wrench',17)}</span><span>Починить связь</span></button></div></div></div>`;
+    <div class="sb-status-panel ${SB.orbitStopping?'is-stopping ':''}${S.sbErr?'has-error':S.sbPilot?'is-on':''}"><div class="sb-status-main"><div class="sb-orbit" aria-hidden="true"><i>${ic(S.sbErr?'warn':S.sbPilot?'sync':'cube',25)}</i><b></b><em></em></div><div class="sb-status-copy"><div class="sb-status-kicker">SUPABASE · ${S.sbPilot?'REALTIME':'СОСТОЯНИЕ'}</div><h4>${esc(sbStatusTitle)}</h4><p>${esc(sbStatusText)}</p></div><span class="sb-live-dot" aria-hidden="true"></span></div><div class="sb-service-grid"><div><span class="sb-service-icon">${ic('chart',16)}</span><b>Данные</b><small>${SB.user?'доступ есть':'ждут настройки'}</small></div><div><span class="sb-service-icon">${ic('bowl',16)}</span><b>Фото</b><small>${S.sbPilot?'передача включена':'ожидает запуска'}</small></div><div><span class="sb-service-icon">${ic('spark',16)}</span><b>Realtime</b><small>${S.sbPilot?'слушает изменения':'ожидает запуска'}</small></div></div><div class="sb-actions sb-status-actions"><button class="btn rp sb-action-${SB.animAction==='sbStart'?'play':SB.animAction==='sbPause'?'stop':''}" data-a="${S.sbPilot?'sbPause':'sbStart'}" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic(S.sbPilot?'stopc':'playc',17)}</span><span>${S.sbPilot?'Остановить':'Запустить'}</span></button><button class="btn2 rp ${SB.animAction==='sbSync'?'is-busy sb-anim-write':SB.animAction==='sbSyncDone'?'sb-sync-done':''}" data-a="sbSync" ${!SB.user||!S.sbPilot?'disabled':''}><span class="sb-action-icon">${ic('reconcile',17)}</span><span>Сверить</span></button><button class="btn3 rp ${SB.animAction==='sbRepair'?'is-busy sb-anim-wrench':''}" data-a="sbRepair" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic('wrench',17)}</span><span>Починить связь</span></button></div></div></div>`;
 
   return`<div class="sec"><h3>${ic('user',20)}Профиль</h3><div class="role-switch ${cook?'cook':'client'}" role="group" aria-label="Режим приложения"><span class="role-indicator" aria-hidden="true"></span><button class="rp ${!cook?'on':''}" data-a="role" data-id="guest" aria-pressed="${!cook}">${ic('user',19)}<span>Клиент</span></button><button class="rp ${cook?'on':''}" data-a="role" data-id="admin" aria-pressed="${cook}">${ic('pot',19)}<span>Повар</span></button></div><div class="hint">${cook?'Рецепты, калькулятор порций, редактирование меню и холодильника, статусы заказов.':'Просмотр меню, вкуса, состава и калорий, заказ повару, продукты в холодильнике и список покупок.'}</div><label class="l" for="profile_name">Имя профиля</label><input class="in" id="profile_name" autocomplete="name" placeholder="Введите имя" value="${esc(cook?(S.cookName||''):(S.guest||''))}"></div>
   <div class="sec"><h3>${ic('palette',20)}Оформление</h3><div class="row sw-row">${sw}</div><label class="l">Тема фона</label><div class="theme-grid">${modes}</div><label class="l" style="display:flex;align-items:center;justify-content:space-between">Закругления <b class="rngv" id="radv">${S.rad} px</b></label><input class="rng md-slider" type="range" min="6" max="40" step="1" value="${S.rad}" data-in="rad" aria-label="Закругления" style="--v:${((S.rad-6)/34*100).toFixed(1)}%"></div>
@@ -3796,20 +3796,13 @@ function stock(){
 }
 
 /* ---------- пикер блюда для плана ---------- */
-let planPickerCat='Все',planPickerQuery='';
-function pickerOptions(d,k){
-  const selected=S.plan[d]?.[k]||[],query=key(planPickerQuery);
-  const rows=DL().filter(x=>(planPickerCat==='Все'||x.c===planPickerCat)&&(!query||key(x.n).includes(query)));
-  return rows.length?rows.map(x=>`<button type="button" class="chip rp plan-picker-item ${selected.includes(x.id)?'on':''}" data-a="plpick" data-id="${esc(`${d}|${k}|${x.id}`)}">${selected.includes(x.id)?ic('check',15):''}${pic(x,icOf(x),'plan-picker-thumb',mOf(x),'data-icon')}<span class="plan-picker-copy"><b class="picker-name">${esc(x.n)}</b><small>${esc(x.c||'Без категории')}</small></span></button>`).join(''):'<div class="plan-picker-empty">Блюд не найдено. Измените поиск или категорию.</div>';
-}
-function picker(dk,reset=false){
+function picker(dk){
   const [d,k]=String(dk||'').split('|');if(!d||!k)return;
-  if(reset){planPickerCat='Все';planPickerQuery=''}
-  const categories=['Все',...new Set(DL().map(x=>x.c).filter(Boolean))];
-  if(planPickerCat!=='Все'&&!categories.includes(planPickerCat))planPickerCat='Все';
+  const cur=S.plan[d]?.[k]||[];
+  const list=DL().map(x=>`<button class="chip rp ${cur.includes(x.id)?'on':''}" data-a="plpick" data-id="${d}|${k}|${x.id}">${cur.includes(x.id)?ic('check',14):''}<span class="picker-name">${esc(x.n)}</span></button>`).join('');
   dlg2.dataset.k='picker';dlg2.dataset.dk=`${d}|${k}`;
-  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>${SLOTS.find(s=>s[0]===k)?.[1]||''} · ${fS(d)}</h2><div class="hint">Нажмите на блюдо, чтобы добавить или убрать</div><label class="plan-picker-search">${ic('search',18)}<input id="planPickerSearch" type="search" autocomplete="off" placeholder="Найти блюдо по названию" value="${esc(planPickerQuery)}"></label><div class="plan-picker-cats" role="group" aria-label="Категории">${categories.map(c=>`<button type="button" class="chip rp ${planPickerCat===c?'on':''}" data-a="plpickcat" data-id="${esc(c)}" aria-pressed="${planPickerCat===c}">${c==='Все'?ic('grid',15):fs(catIc(c),15)}<span>${esc(c)}</span></button>`).join('')}</div><div id="planPickerList" class="chips plan-picker-list">${pickerOptions(d,k)}</div><div class="row end"><button class="btn rp" data-a="cclose">Готово</button></div></div>`;
-  openD(dlg2);hydrateImgs(dlg2);
+  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>${SLOTS.find(s=>s[0]==k)?.[1]||''} · ${fS(d)}</h2><div class="hint">Нажмите на блюдо, чтобы добавить или убрать</div><div class="chips plan-picker-list">${list}</div><div class="row end"><button class="btn rp" data-a="cclose">Готово</button></div></div>`;
+  openD(dlg2);
 }
 
 /* ================= Диалоги ================= */
@@ -4653,7 +4646,7 @@ function cleanTok(raw){
 const SYNC_V=2;
 const pack=()=>({v:SYNC_V,ts:now(),
   dishes:S.dishes.map(x=>toEn('dishes',x)),fridge:S.fridge.map(x=>toEn('fridge',x)),shop:S.shop.map(x=>toEn('shop',x)),orders:S.orders.map(x=>toEn('orders',x)),
-  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
+  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,hueBy:S.hueBy||{},plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
 const stableValue=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(stableValue):Object.fromEntries(Object.keys(x).sort().map(k=>[k,stableValue(x[k])])):x;const stableJSON=x=>JSON.stringify(stableValue(x));
 const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=m.get(x.id),ot=o?.ts||0,xt=x.ts||0;if(!o||xt>ot||(xt===ot&&stableJSON(x)>stableJSON(o)))m.set(x.id,x)});return[...m.values()]};
 function mergePlanDay(local,incoming){
@@ -4698,6 +4691,7 @@ function merge(raw,source='local'){
   if(r.rad)S.rad=Math.max(6,Math.min(40,Math.round(+r.rad)||26));
   if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
   if(r.hue!=null)S.hue=+r.hue;
+  if(r.hueBy&&typeof r.hueBy==='object'&&!Array.isArray(r.hueBy)){S.hueBy=S.hueBy||{};for(const m of ['cream','indigo','violet'])if(Number.isFinite(+r.hueBy[m]))S.hueBy[m]=Math.max(0,Math.min(359,+r.hueBy[m]))}
   S.orders.forEach(o=>{
     if(o.d||!o.by)return;
     if(adm()){if(!before.has(o.id))pushNow('Едулька · новый заказ',`${o.by}: ${ordItems(o).slice(0,120)}`)}
@@ -4971,7 +4965,7 @@ async function sync(man){return IS_NATIVE?syncYandex(man):syncGoogleDrive(man)}
 
 /* ================= Экспорт / импорт файла (самодостаточный JSON с фото) ================= */
 async function exportJSON(){
-  const out={...pack(),exportedAt:new Date().toISOString(),settings:{tmode:S.tmode,hue:S.hue,rad:S.rad}};
+  const out={...pack(),exportedAt:new Date().toISOString(),settings:{tmode:S.tmode,hue:S.hue,hueBy:S.hueBy||{},rad:S.rad}};
   const photos={};
   for(const arr of [S.dishes,S.fridge])for(const x of arr){if(isRef(x.img)){const k=x.img.slice(5),raw=await PH.get(k),d=raw instanceof Blob?await blobToDataUrl(raw):raw||await resolveImg(x.img);if(d)photos[k]=d}}
   out._photos=photos;
@@ -4990,7 +4984,7 @@ async function importJSON(file){
     const r=JSON.parse(await file.text());
     if(r._photos)for(const[k,v]of Object.entries(r._photos)){await PH.set(k,v);IMGC[k]=v}
     merge(r);
-    if(r.settings){if(r.settings.tmode)S.tmode=r.settings.tmode;if(r.settings.hue)S.hue=r.settings.hue;if(r.settings.rad)S.rad=Math.max(6,Math.min(40,+r.settings.rad))}
+    if(r.settings){if(r.settings.tmode)S.tmode=r.settings.tmode;if(r.settings.hue)S.hue=r.settings.hue;if(r.settings.hueBy&&typeof r.settings.hueBy==='object')S.hueBy={...(S.hueBy||{}),...r.settings.hueBy};if(r.settings.rad)S.rad=Math.max(6,Math.min(40,+r.settings.rad))}
     save(1);render();T('Данные загружены из файла');
   }catch(e){T('Файл не распознан')}
 }
@@ -5014,24 +5008,12 @@ function clearPhotoPreview(){
   if(!animations.length){refreshImgTab(photoView);return}
   Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(()=>{if(ticket!==previewEpoch||IM.u!=='')return;images.forEach(el=>el.remove());refreshImgTab(photoView)});
 }
-function refreshImgTab(keepView){
-  const view=keepView&&typeof keepView==='object'?keepView:capturePhotoView(),oldAnchor=refreshImgTab._anchorT?refreshImgTab._oldAnchor:dlg.style.overflowAnchor;refreshImgTab._oldAnchor=oldAnchor;dlg.style.overflowAnchor='none';
-  const controls=$('#imgControls'),markup=imgControls();
-  if(controls){
-    clearTimeout(controls._collapseT);
-    if(!markup&&controls.children.length){
-      controls.style.maxHeight=controls.scrollHeight+'px';controls.style.opacity='1';controls.style.transform='translateY(0)';
-      requestAnimationFrame(()=>{if(!controls.isConnected||imgControls())return;controls.style.maxHeight='0px';controls.style.opacity='0';controls.style.transform='translateY(-5px)';controls._collapseT=setTimeout(()=>{if(!imgControls()){controls.innerHTML='';controls.style.maxHeight='';controls.style.opacity='';controls.style.transform=''}},270)});
-    }else if(markup){controls.style.maxHeight='';controls.style.opacity='';controls.style.transform='';controls.innerHTML=markup}
-  }
-  if(z)wavyInit&&wavyInit(z);
+function refreshImgTab(){
+  const controls=$('#imgControls');if(controls)controls.innerHTML=imgControls();
   const w=$('#iuWrap');if(w&&isRef(IM.u)){w.classList.remove('is-open');w.setAttribute('aria-hidden','true')}
   const iu=$('#iu');if(iu&&!isRef(IM.u)&&document.activeElement!==iu&&iu.value!==(IM.u||''))iu.value=IM.u||'';
   const f=$('#ffile');if(f&&f.files&&f.files.length)f.value='';
   prev();
-  const restoreScroll=()=>{if(!dlg.open)return;if(view.anchor?.isConnected&&Number.isFinite(view.anchorTop)){const delta=view.anchor.getBoundingClientRect().top-view.anchorTop;dlg.scrollTop+=delta}else dlg.scrollTop=view.scrollTop;if(Math.abs(window.scrollY-view.windowTop)>1)window.scrollTo(0,view.windowTop)};
-  requestAnimationFrame(()=>{restoreScroll();requestAnimationFrame(restoreScroll)});
-  clearTimeout(refreshImgTab._anchorT);refreshImgTab._anchorT=setTimeout(()=>{restoreScroll();if(dlg.isConnected)dlg.style.overflowAnchor=oldAnchor;refreshImgTab._anchorT=0},500);
 }
 /* авто-подбор иконки категории по названию + подстановка иконки выбранной категории в блюдо */
 function suggestCatIc(name){const n=key(name);for(const [k,v] of [['суп','soup'],['салат','salad'],['напит','cup'],['десерт','cake'],['выпеч','bread'],['гарнир','grain'],['котлет','meat'],['мяс','meat'],['рыб','fish'],['соус','bottle'],['закуск','cheese']])if(n.includes(k))return v;return CI[name]||'bowl-spoon'}
@@ -5175,7 +5157,7 @@ on conflict (user_id) do nothing;</code></pre><button class="sb-copy-sql" data-a
   dlg2.innerHTML=`<div class="dc sb-guide-modal"><header class="sb-guide-modal-head"><span class="sb-guide-icon">${ic('tools',20)}</span><div><div class="sb-status-kicker">SUPABASE · ШАГ ${SB.guideStep}/5</div><h2>Подключение облака</h2></div><button type="button" class="sb-guide-x" data-a="sbGuideClose" aria-label="Закрыть">${ic('close',19)}</button></header><div class="sb-wizard-progress" aria-label="Шаг ${SB.guideStep} из 5">${[1,2,3,4,5].map(n=>`<i class="${n<=SB.guideStep?'on':''}"></i>`).join('')}</div><div class="sb-wizard-backdrop"><span class="sb-wizard-shape shape-a"></span><span class="sb-wizard-shape shape-b"></span>${cards[i]}</div><div class="cook-nav sb-guide-nav"><button class="btn2 rp cook-back" data-a="sbGuidePrev" ${SB.guideStep===1?'disabled':''}>${ic('l',20)}<span>Назад</span></button>${SB.guideStep<5?`<button class="btn rp cook-next" data-a="sbGuideNext"><span>Далее</span>${ic('r',20)}</button>`:`<button class="btn rp cook-next" data-a="sbGuideClose"><span>Завершить</span>${ic('check',18)}</button>`}</div></div>`;
   openD(dlg2);
 }
-function sbActionAnim(action,stopOrbit=false){clearTimeout(SB.animTimer);SB.animAction=action;SB.orbitStopping=!!stopOrbit;if(tab===4)render();SB.animTimer=setTimeout(()=>{SB.animAction='';SB.orbitStopping=false;if(tab===4)render()},1650)}
+function sbActionAnim(action,stopOrbit=false){clearTimeout(SB.animTimer);SB.animAction=action;SB.orbitStopping=!!stopOrbit;if(tab===4)render();SB.animTimer=setTimeout(()=>{SB.animAction=action==='sbSync'?'sbSyncDone':'';SB.orbitStopping=false;if(tab===4)render()},1700)}
 async function sbPasteField(id){try{const value=await navigator.clipboard.readText(),input=$('#'+id);if(!value||!input)return;input.value=value.trim();SB.form[id==='sbUrl'?'url':'key']=value.trim();SB.statusMsg=`${id==='sbUrl'?'Project URL':'публичный ключ'} вставлен из буфера.`;if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}catch(e){SB.statusMsg='Не удалось прочитать буфер. Разрешите вставку в браузере или вставьте значение вручную.';if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}}
 const A={
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
@@ -5360,9 +5342,8 @@ const A={
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
   planClear:async()=>{if(await appConfirm({title:'Очистить план?',message:'Все блюда, запланированные на неделю, будут удалены из плана.',accept:'Очистить'})){const ts=now();S.plan=Object.fromEntries(Object.keys(S.plan).map(d=>{const nextTs=Math.max(ts,(+S.plan[d]?.ts||0)+1),stamps=Object.fromEntries(['b','l','d','s'].map(k=>[k,nextTs]));planRecentEdits.set(d,{ts:nextTs,slots:{b:nextTs,l:nextTs,d:nextTs,s:nextTs},until:now()+30000});return[d,{ts:nextTs,empty:true,stamps,b:[],l:[],d:[],s:[]}]}));S.cu=now();save();render();T('План очищен')}},
-  pladd:d=>picker(d,true),
+  pladd:d=>picker(d),
   plpick:dkid=>{const [d,k,id]=dkid.split('|');if(!d||!k||!id)return;const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(`${d}|${k}`);if(tab==3)render()},
-  plpickcat:id=>{planPickerCat=id||'Все';const list=$('#planPickerList'),[d,k]=String(dlg2.dataset.dk||'').split('|');if(list){list.innerHTML=pickerOptions(d,k);hydrateImgs(list)}$$('.plan-picker-cats [data-a="plpickcat"]',dlg2).forEach(b=>{const on=b.dataset.id===planPickerCat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
   /* холодильник */
   floc:(id,t)=>{fl=id;const card=$('.fridge-card'),seg=$('.fridge-switch'),box=$('.fridge-items');
@@ -5392,7 +5373,7 @@ const A={
   pin:()=>showPinModal('change'),
   pin_ok:()=>{if(Date.now()<(dlg2._pinRejectUntil||0))return;const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){dlg2._pinRejectUntil=0;dlg2.close();applyRole('admin');T('Режим повара включён')}else{dlg2._pinRejectUntil=Date.now()+500;const i=$('#pin_inp'),m=$('#pinError');if(m){m.textContent='Неверный PIN-код';m.hidden=false;requestAnimationFrame(()=>{if(!m.hidden&&m.textContent)m.classList.add('show')})}if(i){i.value='';i.classList.remove('pin-invalid');void i.offsetWidth;i.classList.add('pin-invalid');i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
-  hue:(id,t)=>{themeBlend(()=>{S.hue=+id;save(1);theme();render()})},
+  hue:(id,t)=>{themeBlend(()=>{setAccHue(+id);S.accSat=null;save(1);theme();render()})},
   tmode:(id,t)=>{hap(8);const dark=m=>m==='indigo'||m==='violet',prev=effMode(),next=id==='auto'?(sysDark()?'indigo':'yapkg'):id,apply=()=>{S.tmode=id;save(1);theme();render()};if(prev===next){apply();return}if(dark(prev)!==dark(next))themeSwap(apply,t);else themeBlend(apply)},
   notif:async(_,t)=>{
     const LN=capPlugin('LocalNotifications');
@@ -5668,9 +5649,6 @@ document.addEventListener('input',e=>{
   const k=e.target.dataset.in;
   if(['fn','ft','fk','pn','pq'].includes(e.target.id)&&$('#prev_card'))prev();
   if(k=='q'){ q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){let x=sb.querySelector('[data-a="sclose"]');if(q&&!x){x=document.createElement('button');x.className='ib rp';x.style.cssText='width:34px;height:34px';x.dataset.a='sclose';x.setAttribute('aria-label','Очистить');x.innerHTML=ic('close',18);sb.appendChild(x)}else if(!q&&x)x.remove()}},120)}
-  if(e.target.id==='planPickerSearch'&&dlg2.dataset.k==='picker'){
-    planPickerQuery=e.target.value;const list=$('#planPickerList'),[d,k]=String(dlg2.dataset.dk||'').split('|');if(list){const top=list.scrollTop;list.innerHTML=pickerOptions(d,k);list.scrollTop=top;hydrateImgs(list)}
-  }
   if(e.target.id==='photo_custom'){IM.bg=e.target.value.toUpperCase();dlg._dirty=true;prev();const value=$('#photoCustomValue');if(value)value.textContent=IM.bg}
   if(k=='iu'){
     const value=e.target.value.trim(),had=isUrlPhoto(IM.u),wasRef=isRef(IM.u);

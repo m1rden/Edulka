@@ -88,6 +88,7 @@ main{padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px));max-width:10
 .pic.big svg{width:92px;height:92px}
 .m0,.m1,.m2,.m3{border-radius:0}
 .m0{-webkit-mask:var(--m0) center/100% 100% no-repeat;mask:var(--m0) center/100% 100% no-repeat}
+.mround{border-radius:50%!important;-webkit-mask:none!important;mask:none!important}
 .m1{-webkit-mask:var(--m1) center/100% 100% no-repeat;mask:var(--m1) center/100% 100% no-repeat}
 .m2{-webkit-mask:var(--m2) center/100% 100% no-repeat;mask:var(--m2) center/100% 100% no-repeat}
 .m3{-webkit-mask:var(--m3) center/100% 100% no-repeat;mask:var(--m3) center/100% 100% no-repeat}
@@ -1526,20 +1527,9 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(172px + env(safe-are
 
 /* План: перенос названий и fade у границ, без обрезания содержимого */
 .plan-picker-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));align-content:start;gap:8px;overflow-x:hidden!important;overflow-y:auto!important;max-height:min(52dvh,420px);margin-top:10px;padding:16px 3px 24px;scroll-padding-block:18px;overscroll-behavior:contain;mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 22px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16px,#000 calc(100% - 22px),transparent 100%)}
-.plan-picker-list>.chip{width:100%;min-width:0;height:auto;min-height:66px;padding:7px;justify-content:flex-start;align-items:center;gap:9px;text-align:left;white-space:normal;line-height:1.25;font-size:12.5px}
-.plan-picker-item .pic{width:48px;height:48px;flex:0 0 48px;overflow:hidden;border-radius:13px;background:color-mix(in srgb,var(--pc) 45%,var(--sc))}
-.plan-picker-item .pic>svg{width:22px;height:22px}
-.plan-picker-item .pic .dish-card-photo{width:100%;height:100%;position:absolute;inset:0}
-.plan-picker-copy{display:grid;gap:3px;min-width:0}
-.plan-picker-copy b{font-weight:750}
-.plan-picker-copy small{font-size:10px;color:var(--osv)}
+.plan-picker-list>.chip{width:100%;min-width:0;height:auto;min-height:40px;padding:9px 12px;justify-content:flex-start;align-items:center;text-align:left;white-space:normal;line-height:1.25;font-size:12.5px}
+.plan-picker-list>.chip svg{flex:none}
 .plan-picker-list .picker-name{min-width:0;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
-.plan-picker-search{display:flex;align-items:center;gap:9px;margin:12px 0 8px;padding:0 12px;min-height:44px;border:1px solid color-mix(in srgb,var(--p) 22%,var(--ol));border-radius:15px;background:var(--sc);color:var(--osv)}
-.plan-picker-search input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:var(--os)!important;font:600 13px var(--f)!important;box-shadow:none!important}
-.plan-picker-cats{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 7px;scrollbar-width:none}
-.plan-picker-cats::-webkit-scrollbar{display:none}
-.plan-picker-cats .chip{flex:none;min-height:34px;height:auto;padding:6px 10px;font-size:11px}
-.plan-picker-empty{grid-column:1/-1;padding:22px 12px;text-align:center;color:var(--osv);font-size:12px}
 
 /* Новый продукт: подпись «Название» всегда видна */
 .product-name-field{margin:12px 0 4px}
@@ -2260,6 +2250,7 @@ dialog[data-k="form"][data-tab="2"],dialog[data-k="fform"][data-tab="2"]{height:
 dialog[data-k="form"] .md-ctrl[data-tab="2"],dialog[data-k="fform"] .md-ctrl[data-tab="2"]{overflow-anchor:none}
 
 .sb-status-actions .sb-anim-write .sb-action-icon svg{transform-origin:50% 50%!important;animation:sbSyncSpinSharp 1.55s cubic-bezier(.18,.65,.28,1) both!important}
-@keyframes sbSyncSpinSharp{0%{transform:rotate(0deg)}76%{transform:rotate(300deg)}100%{transform:rotate(360deg)}}
+.sb-status-actions .sb-sync-done .sb-action-icon svg{transform-origin:50% 50%;transform:rotate(36deg)}
+@keyframes sbSyncSpinSharp{0%{transform:rotate(0deg)}76%{transform:rotate(330deg)}100%{transform:rotate(396deg)}}
 .md-color{padding-left:11px;padding-right:11px;scroll-padding-inline:11px}
 .md-color .bg-sw{scroll-snap-align:center}

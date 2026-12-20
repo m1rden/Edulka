@@ -839,7 +839,7 @@ function cleanTok(raw){
 const SYNC_V=2;
 const pack=()=>({v:SYNC_V,ts:now(),
   dishes:S.dishes.map(x=>toEn('dishes',x)),fridge:S.fridge.map(x=>toEn('fridge',x)),shop:S.shop.map(x=>toEn('shop',x)),orders:S.orders.map(x=>toEn('orders',x)),
-  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
+  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,hueBy:S.hueBy||{},plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
 const stableValue=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(stableValue):Object.fromEntries(Object.keys(x).sort().map(k=>[k,stableValue(x[k])])):x;const stableJSON=x=>JSON.stringify(stableValue(x));
 const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=m.get(x.id),ot=o?.ts||0,xt=x.ts||0;if(!o||xt>ot||(xt===ot&&stableJSON(x)>stableJSON(o)))m.set(x.id,x)});return[...m.values()]};
 function mergePlanDay(local,incoming){
@@ -884,6 +884,7 @@ function merge(raw,source='local'){
   if(r.rad)S.rad=Math.max(6,Math.min(40,Math.round(+r.rad)||26));
   if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
   if(r.hue!=null)S.hue=+r.hue;
+  if(r.hueBy&&typeof r.hueBy==='object'&&!Array.isArray(r.hueBy)){S.hueBy=S.hueBy||{};for(const m of ['cream','indigo','violet'])if(Number.isFinite(+r.hueBy[m]))S.hueBy[m]=Math.max(0,Math.min(359,+r.hueBy[m]))}
   S.orders.forEach(o=>{
     if(o.d||!o.by)return;
     if(adm()){if(!before.has(o.id))pushNow('Едулька · новый заказ',`${o.by}: ${ordItems(o).slice(0,120)}`)}
@@ -1157,7 +1158,7 @@ async function sync(man){return IS_NATIVE?syncYandex(man):syncGoogleDrive(man)}
 
 /* ================= Экспорт / импорт файла (самодостаточный JSON с фото) ================= */
 async function exportJSON(){
-  const out={...pack(),exportedAt:new Date().toISOString(),settings:{tmode:S.tmode,hue:S.hue,rad:S.rad}};
+  const out={...pack(),exportedAt:new Date().toISOString(),settings:{tmode:S.tmode,hue:S.hue,hueBy:S.hueBy||{},rad:S.rad}};
   const photos={};
   for(const arr of [S.dishes,S.fridge])for(const x of arr){if(isRef(x.img)){const k=x.img.slice(5),raw=await PH.get(k),d=raw instanceof Blob?await blobToDataUrl(raw):raw||await resolveImg(x.img);if(d)photos[k]=d}}
   out._photos=photos;
@@ -1176,7 +1177,7 @@ async function importJSON(file){
     const r=JSON.parse(await file.text());
     if(r._photos)for(const[k,v]of Object.entries(r._photos)){await PH.set(k,v);IMGC[k]=v}
     merge(r);
-    if(r.settings){if(r.settings.tmode)S.tmode=r.settings.tmode;if(r.settings.hue)S.hue=r.settings.hue;if(r.settings.rad)S.rad=Math.max(6,Math.min(40,+r.settings.rad))}
+    if(r.settings){if(r.settings.tmode)S.tmode=r.settings.tmode;if(r.settings.hue)S.hue=r.settings.hue;if(r.settings.hueBy&&typeof r.settings.hueBy==='object')S.hueBy={...(S.hueBy||{}),...r.settings.hueBy};if(r.settings.rad)S.rad=Math.max(6,Math.min(40,+r.settings.rad))}
     save(1);render();T('Данные загружены из файла');
   }catch(e){T('Файл не распознан')}
 }
@@ -1200,24 +1201,12 @@ function clearPhotoPreview(){
   if(!animations.length){refreshImgTab(photoView);return}
   Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(()=>{if(ticket!==previewEpoch||IM.u!=='')return;images.forEach(el=>el.remove());refreshImgTab(photoView)});
 }
-function refreshImgTab(keepView){
-  const view=keepView&&typeof keepView==='object'?keepView:capturePhotoView(),oldAnchor=refreshImgTab._anchorT?refreshImgTab._oldAnchor:dlg.style.overflowAnchor;refreshImgTab._oldAnchor=oldAnchor;dlg.style.overflowAnchor='none';
-  const controls=$('#imgControls'),markup=imgControls();
-  if(controls){
-    clearTimeout(controls._collapseT);
-    if(!markup&&controls.children.length){
-      controls.style.maxHeight=controls.scrollHeight+'px';controls.style.opacity='1';controls.style.transform='translateY(0)';
-      requestAnimationFrame(()=>{if(!controls.isConnected||imgControls())return;controls.style.maxHeight='0px';controls.style.opacity='0';controls.style.transform='translateY(-5px)';controls._collapseT=setTimeout(()=>{if(!imgControls()){controls.innerHTML='';controls.style.maxHeight='';controls.style.opacity='';controls.style.transform=''}},270)});
-    }else if(markup){controls.style.maxHeight='';controls.style.opacity='';controls.style.transform='';controls.innerHTML=markup}
-  }
-  if(z)wavyInit&&wavyInit(z);
+function refreshImgTab(){
+  const controls=$('#imgControls');if(controls)controls.innerHTML=imgControls();
   const w=$('#iuWrap');if(w&&isRef(IM.u)){w.classList.remove('is-open');w.setAttribute('aria-hidden','true')}
   const iu=$('#iu');if(iu&&!isRef(IM.u)&&document.activeElement!==iu&&iu.value!==(IM.u||''))iu.value=IM.u||'';
   const f=$('#ffile');if(f&&f.files&&f.files.length)f.value='';
   prev();
-  const restoreScroll=()=>{if(!dlg.open)return;if(view.anchor?.isConnected&&Number.isFinite(view.anchorTop)){const delta=view.anchor.getBoundingClientRect().top-view.anchorTop;dlg.scrollTop+=delta}else dlg.scrollTop=view.scrollTop;if(Math.abs(window.scrollY-view.windowTop)>1)window.scrollTo(0,view.windowTop)};
-  requestAnimationFrame(()=>{restoreScroll();requestAnimationFrame(restoreScroll)});
-  clearTimeout(refreshImgTab._anchorT);refreshImgTab._anchorT=setTimeout(()=>{restoreScroll();if(dlg.isConnected)dlg.style.overflowAnchor=oldAnchor;refreshImgTab._anchorT=0},500);
 }
 /* авто-подбор иконки категории по названию + подстановка иконки выбранной категории в блюдо */
 function suggestCatIc(name){const n=key(name);for(const [k,v] of [['суп','soup'],['салат','salad'],['напит','cup'],['десерт','cake'],['выпеч','bread'],['гарнир','grain'],['котлет','meat'],['мяс','meat'],['рыб','fish'],['соус','bottle'],['закуск','cheese']])if(n.includes(k))return v;return CI[name]||'bowl-spoon'}
@@ -1361,7 +1350,7 @@ on conflict (user_id) do nothing;</code></pre><button class="sb-copy-sql" data-a
   dlg2.innerHTML=`<div class="dc sb-guide-modal"><header class="sb-guide-modal-head"><span class="sb-guide-icon">${ic('tools',20)}</span><div><div class="sb-status-kicker">SUPABASE · ШАГ ${SB.guideStep}/5</div><h2>Подключение облака</h2></div><button type="button" class="sb-guide-x" data-a="sbGuideClose" aria-label="Закрыть">${ic('close',19)}</button></header><div class="sb-wizard-progress" aria-label="Шаг ${SB.guideStep} из 5">${[1,2,3,4,5].map(n=>`<i class="${n<=SB.guideStep?'on':''}"></i>`).join('')}</div><div class="sb-wizard-backdrop"><span class="sb-wizard-shape shape-a"></span><span class="sb-wizard-shape shape-b"></span>${cards[i]}</div><div class="cook-nav sb-guide-nav"><button class="btn2 rp cook-back" data-a="sbGuidePrev" ${SB.guideStep===1?'disabled':''}>${ic('l',20)}<span>Назад</span></button>${SB.guideStep<5?`<button class="btn rp cook-next" data-a="sbGuideNext"><span>Далее</span>${ic('r',20)}</button>`:`<button class="btn rp cook-next" data-a="sbGuideClose"><span>Завершить</span>${ic('check',18)}</button>`}</div></div>`;
   openD(dlg2);
 }
-function sbActionAnim(action,stopOrbit=false){clearTimeout(SB.animTimer);SB.animAction=action;SB.orbitStopping=!!stopOrbit;if(tab===4)render();SB.animTimer=setTimeout(()=>{SB.animAction='';SB.orbitStopping=false;if(tab===4)render()},1650)}
+function sbActionAnim(action,stopOrbit=false){clearTimeout(SB.animTimer);SB.animAction=action;SB.orbitStopping=!!stopOrbit;if(tab===4)render();SB.animTimer=setTimeout(()=>{SB.animAction=action==='sbSync'?'sbSyncDone':'';SB.orbitStopping=false;if(tab===4)render()},1700)}
 async function sbPasteField(id){try{const value=await navigator.clipboard.readText(),input=$('#'+id);if(!value||!input)return;input.value=value.trim();SB.form[id==='sbUrl'?'url':'key']=value.trim();SB.statusMsg=`${id==='sbUrl'?'Project URL':'публичный ключ'} вставлен из буфера.`;if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}catch(e){SB.statusMsg='Не удалось прочитать буфер. Разрешите вставку в браузере или вставьте значение вручную.';if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=SB.statusMsg}}
 const A={
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
@@ -1546,9 +1535,8 @@ const A={
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
   planClear:async()=>{if(await appConfirm({title:'Очистить план?',message:'Все блюда, запланированные на неделю, будут удалены из плана.',accept:'Очистить'})){const ts=now();S.plan=Object.fromEntries(Object.keys(S.plan).map(d=>{const nextTs=Math.max(ts,(+S.plan[d]?.ts||0)+1),stamps=Object.fromEntries(['b','l','d','s'].map(k=>[k,nextTs]));planRecentEdits.set(d,{ts:nextTs,slots:{b:nextTs,l:nextTs,d:nextTs,s:nextTs},until:now()+30000});return[d,{ts:nextTs,empty:true,stamps,b:[],l:[],d:[],s:[]}]}));S.cu=now();save();render();T('План очищен')}},
-  pladd:d=>picker(d,true),
+  pladd:d=>picker(d),
   plpick:dkid=>{const [d,k,id]=dkid.split('|');if(!d||!k||!id)return;const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(`${d}|${k}`);if(tab==3)render()},
-  plpickcat:id=>{planPickerCat=id||'Все';const list=$('#planPickerList'),[d,k]=String(dlg2.dataset.dk||'').split('|');if(list){list.innerHTML=pickerOptions(d,k);hydrateImgs(list)}$$('.plan-picker-cats [data-a="plpickcat"]',dlg2).forEach(b=>{const on=b.dataset.id===planPickerCat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
   /* холодильник */
   floc:(id,t)=>{fl=id;const card=$('.fridge-card'),seg=$('.fridge-switch'),box=$('.fridge-items');
@@ -1578,7 +1566,7 @@ const A={
   pin:()=>showPinModal('change'),
   pin_ok:()=>{if(Date.now()<(dlg2._pinRejectUntil||0))return;const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){dlg2._pinRejectUntil=0;dlg2.close();applyRole('admin');T('Режим повара включён')}else{dlg2._pinRejectUntil=Date.now()+500;const i=$('#pin_inp'),m=$('#pinError');if(m){m.textContent='Неверный PIN-код';m.hidden=false;requestAnimationFrame(()=>{if(!m.hidden&&m.textContent)m.classList.add('show')})}if(i){i.value='';i.classList.remove('pin-invalid');void i.offsetWidth;i.classList.add('pin-invalid');i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
-  hue:(id,t)=>{themeBlend(()=>{S.hue=+id;save(1);theme();render()})},
+  hue:(id,t)=>{themeBlend(()=>{setAccHue(+id);S.accSat=null;save(1);theme();render()})},
   tmode:(id,t)=>{hap(8);const dark=m=>m==='indigo'||m==='violet',prev=effMode(),next=id==='auto'?(sysDark()?'indigo':'yapkg'):id,apply=()=>{S.tmode=id;save(1);theme();render()};if(prev===next){apply();return}if(dark(prev)!==dark(next))themeSwap(apply,t);else themeBlend(apply)},
   notif:async(_,t)=>{
     const LN=capPlugin('LocalNotifications');
@@ -1854,9 +1842,6 @@ document.addEventListener('input',e=>{
   const k=e.target.dataset.in;
   if(['fn','ft','fk','pn','pq'].includes(e.target.id)&&$('#prev_card'))prev();
   if(k=='q'){ q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){let x=sb.querySelector('[data-a="sclose"]');if(q&&!x){x=document.createElement('button');x.className='ib rp';x.style.cssText='width:34px;height:34px';x.dataset.a='sclose';x.setAttribute('aria-label','Очистить');x.innerHTML=ic('close',18);sb.appendChild(x)}else if(!q&&x)x.remove()}},120)}
-  if(e.target.id==='planPickerSearch'&&dlg2.dataset.k==='picker'){
-    planPickerQuery=e.target.value;const list=$('#planPickerList'),[d,k]=String(dlg2.dataset.dk||'').split('|');if(list){const top=list.scrollTop;list.innerHTML=pickerOptions(d,k);list.scrollTop=top;hydrateImgs(list)}
-  }
   if(e.target.id==='photo_custom'){IM.bg=e.target.value.toUpperCase();dlg._dirty=true;prev();const value=$('#photoCustomValue');if(value)value.textContent=IM.bg}
   if(k=='iu'){
     const value=e.target.value.trim(),had=isUrlPhoto(IM.u),wasRef=isRef(IM.u);
