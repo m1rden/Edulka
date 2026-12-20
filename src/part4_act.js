@@ -379,12 +379,12 @@ function form(d){
     ${mf('fn','Название',`<input id="fn" value="${esc(d.n)}" autocomplete="off">`)}
     <div class="md-grid">
       ${pickField('fc','Категория',selectedCategory,formCats.map(c=>[c,c]))}
-      ${mf('fp','Вес или объём порции',`<input id="fp" value="${esc(d.ps||'')}" placeholder="Например: 150 г на порцию"><small class="hint">Что составляет одну порцию.</small>`)}
+      ${mf('fp','Вес или объём порции',`<input id="fp" value="${esc(d.ps||'')}" placeholder="Например: 150 г на порцию">`)}
     </div>
     <div class="md-grid">
       ${mf('ft','Минут',`<input type="number" id="ft" value="${d.t}" inputmode="numeric">`)}
       ${mf('fk','Ккал',`<input type="number" id="fk" value="${d.k}" inputmode="numeric">`)}
-      ${mf('fb','Порций',`<input type="number" id="fb" value="${d.b}" inputmode="numeric"><small class="hint">Сколько порций получается из состава.</small>`)}
+      ${mf('fb','Порций',`<input type="number" id="fb" value="${d.b}" inputmode="numeric">`)}
     </div>
     <div class="md-field time-scale-field"><label>Как учитывать время при увеличении порций?</label><input type="hidden" id="ftb" value="${scaleRecipeTime?'portion':'fixed'}"><input type="hidden" id="ftm" value="${timeMultiplier}"><div class="time-scale-options" role="radiogroup" aria-label="Влияние количества порций на время"><div class="time-scale-card ${scaleRecipeTime?'':'selected'}"><button type="button" class="time-scale-option ${scaleRecipeTime?'':'on'}" data-a="timeScalePick" data-id="fixed" role="radio" aria-checked="${!scaleRecipeTime}"><b>Не увеличивать</b><small>Одно и то же время для любой порции</small></button></div><div class="time-scale-card has-multiplier ${scaleRecipeTime?'selected':''}"><button type="button" class="time-scale-option ${scaleRecipeTime?'on':''}" data-a="timeScalePick" data-id="portion" role="radio" aria-checked="${scaleRecipeTime}"><b>Увеличивать</b><small>Больше порций — больше ручной работы</small></button><button type="button" class="time-multiplier-cycle" data-a="timeMultiplierCycle" aria-label="Кратность роста ×${String(timeMultiplier).replace('.',',')}; нажмите для следующего шага"${scaleRecipeTime?'':' hidden'}><span id="ftmLabel">×${String(timeMultiplier).replace('.',',')}</span></button></div></div><small class="hint">Кратность задаёт скорость роста только для порций сверх базового числа. Например, 30 мин на 2 порции при ×1,5 дадут 75 мин на 4 порции.</small></div>
     <button type="button" class="btn3 rp" style="margin:4px 0 0;padding:0 12px;height:36px" data-a="calcB">${ic('scale',16)}<span>Посчитать порции из состава</span></button>
