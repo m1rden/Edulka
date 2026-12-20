@@ -29,7 +29,7 @@
   --es:cubic-bezier(.34,1.56,.64,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;width:100%;overflow-x:hidden;font:500 15px/1.45 var(--f);background:var(--s);color:var(--os)}
+html,body{margin:0;padding:0;width:100%;overflow-x:hidden;overflow-anchor:none;font:500 15px/1.45 var(--f);background:var(--s);color:var(--os)}
 html.lock,html.lock body{overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;user-select:none}
@@ -3373,7 +3373,14 @@ function chrome(){
   if(wantFab&&!cur)fw.innerHTML=`<button class="fab rp" data-a="newdish">${ic('add')}<span>Блюдо</span></button>`;
   else if(!wantFab&&cur&&!cur.classList.contains('out')){cur.classList.add('out');setTimeout(()=>{if(tab!=0||!adm())fw.innerHTML=''},220)}
   $$('#nav button').forEach((b,i)=>{b.classList.toggle('on',i==tab);const e=b.querySelector('.bd'),n=i==1?cnt():i==2?hot:0;e.textContent=n;e.hidden=!n});
-  const nav=$('#nav');if(nav&&!navPositionReady&&!navInitScheduled){navInitScheduled=true;requestAnimationFrame(()=>{navInitScheduled=false;if(!nav.isConnected)return;nav.classList.add('nav-ready');navPositionReady=true})}
+  const nav=$('#nav');
+  if(nav){
+    nav.style.setProperty('--i',tab);
+    if(!navPositionReady&&!navInitScheduled){
+      navInitScheduled=true;void nav.offsetWidth;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{navInitScheduled=false;if(!nav.isConnected)return;nav.classList.add('nav-ready');navPositionReady=true}));
+    }
+  }
 }
 
 function pulseNickname(el){if(!el)return;el.classList.remove('nickname-updated');void el.offsetWidth;el.classList.add('nickname-updated');setTimeout(()=>el.classList.remove('nickname-updated'),520)}
@@ -3393,6 +3400,10 @@ function enterAnim(m){
   nodes.slice(0,18).forEach((el,i)=>el.animate(
     [{opacity:0,transform:'translateY(16px) scale(.98)'},{opacity:1,transform:'translateY(0) scale(1)'}],
     {duration:440,delay:i*50,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+  const categories=m.querySelectorAll('#chips .chip');
+  categories.forEach((el,i)=>el.animate(
+    [{opacity:0,transform:'translateY(12px) scale(.96)'},{opacity:1,transform:'translateY(0) scale(1)'}],
+    {duration:400,delay:i*45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
 }
 function render(first){
   try{sessionStorage.setItem('edulka-tab',String(tab))}catch{}
@@ -5404,6 +5415,9 @@ document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifi
 
 /* ================= Бутстрап ================= */
 Promise.resolve().then(async function init(){
+  /* Не восстанавливаем прежнюю прокрутку при F5: контент гидратируется асинхронно. */
+  try{history.scrollRestoration='manual'}catch{}
+  window.scrollTo(0,0);
   /* Стартуем после инициализации всех модулей, включая SB; открытие IndexedDB не должно оставлять пустой кадр. */
   tmrLoad();
   render(1);

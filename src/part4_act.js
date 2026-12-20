@@ -1912,6 +1912,9 @@ document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifi
 
 /* ================= Бутстрап ================= */
 Promise.resolve().then(async function init(){
+  /* Не восстанавливаем прежнюю прокрутку при F5: контент гидратируется асинхронно. */
+  try{history.scrollRestoration='manual'}catch{}
+  window.scrollTo(0,0);
   /* Стартуем после инициализации всех модулей, включая SB; открытие IndexedDB не должно оставлять пустой кадр. */
   tmrLoad();
   render(1);

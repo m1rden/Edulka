@@ -7,7 +7,7 @@
   --es:cubic-bezier(.34,1.56,.64,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;width:100%;overflow-x:hidden;font:500 15px/1.45 var(--f);background:var(--s);color:var(--os)}
+html,body{margin:0;padding:0;width:100%;overflow-x:hidden;overflow-anchor:none;font:500 15px/1.45 var(--f);background:var(--s);color:var(--os)}
 html.lock,html.lock body{overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;user-select:none}
