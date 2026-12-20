@@ -444,6 +444,7 @@
   }
   /* Determinate AndroidX linear path: keep the true quadratic wave and animate its
      PathMeasure segment with SVG stroke dashes (no per-frame getPointAtLength calls). */
+  const M3WAVE_PHASE=new Map();
   function attachM3DeterminateLinear(el){
     if(el._m3Determinate)return;
     const NS='http://www.w3.org/2000/svg',height=Math.max(10,+el.dataset.h||14),stroke=Math.max(3,+el.dataset.sw||8),trackStroke=stroke,wavelength=Math.max(8,+el.dataset.wl||22),waveSpeed=wavelength*.68,gap=4,amplitude=.72;
@@ -452,7 +453,7 @@
     const track=makePath('var(--sch)',trackStroke),active=makePath('var(--p)',stroke),measure=makePath('none',0);measure.setAttribute('visibility','hidden');measure.setAttribute('stroke-width','0');
     el.replaceChildren(svg);el.style.display='block';el.style.width='100%';el.style.height=height+'px';
     const targetInitial=Math.max(0,Math.min(1,+el.dataset.progress||0)),skipEntry=el.dataset.noEntry==='1';
-    let width=0,pathLength=0,pathWidth=0,pathScale=1,raf=0,observer=null,p=skipEntry?targetInitial:0,target=targetInitial,fromP=p,changeAt=performance.now(),start=performance.now();
+    const waveKey=el.dataset.waveKey||'',phase0=waveKey?(M3WAVE_PHASE.get(waveKey)||0):0;let width=0,pathLength=0,pathWidth=0,pathScale=1,raf=0,observer=null,p=skipEntry?targetInitial:0,target=targetInitial,fromP=p,changeAt=performance.now(),start=performance.now();
     const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
     function rebuild(){
       const w=el.getBoundingClientRect().width;if(w<1)return;
@@ -480,7 +481,7 @@
       if(head>tail){next=Math.max(cap,adjTail-spacing);trackD+=` M ${next} ${height/2}`}
       if(next>cap)trackD+=` L ${cap} ${height/2}`;
       track.setAttribute('d',trackD);
-      const phase=((now-start)/1000*waveSpeed)%wavelength;segment(adjTail,adjHead,phase);
+      const phase=(phase0+(now-start)/1000*waveSpeed)%wavelength;if(waveKey){M3WAVE_PHASE.set(waveKey,phase);if(M3WAVE_PHASE.size>120)M3WAVE_PHASE.delete(M3WAVE_PHASE.keys().next().value)}segment(adjTail,adjHead,phase);
       if(!reduced)raf=requestAnimationFrame(frame);
     }
     const reduced=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch{return false}})();

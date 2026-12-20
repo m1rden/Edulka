@@ -1,7 +1,7 @@
 const APP_CHANNEL=location.pathname.split('/').includes('beta')?'beta':'stable';
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
-  role:'guest',hue:262,tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
+  role:'guest',hue:262,accSat:null,tmode:'yapkg',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
   sbUrl:'',sbKey:'',sbPilot:false,sbLast:'',sbErr:'',
   last:'',err:'',gLast:'',gErr:'',guest:'',cookName:'',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
   cats:['Блюда','Гарниры','Котлеты','Супы','Топпинг','Напитки'],
@@ -53,6 +53,7 @@ function mig(o){
   o.digest={plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:'',...(o.digest||{})};
   o.cart=o.cart||{};
   o.rad=Math.max(6,Math.min(40,+o.rad||26));
+  o.accSat=o.accSat==null?null:Math.max(0,Math.min(100,+o.accSat));
   if(!o.catIc||typeof o.catIc!=='object')o.catIc={};
   o.cats.forEach(c=>{if(!o.catIc[c])o.catIc[c]=(typeof CI!=='undefined'&&CI[c])||'bowl-spoon'});
   (o.dishes||[]).forEach(d=>{if(d.c&&!o.catIc[d.c])o.catIc[d.c]=(typeof CI!=='undefined'&&CI[d.c])||'bowl-spoon'});
@@ -137,7 +138,7 @@ function normSync(r){
   const d=g(r.dishes||r.d, 'dishes').filter(x=>x.n||x.d), f=g(r.fridge||r.f,'fridge').filter(x=>x.n||x.d), sh=g(r.shop||r.s,'shop').filter(x=>x.n||x.d), o=g(r.orders||r.o,'orders');
   if(!d.length&&!f.length&&!sh.length&&!o.length&&!r.cats&&!r.plan&&!r.p)return null;
   const pl=r.plan||r.p||{};
-  return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats:null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,photos:r._photos||null};
+  return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats:null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,accSat:r.accSat,photos:r._photos||null};
 }
 /* глубокое равенство JSON-значений (для выбора свежей записи) */
 const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -149,6 +150,18 @@ function save(now_){
 }
 function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
+let ccOpen=false;
+const hsl2rgb=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0),f(8),f(4)].map(v=>Math.round(v*255))};
+function ccApply(){
+  const h=+$('#ccH')?.value,s=+$('#ccS')?.value;if(!Number.isFinite(h)||!Number.isFinite(s))return;
+  const [r,g,b]=hsl2rgb(h,s,60),hex='#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+  S.hue=h;S.accSat=s;theme();
+  const hv=$('#ccHv'),sv=$('#ccSv'),sl=$('#ccS');if(hv)hv.textContent=h+'°';if(sv)sv.textContent=s+'%';
+  if(sl){sl.style.setProperty('--cc-a',`hsl(${h} 8% 60%)`);sl.style.setProperty('--cc-b',`hsl(${h} 100% 60%)`)}
+  const values={ccR:r,ccG:g,ccB:b,ccHex:hex};for(const[id,v]of Object.entries(values)){const el=$('#'+id);if(el)el.textContent=v}const dot=$('#ccDot');if(dot)dot.style.background=hex;
+  $$('.sw[data-a="hue"]').forEach(x=>x.classList.remove('on','sw-on'));$('.sw-more')?.classList.add('on');
+  clearTimeout(ccApply._t);ccApply._t=setTimeout(()=>save(1),200);
+}
 let tab=(()=>{try{return Math.max(0,Math.min(4,+sessionStorage.getItem('edulka-tab')||0))}catch{return 0}})(),flt='Все',q='',sortBy='def',sortDir=1,cur=null,sv=2,fl='fr',IM={u:'',z:1,x:0,y:0,f:'cover',bg:''},PD={},CK={ids:[],i:0,s:0,end:0},TI,tmrT;
 const adm=()=>S.role=='admin',dish=id=>S.dishes.find(d=>d.id==id),DL=()=>S.dishes.filter(x=>!x.d),FR=()=>S.fridge.filter(x=>!x.d),SH=()=>S.shop.filter(x=>!x.d),OR=()=>S.orders.filter(x=>!x.d);
 const defaultTimeByPortions=category=>/(котлет|фрикадел|тефтел)/i.test(String(category||''));
@@ -231,6 +244,7 @@ const sysDark=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches
 function effMode(){return S.tmode==='auto'?(sysDark()?'indigo':'yapkg'):S.tmode}
 function theme(){
   const v=PAL(S.hue,effMode()),r=document.documentElement.style;
+  if(S.accSat!=null){const sm=Math.max(.12,(+S.accSat||0)/57),roles=['p','pc','sec','t','tc','primary','primaryContainer','secondary','secondaryContainer'];for(const k of roles)if(v[k])v[k]=v[k].replace(/hsl\(\s*([+-]?[\d.]+)([,\s]+)([\d.]+)%/g,(m,h,sep,s)=>`hsl(${h}${sep}${Math.min(100,Math.round(+s*sm))}%`)}
   for(const k in v)r.setProperty('--'+k,v[k]);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',v.s);
   const dark=effMode()==='indigo'||effMode()==='violet',status=capPlugin('StatusBar');

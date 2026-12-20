@@ -288,7 +288,7 @@ const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''} ${c==='transparent'?'alpha-swatch':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c||'var(--pc)'}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<button type="button" class="bg-custom" data-a="ibgMore" title="Открыть палитру Material You" aria-label="Открыть палитру Material You">${ic('palette',18)}</button></div>`;
 function openPhotoPalette(){dlg2.classList.add('photo-palette-dialog');dlg2.dataset.k='photo-palette';const seed=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';let sh=210,ss=0,sl=100;{const [r,g,b]=[1,3,5].map(i=>parseInt(seed.slice(i,i+2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;sl=(mx+mn)/2;ss=d?d/(1-Math.abs(2*sl-1)):0;sh=d===0?210:mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(sh<0)sh+=360;sh=Math.round(sh);ss=Math.round(ss*100);sl=Math.round(sl*100)}dlg2.innerHTML=`<div class="dc photo-palette"><header class="photo-palette-head"><div><small>ФОН ЗА ФИГУРОЙ</small><h2>Настроить цвет</h2></div><button class="ib rp" data-a="cclose" aria-label="Закрыть">${ic('close',18)}</button></header><div class="photo-color-preview" id="photoColorPreview" style="--preview:#ffffff"><span></span><b id="photoColorValue">#FFFFFF</b></div><div class="photo-color-controls"><label>Оттенок <input id="photoHue" type="range" min="0" max="360" value="${sh}"></label><label>Насыщенность <input id="photoSat" type="range" min="0" max="100" value="${ss}"></label><label>Тонкая настройка <input id="photoFine" type="range" min="25" max="100" value="${sl}"></label></div><div class="row end"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn rp" data-a="photoColorApply">Применить</button></div></div>`;const update=()=>{const h=+$('#photoHue').value,s=+$('#photoSat').value,l=+$('#photoFine').value, c=(1-Math.abs(2*l/100-1))*s/100,x=c*(1-Math.abs((h/60)%2-1)),m=l/100-c/2,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x],hex='#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('').toUpperCase(),preview=$('#photoColorPreview');preview.style.setProperty('--preview',hex);$('#photoColorValue').textContent=hex;preview.dataset.color=hex};openD(dlg2);['photoHue','photoSat','photoFine'].forEach(id=>$('#'+id).addEventListener('input',update));update()}
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
-const imgControls=()=>!isUrlPhoto(IM.u)?`<div class="img-controls-placeholder">Настройки масштаба и положения появятся после загрузки фото</div>`:`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
+const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
 let previewEpoch=0;
 function prev(){
@@ -834,9 +834,20 @@ function cleanTok(raw){
 const SYNC_V=2;
 const pack=()=>({v:SYNC_V,ts:now(),
   dishes:S.dishes.map(x=>toEn('dishes',x)),fridge:S.fridge.map(x=>toEn('fridge',x)),shop:S.shop.map(x=>toEn('shop',x)),orders:S.orders.map(x=>toEn('orders',x)),
-  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>[d,{ts:P.ts||0,empty:!!P.empty,...(['b','l','d','s'].reduce((a,k)=>{if(P[k])a[k]=P[k];return a},{}) )}]))});
+  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,accSat:S.accSat,plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
 const stableValue=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(stableValue):Object.fromEntries(Object.keys(x).sort().map(k=>[k,stableValue(x[k])])):x;const stableJSON=x=>JSON.stringify(stableValue(x));
 const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=m.get(x.id),ot=o?.ts||0,xt=x.ts||0;if(!o||xt>ot||(xt===ot&&stableJSON(x)>stableJSON(o)))m.set(x.id,x)});return[...m.values()]};
+function mergePlanDay(local,incoming){
+  const out={...(local||{})},stamps={...(local?.stamps||{})},slots=['b','l','d','s'];
+  const legacyClear=!!incoming?.empty&&!slots.some(k=>Array.isArray(incoming[k]))&&!Object.keys(incoming?.stamps||{}).length;
+  for(const k of slots){
+    const present=Array.isArray(incoming?.[k])||legacyClear;if(!present)continue;
+    const it=+(incoming?.stamps?.[k]??incoming?.ts)||0,lt=+(stamps[k]??local?.ts)||0,inc=Array.isArray(incoming?.[k])?incoming[k]:[];
+    if(!Array.isArray(local?.[k])||it>lt){out[k]=[...inc];stamps[k]=it}
+    else if(it===lt){out[k]=[...new Set([...(local[k]||[]),...inc])].sort();stamps[k]=it}
+  }
+  out.ts=Math.max(+local?.ts||0,+incoming?.ts||0,...Object.values(stamps).map(x=>+x||0));out.stamps=stamps;out.empty=!slots.some(k=>(out[k]||[]).length);return out;
+}
 /* merge: LWW + уведомления о новых заказах и смене статусов; tombstones остаются записями */
 function merge(raw,source='local'){
   const r=normSync(raw);if(!r)throw Error('Данные синхронизации не распознаны');
@@ -847,10 +858,22 @@ function merge(raw,source='local'){
   S.orders.forEach(o=>{if(o.c&&typeof o.c==='object')o.c=Object.fromEntries(Object.entries(o.c).filter(([id,n])=>dish(id)&&Number.isFinite(+n)&&+n>0))});
   if(r.cats&&r.cu>S.cu){S.cats=r.cats;S.cu=r.cu}
   ensureDishCategories();
-  if(r.plan)Object.entries(r.plan).forEach(([d,P])=>{const guard=planRecentEdits.get(d);if(guard&&guard.until>now()&&(+P.ts||0)<=guard.ts)return;if(guard&&guard.until<=now())planRecentEdits.delete(d);if(!S.plan[d]||(P.ts||0)>(S.plan[d].ts||0)||((P.ts||0)===(S.plan[d].ts||0)&&stableJSON(P)>stableJSON(S.plan[d])))S.plan[d]=P});
+  if(r.plan)Object.entries(r.plan).forEach(([d,P])=>{
+    const guard=planRecentEdits.get(d);let incoming={...(P||{}),stamps:{...(P?.stamps||{})}};
+    if(guard&&guard.until>now()){
+      const legacyClear=!!incoming.empty&&!['b','l','d','s'].some(k=>Array.isArray(incoming[k]))&&!Object.keys(incoming.stamps).length;
+      for(const k of ['b','l','d','s']){
+        const ts=+(incoming.stamps[k]??incoming.ts)||0;
+        if(guard.slots?.[k]&&ts<=guard.slots[k]){delete incoming[k];delete incoming.stamps[k]}
+        else if(legacyClear){incoming[k]=[];incoming.stamps[k]=ts}
+      }
+    }else if(guard)planRecentEdits.delete(d);
+    S.plan[d]=mergePlanDay(S.plan[d],incoming);
+  });
   if(r.rad)S.rad=Math.max(6,Math.min(40,Math.round(+r.rad)||26));
   if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
-  if(r.hue)S.hue=+r.hue;
+  if(r.hue!=null)S.hue=+r.hue;
+  if(r.accSat!==undefined)S.accSat=r.accSat==null?null:Math.max(0,Math.min(100,+r.accSat));
   S.orders.forEach(o=>{
     if(o.d||!o.by)return;
     if(adm()){if(!before.has(o.id))pushNow('Едулька · новый заказ',`${o.by}: ${ordItems(o).slice(0,120)}`)}
@@ -1152,7 +1175,6 @@ async function importJSON(file){
 /* редактор: перерисовать блок фото/формы (после выбора файла, ссылки, сброса) */
 function clearPhotoPreview(){
   if(!isUrlPhoto(IM.u))return;
-  if(document.activeElement)document.activeElement.blur();
   IM.u='';dlg._dirty=true;
   const ticket=++previewEpoch,fig=$('#prev_fig'),slot=$('#prev_card .pv-ic-slot'),iconKey=IM.ic||(cur&&dish(cur)?icOf(dish(cur)):'bowl-spoon'),images=[],icons=[];
   const figImg=fig?.querySelector('img');
@@ -1164,12 +1186,14 @@ function clearPhotoPreview(){
   Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(()=>{if(ticket!==previewEpoch||IM.u!=='')return;images.forEach(el=>el.remove());refreshImgTab()});
 }
 function refreshImgTab(){
+  const scrollTop=dlg.scrollTop,oldAnchor=dlg.style.overflowAnchor;dlg.style.overflowAnchor='none';
   const controls=$('#imgControls');if(controls)controls.innerHTML=imgControls();
   if(z)wavyInit&&wavyInit(z);
   const w=$('#iuWrap');if(w&&isRef(IM.u)){w.classList.remove('is-open');w.setAttribute('aria-hidden','true')}
   const iu=$('#iu');if(iu&&!isRef(IM.u)&&document.activeElement!==iu&&iu.value!==(IM.u||''))iu.value=IM.u||'';
   const f=$('#ffile');if(f&&f.files&&f.files.length)f.value='';
   prev();
+  requestAnimationFrame(()=>{if(dlg.open){dlg.scrollTop=scrollTop;dlg.style.overflowAnchor=oldAnchor}});
 }
 /* авто-подбор иконки категории по названию + подстановка иконки выбранной категории в блюдо */
 function suggestCatIc(name){const n=key(name);for(const [k,v] of [['суп','soup'],['салат','salad'],['напит','cup'],['десерт','cake'],['выпеч','bread'],['гарнир','grain'],['котлет','meat'],['мяс','meat'],['рыб','fish'],['соус','bottle'],['закуск','cheese']])if(n.includes(k))return v;return CI[name]||'bowl-spoon'}
@@ -1499,7 +1523,7 @@ const A={
   /* план */
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
-  planClear:async()=>{if(await appConfirm({title:'Очистить план?',message:'Все блюда, запланированные на неделю, будут удалены из плана.',accept:'Очистить'})){const ts=now();S.plan=Object.fromEntries(Object.keys(S.plan).map(d=>{const nextTs=Math.max(ts,(+S.plan[d]?.ts||0)+1);planRecentEdits.set(d,{ts:nextTs,until:now()+30000});return[d,{ts:nextTs,empty:true}]}));S.cu=now();save();render();T('План очищен')}},
+  planClear:async()=>{if(await appConfirm({title:'Очистить план?',message:'Все блюда, запланированные на неделю, будут удалены из плана.',accept:'Очистить'})){const ts=now();S.plan=Object.fromEntries(Object.keys(S.plan).map(d=>{const nextTs=Math.max(ts,(+S.plan[d]?.ts||0)+1),stamps=Object.fromEntries(['b','l','d','s'].map(k=>[k,nextTs]));planRecentEdits.set(d,{ts:nextTs,slots:{b:nextTs,l:nextTs,d:nextTs,s:nextTs},until:now()+30000});return[d,{ts:nextTs,empty:true,stamps,b:[],l:[],d:[],s:[]}]}));S.cu=now();save();render();T('План очищен')}},
   pladd:d=>{dlg2.dataset.pick=d;picker(d)},
   plpick:dkid=>{const [d,k,id]=dkid.split('|');const cur=[...(S.plan[d]?.[k]||[])];const i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);planSet(d,k,cur);save();picker(d);if(tab==3)render()},
   pldel:dkid=>{const [d,k,id]=dkid.split('|');planSet(d,k,(S.plan[d]?.[k]||[]).filter(x=>x!=id));save();render();T('Убрано из плана')},
@@ -1531,7 +1555,8 @@ const A={
   pin:()=>showPinModal('change'),
   pin_ok:()=>{if(Date.now()<(dlg2._pinRejectUntil||0))return;const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){dlg2._pinRejectUntil=0;dlg2.close();applyRole('admin');T('Режим повара включён')}else{dlg2._pinRejectUntil=Date.now()+500;const i=$('#pin_inp'),m=$('#pinError');if(m){m.textContent='Неверный PIN-код';m.hidden=false;requestAnimationFrame(()=>{if(!m.hidden&&m.textContent)m.classList.add('show')})}if(i){i.value='';i.classList.remove('pin-invalid');void i.offsetWidth;i.classList.add('pin-invalid');i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
-  hue:(id,t)=>{themeBlend(()=>{S.hue=+id;save(1);theme();render()})},
+  hue:(id,t)=>{themeBlend(()=>{S.hue=+id;S.accSat=null;save(1);theme();render()})},
+  ccToggle:(_,t)=>{ccOpen=!ccOpen;$('#ccWrap')?.classList.toggle('open',ccOpen);t.setAttribute('aria-expanded',String(ccOpen));t.classList.toggle('on',ccOpen||S.accSat!=null)},
   tmode:(id,t)=>{hap(8);const dark=m=>m==='indigo'||m==='violet',prev=effMode(),next=id==='auto'?(sysDark()?'indigo':'yapkg'):id,apply=()=>{S.tmode=id;save(1);theme();render()};if(prev===next){apply();return}if(dark(prev)!==dark(next))themeSwap(apply,t);else themeBlend(apply)},
   notif:async(_,t)=>{
     const LN=capPlugin('LocalNotifications');
@@ -1822,6 +1847,7 @@ document.addEventListener('input',e=>{
     if(k=='iy'){IM.y=Math.max(-50,Math.min(50,IM.y));e.target.style.setProperty('--v',(IM.y+50)+'%')}
     dlg._dirty=true;paintImg();
   }
+  if(k=='ccH'||k=='ccS')ccApply();
   if(k=='rad'){S.rad=Math.max(6,Math.min(40,+e.target.value||26));theme();e.target.style.setProperty('--v',((S.rad-6)/34*100).toFixed(1)+'%');const rv=$('#radv');if(rv)rv.textContent=S.rad+' px';save()}
   if(e.target.id==='fg'){dlg._dirty=true;TASTE_SEL=0;tasteRender()}
   if(k=='ing'){$('#ingp').innerHTML=ingT(splitIng(e.target.value).map(s=>(P({ing:s})[0])))}

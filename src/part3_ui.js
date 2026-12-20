@@ -55,7 +55,7 @@ function cookPhotoArt(d,orderId){
 }
 function ordSteps(st,o={}){
   const cook=o.cookStep,base={new:.04,taken:.1,cook:.12,ready:.94,done:1},total=Math.max(1,+cook?.total||1),completed=Math.max(0,Math.min(total,(+cook?.step||1)-1)),pct=st==='cook'&&cook?Math.min(.92,.12+.8*(completed/total)):(base[st]??0),value=Math.round(pct*100);
-  return`<div class="ord-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" aria-label="Этап заказа: ${esc(STL[st]||st)} · ${value}%"><div class="ord-track"><div class="wbp-live" data-mode="determinate" data-progress="${pct}" data-h="14" data-sw="8" data-wl="22"></div></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
+  return`<div class="ord-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" aria-label="Этап заказа: ${esc(STL[st]||st)} · ${value}%"><div class="ord-track"><div class="wbp-live" data-wave-key="${o.id}:progress" data-mode="determinate" data-progress="${pct}" data-h="14" data-sw="8" data-wl="22"></div></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
 }
 function ordCard(o,cook){
   const st=o.st||'new',items=ordItems(o);
@@ -77,7 +77,7 @@ function ordCard(o,cook){
     const ids=Object.keys(o.c||{}).filter(x=>dish(x)),totMin=ids.reduce((a,x)=>a+recipeMinutes(dish(x),o.c[x]),0),t0=o.cookTs||o.ts||0;
     const left=t0&&totMin?Math.max(0,Math.ceil((totMin*60000-(Date.now()-t0))/60000)):0,h=Math.floor(left/60),mm=left%60;
     const time=left?`<div class="cd-time">${h?`<span>${h}<small>ч</small></span>`:''}<span>${mm}<small>мин</small></span></div><em class="cd-left">осталось</em>`:`<div class="cd-time"><span>${p.step||1}<small>из ${p.total||'—'}</small></span></div>`;
-    return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong><span class="cook-step-meta">Шаг ${stepNo} из ${stepTotal}</span><div class="cook-step-wave wbp-live" data-mode="determinate" data-progress="${(stepNo/stepTotal).toFixed(4)}" data-h="10" data-sw="5" data-wl="18" role="progressbar" aria-valuemin="0" aria-valuemax="${stepTotal}" aria-valuenow="${Math.min(stepNo,stepTotal)}" aria-label="Шаг ${stepNo} из ${stepTotal}"></div></div>${cookPhotoArt(d0,o.id)}<div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}" aria-label="Продолжить готовку с шага ${Math.max(1,+p.step||1)}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
+    return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong><span class="cook-step-meta">Шаг ${stepNo} из ${stepTotal}</span><div class="cook-step-wave wbp-live" data-wave-key="${o.id}:cook-step" data-mode="determinate" data-progress="${(stepNo/stepTotal).toFixed(4)}" data-h="10" data-sw="5" data-wl="18" role="progressbar" aria-valuemin="0" aria-valuemax="${stepTotal}" aria-valuenow="${Math.min(stepNo,stepTotal)}" aria-label="Шаг ${stepNo} из ${stepTotal}"></div></div>${cookPhotoArt(d0,o.id)}<div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}" aria-label="Продолжить готовку с шага ${Math.max(1,+p.step||1)}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
   const progress=!cook&&st!='done'?`<div class="ord-guest-progress">${ordSteps(st,o)}${st=='cook'&&o.cookStep?`<div class="ord-cook-step"><b>Сейчас готовит</b><span>${esc(o.cookStep.dish||'Блюдо')} · шаг ${o.cookStep.step}/${o.cookStep.total}</span><small>${esc(o.cookStep.text||'')}</small></div>`:''}</div>`:'';
   return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${cooking||progress}${btns?`<div class="row ord-actions" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }
@@ -162,7 +162,10 @@ const V=[
 ()=>{
   const cook=adm();
   const HUES=[[262,'Фиалковый'],[225,'Синий'],[150,'Зелёный'],[24,'Терракотовый'],[340,'Малиновый'],[45,'Золотой']];
-  const sw=HUES.map(([h,nm])=>{const p=PAL(h,effMode()),on=S.hue==h;return`<button class="sw ${on?'on':''}" data-a="hue" data-id="${h}" aria-label="${nm}" title="${nm}"><span class="swi" style="background:${p.p}"><span class="swi2" style="background:${p.pc};color:${p.opc}">${on?ic('check',22,2.4):''}</span></span></button>`}).join('');
+  const sw=HUES.map(([h,nm])=>{const p=PAL(h,effMode()),on=S.hue==h&&S.accSat==null;return`<button class="sw ${on?'on':''}" data-a="hue" data-id="${h}" aria-label="${nm}" title="${nm}"><span class="swi" style="background:${p.p}"><span class="swi2" style="background:${p.pc};color:${p.opc}">${on?ic('check',22,2.4):''}</span></span></button>`}).join('');
+  const ccS=S.accSat??57,ccH=S.hue,[cr,cg,cb]=hsl2rgb(ccH,ccS,60),cHex='#'+[cr,cg,cb].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+  const swMore=`<button class="sw sw-more ${ccOpen||S.accSat!=null?'on':''}" data-a="ccToggle" aria-expanded="${ccOpen}" aria-controls="ccWrap" aria-label="Свой цвет" title="Свой цвет"><span class="swi">${ic('palette',22)}</span></button>`;
+  const ccPanel=`<div class="cc-wrap ${ccOpen?'open':''}" id="ccWrap"><div class="cc-inner"><div class="cc-card"><div class="cc-row"><b>Hue</b><span id="ccHv">${ccH}°</span></div><input class="cc-slider cc-hue" id="ccH" type="range" min="0" max="360" value="${ccH}" data-in="ccH" aria-label="Hue"><div class="cc-row"><b>Saturation</b><span id="ccSv">${ccS}%</span></div><input class="cc-slider cc-sat" id="ccS" type="range" min="0" max="100" value="${ccS}" data-in="ccS" aria-label="Saturation" style="--cc-a:hsl(${ccH} 8% 60%);--cc-b:hsl(${ccH} 100% 60%)"><div class="cc-rgb"><span class="cc-dot" id="ccDot" style="background:${cHex}"></span><div><i>R</i><b id="ccR">${cr}</b></div><div><i>G</i><b id="ccG">${cg}</b></div><div><i>B</i><b id="ccB">${cb}</b></div><code id="ccHex">${cHex}</code></div></div></div></div>`;
   const MODES=[['yapkg','Фиалковая YapKG'],['cream','Кремовая тёплая'],['indigo','Синяя Индиго (Тёмная)'],['violet','Фиолетовая (Тёмная)'],['auto','Как в системе']];
   const modes=MODES.map(([k,lbl])=>{const p=PAL(S.hue,k==='auto'?(sysDark()?'indigo':'yapkg'):k);return`<button class="tbtn ${S.tmode==k?'on':''}" data-a="tmode" data-id="${k}" aria-pressed="${S.tmode==k}"><i class="theme-sample" style="--sample-bg:${p.s};--sample-accent:${p.p}"><b></b></i><span>${lbl}${k=='auto'?' · '+(sysDark()?'тёмная':'светлая'):''}</span></button>`}).join('');
   const tg=(a,on)=>`<button class="tg ${on?'on':''}" data-a="${a}" role="switch" aria-checked="${on?'true':'false'}"></button>`,row=(i,t,s)=>`<span style="display:flex;align-items:center;gap:12px">${ic(i)}<span>${t}${s?`<small class="hint" style="display:block;margin:0">${s}</small>`:''}</span></span>`;
@@ -177,7 +180,7 @@ const V=[
     <div class="sb-status-panel ${SB.orbitStopping?'is-stopping ':''}${S.sbErr?'has-error':S.sbPilot?'is-on':''}"><div class="sb-status-main"><div class="sb-orbit" aria-hidden="true"><i>${ic(S.sbErr?'warn':S.sbPilot?'sync':'cube',25)}</i><b></b><em></em></div><div class="sb-status-copy"><div class="sb-status-kicker">SUPABASE · ${S.sbPilot?'REALTIME':'СОСТОЯНИЕ'}</div><h4>${esc(sbStatusTitle)}</h4><p>${esc(sbStatusText)}</p></div><span class="sb-live-dot" aria-hidden="true"></span></div><div class="sb-service-grid"><div><span class="sb-service-icon">${ic('chart',16)}</span><b>Данные</b><small>${SB.user?'доступ есть':'ждут настройки'}</small></div><div><span class="sb-service-icon">${ic('bowl',16)}</span><b>Фото</b><small>${S.sbPilot?'передача включена':'ожидает запуска'}</small></div><div><span class="sb-service-icon">${ic('spark',16)}</span><b>Realtime</b><small>${S.sbPilot?'слушает изменения':'ожидает запуска'}</small></div></div><div class="sb-actions sb-status-actions"><button class="btn rp sb-action-${SB.animAction==='sbStart'?'play':SB.animAction==='sbPause'?'stop':''}" data-a="${S.sbPilot?'sbPause':'sbStart'}" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic(S.sbPilot?'stop':'play',17)}</span><span>${S.sbPilot?'Остановить':'Запустить'}</span></button><button class="btn2 rp ${SB.animAction==='sbSync'?'sb-anim-write':''}" data-a="sbSync" ${!SB.user||!S.sbPilot?'disabled':''}><span class="sb-action-icon">${ic('write',17)}</span><span>Сверить</span></button><button class="btn3 rp ${SB.animAction==='sbRepair'?'sb-anim-wrench':''}" data-a="sbRepair" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic('wrench',17)}</span><span>Починить связь</span></button></div></div></div>`;
 
   return`<div class="sec"><h3>${ic('user',20)}Профиль</h3><div class="role-switch ${cook?'cook':'client'}" role="group" aria-label="Режим приложения"><span class="role-indicator" aria-hidden="true"></span><button class="rp ${!cook?'on':''}" data-a="role" data-id="guest" aria-pressed="${!cook}">${ic('user',19)}<span>Клиент</span></button><button class="rp ${cook?'on':''}" data-a="role" data-id="admin" aria-pressed="${cook}">${ic('pot',19)}<span>Повар</span></button></div><div class="hint">${cook?'Рецепты, калькулятор порций, редактирование меню и холодильника, статусы заказов.':'Просмотр меню, вкуса, состава и калорий, заказ повару, продукты в холодильнике и список покупок.'}</div><label class="l" for="profile_name">Имя профиля</label><input class="in" id="profile_name" autocomplete="name" placeholder="Введите имя" value="${esc(cook?(S.cookName||''):(S.guest||''))}"></div>
-  <div class="sec"><h3>${ic('palette',20)}Оформление</h3><div class="row sw-row">${sw}</div><label class="l">Тема фона</label><div class="theme-grid">${modes}</div><label class="l" style="display:flex;align-items:center;justify-content:space-between">Закругления <b class="rngv" id="radv">${S.rad} px</b></label><input class="rng md-slider" type="range" min="6" max="40" step="1" value="${S.rad}" data-in="rad" aria-label="Закругления" style="--v:${((S.rad-6)/34*100).toFixed(1)}%"></div>
+  <div class="sec"><h3>${ic('palette',20)}Оформление</h3><div class="row sw-row">${sw}${swMore}</div>${ccPanel}<label class="l">Тема фона</label><div class="theme-grid">${modes}</div><label class="l" style="display:flex;align-items:center;justify-content:space-between">Закругления <b class="rngv" id="radv">${S.rad} px</b></label><input class="rng md-slider" type="range" min="6" max="40" step="1" value="${S.rad}" data-in="rad" aria-label="Закругления" style="--v:${((S.rad-6)/34*100).toFixed(1)}%"></div>
   <div class="sec"><h3>${ic('bell',20)}Уведомления</h3><div class="sl">${row('bell','Мгновенные пуши на этом устройстве','заказы, статусы готовки, таймер и сроки годности')}${tg('notif',S.notif)}</div><div class="sl">${row('clock','Время напоминаний о сроках')}${pickMenu('nh',String(S.nh||9),[7,8,9,10,12,18,20].map(h=>[String(h),`${p2(h)}:00`]),'compact')}</div><div class="row" style="margin-top:8px"><button class="btn2 rp" data-a="ntest">Проверить пуш</button>${Object.keys(S.dis).length?`<button class="btn3 rp" data-a="nshow">Вернуть скрытые</button>`:''}</div>
   <details class="dt"><summary>${ic('share',18)} Пуши между телефонами (Telegram)</summary><div class="hint" style="margin:0 0 8px">Необязательно. Своего сервера не нужно: запросы идут напрямую в Bot API по токену бота от @BotFather. Данечка получает «Анечка добавила в корзину / сделала заказ», Анечка — «Повар принял / Готовится / Готово».</div><label class="l">Токен бота от @BotFather</label><input class="in" id="tgt" placeholder="123456:ABC-DEF…" value="${esc(S.tg?.token||'')}"><label class="l">Chat ID (ваш или общий чат)</label><input class="in" id="tgc" placeholder="123456789" value="${esc(S.tg?.chat||'')}"><div class="row" style="margin-top:8px"><button class="btn2 rp" data-a="tgsave">Сохранить</button><button class="btn3 rp" data-a="tgtest">Проверить</button><button class="btn2 rp" data-a="tgsend">Отправить статус</button></div></details>
   <details class="dt digest-config"><summary>${ic('send',18,2)} Сводка в Telegram</summary><div class="hint">Можно выбрать содержимое и время. Автоотправка работает, пока Едулька открыта на этом устройстве.</div>
@@ -208,6 +211,20 @@ const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:
 let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false;
 $('#bell').innerHTML=ic('bell')+'<em class="bd" id="bb" hidden></em>';
 
+/* MaterialShapes-style polar paths: Cookie · Clover · Pentagon · Flower · Sunny */
+const BSH=[[9,.06],[4,.26],[5,.09],[8,.2],[12,.12]],BN=120,
+BR=BSH.map(([k,a])=>Array.from({length:BN},(_,i)=>(1+a*Math.cos(k*2*Math.PI*i/BN))/(1+a)));
+const brandD=(f,t,p)=>{let d='';for(let i=0;i<BN;i++){const th=2*Math.PI*i/BN-Math.PI/2,r=BR[f][i]+(BR[t][i]-BR[f][i])*p;d+=(i?'L':'M')+(r*Math.cos(th)).toFixed(3)+' '+(r*Math.sin(th)).toFixed(3)}return d+'Z'};
+function brandShape(i,animate){
+  const el=$('#brandIc');if(!el)return;
+  let svg=el.querySelector('svg.brand-shape');
+  if(!svg){el.innerHTML='<svg class="brand-shape" viewBox="-1.04 -1.04 2.08 2.08" aria-hidden="true"><path/></svg><span class="brand-icon-in"></span>';svg=el.querySelector('svg.brand-shape')}
+  const path=svg.firstChild,from=el._shape==null?i:el._shape;el._shape=i;cancelAnimationFrame(el._raf||0);
+  if(!animate||from===i||matchMedia('(prefers-reduced-motion: reduce)').matches){path.setAttribute('d',brandD(i,i,1));svg.style.transform='';return}
+  const t0=performance.now(),dur=640;
+  const step=now=>{const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,3),ov=e+Math.sin(e*Math.PI)*.07;path.setAttribute('d',brandD(from,i,ov));svg.style.transform=`rotate(${((1-e)*-50).toFixed(1)}deg)`;if(t<1)el._raf=requestAnimationFrame(step);else svg.style.transform=''};
+  el._raf=requestAnimationFrame(step);
+}
 function chrome(){
   theme();
   $('#ttl').textContent=TT[tab];
@@ -215,11 +232,9 @@ function chrome(){
   const bi=$('#brandIc');
   if(bi&&headerShapeTab!==tab){
     const b=BRANDC[tab]||BRANDC[0],animate=headerShapeTab>=0;
-    headerShapeTab=tab;clearTimeout(bi._mt);
-    bi.className=`brand-ic ${b.k}${animate?' morph':''}`;
-    bi.innerHTML=`<span class="brand-icon-in">${ic(b.i,22,2)}</span>`;
-    if(animate)bi._mt=setTimeout(()=>{if(headerShapeTab===tab)bi.classList.remove('morph')},640);
-  }else if(bi&&!bi.firstChild){const b=BRANDC[tab]||BRANDC[0];bi.innerHTML=`<span class="brand-icon-in">${ic(b.i,22,2)}</span>`}
+    headerShapeTab=tab;brandShape(tab,animate);
+    const ii=bi.querySelector('.brand-icon-in');if(ii){ii.innerHTML=ic(b.i,22,2);ii.classList.remove('go');void ii.offsetWidth;ii.classList.add('go')}
+  }
 
   const nick=$('#rl'),oldNick=nick?.textContent||'';if(nick){nick.innerHTML=`<span class="role-dot"></span>`+esc(profileName(adm()?'admin':'guest'));if(oldNick&&oldNick!==nick.textContent)pulseNickname(nick)}
   const hh=$('header');if(hh)document.documentElement.style.setProperty('--hh',hh.offsetHeight+'px');
@@ -322,7 +337,7 @@ function fly(t){
 /* ---------- планировщик: 7 дней от сегодня ---------- */
 const planRecentEdits=new Map();
 function planDays(){const a=[],t=new Date();t.setHours(0,0,0,0);for(let i=0;i<7;i++){const d=new Date(t);d.setDate(d.getDate()+i);a.push(isoD(d))}return a}
-function planSet(d,k,ids){S.plan[d]=S.plan[d]||{};S.plan[d].ts=Math.max(now(),(+S.plan[d].ts||0)+1);planRecentEdits.set(d,{ts:+S.plan[d].ts,until:now()+30000});if(ids&&ids.length){S.plan[d][k]=ids;delete S.plan[d].empty}else delete S.plan[d][k];if(!SLOTS.some(([kk])=>S.plan[d][kk]))S.plan[d].empty=true;}
+function planSet(d,k,ids){const P=S.plan[d]||(S.plan[d]={}),ts=Math.max(now(),(+P.ts||0)+1);P.ts=ts;P.stamps=P.stamps||{};P.stamps[k]=ts;P[k]=[...(ids||[])];P.empty=!SLOTS.some(([kk])=>(P[kk]||[]).length);const guard=planRecentEdits.get(d)||{slots:{}};guard.slots=guard.slots||{};guard.slots[k]=ts;guard.ts=Math.max(guard.ts||0,ts);guard.until=now()+30000;planRecentEdits.set(d,guard);}
 function planAuto(){
   const days=planDays(),used=new Set();
   const byCat=c=>DL().filter(d=>d.c==c);
