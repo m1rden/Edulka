@@ -588,13 +588,13 @@ function flipClockValue(el,value){
   if(!el)return;const next=String(value),known=el.dataset.flipValue,previous=known??el.textContent.trim();if(known===next)return;
   const reduce=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch{return false}})(),oldDigits=[...previous].filter(c=>/\d/.test(c)),newDigits=[...next].filter(c=>/\d/.test(c)),seq=String((+el.dataset.flipSeq||0)+1);let ordinal=0,animated=false;
   const html=[...next].map(ch=>{
-    if(!/\d/.test(ch))return`<span class="flip-sep">${ch}</span>`;
+    if(!/\d/.test(ch))return ch;
     const oldIndex=oldDigits.length-newDigits.length+ordinal,old=oldIndex>=0?oldDigits[oldIndex]:null;ordinal++;
-    if(!reduce&&known!==undefined&&old!=null&&old!==ch){animated=true;return`<span class="flip-digit is-flipping" data-flip-seq="${seq}"><span class="flip-half flip-top flip-old"><span>${old}</span></span><span class="flip-half flip-bottom flip-old"><span>${old}</span></span><span class="flip-half flip-top flip-new"><span>${ch}</span></span><span class="flip-half flip-bottom flip-new"><span>${ch}</span></span></span>`}
-    return`<span class="flip-digit">${ch}</span>`;
+    if(!reduce&&known!==undefined&&old!=null&&old!==ch){animated=true;return`<span class="flip-changing" data-flip-seq="${seq}"><span class="flip-base">${ch}</span><span class="flip-overlay" aria-hidden="true"><span class="flip-face flip-old">${old}</span><span class="flip-face flip-new">${ch}</span></span></span>`}
+    return ch;
   }).join('');
-  if(animated)el.dataset.flipSeq=seq;el.dataset.flipValue=next;el.setAttribute('role','text');el.setAttribute('aria-label',next);el.innerHTML=`<span class="flip-number" aria-hidden="true">${html}</span>`;
-  el.querySelectorAll('.flip-digit.is-flipping .flip-bottom.flip-new').forEach(face=>face.addEventListener('animationend',()=>{const digit=face.closest('.flip-digit');if(digit?.dataset.flipSeq===el.dataset.flipSeq){digit.classList.remove('is-flipping');digit.textContent=digit.querySelector('.flip-new.flip-bottom span')?.textContent||''}},{once:true}));
+  if(animated)el.dataset.flipSeq=seq;el.dataset.flipValue=next;el.setAttribute('role','text');el.setAttribute('aria-label',next);el.innerHTML=html;
+  el.querySelectorAll('.flip-changing .flip-new').forEach(face=>face.addEventListener('animationend',()=>{const digit=face.closest('.flip-changing');if(digit?.dataset.flipSeq===el.dataset.flipSeq)digit.textContent=face.textContent},{once:true}));
 }
 /* звук таймера: короткая трель WebAudio (без файлов) */
 let AC=null;
