@@ -745,7 +745,7 @@ function showCook(){
   dlg._tmrReturnCook=false;
   const c=CK,id=c.ids[c.i];if(!id||!dish(id)){dlg.close&&dlg.close();return}
   const d=dish(id),L=stp(d),n=((c.orderId&&OR().find(x=>x.id==c.orderId)?.c[id])||S.cart[id]||1),tot=c.ids.reduce((a,x)=>a+stp(dish(x)).length,0),dn=c.ids.reduce((a,x,j)=>a+(j<c.i?stp(dish(x)).length:j==c.i?Math.min(stp(dish(x)).length,c.s+1):0),0),m=(L[c.s]||'').match(/(\d+)(?:[–-]\d+)?\s*мин/),last=c.i==c.ids.length-1&&c.s==L.length-1;
-  if(c.orderId){const o=OR().find(x=>x.id==c.orderId);if(o&&o.st==='cook'){const progress={dish:d.n,dishId:id,step:c.s+1,total:L.length,text:L[c.s]||''};if(JSON.stringify(o.cookStep)!==JSON.stringify(progress)){o.cookStep=progress;save();if(tab===1)render()}}}
+  if(c.orderId){const o=OR().find(x=>x.id==c.orderId);if(o&&o.st==='cook'){const progress={dish:d.n,dishId:id,step:c.s+1,total:L.length,text:L[c.s]||''};if(JSON.stringify(o.cookStep)!==JSON.stringify(progress)){o.cookStep=progress;o.ts=now();save();if(tab===1)render()}}}
   const act=tmrActive();
   const stepTxt=(L[c.s]||'').toLowerCase();
   const ing=stepIngs(d,stepTxt,n);
@@ -767,6 +767,17 @@ function showCook(){
   <div class="cook-nav"><button class="btn2 rp cook-back" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp cook-next" data-a="cn"><span>${last?(c.orderId?'Отдать заказ':'Всё готово'):c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
   openD(dlg);hydrateImgs(dlg);updateFadeEdges(dlg);
   if(act){ensureTicker();tmrBar()}
+}
+function creditSkippedCookTimer(){
+  const id=CK.ids?.[CK.i],timer=S.tmr;
+  if(!id||!timer||timer.i!==CK.i||timer.s!==CK.s||timer.ids?.[CK.i]!==id)return;
+  const step=stp(dish(id))[CK.s]||'',match=step.match(/(\d+)(?:[–-](\d+))?\s*мин/),planned=match?Number(match[1])*60000:0;
+  const remaining=tmrActive()?tmrLeft():0,credit=Math.min(planned,remaining);
+  if(credit>0&&CK.orderId){
+    const order=OR().find(x=>x.id==CK.orderId),key=`${id}:${CK.s}`;
+    if(order){const keys=Array.isArray(order.cookCreditedSteps)?order.cookCreditedSteps:[];if(!keys.includes(key)){order.cookSavedMs=Math.max(0,+order.cookSavedMs||0)+credit;order.cookCreditedSteps=[...keys,key];order.ts=now();save()}}
+  }
+  S.tmr=null;tmrSave();stopTicker();tmrBar();
 }
 function cookStart(ids,orderId=null,resume=false){
   if(!ids||!ids.length){T('Сначала добавьте блюда в корзину');return}
@@ -1538,7 +1549,7 @@ const A={
   ctmrOpen:()=>{showTimer()},
   tmrCollapse:()=>dismissDialog(dlg),
 
-  cn:()=>{const cd=dish(CK.ids[CK.i]);if(!cd){showEnd();return}const L=stp(cd);CK.credit=1;if(CK.s<L.length-1)CK.s++;else if(CK.i<CK.ids.length-1){CK.i++;CK.s=0}else{if(CK.orderId){const o=OR().find(x=>x.id==CK.orderId);if(o&&o.st==='cook'){o.st='ready';o.ts=now();save();if(tab===1)render()}}return showEnd()}showCook()},
+  cn:()=>{const cd=dish(CK.ids[CK.i]);if(!cd){showEnd();return}const L=stp(cd);creditSkippedCookTimer();CK.credit=1;if(CK.s<L.length-1)CK.s++;else if(CK.i<CK.ids.length-1){CK.i++;CK.s=0}else{if(CK.orderId){const o=OR().find(x=>x.id==CK.orderId);if(o&&o.st==='cook'){o.st='ready';o.ts=now();save();if(tab===1)render()}}return showEnd()}showCook()},
   cdone:()=>{/* отметить шаг выполненным без перехода */CK.credit=1;showCook()},
   cp:()=>{if(!dish(CK.ids[CK.i]))return;CK.credit=0;if(CK.s>0)CK.s--;else if(CK.i>0){CK.i--;CK.s=stp(dish(CK.ids[CK.i])).length-1}showCook()},
   cj:id=>{CK.i=+id;CK.s=0;CK.credit=0;showCook()},

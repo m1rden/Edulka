@@ -76,9 +76,10 @@ function digestClock(end){
   const delta=end-Date.now(),minutes=Math.max(1,delta>0?Math.ceil(delta/60000):Math.floor(-delta/60000));
   if(delta<=0&&delta>-60000)return{shape:'due',values:[],html:'<div class="cd-time cd-hours">Пора!</div><span class="cd-left">время вышло</span>'};
   const h=Math.floor(minutes/60),m=minutes%60,label=delta>0?'осталось':'сверх плана',values=[];
-  const hours=h?(values.push(h),`<span class="cd-unit">${digestNumber(h)}<small>ч</small></span>`):'';
-  const mins=m?(values.push(m),`<span class="cd-unit">${digestNumber(m)}<small>мин</small></span>`):'';
-  return{shape:`${label}:${h?1:0}:${m?1:0}`,values,html:`<div class="cd-time${h?' cd-hours':''}">${hours}${mins}</div><span class="cd-left">${label}</span>`};
+  const hours=h?(values.push(h),`<span class="cd-unit cd-hour-unit">${digestNumber(h)}<small>ч</small></span>`):'';
+  const mins=m?(values.push(m),`<span class="cd-unit cd-minute-unit">${digestNumber(m)}<small>мин</small></span>`):'';
+  const timeClass=h?'cd-hours':m?'cd-minutes-only':'';
+  return{shape:`${label}:${h?1:0}:${m?1:0}`,minutesOnly:!h&&!!m,values,html:`<div class="cd-time ${timeClass}">${hours}${mins}</div><span class="cd-left">${label}</span>`};
 }
 function tickDigests(){
   document.querySelectorAll('[data-cook-end]').forEach(clock=>{
@@ -88,6 +89,19 @@ function tickDigests(){
       return;
     }
     if(clock.innerHTML!==state.html){
+      const next=document.createElement('div');next.innerHTML=state.html;
+      const currentTime=clock.querySelector('.cd-time'),nextTime=next.querySelector('.cd-time');
+      const oldHour=currentTime?.querySelector('.cd-hour-unit'),oldMinute=currentTime?.querySelector('.cd-minute-unit'),nextMinute=nextTime?.querySelector('.cd-minute-unit');
+      const minuteUnit=oldMinute||oldHour;
+      if(state.minutesOnly&&currentTime?.classList.contains('cd-hours')&&minuteUnit&&nextMinute){
+        currentTime.classList.remove('cd-hours');currentTime.classList.add('cd-minutes-only');
+        minuteUnit.classList.remove('cd-hour-unit');minuteUnit.classList.add('cd-minute-unit');
+        const unit=minuteUnit.querySelector('small');if(unit)unit.textContent='мин';
+        nfSet(minuteUnit.querySelector('.cd-nf'),nextMinute.querySelector('.cd-nf')?.dataset.nf||'1');
+        currentTime.querySelectorAll('.cd-unit').forEach(item=>{if(item!==minuteUnit)item.remove()});
+        const oldLeft=clock.querySelector('.cd-left'),newLeft=next.querySelector('.cd-left');if(oldLeft&&newLeft)oldLeft.textContent=newLeft.textContent;
+        clock.dataset.clockShape=state.shape;return;
+      }
       clock.innerHTML=state.html;clock.dataset.clockShape=state.shape;
       clock.querySelectorAll('.cd-nf').forEach(num=>{
         const value=num.dataset.nf;num.innerHTML=nfHTML(value,1);
@@ -122,7 +136,7 @@ function ordCard(o,cook){
     const dishIndex=ids.indexOf(dishId),dishComplete=stepNo>=stepTotal,finishOrder=dishComplete&&ids.length>0&&dishIndex===ids.length-1,advanceDish=dishComplete&&dishIndex>=0&&dishIndex<ids.length-1;
     const ctaAction=finishOrder?'oready':'ocontinue',ctaLabel=finishOrder?'Завершить готовку':advanceDish?'Следующее блюдо':'Продолжить готовку';
     const total=ids.reduce((sum,id)=>sum+recipeMinutes(dish(id),o.c[id]),0)||recipeMinutes(d0);
-    const end=total?digestStart(o)+total*60000:0,timer=digestClock(end);
+    const savedMs=Math.max(0,+o.cookSavedMs||0),end=total?digestStart(o)+Math.max(0,total*60000-savedMs):0,timer=digestClock(end);
     const stepProgress=Math.min(1,stepNo/stepTotal),title=esc(p.dish||d0?.n||'Ваш заказ');
     return `<div class="cd-shell"><div class="cook-digest">
       ${cookPhotoArt(d0,o.id)}
@@ -254,6 +268,8 @@ const V=[
 }];
 
 const TT=['Меню','Корзина','Холодильник','План','Аккаунт'];
+const pendingOrderCount=()=>OR().filter(o=>!o.d&&(o.st||'new')==='new').length;
+const cartBadgeCount=()=>adm()?pendingOrderCount():cnt();
 const NAV_SOLID=[
   '<path d="M5 3h2v5h2V3h2v6a3 3 0 0 1-3 3v9H6v-9a3 3 0 0 1-3-3V3h2v5h2z"/><path d="M17 3c-2.2 2.2-2.5 5.1-2.5 8.2v1.3H17v8.5h3V3z"/>',
   '<path d="M4 5h17l-1.8 11.5H6.2z"/><path d="M3 3H1v2h2l2.2 13.5h14v-2H6.9z"/><circle cx="8" cy="21" r="1.8"/><circle cx="17" cy="21" r="1.8"/>',
@@ -300,7 +316,7 @@ function chrome(){
   const fw=$('#fabw'),wantFab=tab==0&&adm(),cur=fw.querySelector('.fab');
   if(wantFab&&!cur)fw.innerHTML=`<button class="fab rp" data-a="newdish">${ic('add')}<span>Блюдо</span></button>`;
   else if(!wantFab&&cur&&!cur.classList.contains('out')){cur.classList.add('out');setTimeout(()=>{if(tab!=0||!adm())fw.innerHTML=''},220)}
-  $$('#nav button').forEach((b,i)=>{b.classList.toggle('on',i==tab);const e=b.querySelector('.bd'),n=i==1?cnt():i==2?hot:0;e.textContent=n;e.hidden=!n});
+  $$('#nav button').forEach((b,i)=>{b.classList.toggle('on',i==tab);const e=b.querySelector('.bd'),n=i==1?cartBadgeCount():i==2?hot:0;e.textContent=n;e.hidden=!n});
   const nav=$('#nav');
   if(nav){
     nav.style.setProperty('--i',tab);
@@ -362,7 +378,7 @@ function patch(id,first,up){
     $$(`[data-cid="${id}"]`).forEach(w=>{const st=w.querySelector('.st');clearTimeout(w._t);if(n){if(st){st.getAnimations?.().forEach(a=>a.cancel());st.classList.remove('out');roll(st.querySelector('.rb'),n,up)}else{w.innerHTML=ctl(d,0);const incoming=w.querySelector('.st');incoming?.animate?.([{opacity:0,transform:'scale(.62) translateY(8px)'},{opacity:1,transform:'scale(1) translateY(0)'}],{duration:290,easing:'cubic-bezier(.2,.85,.25,1)'})}}else if(st){st.getAnimations?.().forEach(a=>a.cancel());const collapse=st.animate?.([{opacity:1,transform:'scale(1)',clipPath:'inset(0 0 0 0 round 24px)'},{opacity:0,transform:'scale(.72) translateY(-7px)',clipPath:'inset(35% 0 35% 0 round 24px)'}],{duration:220,easing:'cubic-bezier(.4,0,.8,.3)'});if(collapse)collapse.onfinish=()=>{if(w.isConnected&&!S.cart[id]){w.innerHTML=ctl(d,0,1);const plus=w.querySelector('.plus');plus?.animate?.([{opacity:0,transform:'scale(.55) rotate(-35deg)'},{opacity:1,transform:'scale(1) rotate(0)'}],{duration:260,easing:'cubic-bezier(.2,.85,.25,1)'})}};else w._t=setTimeout(()=>{if(w.isConnected&&!S.cart[id])w.innerHTML=ctl(d,0,1)},220)}});
     /* счётчик в навигации: сразу показываем правильное число, без промежуточного «пустого» кадра */
     const navC=$('#nav button[data-id="1"] .bd');
-    if(navC){const n=cnt();if(navC.textContent!=String(n)){navC.textContent=n;navC.hidden=!n}}
+    if(navC){const n=cartBadgeCount();if(navC.textContent!=String(n)){navC.textContent=n;navC.hidden=!n}}
     const seal=$('.yap-seal-txt b');if(seal)seal.textContent=DL().length;
   }else if(tab==1){
     if(!n){

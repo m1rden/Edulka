@@ -444,7 +444,7 @@
   }
   /* Determinate AndroidX linear path: keep the true quadratic wave and animate its
      PathMeasure segment with SVG stroke dashes (no per-frame getPointAtLength calls). */
-  const M3WAVE_PHASE=new Map();
+  const M3WAVE_PHASE=new Map(),M3WAVE_PROGRESS=new Map();
   function attachM3DeterminateLinear(el){
     if(el._m3Determinate)return;
     const NS='http://www.w3.org/2000/svg',height=Math.max(10,+el.dataset.h||14),stroke=Math.max(3,+el.dataset.sw||8),trackStroke=stroke,wavelength=Math.max(8,+el.dataset.wl||22),waveSpeed=wavelength*.68,gap=4,amplitude=.72,endInset=Math.max(0,+el.dataset.endInset||0);
@@ -453,7 +453,7 @@
     const track=makePath('var(--sch)',trackStroke),active=makePath('var(--p)',stroke),measure=makePath('none',0);measure.setAttribute('visibility','hidden');measure.setAttribute('stroke-width','0');
     el.replaceChildren(svg);el.style.display='block';el.style.width='100%';el.style.height=height+'px';
     const targetInitial=Math.max(0,Math.min(1,+el.dataset.progress||0)),skipEntry=el.dataset.noEntry==='1';
-    const waveKey=el.dataset.waveKey||'',phase0=waveKey?(M3WAVE_PHASE.get(waveKey)||0):0;let width=0,pathLength=0,pathWidth=0,pathScale=1,raf=0,observer=null,p=skipEntry?targetInitial:0,target=targetInitial,fromP=p,changeAt=performance.now(),start=performance.now();
+    const waveKey=el.dataset.waveKey||'',phase0=waveKey?(M3WAVE_PHASE.get(waveKey)||0):0,previousProgress=waveKey?M3WAVE_PROGRESS.get(waveKey):undefined;let width=0,pathLength=0,pathWidth=0,pathScale=1,raf=0,observer=null,p=Number.isFinite(previousProgress)?previousProgress:(skipEntry?targetInitial:0),target=targetInitial,fromP=p,changeAt=performance.now(),start=performance.now();
     const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
     function rebuild(){
       const w=el.getBoundingClientRect().width;if(w<1)return;
@@ -473,7 +473,7 @@
     function frame(now){
       if(!el.isConnected){cancelAnimationFrame(raf);observer?.disconnect();return}
       if(!width)rebuild();if(!width){if(!reduced)raf=requestAnimationFrame(frame);return}
-      const t=clamp((now-changeAt)/620,0,1),eased=1-Math.pow(1-t,3);p=fromP+(target-fromP)*eased;
+      const t=reduced?1:clamp((now-changeAt)/620,0,1),eased=1-Math.pow(1-t,3);p=fromP+(target-fromP)*eased;
       const cap=height>width?0:Math.max(stroke/2,trackStroke/2),head=p*Math.max(0,width-endInset),tail=0,adjHead=clamp(head,cap,width-cap),adjTail=clamp(tail,cap,width-cap);
       const trackGap=head<cap?0:Math.min(head-cap,gap),visible=head>=cap,spacing=visible?trackGap+cap*2:trackGap;
       let next=width-cap,trackD=`M ${next} ${height/2}`;
@@ -481,7 +481,7 @@
       if(head>tail){next=Math.max(cap,adjTail-spacing);trackD+=` M ${next} ${height/2}`}
       if(next>cap)trackD+=` L ${cap} ${height/2}`;
       track.setAttribute('d',trackD);
-      const phase=(phase0+(now-start)/1000*waveSpeed)%wavelength;if(waveKey){M3WAVE_PHASE.set(waveKey,phase);if(M3WAVE_PHASE.size>120)M3WAVE_PHASE.delete(M3WAVE_PHASE.keys().next().value)}segment(adjTail,adjHead,phase);
+      const phase=(phase0+(now-start)/1000*waveSpeed)%wavelength;if(waveKey){M3WAVE_PHASE.set(waveKey,phase);M3WAVE_PROGRESS.set(waveKey,p);if(M3WAVE_PHASE.size>120)M3WAVE_PHASE.delete(M3WAVE_PHASE.keys().next().value);if(M3WAVE_PROGRESS.size>120)M3WAVE_PROGRESS.delete(M3WAVE_PROGRESS.keys().next().value)}segment(adjTail,adjHead,phase);
       if(!reduced)raf=requestAnimationFrame(frame);
     }
     const reduced=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch{return false}})();
