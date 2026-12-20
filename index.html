@@ -2239,7 +2239,7 @@ dialog[data-k="form"] .md-ctrl[data-tab="2"],dialog[data-k="fform"] .md-ctrl[dat
 .cd-shell .cd-copy{width:56%;position:relative;z-index:2}
 .cd-shell .cook-eyebrow{display:flex;align-items:center;gap:.53em;margin:0;padding:0;background:none;border:0;border-radius:0;color:var(--p);font:700 clamp(12px,2.6cqi,22px)/1.3 var(--f)}
 .cd-shell .cook-eyebrow svg{width:1.5em;height:1.5em}
-.cd-shell .cd-time{display:flex;gap:.25em;align-items:baseline;margin-top:3.1cqi;font:750 11.2cqi/1.06 var(--fd);letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.cd-shell .cd-time{display:flex;gap:.1em;align-items:baseline;margin-top:3.1cqi;font:750 11.2cqi/1.06 var(--fd);letter-spacing:-.055em;font-variant-numeric:tabular-nums}
 .cd-shell .cd-time small{font:700 .48em/1 var(--f);letter-spacing:-.04em;margin-left:.22em}
 .cd-shell .cd-time.cd-hours{font-size:7.8cqi;min-height:11.87cqi;align-items:center;flex-wrap:wrap}
 .cd-shell .cd-clock-row{display:flex;align-items:center;gap:clamp(6px,1cqi,12px);flex-wrap:wrap}
@@ -2761,7 +2761,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   const M3WAVE_PHASE=new Map();
   function attachM3DeterminateLinear(el){
     if(el._m3Determinate)return;
-    const NS='http://www.w3.org/2000/svg',height=Math.max(10,+el.dataset.h||14),stroke=Math.max(3,+el.dataset.sw||8),trackStroke=stroke,wavelength=Math.max(8,+el.dataset.wl||22),waveSpeed=wavelength*.68,gap=4,amplitude=.72;
+    const NS='http://www.w3.org/2000/svg',height=Math.max(10,+el.dataset.h||14),stroke=Math.max(3,+el.dataset.sw||8),trackStroke=stroke,wavelength=Math.max(8,+el.dataset.wl||22),waveSpeed=wavelength*.68,gap=4,amplitude=.72,endInset=Math.max(0,+el.dataset.endInset||0);
     const svg=document.createElementNS(NS,'svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('preserveAspectRatio','none');svg.style.cssText=`display:block;width:100%;height:${height}px;overflow:hidden`;
     const makePath=(color,width)=>{const p=document.createElementNS(NS,'path');p.setAttribute('fill','none');p.setAttribute('stroke',color);p.setAttribute('stroke-width',String(width));p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');svg.appendChild(p);return p};
     const track=makePath('var(--sch)',trackStroke),active=makePath('var(--p)',stroke),measure=makePath('none',0);measure.setAttribute('visibility','hidden');measure.setAttribute('stroke-width','0');
@@ -2788,7 +2788,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if(!el.isConnected){cancelAnimationFrame(raf);observer?.disconnect();return}
       if(!width)rebuild();if(!width){if(!reduced)raf=requestAnimationFrame(frame);return}
       const t=clamp((now-changeAt)/620,0,1),eased=1-Math.pow(1-t,3);p=fromP+(target-fromP)*eased;
-      const cap=height>width?0:Math.max(stroke/2,trackStroke/2),head=p*width,tail=0,adjHead=clamp(head,cap,width-cap),adjTail=clamp(tail,cap,width-cap);
+      const cap=height>width?0:Math.max(stroke/2,trackStroke/2),head=p*Math.max(0,width-endInset),tail=0,adjHead=clamp(head,cap,width-cap),adjTail=clamp(tail,cap,width-cap);
       const trackGap=head<cap?0:Math.min(head-cap,gap),visible=head>=cap,spacing=visible?trackGap+cap*2:trackGap;
       let next=width-cap,trackD=`M ${next} ${height/2}`;
       if(next>adjHead+spacing)trackD+=` L ${Math.max(cap,adjHead+spacing)} ${height/2}`;
@@ -3545,7 +3545,7 @@ function ordCard(o,cook){
         <div class="cd-clock-row"><div data-cook-end="${end}" data-clock-shape="${timer.shape}">${timer.html}</div></div>
         <strong class="cd-title">${title}</strong>
         <div class="cd-progress"><span class="cook-step-meta">Шаг ${stepNo} из ${stepTotal}</span>
-        <div class="cook-step-wave wbp-live" data-wave-key="${o.id}:cook-step" data-mode="determinate" data-progress="${stepProgress.toFixed(4)}" data-h="15" data-sw="6" data-wl="24" role="progressbar" aria-valuemin="0" aria-valuemax="${stepTotal}" aria-valuenow="${stepNo}" aria-label="Шаг ${stepNo} из ${stepTotal}"></div></div>
+        <div class="cook-step-wave wbp-live" data-wave-key="${o.id}:cook-step" data-mode="determinate" data-progress="${stepProgress.toFixed(4)}" data-h="15" data-sw="6" data-wl="24" data-end-inset="5" role="progressbar" aria-valuemin="0" aria-valuemax="${stepTotal}" aria-valuenow="${stepNo}" aria-label="Шаг ${stepNo} из ${stepTotal}"></div></div>
       </div>
       <div class="cd-acts">
         <button class="btn rp cd-main" data-a="${ctaAction}" data-id="${o.id}">${finishOrder?ic('check',20,2):advanceDish?ic('r',20):ic('play',20,2)}<span>${ctaLabel}</span></button>

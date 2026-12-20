@@ -131,7 +131,7 @@ function ordCard(o,cook){
         <div class="cd-clock-row"><div data-cook-end="${end}" data-clock-shape="${timer.shape}">${timer.html}</div></div>
         <strong class="cd-title">${title}</strong>
         <div class="cd-progress"><span class="cook-step-meta">Шаг ${stepNo} из ${stepTotal}</span>
-        <div class="cook-step-wave wbp-live" data-wave-key="${o.id}:cook-step" data-mode="determinate" data-progress="${stepProgress.toFixed(4)}" data-h="15" data-sw="6" data-wl="24" role="progressbar" aria-valuemin="0" aria-valuemax="${stepTotal}" aria-valuenow="${stepNo}" aria-label="Шаг ${stepNo} из ${stepTotal}"></div></div>
+        <div class="cook-step-wave wbp-live" data-wave-key="${o.id}:cook-step" data-mode="determinate" data-progress="${stepProgress.toFixed(4)}" data-h="15" data-sw="6" data-wl="24" data-end-inset="5" role="progressbar" aria-valuemin="0" aria-valuemax="${stepTotal}" aria-valuenow="${stepNo}" aria-label="Шаг ${stepNo} из ${stepTotal}"></div></div>
       </div>
       <div class="cd-acts">
         <button class="btn rp cd-main" data-a="${ctaAction}" data-id="${o.id}">${finishOrder?ic('check',20,2):advanceDish?ic('r',20):ic('play',20,2)}<span>${ctaLabel}</span></button>

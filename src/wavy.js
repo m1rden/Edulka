@@ -447,7 +447,7 @@
   const M3WAVE_PHASE=new Map();
   function attachM3DeterminateLinear(el){
     if(el._m3Determinate)return;
-    const NS='http://www.w3.org/2000/svg',height=Math.max(10,+el.dataset.h||14),stroke=Math.max(3,+el.dataset.sw||8),trackStroke=stroke,wavelength=Math.max(8,+el.dataset.wl||22),waveSpeed=wavelength*.68,gap=4,amplitude=.72;
+    const NS='http://www.w3.org/2000/svg',height=Math.max(10,+el.dataset.h||14),stroke=Math.max(3,+el.dataset.sw||8),trackStroke=stroke,wavelength=Math.max(8,+el.dataset.wl||22),waveSpeed=wavelength*.68,gap=4,amplitude=.72,endInset=Math.max(0,+el.dataset.endInset||0);
     const svg=document.createElementNS(NS,'svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('preserveAspectRatio','none');svg.style.cssText=`display:block;width:100%;height:${height}px;overflow:hidden`;
     const makePath=(color,width)=>{const p=document.createElementNS(NS,'path');p.setAttribute('fill','none');p.setAttribute('stroke',color);p.setAttribute('stroke-width',String(width));p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');svg.appendChild(p);return p};
     const track=makePath('var(--sch)',trackStroke),active=makePath('var(--p)',stroke),measure=makePath('none',0);measure.setAttribute('visibility','hidden');measure.setAttribute('stroke-width','0');
@@ -474,7 +474,7 @@
       if(!el.isConnected){cancelAnimationFrame(raf);observer?.disconnect();return}
       if(!width)rebuild();if(!width){if(!reduced)raf=requestAnimationFrame(frame);return}
       const t=clamp((now-changeAt)/620,0,1),eased=1-Math.pow(1-t,3);p=fromP+(target-fromP)*eased;
-      const cap=height>width?0:Math.max(stroke/2,trackStroke/2),head=p*width,tail=0,adjHead=clamp(head,cap,width-cap),adjTail=clamp(tail,cap,width-cap);
+      const cap=height>width?0:Math.max(stroke/2,trackStroke/2),head=p*Math.max(0,width-endInset),tail=0,adjHead=clamp(head,cap,width-cap),adjTail=clamp(tail,cap,width-cap);
       const trackGap=head<cap?0:Math.min(head-cap,gap),visible=head>=cap,spacing=visible?trackGap+cap*2:trackGap;
       let next=width-cap,trackD=`M ${next} ${height/2}`;
       if(next>adjHead+spacing)trackD+=` L ${Math.max(cap,adjHead+spacing)} ${height/2}`;
