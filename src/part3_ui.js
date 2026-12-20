@@ -46,8 +46,9 @@ const rowMeta=(d,n)=>`${n} ${pl(n,'порция','порции','порций')}
 /* ---------- карточка заказа ---------- */
 function ordName(o){return o.by||'Гость'}
 function ordItems(o){return Object.entries(o.c||{}).map(([id,n])=>(dish(id)?.n||'?')+' ×'+n).join(', ')}
-function ordSteps(st){
-  return`<div class="ord-progress" role="img" aria-label="Этап заказа: ${esc(STL[st]||st)}"><div class="wbp-live" data-mode="indeterminate" data-h="10" data-sw="4" data-wl="20"></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
+function ordSteps(st,o={}){
+  const cook=o.cookStep,base={new:0,taken:.12,cook:.12,ready:.92,done:1},total=Math.max(1,+cook?.total||1),completed=Math.max(0,Math.min(total,(+cook?.step||1)-1)),pct=st==='cook'&&cook?Math.min(.9,.12+.78*(completed/total)):(base[st]??0),value=Math.round(pct*100);
+  return`<div class="ord-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" aria-label="Этап заказа: ${esc(STL[st]||st)} · ${value}%"><div class="ord-track"><i style="width:${value}%"></i></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
 }
 function ordCard(o,cook){
   const st=o.st||'new',items=ordItems(o);
@@ -70,7 +71,7 @@ function ordCard(o,cook){
     const left=t0&&totMin?Math.max(0,Math.ceil((totMin*60000-(Date.now()-t0))/60000)):0,h=Math.floor(left/60),mm=left%60;
     const time=left?`<div class="cd-time">${h?`<span>${h}<small>ч</small></span>`:''}<span>${mm}<small>мин</small></span></div><em class="cd-left">осталось</em>`:`<div class="cd-time"><span>${p.step||1}<small>из ${p.total||'—'}</small></span></div>`;
     return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong></div><div class="cook-art" aria-hidden="true"><i class="steam steam-a"></i><i class="steam steam-b"></i><i class="steam steam-c"></i><span class="cook-haze"></span><span class="cook-ring r1"></span><span class="cook-ring r2"></span><div class="cook-food-image">${d0?pic(d0,icOf(d0),'big',mOf(d0)):ic('pot',32)}</div></div><div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
-  const progress=!cook&&st!='done'?`<div class="ord-guest-progress">${ordSteps(st)}${st=='cook'&&o.cookStep?`<div class="ord-cook-step"><b>Сейчас готовит</b><span>${esc(o.cookStep.dish||'Блюдо')} · шаг ${o.cookStep.step}/${o.cookStep.total}</span><small>${esc(o.cookStep.text||'')}</small></div>`:''}</div>`:'';
+  const progress=!cook&&st!='done'?`<div class="ord-guest-progress">${ordSteps(st,o)}${st=='cook'&&o.cookStep?`<div class="ord-cook-step"><b>Сейчас готовит</b><span>${esc(o.cookStep.dish||'Блюдо')} · шаг ${o.cookStep.step}/${o.cookStep.total}</span><small>${esc(o.cookStep.text||'')}</small></div>`:''}</div>`:'';
   return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${cooking||progress}${btns?`<div class="row ord-actions" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }
 
@@ -279,7 +280,7 @@ function patch(id,first,up){
     if(navC){const n=cnt();if(navC.textContent!=String(n)){navC.textContent=n;navC.hidden=!n}}
     const seal=$('.yap-seal-txt b');if(seal)seal.textContent=DL().length;
   }else if(tab==1){
-    if(!n){const row=$(`[data-cm="${id}"]`)?.closest('.fi');if(!row){render();return}clearTimeout(row._removeT);row.style.overflow='hidden';const h=row.getBoundingClientRect().height;const anim=row.animate?.([{height:h+'px',opacity:1,transform:'translateY(0)',paddingBlock:'10px'},{height:'0px',opacity:0,transform:'translateY(-4px)',paddingBlock:'0px'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});if(anim)anim.onfinish=()=>{clearTimeout(row._removeT);if(row.isConnected)render()};else row._removeT=setTimeout(()=>{if(row.isConnected)render()},320);return}
+    if(!n){const row=$(`[data-cm="${id}"]`)?.closest('.fi');if(!row){render();return}if(!cids().length){const total=$('#ctot');if(total){total.style.overflow='hidden';const th=total.getBoundingClientRect().height;total.animate?.([{height:th+'px',opacity:1,transform:'translateY(0)'},{height:'0px',opacity:0,transform:'translateY(-8px)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'})}}clearTimeout(row._removeT);row.style.overflow='hidden';const h=row.getBoundingClientRect().height;const anim=row.animate?.([{height:h+'px',opacity:1,transform:'translateY(0)',paddingBlock:'10px'},{height:'0px',opacity:0,transform:'translateY(-4px)',paddingBlock:'0px'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});if(anim)anim.onfinish=()=>{clearTimeout(row._removeT);if(row.isConnected)render()};else row._removeT=setTimeout(()=>{if(row.isConnected)render()},320);return}
     const b=$(`[data-cr="${id}"]`);if(b){roll(b,n,up);const row=b.closest('.fi');if(row?._removeT){clearTimeout(row._removeT);row._removeT=0;row.getAnimations?.().forEach(a=>a.cancel());row.style.overflow=''}}
     const m=$(`[data-cm="${id}"]`);if(m)m.innerHTML=rowMeta(d,n);
     updTot(up);

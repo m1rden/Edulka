@@ -744,7 +744,7 @@ function showCook(){
   const showTmr=!!m;
   dlg.dataset.k='cook';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips" data-fade-scroll>${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}" aria-label="Пройдено ${dn} из ${tot} шагов готовки"><u style="width:${tot?dn/tot*100:0}%"></u></div>
-  <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')}</div><div class="stepc cook-step-card"><div class="step-number"><span class="step-tag">ШАГ</span><b>${c.s+1}<small>из ${L.length}</small></b></div><div class="step-copy"><strong>${esc(L[c.s]||'')}</strong></div></div>
+  <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')}</div><div class="stepc cook-step-card"><div class="step-number"><span class="step-tag">ШАГ</span><b>${c.s+1}<small>из ${L.length}</small></b></div><div class="step-copy"><strong>${esc(L[c.s]||'')}</strong></div><div class="cook-step-art" aria-hidden="true"><i class="cook-step-ring ring-a"></i><i class="cook-step-ring ring-b"></i>${pic(d,icOf(d),'big',mOf(d))}</div></div>
   ${ing.length?`<div class="cook-ing ci-${Math.min(3,ing.length)}">${ing.map(i=>`<div class="ci-tile"><b>${i.q} ${esc(i.u)}</b><span>${esc(cap(i.n))}</span></div>`).join('')}</div>`:''}
   ${showTmr?`<div class="cook-timer" id="cookTimer">
     <div class="ct-ring" id="ctRing">${cpRing(act?Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1))):1,'cp-mini')}<span class="ct-clock">${ic('clock',23,1.8)}</span></div>
@@ -757,7 +757,7 @@ function showCook(){
   </div>`:''}
   <details class="dt" style="background:var(--s);border-radius:18px;padding:4px 14px;margin:12px 0"><summary style="padding:10px 0;font-weight:700;cursor:pointer">Продукты на ${n} ${pl(n,'порцию','порции','порций')}</summary>${ingT(P(d),n/d.b)}</details>
   <div class="cook-nav"><button class="btn2 rp cook-back" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp cook-next" data-a="cn"><span>${last?(c.orderId?'Отдать заказ':'Всё готово'):c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
-  openD(dlg);updateFadeEdges(dlg);
+  openD(dlg);hydrateImgs(dlg);updateFadeEdges(dlg);
   if(act){ensureTicker();tmrBar()}
 }
 function cookStart(ids,orderId=null,resume=false){if(!ids||!ids.length){T('Сначала добавьте блюда в корзину');return}let i=0,s=0;if(orderId&&resume){const p=OR().find(x=>x.id==orderId)?.cookStep;if(p){const at=ids.indexOf(p.dishId);i=at>=0?at:Math.max(0,ids.findIndex(x=>dish(x)?.n===p.dish));const L=stp(dish(ids[i]));s=Math.max(0,Math.min(L.length-1,(+p.step||1)-1))}}CK={ids:[...ids],i,s,credit:0,orderId};showCook()}

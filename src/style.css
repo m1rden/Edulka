@@ -75,9 +75,9 @@ main{padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px));max-width:10
 /* Cards & Masked Pictures */
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .card{display:flex;gap:14px;align-items:center;background:var(--sc);border-radius:26px;padding:14px;min-height:112px;transition:transform .25s var(--es),background .25s;cursor:pointer;align-items:flex-start}
-.grid .card{animation:menu-card-in .46s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--card-index,0)*38ms)}
+
 @keyframes menu-card-in{from{opacity:0;transform:translateY(12px) scale(.965);clip-path:inset(0 0 30% 0 round 24px)}to{opacity:1;transform:translateY(0) scale(1);clip-path:inset(0 0 0 0 round 24px)}}
-@media(prefers-reduced-motion:reduce){.grid .card{animation:none}}
+
 .card .pic{align-self:center}
 .card:hover{background:var(--sch)}.card:active{transform:scale(.975)}
 .pic{position:relative;overflow:hidden;flex:none;width:82px;height:82px;border-radius:22px;background:var(--ibg,var(--pc));display:grid;place-items:center;isolation:isolate}
@@ -1276,8 +1276,7 @@ main{padding-bottom:132px}
 
 #tmrbar{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ord-progress{margin-top:8px;padding:0 1px}
-.ord-progress .wbp-live{display:block;width:100%;height:10px}
-.ord-track{height:5px;border-radius:99px;background:var(--sch);overflow:hidden}
+.ord-track{height:7px;border-radius:99px;background:var(--sch);overflow:hidden}
 .ord-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--p),color-mix(in srgb,var(--p) 65%,#88A6FF));transition:width .45s var(--e)}
 .ord-progress-foot{display:flex;justify-content:space-between;margin-top:5px;font:500 10px/1.2 var(--fm);color:var(--osv)}
 .food-auto{position:relative;width:100%;min-width:0}
@@ -2150,3 +2149,13 @@ dialog.sb-setup-dialog{width:min(480px,calc(100vw - 24px))!important;max-width:4
 @keyframes sbSyncSpin{0%{transform:rotate(-75deg) scale(.76);opacity:.55}65%{transform:rotate(305deg) scale(1.18);opacity:1}100%{transform:rotate(360deg) scale(1)}}
 @keyframes sbBadgePulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--p) 17%,transparent);transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.sb-status-actions .sb-action-stop .sb-action-icon svg,.sb-status-actions .sb-action-play .sb-action-icon svg,.sb-status-actions .sb-anim-write .sb-action-icon svg,.sb-status-actions .sb-anim-wrench .sb-action-icon svg,.sb-status-actions .sb-anim-write .sb-action-icon,.sb-status-actions .sb-anim-wrench .sb-action-icon{animation:none!important}}
+
+/* Cooking step: organic photo mask framed by a pair of quiet orbital rings. */
+.cook-step-card{grid-template-columns:96px minmax(0,1fr) 112px;gap:14px}
+.cook-step-art{position:relative;isolation:isolate;align-self:center;width:108px;height:112px;display:grid;place-items:center}
+.cook-step-art .cook-step-ring{position:absolute;inset:4px;border:1px solid color-mix(in srgb,var(--p) 40%,transparent);border-radius:50%;transform:rotate(-22deg) scaleX(.76)}
+.cook-step-art .ring-b{inset:12px -2px;border-color:color-mix(in srgb,var(--p) 22%,transparent);transform:rotate(38deg) scaleX(.78)}
+.cook-step-art .pic{position:absolute;inset:13px;width:auto;height:auto;margin:0;border-radius:0!important;clip-path:polygon(50% 0,66% 8%,82% 5%,88% 20%,100% 34%,91% 50%,98% 68%,81% 77%,74% 96%,55% 90%,38% 100%,27% 83%,8% 78%,13% 59%,0 43%,16% 29%,19% 12%,38% 15%);background:var(--sc)}
+.cook-step-art .pic img{object-fit:cover!important;padding:0!important}
+.cook-step-art .pic::after{display:none}
+@media(max-width:370px){.cook-step-card{grid-template-columns:66px minmax(0,1fr) 78px;gap:7px;padding:12px}.cook-step-art{width:76px;height:90px}.cook-step-art .pic{inset:12px}.step-number{min-height:90px;padding:8px}.step-number b{font-size:30px}.step-copy strong{font-size:14px}}

@@ -61,11 +61,19 @@ function mig(o){
 
 /* ---------- хранилище ---------- */
 /* Фото: значения вида "@idb:<key>" лежат в IndexedDB; старые data:-URL переносим туда же при старте. */
-const PH={db:null,mem:new Map(),
-  open(){return new Promise(res=>{try{if(!('indexedDB' in window))return res(null);const r=indexedDB.open(APP_CHANNEL==='beta'?'edulka-beta-photos':'edulka-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{PH.db=r.result;res(r.result)};r.onerror=()=>res(null)}catch(e){res(null)}})},
-  async get(k){if(!PH.db)return PH.mem.get(k)||'';return new Promise(res=>{try{const t=PH.db.transaction('p').objectStore('p').get(k);t.onsuccess=()=>res(t.result||'');t.onerror=()=>res('')}catch(e){res('')}})},
-  async set(k,v){PH.mem.set(k,v);if(!PH.db)return;return new Promise(res=>{try{const t=PH.db.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})},
-  async del(k){PH.mem.delete(k);if(!PH.db)return;return new Promise(res=>{const t=PH.db.transaction('p','readwrite');t.objectStore('p').delete(k);t.oncomplete=()=>res();t.onerror=()=>res()})}
+const PH={db:null,mem:new Map(),opening:null,
+  open(){
+    if(PH.db)return Promise.resolve(PH.db);if(PH.opening)return PH.opening;
+    PH.opening=new Promise(res=>{try{
+      if(!('indexedDB' in window)){PH.opening=null;return res(null)}
+      const r=indexedDB.open(APP_CHANNEL==='beta'?'edulka-beta-photos':'edulka-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');
+      r.onsuccess=()=>{PH.db=r.result;const pending=[...PH.mem.entries()];if(!pending.length){PH.opening=null;return res(PH.db)}let done=false;const finish=()=>{if(done)return;done=true;PH.opening=null;res(PH.db)};try{const t=PH.db.transaction('p','readwrite'),store=t.objectStore('p');pending.forEach(([k,v])=>store.put(v,k));t.oncomplete=finish;t.onerror=finish;t.onabort=finish}catch(e){finish()}};
+      r.onerror=()=>{PH.opening=null;res(null)}
+    }catch(e){PH.opening=null;res(null)}});return PH.opening;
+  },
+  async get(k){if(!PH.db)await PH.open();if(!PH.db)return PH.mem.get(k)||'';return new Promise(res=>{try{const t=PH.db.transaction('p').objectStore('p').get(k);t.onsuccess=()=>res(t.result||PH.mem.get(k)||'');t.onerror=()=>res(PH.mem.get(k)||'')}catch(e){res(PH.mem.get(k)||'')}})},
+  async set(k,v){PH.mem.set(k,v);if(!PH.db)await PH.open();if(!PH.db)return;return new Promise(res=>{try{const t=PH.db.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})},
+  async del(k){PH.mem.delete(k);if(!PH.db)await PH.open();if(!PH.db)return;return new Promise(res=>{try{const t=PH.db.transaction('p','readwrite');t.objectStore('p').delete(k);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})}
 };
 const IMGC={}; /* кэш локальных src (Blob URL или legacy data URL) по ключу IDB */
 const isRef=s=>typeof s=='string'&&s.startsWith('@idb:');

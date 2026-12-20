@@ -58,7 +58,7 @@ const SB={
   photoPath(key){const prefix=`sb-${APP_CHANNEL}-`;return `${APP_CHANNEL}/${key.startsWith(prefix)?key.slice(prefix.length):key}`},
   async uploadPhoto(key){
     const path=this.photoPath(key),remoteKey=key.startsWith(`sb-${APP_CHANNEL}-`);
-    if(remoteKey||await PH.get('sb-uploaded-'+key))return `@sb:${path}`;
+    if(remoteKey)return `@sb:${path}`;
     let body=await PH.get(key);if(!body)throw new Error('Исходный файл фотографии не найден в локальном хранилище');
     if(typeof body==='string'&&body.startsWith('data:'))body=await(await fetch(body)).blob();
     if(!(body instanceof Blob))throw new Error('Локальная фотография имеет неизвестный формат');
