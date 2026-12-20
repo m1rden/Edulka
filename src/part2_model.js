@@ -190,7 +190,11 @@ function hydrateIcons(){/* иконки рисуются сразу — лени
 /* подстановка картинок из IDB для всех data-ref в контейнере */
 async function hydrateImgs(root=document){
   const imgs=[...root.querySelectorAll('img[data-ref]')];
-  for(const im of imgs){const k=im.dataset.ref;const v=await resolveImg('@idb:'+k);if(v){im.src=v;if(!im.dataset.fit){} } }
+  for(const im of imgs){
+    const k=im.dataset.ref,v=await resolveImg('@idb:'+k);
+    if(v)im.src=v;
+    else{const p=im.parentNode;im.remove();p&&p.classList.remove('img-pending')}
+  }
 }
 
 /* ---------- палитры: официальные роли Material 3 (material-web tokens) ----------
