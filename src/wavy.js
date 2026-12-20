@@ -347,7 +347,6 @@
     const O=it.o;
     if(el.dataset.bar){el.innerHTML=cwBar(it.p,{w:O.w,h:O.h,strokeWidth:O.strokeWidth,amplitude:O.amplitude,wavelength:O.wavelength,color:O.color,trackColor:O.trackColor});return}
     el.innerHTML=ringSVG(O,it.p,it.phase);
-    if(el.closest?.('m3e-circular-progress')){const svg=el.querySelector('svg');if(svg){svg.setAttribute('aria-hidden','true');svg.removeAttribute('role');svg.removeAttribute('aria-valuemin');svg.removeAttribute('aria-valuemax');svg.removeAttribute('aria-valuenow')}}
   }
   function attach(el,o){
     if(typeof el==='string')el=el&&document.querySelector(el);
@@ -359,7 +358,7 @@
     paint(el,it);
     C.items.set(el,it);
     if((O.animated||O.force||O.settle)&&!C.reduce&&typeof requestAnimationFrame==='function')ensure();
-    it.set=x=>{it.target=Math.max(0,Math.min(1,+x||0));it.dirty=true;if(C.reduce){it.p=it.target;paint(el,it);it.prev={p:it.p,ph:it.phase};it.dirty=false;return}ensure()};
+    it.set=x=>{it.target=Math.max(0,Math.min(1,+x||0));it.dirty=true;ensure()};
     it.stop=()=>{C.items.delete(el)};
     return it;
   }
@@ -517,36 +516,4 @@
   }
   root.cwRing=cwRing;root.cwBar=cwBar;root.wavyInit=wavyInit;
   root.WAVY={attach,opt:O=>Object.assign({},DEF,O||{}),morphPoints,circlePoly,starPoly,shapesFor,C};
-  if(root.customElements&&!root.customElements.get('m3e-circular-progress')){
-    class M3ECircularProgress extends root.HTMLElement{
-      static get observedAttributes(){return['value','shape','thickness','amplitude','wavelength','wave-speed','data-size','data-settle','data-track']}
-      connectedCallback(){
-        this.style.display='inline-block';this.style.position='relative';this.style.flex='none';this.style.verticalAlign='middle';
-        this.setAttribute('role','progressbar');this.setAttribute('aria-valuemin','0');this.setAttribute('aria-valuemax','100');
-        this._canvas=document.createElement('span');this._canvas.className='m3e-circular-canvas';this._canvas.style.cssText='display:block;width:100%;height:100%';this.replaceChildren(this._canvas);this._sync(true);
-      }
-      disconnectedCallback(){this._cw?.stop?.();this._cw=null}
-      attributeChangedCallback(name,oldValue,newValue){if(oldValue!==newValue&&this.isConnected)this._sync(name!=='value')}
-      get value(){return this.hasAttribute('value')?Math.max(0,Math.min(1,+this.getAttribute('value')||0)):undefined}
-      set value(v){if(v==null)this.removeAttribute('value');else this.setAttribute('value',String(v))}
-      get shape(){return this.getAttribute('shape')||'flat'}set shape(v){this.setAttribute('shape',v==='wavy'?'wavy':'flat')}
-      get thickness(){return this.getAttribute('thickness')||'default'}set thickness(v){this.setAttribute('thickness',v==='thick'?'thick':'default')}
-      get amplitude(){return this._amplitudeFn||(this.hasAttribute('amplitude')?+this.getAttribute('amplitude'):undefined)}set amplitude(v){if(typeof v==='function'){this._amplitudeFn=v;this._sync(true)}else{this._amplitudeFn=null;this.setAttribute('amplitude',String(v))}}
-      get wavelength(){return +this.getAttribute('wavelength')||undefined}set wavelength(v){this.setAttribute('wavelength',String(v))}
-      get waveSpeed(){return +this.getAttribute('wave-speed')||undefined}set waveSpeed(v){this.setAttribute('wave-speed',String(v))}
-      _sync(rebuild){
-        if(!this._canvas)return;
-        const determinate=this.hasAttribute('value'),p=determinate?this.value:.25,shape=this.getAttribute('shape')==='wavy'?'wavy':'flat';
-        const size=Math.max(24,+this.getAttribute('data-size')||this.clientWidth||52),settle=Math.max(0,+this.getAttribute('data-settle')||0);
-        let amplitude=this._amplitudeFn?Math.max(0,Math.min(1,+this._amplitudeFn(p)||0)):(this.hasAttribute('amplitude')?Math.max(0,Math.min(1,+this.getAttribute('amplitude')||0)):(shape==='wavy'?(determinate&&(p<=.1||p>=.95)?0:1):0));
-        const O={size,strokeWidth:this.getAttribute('thickness')==='thick'?8:4,amplitude,wavelength:Math.max(8,+this.getAttribute('wavelength')||Math.max(16,size*.72)),waveSpeed:Math.max(.1,+this.getAttribute('wave-speed')||14),color:'var(--p)',trackColor:'var(--sch)',animated:!determinate||(shape==='wavy'&&!settle),settle,fullTrack:this.getAttribute('data-track')==='full'};
-        this.setAttribute('aria-valuemin','0');this.setAttribute('aria-valuemax','100');
-        if(determinate)this.setAttribute('aria-valuenow',String(Math.round(p*100)));else this.removeAttribute('aria-valuenow');
-        if(rebuild||!this._cw){this._cw?.stop?.();this._cw=root.WAVY.attach(this._canvas,O);this._canvas.style.width='100%';this._canvas.style.height='100%';this._cw?.set?.(p)}
-        else if(this._cw){this._cw.o.amplitude=amplitude;this._cw.o.animated=O.animated;this._cw.o.settle=settle;this._cw.set(p)}
-        const svg=this._canvas.querySelector('svg');if(svg){svg.setAttribute('aria-hidden','true');svg.removeAttribute('role');svg.removeAttribute('aria-valuemin');svg.removeAttribute('aria-valuemax');svg.removeAttribute('aria-valuenow')}
-      }
-    }
-    root.customElements.define('m3e-circular-progress',M3ECircularProgress);
-  }
 })(window);
