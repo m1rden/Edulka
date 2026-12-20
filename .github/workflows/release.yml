@@ -61,7 +61,7 @@ jobs:
           node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("capacitor.config.json","utf8"));p.plugins={...(p.plugins||{}),CapacitorHttp:{enabled:true}};if(process.env.EDULKA_CHANNEL==="beta"){const h=fs.readFileSync("www/index.html","utf8"),v=h.match(/name="app-version" content="([^"]+)/)?.[1]?.replace(/^v/,"")||"1.0.0";p.plugins.CapacitorUpdater={autoUpdate:false,version:v}}fs.writeFileSync("capacitor.config.json",JSON.stringify(p,null,2));'
           npx cap add android
           if [ "$EDULKA_CHANNEL" = beta ]; then
-            node -e 'const fs=require("fs");const f="android/app/src/main/AndroidManifest.xml";let xml=fs.readFileSync(f,"utf8");if(!xml.includes("android.permission.SCHEDULE_EXACT_ALARM")){const i=xml.indexOf(">");xml=xml.slice(0,i+1)+String.fromCharCode(10)+"    <uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\" />"+String.fromCharCode(10)+xml.slice(i+1)}fs.writeFileSync(f,xml);'
+            node -e 'const fs=require("fs");const f="android/app/src/main/AndroidManifest.xml";let xml=fs.readFileSync(f,"utf8");if(!xml.includes("android.permission.SCHEDULE_EXACT_ALARM")){const i=xml.indexOf(">",xml.indexOf("<manifest"));xml=xml.slice(0,i+1)+String.fromCharCode(10)+"    <uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\" />"+String.fromCharCode(10)+xml.slice(i+1)}fs.writeFileSync(f,xml);'
           fi
           npx cap sync android
       - name: Build debug APK
