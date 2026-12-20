@@ -1395,33 +1395,37 @@ async function otaCheck(){
   try{
     const result=await otaJson(`${OTA_BASE}manifest.json?t=${Date.now()}`);
     const version=String(result?.version||'');
-    if(!/^\d+\.\d+\.\d+-beta\.\d+$/.test(version)||typeof result.bundleUrl!=='string'||typeof result.notes!=='string')return;
+    if(!/^\d+\.\d+\.\d+-beta\.\d+$/.test(version)||typeof result.bundleUrl!=='string'||typeof result.notes!=='string'||!/^[a-f0-9]{64}$/i.test(result.checksum||''))return;
     const bundleUrl=new URL(result.bundleUrl);
     if(bundleUrl.origin!=='https://m1rden.github.io'||!bundleUrl.pathname.startsWith('/Edulka/beta/ota/'))return;
     const current=await updater.current();
     if(current?.bundle?.version===version||localStorage.getItem(OTA_DISMISSED_KEY)===version)return;
     otaPromptVersion=version;
     dlg2.dataset.k='ota-update';
-    dlg2.innerHTML=`<div class="dc"><div class="hd"></div><div class="meta" style="margin:0 0 6px">Обновление Едульки</div><h2>Вышло обновление</h2><p class="hint" style="margin:10px 0 14px">Версия ${esc(version)}<br>${esc(result.notes).replace(/\n/g,'<br>')}</p><div class="row end"><button class="btn3 rp" data-a="otaLater">Позже</button><button class="btn rp" data-a="otaDownload">Скачать</button></div></div>`;
+    dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Вышло обновление</h2><p class="hint" style="margin:10px 0 14px"><b>Версия:</b> ${esc(version)}<br><b>Что нового:</b><br>${esc(result.notes).replace(/\n/g,'<br>')}</p><div class="recipe-import-error" id="otaError" role="alert" hidden></div><div class="row end"><button class="btn3 rp" data-a="otaLater">Позже</button><button class="btn rp" data-a="otaDownload">Скачать</button></div></div>`;
     openD(dlg2);
   }catch(e){console.info('[Edulka] beta update check skipped:',e?.message||e)}
 }
 async function otaDownload(){
   const updater=otaPlugin(),button=dlg2.querySelector('[data-a="otaDownload"]');
   if(!updater||!otaPromptVersion||!button)return;
-  const version=otaPromptVersion,manifest=await otaJson(`${OTA_BASE}manifest.json?t=${Date.now()}`).catch(()=>null);
-  if(!manifest||manifest.version!==version||typeof manifest.bundleUrl!=='string')return T('Не удалось проверить обновление. Попробуйте позже.');
+  const version=otaPromptVersion,manifest=await otaJson(`${OTA_BASE}manifest.json?t=${Date.now()}`).catch(()=>null),errorBox=$('#otaError');
+  const showError=text=>{if(errorBox){errorBox.textContent=text;errorBox.hidden=false}else T(text)};
+  if(!manifest||manifest.version!==version||typeof manifest.bundleUrl!=='string'||! /^[a-f0-9]{64}$/i.test(manifest.checksum||'')){showError('Не удалось проверить обновление. Попробуйте позже.');return}
+  if(errorBox)errorBox.hidden=true;
   button.disabled=true;button.textContent='Скачиваем…';
   try{
     const url=new URL(manifest.bundleUrl);
     if(url.origin!=='https://m1rden.github.io'||!url.pathname.startsWith('/Edulka/beta/ota/'))throw new Error('Некорректная ссылка обновления');
-    const bundle=await updater.download({url:url.href,version});
+    const bundle=await updater.download({url:url.href,version,checksum:manifest.checksum});
     await updater.next({id:bundle.id});
     T('Обновление скачано. Перезапускаем Едульку…');
     await updater.reload();
   }catch(e){
+    console.warn('[Edulka] beta update download failed:',e);
     button.disabled=false;button.textContent='Скачать';
-    T(`Не удалось скачать обновление: ${String(e?.message||e).slice(0,110)}`);
+    const detail=`${e?.message||''} ${e?.cause?.message||''}`;
+    showError(/checksum|integrity/i.test(detail)?'Не удалось проверить пакет обновления. Попробуйте ещё раз позже.':'Не удалось скачать обновление. Проверьте интернет и попробуйте ещё раз.');
   }
 }
 const A={

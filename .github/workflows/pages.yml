@@ -55,9 +55,10 @@ jobs:
           node -e 'const fs=require("fs");const f="bundle/index.html";let h=fs.readFileSync(f,"utf8");h=h.replace("</head>",`<script>window.__EDULKA_CHANNEL__="beta";</script></head>`);fs.writeFileSync(f,h);'
           base=$(sed -n "s/.*const APP_VER='\\([^']*\\)'.*/\\1/p" beta-src/src/part1_core.js | sed 's/^v//')
           version="${base}-beta.${GITHUB_RUN_NUMBER}"
-          notes=$(git -C beta-src log -1 --pretty=%s)
+          notes=$(cat beta-src/beta-update-notes.txt)
           (cd bundle && zip -q -r "../site/beta/ota/${version}.zip" .)
-          OTA_VERSION="$version" OTA_NOTES="$notes" node -e 'const fs=require("fs");const version=process.env.OTA_VERSION,base="https://m1rden.github.io/Edulka/beta/ota/";fs.writeFileSync("site/beta/ota/manifest.json",JSON.stringify({version,bundleUrl:`${base}${version}.zip`,notes:process.env.OTA_NOTES||"Обновление и исправления",publishedAt:new Date().toISOString()},null,2)+"\n")'
+          checksum=$(sha256sum "site/beta/ota/${version}.zip" | awk '{print $1}')
+          OTA_VERSION="$version" OTA_NOTES="$notes" OTA_CHECKSUM="$checksum" node -e 'const fs=require("fs");const version=process.env.OTA_VERSION,base="https://m1rden.github.io/Edulka/beta/ota/";fs.writeFileSync("site/beta/ota/manifest.json",JSON.stringify({version,bundleUrl:`${base}${version}.zip`,checksum:process.env.OTA_CHECKSUM,notes:process.env.OTA_NOTES,publishedAt:new Date().toISOString()},null,2)+"\n")'
           echo "Prepared beta OTA bundle $version"
 
       - name: Configure Pages
