@@ -3349,7 +3349,7 @@ const navGlyph=i=>`<svg class="nav-glyph" viewBox="0 0 24 24" width="23" height=
 $('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}<em class="bd" hidden></em></i><span class="nav-label">${t}</span></span></button>`).join('')+'<span class="nav-pill" aria-hidden="true"></span>';
 /* фигура в шапке: своя форма и иконка для каждой страницы */
 const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:'cal'},{k:'m4',i:'user'}];
-let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false,renderedTab=-1;
+let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false;
 $('#bell').innerHTML=ic('bell')+'<em class="bd" id="bb" hidden></em>';
 
 function chrome(){
@@ -3383,13 +3383,23 @@ function updateFadeEdges(root=document){
 }
 document.addEventListener('scroll',e=>{if(e.target?.matches?.('[data-fade-scroll]'))updateFadeEdges(e.target)},true);
 window.addEventListener('resize',()=>updateFadeEdges());
-function render(){
+function enterAnim(m){
+  if(!m.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const nodes=[];
+  [...m.children].forEach(e=>{
+    if(e.id==='lst'||e.id==='stk')return;
+    if(e.classList.contains('sum')&&e.children.length>1)nodes.push(...e.children);else nodes.push(e);
+  });
+  nodes.slice(0,18).forEach((el,i)=>el.animate(
+    [{opacity:0,transform:'translateY(16px) scale(.98)'},{opacity:1,transform:'translateY(0) scale(1)'}],
+    {duration:440,delay:i*50,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+}
+function render(first){
   try{sessionStorage.setItem('edulka-tab',String(tab))}catch{}
   chrome();const m=$('#v'),oldFridge=m.querySelector('.fridge-items');
   oldFridge?._fridgeRO?.disconnect();oldFridge?._fridgeMO?.disconnect();
   m.innerHTML=V[tab]();
-  if(renderedTab>=0&&renderedTab!==tab&&m.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)m.animate([{opacity:0,transform:'translateY(7px) scale(.996)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
-  renderedTab=tab;
+  if(first)enterAnim(m);
   hydrateImgs(m);hydrateIcons(m);wavyInit&&wavyInit(m);updateFadeEdges(m);
   if(tab===2){const box=m.querySelector('.fridge-items'),active=m.querySelector('.fridge-pane:not([inert])');if(box&&active)resizeFridge(box,active,false)}
 }
