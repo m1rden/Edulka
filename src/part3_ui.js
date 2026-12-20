@@ -113,7 +113,13 @@ function tickDigests(){
 setInterval(tickDigests,1000);
 document.addEventListener('visibilitychange',tickDigests);
 function ordSteps(st,o={}){
-  const cook=o.cookStep,base={new:.04,taken:.1,cook:.12,ready:.94,done:1},total=Math.max(1,+cook?.total||1),completed=Math.max(0,Math.min(total,(+cook?.step||1)-1)),pct=st==='cook'&&cook?Math.min(.92,.12+.8*(completed/total)):(base[st]??0),value=Math.round(pct*100);
+  const cook=o.cookStep,base={new:.04,taken:.1,cook:.12,ready:.94,done:1};let pct=base[st]??0;
+  if(st==='cook'&&cook){
+    const ids=Object.keys(o.c||{}).filter(id=>dish(id)),counts=ids.map(id=>stp(dish(id)).length),total=Math.max(1,counts.reduce((sum,n)=>sum+n,0));
+    let at=ids.indexOf(cook.dishId);if(at<0&&cook.dish)at=ids.findIndex(id=>dish(id)?.n===cook.dish);
+    if(at>=0){const before=counts.slice(0,at).reduce((sum,n)=>sum+n,0),current=Math.max(0,Math.min(counts[at],(+cook.step||1)-1));pct=Math.min(.92,.12+.8*((before+current)/total))}
+  }
+  const value=Math.round(pct*100);
   return`<div class="ord-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" aria-label="Этап заказа: ${esc(STL[st]||st)} · ${value}%"><div class="ord-track"><div class="wbp-live" data-wave-key="${o.id}:progress" data-mode="determinate" data-progress="${pct}" data-h="14" data-sw="8" data-wl="22"></div></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
 }
 function ordCard(o,cook){

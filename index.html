@@ -2240,12 +2240,13 @@ dialog[data-k="form"] .md-ctrl[data-tab="2"],dialog[data-k="fform"] .md-ctrl[dat
 .cd-shell .cook-eyebrow{display:flex;align-items:center;gap:.53em;margin:0;padding:0;background:none;border:0;border-radius:0;color:var(--p);font:700 clamp(12px,2.6cqi,22px)/1.3 var(--f)}
 .cd-shell .cook-eyebrow svg{width:1.5em;height:1.5em}
 .cd-shell .cd-time{display:flex;gap:0;align-items:baseline;margin-top:3.1cqi;font:750 11.2cqi/1.06 var(--fd);letter-spacing:-.055em;font-variant-numeric:tabular-nums;transition:font-size .42s ease,color .42s ease}
-.cd-shell .cd-time.cd-minutes-only{font-size:7.8cqi;min-height:11.87cqi;align-items:center;flex-wrap:wrap}
+.cd-shell .cd-time.cd-minutes-only{font-size:7.8cqi;min-height:11.87cqi;align-items:baseline;flex-wrap:wrap}
 .cd-shell .cd-time .cd-minute-unit{transition:font-size .42s ease,color .42s ease,opacity .42s ease}
 .cd-shell .cd-time.cd-hours .cd-minute-unit{font-size:.78em;color:color-mix(in srgb,var(--ink) 56%,transparent);opacity:.82}
 .cd-shell .cd-time.cd-minutes-only .cd-minute-unit{font-size:1em;color:var(--ink);opacity:1}
+.cd-shell .cd-time.cd-minutes-only .cd-nf{letter-spacing:-.1em}
 .cd-shell .cd-time small{font:700 .48em/1 var(--f);letter-spacing:-.04em;margin-left:.22em}
-.cd-shell .cd-time.cd-hours{font-size:7.8cqi;min-height:11.87cqi;align-items:center;flex-wrap:wrap}
+.cd-shell .cd-time.cd-hours{font-size:7.8cqi;min-height:11.87cqi;align-items:baseline;flex-wrap:wrap}
 .cd-shell .cd-clock-row{display:flex;align-items:center;gap:clamp(6px,1cqi,12px);flex-wrap:wrap}
 .cd-shell .cd-time .cd-unit{display:inline-flex;align-items:baseline}
 .cd-shell .cd-time .cd-nf{display:inline-flex;align-items:center;height:1.2em;min-height:0;min-width:0;font:inherit;line-height:1.2em;font-variant-numeric:tabular-nums}
@@ -3305,7 +3306,7 @@ const foodNames=()=>{const m=new Map();[...FR().map(x=>x.n),...SH().map(x=>x.n),
 const foodName=s=>{const n=cap(s),k=key(n);return foodNames().find(x=>key(x)===k)||n};
 const canonicalIngredients=s=>splitIng(s).map(line=>{const m=line.match(/^(.+?)(?=\s+\d|$)/),n=m?.[1]?.trim();return n?foodName(n)+line.slice(n.length):line}).join(', ');
 const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k>1&&k<5?b:c};
-const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 тарелка',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{if(d.ifig==='m0')return'round';const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
+const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 порция',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{if(d.ifig==='m0')return'round';const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
 /* Сдвиг и масштаб применяются в редакторе и рецепте; карточка меню показывает фото целиком в своём контейнере. */
 const imgSt=o=>{const z=Math.max(.5,Math.min(4,+(o?.z??o?.iz)||1)),x=Math.max(-50,Math.min(50,+(o?.x??o?.ix)||0)),y=Math.max(-50,Math.min(50,+(o?.y??o?.iy)||0));return`object-fit:contain;object-position:center;transform:translate(${x}%,${y}%) scale(${z})`},
@@ -3531,7 +3532,13 @@ function tickDigests(){
 setInterval(tickDigests,1000);
 document.addEventListener('visibilitychange',tickDigests);
 function ordSteps(st,o={}){
-  const cook=o.cookStep,base={new:.04,taken:.1,cook:.12,ready:.94,done:1},total=Math.max(1,+cook?.total||1),completed=Math.max(0,Math.min(total,(+cook?.step||1)-1)),pct=st==='cook'&&cook?Math.min(.92,.12+.8*(completed/total)):(base[st]??0),value=Math.round(pct*100);
+  const cook=o.cookStep,base={new:.04,taken:.1,cook:.12,ready:.94,done:1};let pct=base[st]??0;
+  if(st==='cook'&&cook){
+    const ids=Object.keys(o.c||{}).filter(id=>dish(id)),counts=ids.map(id=>stp(dish(id)).length),total=Math.max(1,counts.reduce((sum,n)=>sum+n,0));
+    let at=ids.indexOf(cook.dishId);if(at<0&&cook.dish)at=ids.findIndex(id=>dish(id)?.n===cook.dish);
+    if(at>=0){const before=counts.slice(0,at).reduce((sum,n)=>sum+n,0),current=Math.max(0,Math.min(counts[at],(+cook.step||1)-1));pct=Math.min(.92,.12+.8*((before+current)/total))}
+  }
+  const value=Math.round(pct*100);
   return`<div class="ord-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" aria-label="Этап заказа: ${esc(STL[st]||st)} · ${value}%"><div class="ord-track"><div class="wbp-live" data-wave-key="${o.id}:progress" data-mode="determinate" data-progress="${pct}" data-h="14" data-sw="8" data-wl="22"></div></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
 }
 function ordCard(o,cook){
