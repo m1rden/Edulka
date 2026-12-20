@@ -285,8 +285,18 @@ const pickField=(id,lbl,val,opts)=>mf(id,lbl,pickMenu(id,val,opts));
 const mdTabs=()=>`<div class="md-tabs" role="tablist" aria-label="Разделы"><button type="button" role="tab" aria-selected="true" data-a="mtab" data-id="0">Основное</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="1">Состав</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="2">Фото и форма</button></div>`;
 const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 /* кружки цвета фона: M3-свотчи */
-const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''} ${c==='transparent'?'alpha-swatch':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c||'var(--pc)'}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<button type="button" class="bg-custom" data-a="ibgMore" title="Открыть палитру Material You" aria-label="Открыть палитру Material You">${ic('palette',18)}</button></div>`;
-function openPhotoPalette(){dlg2.classList.add('photo-palette-dialog');dlg2.dataset.k='photo-palette';const seed=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';let sh=210,ss=0,sl=100;{const [r,g,b]=[1,3,5].map(i=>parseInt(seed.slice(i,i+2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;sl=(mx+mn)/2;ss=d?d/(1-Math.abs(2*sl-1)):0;sh=d===0?210:mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(sh<0)sh+=360;sh=Math.round(sh);ss=Math.round(ss*100);sl=Math.round(sl*100)}dlg2.innerHTML=`<div class="dc photo-palette"><header class="photo-palette-head"><div><small>ФОН ЗА ФИГУРОЙ</small><h2>Настроить цвет</h2></div><button class="ib rp" data-a="cclose" aria-label="Закрыть">${ic('close',18)}</button></header><div class="photo-color-preview" id="photoColorPreview" style="--preview:#ffffff"><span></span><b id="photoColorValue">#FFFFFF</b></div><div class="photo-color-controls"><label>Оттенок <input id="photoHue" type="range" min="0" max="360" value="${sh}"></label><label>Насыщенность <input id="photoSat" type="range" min="0" max="100" value="${ss}"></label><label>Тонкая настройка <input id="photoFine" type="range" min="25" max="100" value="${sl}"></label></div><div class="row end"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn rp" data-a="photoColorApply">Применить</button></div></div>`;const update=()=>{const h=+$('#photoHue').value,s=+$('#photoSat').value,l=+$('#photoFine').value, c=(1-Math.abs(2*l/100-1))*s/100,x=c*(1-Math.abs((h/60)%2-1)),m=l/100-c/2,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x],hex='#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('').toUpperCase(),preview=$('#photoColorPreview');preview.style.setProperty('--preview',hex);$('#photoColorValue').textContent=hex;preview.dataset.color=hex};openD(dlg2);['photoHue','photoSat','photoFine'].forEach(id=>$('#'+id).addEventListener('input',update));update()}
+const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''} ${c==='transparent'?'alpha-swatch':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c||'var(--pc)'}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<button type="button" class="bg-custom" data-a="ibgMore" title="Настроить цвет" aria-label="Настроить цвет фона">${ic('palette',18)}</button></div>`;
+function openPhotoPalette(){
+  dlg2.classList.add('photo-palette-dialog');dlg2.dataset.k='photo-palette';
+  const seed=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';let sh=210,ss=0,sl=100;
+  {const [r,g,b]=[1,3,5].map(i=>parseInt(seed.slice(i,i+2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;sl=(mx+mn)/2;ss=d?d/(1-Math.abs(2*sl-1)):0;sh=d===0?210:mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(sh<0)sh+=360;ss=Math.round(ss*100);sl=Math.round(sl*100);sh=Math.round(sh)}
+  dlg2.innerHTML=`<div class="dc photo-palette"><header class="photo-palette-head"><div><small>ФОН ЗА ФИГУРОЙ</small><h2>Настроить цвет</h2></div><button class="ib rp" data-a="cclose" aria-label="Закрыть">${ic('close',18)}</button></header><div class="photo-color-preview" id="photoColorPreview" style="--preview:${seed}"><span></span><b id="photoColorValue">${seed}</b></div><div class="photo-color-controls"><label class="photo-color-control"><span>Оттенок</span><input class="photo-color-range photo-hue-range" id="photoHue" type="range" min="0" max="360" value="${sh}" aria-label="Оттенок"></label><label class="photo-color-control"><span>Насыщенность</span><input class="photo-color-range photo-sat-range" id="photoSat" type="range" min="0" max="100" value="${ss}" aria-label="Насыщенность"></label><label class="photo-color-control"><span>Светлота</span><input class="photo-color-range photo-fine-range" id="photoFine" type="range" min="25" max="100" value="${sl}" aria-label="Светлота"></label></div><div class="photo-color-rgb"><span class="photo-color-dot" id="photoRgbDot"></span><div><i>R</i><b id="photoR">255</b></div><div><i>G</i><b id="photoG">255</b></div><div><i>B</i><b id="photoB">255</b></div><code id="photoHex">${seed}</code></div><div class="row end"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn rp" data-a="photoColorApply">Применить</button></div></div>`;
+  const update=()=>{
+    const h=+$('#photoHue').value,s=+$('#photoSat').value,l=+$('#photoFine').value,c=(1-Math.abs(2*l/100-1))*s/100,x=c*(1-Math.abs((h/60)%2-1)),m=l/100-c/2,[rr,gg,bb]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x],rgb=[rr,gg,bb].map(v=>Math.round((v+m)*255)),hex='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase(),preview=$('#photoColorPreview');
+    preview.style.setProperty('--preview',hex);$('.photo-color-controls')?.style.setProperty('--photo-hue',h);preview.dataset.color=hex;$('#photoColorValue').textContent=hex;$('#photoHex').textContent=hex;$('#photoR').textContent=rgb[0];$('#photoG').textContent=rgb[1];$('#photoB').textContent=rgb[2];$('#photoRgbDot').style.background=hex;
+  };
+  openD(dlg2);['photoHue','photoSat','photoFine'].forEach(id=>$('#'+id).addEventListener('input',update));update();
+}
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
 const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
@@ -297,7 +307,7 @@ function prev(){
   const ref=IM.u,src=isRef(ref)?(IMGC[ref.slice(5)]||''):ref;
   const clearBtn=$('#previewPhotoRemove');if(clearBtn)clearBtn.hidden=!isUrlPhoto(IM.u)
   const pc=$('#prev_card');
-  if(pc){pc.style.background='';pc.classList.toggle('hasimg',!!isUrlPhoto(IM.u));const nm=$('#pvDishName'),meta=pc.querySelector('.pv-card-meta');if(nm)nm.textContent=$('#fn')?.value.trim()||'Название блюда';if(meta)meta.textContent=`${fm(+$('#ft')?.value||30)} мин · ${fm(+$('#fk')?.value||300)} ккал`}
+  if(pc){const product=dlg.dataset.k==='fform';pc.style.background='';pc.classList.toggle('is-product',product);pc.classList.toggle('hasimg',!!isUrlPhoto(IM.u));const nm=$('#pvDishName'),meta=pc.querySelector('.pv-card-meta'),cap=$('.pv-card-label .pv-cap');if(cap)cap.textContent=product?'Карточка продукта':'Карточка блюда';if(nm)nm.textContent=product?($('#pn')?.value.trim()||'Название продукта'):($('#fn')?.value.trim()||'Название блюда');if(meta)meta.textContent=product?`${fm(+$('#pq')?.value||0)} ${$('#pu')?.value||'г'}`:`${fm(+$('#ft')?.value||30)} мин · ${fm(+$('#fk')?.value||300)} ккал`}
   [pf].forEach((p,idx)=>{
     if(!p)return;
     p.style.background=IM.bg&&IM.bg!=='transparent'?IM.bg:(isUrlPhoto(IM.u)?'transparent':'');
@@ -336,8 +346,8 @@ function readImg(f,cb,fail=()=>{}){
   persist.catch(fail);
 }
 /* поиск фото: Яндекс.Картинки, запрос с «белый фон» — чтобы в кадре было блюдо, а не обои */
-const photoQuery=()=>((($('#fn')?.value||'')+'').trim()||'блюдо');
-const photoUrl=nm=>'https://yandex.ru/images/search?text='+encodeURIComponent(nm+' готовое блюдо белый фон');
+const photoQuery=()=>{const product=dlg.dataset.k==='fform',name=product?$('#pn')?.value:$('#fn')?.value;return String(name||'').trim()||(product?'продукт':'блюдо')};
+const photoUrl=nm=>'https://yandex.ru/images/search?text='+encodeURIComponent(nm+(dlg.dataset.k==='fform'?' продукт белый фон':' готовое блюдо белый фон'));
 function imgTab(){
   const has=isUrlPhoto(IM.u);
   return`<div class="md-pick img-pick-top">
@@ -355,8 +365,8 @@ function imgTab(){
     <div class="md-pv" aria-live="polite">
       <div class="md-pv-head"><span class="pv-cap">Предпросмотр фото и формы</span></div>
       <div class="md-pv-row"><div class="md-pv-frame"><div class="md-pv-fig m2" id="prev_fig"></div><button type="button" class="pv-remove" id="previewPhotoRemove" data-a="iclear" aria-label="Убрать фото" title="Убрать фото" hidden>${ic('close',18)}</button></div></div>
-      <div class="md-pv-head pv-card-label"><span class="pv-cap">Карточка блюда</span></div>
-      <div class="pv-card" id="prev_card"><span class="pv-ic-slot"></span><div class="pv-card-copy"><b id="pvDishName">${esc($('#fn')?.value||'Название блюда')}</b><span class="pv-card-meta">${fm(+$('#ft')?.value||30)} мин · ${fm(+$('#fk')?.value||300)} ккал</span><span class="pv-lines"><i></i><i></i></span></div></div>
+      <div class="md-pv-head pv-card-label"><span class="pv-cap">${dlg.dataset.k==='fform'?'Карточка продукта':'Карточка блюда'}</span></div>
+      <div class="pv-card" id="prev_card"><span class="pv-ic-slot"></span><div class="pv-card-copy"><b id="pvDishName">${esc(dlg.dataset.k==='fform'?($('#pn')?.value||'Название продукта'):($('#fn')?.value||'Название блюда'))}</b><span class="pv-card-meta">${dlg.dataset.k==='fform'?`${fm(+$('#pq')?.value||0)} ${$('#pu')?.value||'г'}`:`${fm(+$('#ft')?.value||30)} мин · ${fm(+$('#fk')?.value||300)} ккал`}</span><span class="pv-lines"><i></i><i></i></span></div></div>
     </div>`;
 }
 function form(d){
@@ -834,7 +844,7 @@ function cleanTok(raw){
 const SYNC_V=2;
 const pack=()=>({v:SYNC_V,ts:now(),
   dishes:S.dishes.map(x=>toEn('dishes',x)),fridge:S.fridge.map(x=>toEn('fridge',x)),shop:S.shop.map(x=>toEn('shop',x)),orders:S.orders.map(x=>toEn('orders',x)),
-  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,accSat:S.accSat,plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
+  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
 const stableValue=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(stableValue):Object.fromEntries(Object.keys(x).sort().map(k=>[k,stableValue(x[k])])):x;const stableJSON=x=>JSON.stringify(stableValue(x));
 const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=m.get(x.id),ot=o?.ts||0,xt=x.ts||0;if(!o||xt>ot||(xt===ot&&stableJSON(x)>stableJSON(o)))m.set(x.id,x)});return[...m.values()]};
 function mergePlanDay(local,incoming){
@@ -873,7 +883,6 @@ function merge(raw,source='local'){
   if(r.rad)S.rad=Math.max(6,Math.min(40,Math.round(+r.rad)||26));
   if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
   if(r.hue!=null)S.hue=+r.hue;
-  if(r.accSat!==undefined)S.accSat=r.accSat==null?null:Math.max(0,Math.min(100,+r.accSat));
   S.orders.forEach(o=>{
     if(o.d||!o.by)return;
     if(adm()){if(!before.has(o.id))pushNow('Едулька · новый заказ',`${o.by}: ${ordItems(o).slice(0,120)}`)}
@@ -1186,14 +1195,22 @@ function clearPhotoPreview(){
   Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(()=>{if(ticket!==previewEpoch||IM.u!=='')return;images.forEach(el=>el.remove());refreshImgTab()});
 }
 function refreshImgTab(){
-  const scrollTop=dlg.scrollTop,oldAnchor=dlg.style.overflowAnchor;dlg.style.overflowAnchor='none';
-  const controls=$('#imgControls');if(controls)controls.innerHTML=imgControls();
+  const scrollTop=dlg.scrollTop,oldAnchor=refreshImgTab._anchorT?refreshImgTab._oldAnchor:dlg.style.overflowAnchor;refreshImgTab._oldAnchor=oldAnchor;dlg.style.overflowAnchor='none';
+  const controls=$('#imgControls'),markup=imgControls();
+  if(controls){
+    clearTimeout(controls._collapseT);
+    if(!markup&&controls.children.length){
+      controls.style.maxHeight=controls.scrollHeight+'px';controls.style.opacity='1';controls.style.transform='translateY(0)';
+      requestAnimationFrame(()=>{if(!controls.isConnected||imgControls())return;controls.style.maxHeight='0px';controls.style.opacity='0';controls.style.transform='translateY(-5px)';controls._collapseT=setTimeout(()=>{if(!imgControls()){controls.innerHTML='';controls.style.maxHeight='';controls.style.opacity='';controls.style.transform=''}},270)});
+    }else if(markup){controls.style.maxHeight='';controls.style.opacity='';controls.style.transform='';controls.innerHTML=markup}
+  }
   if(z)wavyInit&&wavyInit(z);
   const w=$('#iuWrap');if(w&&isRef(IM.u)){w.classList.remove('is-open');w.setAttribute('aria-hidden','true')}
   const iu=$('#iu');if(iu&&!isRef(IM.u)&&document.activeElement!==iu&&iu.value!==(IM.u||''))iu.value=IM.u||'';
   const f=$('#ffile');if(f&&f.files&&f.files.length)f.value='';
   prev();
-  requestAnimationFrame(()=>{if(dlg.open){dlg.scrollTop=scrollTop;dlg.style.overflowAnchor=oldAnchor}});
+  requestAnimationFrame(()=>{if(dlg.open)dlg.scrollTop=scrollTop});
+  clearTimeout(refreshImgTab._anchorT);refreshImgTab._anchorT=setTimeout(()=>{if(dlg.isConnected)dlg.style.overflowAnchor=oldAnchor;refreshImgTab._anchorT=0},300);
 }
 /* авто-подбор иконки категории по названию + подстановка иконки выбранной категории в блюдо */
 function suggestCatIc(name){const n=key(name);for(const [k,v] of [['суп','soup'],['салат','salad'],['напит','cup'],['десерт','cake'],['выпеч','bread'],['гарнир','grain'],['котлет','meat'],['мяс','meat'],['рыб','fish'],['соус','bottle'],['закуск','cheese']])if(n.includes(k))return v;return CI[name]||'bowl-spoon'}
@@ -1345,7 +1362,7 @@ const A={
   digestToggle:(id,t)=>{S.digest=S.digest||{plan:true,shop:true,expiry:true,enabled:false,time:'08:00'};S.digest[id]=!S.digest[id];t.classList.toggle('on',S.digest[id]);t.setAttribute('aria-checked',String(S.digest[id]));save(1)},
   digestEnabled:(_,t)=>{S.digest=S.digest||{plan:true,shop:true,expiry:true,enabled:false,time:'08:00'};S.digest.enabled=!S.digest.enabled;t.classList.toggle('on',S.digest.enabled);t.setAttribute('aria-checked',String(S.digest.enabled));save(1);T(S.digest.enabled?'Сводка будет отправляться ежедневно, пока Едулька открыта':'Ежедневная сводка выключена')},
   digestSend:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID Telegram');const ok=await digestSend();T(ok?'Сводка отправлена в Telegram':'Не удалось отправить сводку — проверьте соединение и Chat ID')},
-  pickOpt:(id,t)=>{const [field,value]=String(id||'').split('|');const input=$('#'+field),menu=t.closest('.pick-menu');if(!input||!menu)return;const changed=input.value!==value;input.value=value;menu.querySelector('summary span').textContent=t.textContent.trim();menu.querySelectorAll('.pick-option').forEach(b=>b.classList.toggle('on',b===t));menu.open=false;if(!changed)return;if(field==='nh'){S.nh=+value;save(1);schedSys()}else if(field==='digestTime'){S.digest=S.digest||{};S.digest.time=value;save(1)}else if(dlg.open&&dlg.dataset.k==='form')dlg._dirty=true},
+  pickOpt:(id,t)=>{const [field,value]=String(id||'').split('|');const input=$('#'+field),menu=t.closest('.pick-menu');if(!input||!menu)return;const changed=input.value!==value;input.value=value;menu.querySelector('summary span').textContent=t.textContent.trim();menu.querySelectorAll('.pick-option').forEach(b=>b.classList.toggle('on',b===t));menu.open=false;if(!changed)return;if(field==='nh'){S.nh=+value;save(1);schedSys()}else if(field==='digestTime'){S.digest=S.digest||{};S.digest.time=value;save(1)}else if(dlg.open&&['form','fform'].includes(dlg.dataset.k))dlg._dirty=true;if(field==='pu'&&dlg.dataset.k==='fform')prev()},
   top:()=>scrollTo({top:0,behavior:'smooth'}),
   imgDrop:()=>{},
   ipick:()=>{
@@ -1555,8 +1572,7 @@ const A={
   pin:()=>showPinModal('change'),
   pin_ok:()=>{if(Date.now()<(dlg2._pinRejectUntil||0))return;const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){dlg2._pinRejectUntil=0;dlg2.close();applyRole('admin');T('Режим повара включён')}else{dlg2._pinRejectUntil=Date.now()+500;const i=$('#pin_inp'),m=$('#pinError');if(m){m.textContent='Неверный PIN-код';m.hidden=false;requestAnimationFrame(()=>{if(!m.hidden&&m.textContent)m.classList.add('show')})}if(i){i.value='';i.classList.remove('pin-invalid');void i.offsetWidth;i.classList.add('pin-invalid');i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
-  hue:(id,t)=>{themeBlend(()=>{S.hue=+id;S.accSat=null;save(1);theme();render()})},
-  ccToggle:(_,t)=>{ccOpen=!ccOpen;$('#ccWrap')?.classList.toggle('open',ccOpen);t.setAttribute('aria-expanded',String(ccOpen));t.classList.toggle('on',ccOpen||S.accSat!=null)},
+  hue:(id,t)=>{themeBlend(()=>{S.hue=+id;save(1);theme();render()})},
   tmode:(id,t)=>{hap(8);const dark=m=>m==='indigo'||m==='violet',prev=effMode(),next=id==='auto'?(sysDark()?'indigo':'yapkg'):id,apply=()=>{S.tmode=id;save(1);theme();render()};if(prev===next){apply();return}if(dark(prev)!==dark(next))themeSwap(apply,t);else themeBlend(apply)},
   notif:async(_,t)=>{
     const LN=capPlugin('LocalNotifications');
@@ -1830,7 +1846,7 @@ document.addEventListener('input',e=>{
   if(['pn','sn','fi'].includes(e.target.id))foodAutoUpdate(e.target);
   if(dlg.open&&['form','fform'].includes(dlg.dataset.k)&&e.target.closest('.md-ctrl')&&e.target.type!='range')dlg._dirty=true;
   const k=e.target.dataset.in;
-  if(['fn','ft','fk'].includes(e.target.id)&&$('#prev_card'))prev();
+  if(['fn','ft','fk','pn','pq'].includes(e.target.id)&&$('#prev_card'))prev();
   if(k=='q'){ q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){let x=sb.querySelector('[data-a="sclose"]');if(q&&!x){x=document.createElement('button');x.className='ib rp';x.style.cssText='width:34px;height:34px';x.dataset.a='sclose';x.setAttribute('aria-label','Очистить');x.innerHTML=ic('close',18);sb.appendChild(x)}else if(!q&&x)x.remove()}},120)}
   if(e.target.id==='photo_custom'){IM.bg=e.target.value.toUpperCase();dlg._dirty=true;prev();const value=$('#photoCustomValue');if(value)value.textContent=IM.bg}
   if(k=='iu'){
@@ -1847,7 +1863,6 @@ document.addEventListener('input',e=>{
     if(k=='iy'){IM.y=Math.max(-50,Math.min(50,IM.y));e.target.style.setProperty('--v',(IM.y+50)+'%')}
     dlg._dirty=true;paintImg();
   }
-  if(k=='ccH'||k=='ccS')ccApply();
   if(k=='rad'){S.rad=Math.max(6,Math.min(40,+e.target.value||26));theme();e.target.style.setProperty('--v',((S.rad-6)/34*100).toFixed(1)+'%');const rv=$('#radv');if(rv)rv.textContent=S.rad+' px';save()}
   if(e.target.id==='fg'){dlg._dirty=true;TASTE_SEL=0;tasteRender()}
   if(k=='ing'){$('#ingp').innerHTML=ingT(splitIng(e.target.value).map(s=>(P({ing:s})[0])))}
