@@ -1449,7 +1449,7 @@ main{padding-bottom:132px}
 .cook-nav>button:disabled{opacity:.38;pointer-events:none}
 
 /* Дайджест повара: капсула, соединённые кнопки, фигурное фото с обводкой */
-.cook-digest{display:grid;grid-template-columns:minmax(0,1fr) 112px;grid-template-areas:"copy art" "acts acts";gap:10px 12px;align-items:start;margin-top:10px;padding:16px;border-radius:28px;background:color-mix(in srgb,var(--pc) 72%,var(--sc));color:var(--opc);overflow:visible}
+.cook-digest{display:grid;grid-template-columns:minmax(0,1fr) 136px;grid-template-areas:"copy art" "acts acts";gap:10px 12px;align-items:start;margin-top:10px;padding:16px;border-radius:28px;background:color-mix(in srgb,var(--pc) 72%,var(--sc));color:var(--opc);overflow:visible}
 .cd-copy{grid-area:copy;display:flex;flex-direction:column;min-width:0}
 .cook-eyebrow{color:var(--p);font:700 11px/1.2 var(--fm);letter-spacing:.06em;margin-bottom:6px}
 .cd-time{display:flex;flex-direction:column;font:800 34px/1.02 var(--fd);font-variant-numeric:tabular-nums}
@@ -1461,7 +1461,7 @@ main{padding-bottom:132px}
 .cd-main,.cd-arrow{height:52px;margin:0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
 .cd-main{flex:1;border-radius:20px 8px 8px 20px}
 .cd-arrow{flex:none;width:60px;padding:0;border-radius:8px 20px 20px 8px;background:color-mix(in srgb,var(--opc) 14%,transparent);color:var(--opc)}
-.cook-art{grid-area:art;width:112px;height:120px;position:relative;display:grid;place-items:center;isolation:isolate}
+.cook-art{grid-area:art;width:136px;height:144px;position:relative;display:grid;place-items:center;isolation:isolate;align-self:start;margin:-16px -16px 0 0}
 .cook-haze{position:absolute;inset:6px;border-radius:48% 52% 44% 56%/60% 42% 58% 40%;background:color-mix(in srgb,var(--p) 26%,transparent);filter:blur(16px);animation:hazePulse 3.2s ease-in-out infinite;z-index:-1}
 .cook-ring{position:absolute;inset:2px;z-index:1;background:color-mix(in srgb,var(--p) 58%,var(--opc));pointer-events:none}
 .cook-ring.r1{-webkit-mask:var(--mc-r1) center/100% 100% no-repeat;mask:var(--mc-r1) center/100% 100% no-repeat;opacity:.68}
@@ -1474,7 +1474,7 @@ main{padding-bottom:132px}
 .cook-art .steam-a{left:28px;animation-delay:0s}.cook-art .steam-b{left:52px;height:23px;animation-delay:.55s}.cook-art .steam-c{left:74px;height:17px;animation-delay:1.05s}
 @keyframes steamRise{0%{opacity:0;transform:translateY(8px) scale(.75)}30%{opacity:.8}100%{opacity:0;transform:translateY(-10px) scale(1.12)}}
 @keyframes hazePulse{50%{transform:scale(1.1);opacity:.65}}
-@media(max-width:390px){.cook-digest{grid-template-columns:minmax(0,1fr) 88px;padding:13px}.cook-art{width:88px;height:100px}.cook-food-image{width:68px;height:76px}.cook-art .steam{bottom:80px}.cook-art .steam-a{left:20px}.cook-art .steam-b{left:41px}.cook-art .steam-c{left:60px}}
+@media(max-width:390px){.cook-digest{grid-template-columns:minmax(0,1fr) 104px;padding:13px}.cook-art{width:104px;height:112px;margin:-13px -13px 0 0}.cook-photo-mask{width:96px;height:108px}.cook-art-contours{inset:-3px -4px 0 0}}
 
 /* Холодильник: кнопки-заголовок + обе панели списка внутри единой карточки */
 .sec.fridge-card{padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--ol) 42%,transparent);border-radius:var(--r,26px)}
@@ -2135,10 +2135,11 @@ dialog.sb-setup-dialog{width:min(480px,calc(100vw - 24px))!important;max-width:4
 .cook-digest{border:1px solid color-mix(in srgb,var(--p) 22%,var(--sc));box-shadow:0 8px 24px color-mix(in srgb,var(--os) 7%,transparent),inset 0 1px 0 color-mix(in srgb,var(--s) 48%,transparent);border-radius:30px}
 .cook-eyebrow{align-self:flex-start;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--p) 10%,var(--sc));letter-spacing:.04em}
 .cd-left{align-self:flex-start;margin-top:6px;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--p) 9%,var(--sc));color:var(--osv)}
-.cd-acts{gap:10px;align-items:center}
-.cd-main,.cd-arrow{border-radius:999px!important}
-.cd-main{box-shadow:0 4px 12px color-mix(in srgb,var(--p) 16%,transparent)}
-.cd-arrow{width:52px;height:52px;background:color-mix(in srgb,var(--p) 11%,var(--sc));border:1px solid color-mix(in srgb,var(--p) 20%,transparent)}
+.cd-acts{gap:3px;align-items:center}
+.cd-main,.cd-arrow{border-radius:0!important;transition:transform .22s cubic-bezier(.2,.8,.2,1),filter .22s,box-shadow .22s}
+.cd-main{border-radius:22px 7px 7px 22px!important;box-shadow:0 4px 12px color-mix(in srgb,var(--p) 16%,transparent)}
+.cd-arrow{width:50px;height:52px;background:color-mix(in srgb,var(--p) 11%,var(--sc));border:1px solid color-mix(in srgb,var(--p) 20%,transparent);border-radius:7px 22px 22px 7px!important}
+.cd-main:active,.cd-arrow:active{transform:scale(.97)}
 .cook-food-image{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--s) 76%,transparent)}
 .sb-status-actions .sb-action-stop .sb-action-icon svg{animation:sbStopTap .7s cubic-bezier(.2,.8,.2,1) both!important}
 .sb-status-actions .sb-action-play .sb-action-icon svg{animation:sbPlayTap .7s cubic-bezier(.2,.8,.2,1) both!important}
@@ -2166,15 +2167,32 @@ dialog.sb-setup-dialog{width:min(480px,calc(100vw - 24px))!important;max-width:4
 input,textarea,[contenteditable="true"]{caret-color:var(--p)}
 
 /* Ingredient hint is a heading, never an overlay on the editable multiline text. */
-.md-field:has(#fi)>label{position:static!important;display:block;margin:0 0 7px 2px!important;padding:0!important;background:none!important;font:600 12px/1.35 var(--f)!important;color:var(--osv)!important;max-width:100%;white-space:normal}
-.md-field:has(#fi) textarea{padding:12px 14px!important;line-height:1.5!important}
+.md-field:has(#fi)>label,.md-field:has(#fs)>label{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.md-field:has(#fi) textarea,.md-field:has(#fs) textarea{padding:12px 14px!important;line-height:1.5!important}
 .food-suggest{z-index:50}
 .sb-member-sql{max-width:100%;margin:10px 0;padding:12px;border:1px solid color-mix(in srgb,var(--ol) 32%,transparent);border-radius:14px;background:var(--s);color:var(--os);font:500 11px/1.55 var(--fm);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
 .sb-member-sql code{font:inherit}
 
 /* Client order: the expressive moving snake is clipped to step-based completion. */
-.ord-track{height:10px;border-radius:99px;background:var(--sch);overflow:hidden}
-.ord-wave-fill{height:100%;min-width:0;overflow:hidden;border-radius:inherit;transition:width .65s cubic-bezier(.22,1,.36,1)}
-.ord-wave-fill .wbp-live{display:block;width:100%;height:10px}
-.ord-wave-fill .m3w-track{stroke:transparent!important}
+.ord-track{height:14px;border-radius:99px;background:transparent;overflow:visible}
+.ord-progress .wbp-live[data-mode="determinate"]{display:block;width:100%;height:14px;overflow:hidden}
 #cneed{display:flow-root}
+
+/* Apply rounded-square figure to dish thumbnails too, not just editor previews. */
+.m4{border-radius:0;-webkit-mask:var(--m4) center/100% 100% no-repeat;mask:var(--m4) center/100% 100% no-repeat}
+
+/* The resume card stays landscape; only the image cluster hugs its upper-right edge. */
+.cook-digest{grid-template-areas:"copy art" "acts acts";grid-template-columns:minmax(0,1fr) 136px}
+.cook-art{overflow:visible;place-items:center}
+.cook-mask-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.cook-art-contours{position:absolute;z-index:3;inset:-4px -6px -2px -4px;width:calc(100% + 10px);height:calc(100% + 6px);overflow:visible;pointer-events:none}
+.cook-art-contours .contour{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.cook-art-contours .contour-back{stroke:color-mix(in srgb,var(--p) 78%,var(--opc));stroke-width:3.5;opacity:.82}
+.cook-art-contours .contour-front{stroke:color-mix(in srgb,var(--s) 72%,var(--p));stroke-width:1.5;opacity:.86}
+.cook-photo-mask{position:relative;z-index:2;width:124px;height:136px;overflow:hidden;background:color-mix(in srgb,var(--p) 16%,var(--sc));filter:drop-shadow(0 6px 9px color-mix(in srgb,var(--os) 18%,transparent));clip-path:inherit}
+.cook-photo-mask>.pic.big{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;margin:0!important;border-radius:0!important;-webkit-mask:none!important;mask:none!important;background:transparent}
+.cook-photo-mask>.pic.big img{object-fit:contain!important;object-position:center!important;transform:none!important;padding:5px!important}
+.cook-photo-mask>.pic.big svg{width:58%;height:58%}
+.cook-photo-mask>.pic.big::after{display:none}
+@media(max-width:390px){.cook-digest{grid-template-columns:minmax(0,1fr) 104px}.cook-art{width:104px;height:112px;margin:-13px -13px 0 0}.cook-photo-mask{width:96px;height:108px}.cook-art-contours{inset:-3px -4px 0 0;width:calc(100% + 7px);height:calc(100% + 4px)}}
+html{scrollbar-gutter:stable}

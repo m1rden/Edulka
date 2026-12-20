@@ -1,6 +1,6 @@
 /* ================= Supabase pilot: opt-in only; keeps the existing Yandex/Google sync intact ================= */
 const SB={
-  client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,photoVerified:new Set(),lastWriteError:'',guideOpen:false,guideStep:1,statusMsg:'',animAction:'',animTimer:0,orbitStopping:false,
+  client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,writeChain:Promise.resolve(),photoVerified:new Set(),lastWriteError:'',guideOpen:false,guideStep:1,statusMsg:'',animAction:'',animTimer:0,orbitStopping:false,
   form:{url:S.sbUrl||'',key:S.sbKey||'',email:'',password:''},
   configure(url,key){
     const cleanUrl=String(url||'').trim().replace(/\/+$/,'');
@@ -19,7 +19,7 @@ const SB={
     this.client.auth.onAuthStateChange((_event,session)=>{this.user=session?.user||null;if(!this.user&&S.sbPilot){S.sbPilot=false;save(1)}if(tab===4)render()});
     return this.client;
   },
-  deviceId(){const key=`edulka-sb-device-id-${APP_CHANNEL}`;let id=localStorage.getItem(key);if(!id){id=window.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});localStorage.setItem(key,id)}return id},
+  deviceId(){const owner=this.user?.id||'anonymous',key=`edulka-sb-device-id-${APP_CHANNEL}-${owner}`;let id=localStorage.getItem(key);if(!id){id=window.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});localStorage.setItem(key,id)}return id},
   stopChannel(){if(this.channel&&this.client){try{this.client.removeChannel(this.channel)}catch(e){}}this.channel=null},
   async resume(){
     if(!S.sbUrl||!S.sbKey||!window.supabase?.createClient)return;
@@ -92,12 +92,15 @@ const SB={
     const before=this.signature();
     for(const row of data||[])if(row?.snapshot&&typeof row.snapshot==='object')merge(await this.localizePhotos(row.snapshot),'supabase');
     if(this.signature()!==before){save(1);this.refreshView()}
-    if(writeBack)await this.writeSnapshot();
+    if(writeBack)await this.writeSerial();
     S.sbLast=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});S.sbErr='';save(1);
     return true;
   },
   signature(){return stableJSON({...pack(),ts:0})},
   refreshView(){if(!dlg.open||tab===3)render();else chrome();if(dlg2.open&&dlg2.dataset.k==='picker'&&dlg2.dataset.dk)picker(dlg2.dataset.dk)},
+  writeSerial(){
+    const task=this.writeChain.then(()=>this.writeSnapshot());this.writeChain=task.catch(()=>{});return task;
+  },
   async writeSnapshot(){
     this.requireReady();
     const snapshot=await this.snapshotForCloud();
@@ -127,7 +130,7 @@ const SB={
     if(!S.sbPilot||!this.user)return;
     if(this.writeBusy){this.writeAgain=true;return}
     this.writeBusy=true;
-    try{await this.writeSnapshot();this.lastWriteError=''}
+    try{await this.writeSerial();this.lastWriteError=''}
     catch(e){const message=String(e?.message||e||'Ошибка Supabase');this.fail(e);if(this.lastWriteError!==message){T(`Supabase: ${message.slice(0,150)}`);this.lastWriteError=message}}
     finally{this.writeBusy=false;if(this.writeAgain){this.writeAgain=false;this.scheduleWrite()}}
   },

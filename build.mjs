@@ -46,7 +46,7 @@ ${css}
   </div>
   <div class="hr">
     <button class="ib rp" id="bell" data-a="bell" aria-label="Уведомления"></button>
-    <button class="role rp" id="rl" data-a="tab" data-id="4"></button>
+    <button class="role rp" id="rl" data-a="quickRole" aria-label="Быстро переключить пользователя"></button>
   </div>
 </header>
 

@@ -290,11 +290,12 @@ function openPhotoPalette(){dlg2.classList.add('photo-palette-dialog');dlg2.data
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
 const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
+let previewEpoch=0;
 function prev(){
-  const pf=$('#prev_fig'),pk=$('#prev_card');
+  const ticket=++previewEpoch,pf=$('#prev_fig'),pk=$('#prev_card');
   const curIc=IM.ic||(cur&&dish(cur)?icOf(dish(cur)):'');
   const ref=IM.u,src=isRef(ref)?(IMGC[ref.slice(5)]||''):ref;
-  const clearBtn=$('#previewPhotoRemove');if(clearBtn)clearBtn.hidden=!isUrlPhoto(IM.u);
+  const clearBtn=$('#previewPhotoRemove');if(clearBtn){clearBtn.hidden=!isUrlPhoto(IM.u);clearBtn.onclick=e=>{e.preventDefault();e.stopPropagation();if(document.activeElement)document.activeElement.blur();IM.u='';IM.z=1;IM.x=0;IM.y=0;dlg._dirty=true;refreshImgTab()}}
   const pc=$('#prev_card');
   if(pc){pc.style.background='';pc.classList.toggle('hasimg',!!isUrlPhoto(IM.u));const nm=$('#pvDishName'),meta=pc.querySelector('.pv-card-meta');if(nm)nm.textContent=$('#fn')?.value.trim()||'Название блюда';if(meta)meta.textContent=`${fm(+$('#ft')?.value||30)} мин · ${fm(+$('#fk')?.value||300)} ккал`}
   [pf].forEach((p,idx)=>{
@@ -315,7 +316,7 @@ function prev(){
       slot.style.background=IM.bg&&IM.bg!=='transparent'?IM.bg:(isUrlPhoto(IM.u)?'transparent':'');slot.classList.toggle('hasimg',isUrlPhoto(IM.u));slot.classList.toggle('alpha-preview',!!isUrlPhoto(IM.u)&&(!IM.bg||IM.bg==='transparent'));
     }
   }
-  if(isRef(ref)&&!src){resolveImg(ref).then(url=>{if(IM.u!==ref||!dlg.isConnected)return;['#prev_fig img','#prev_card .pv-ic-slot img'].forEach(sel=>{const image=$(sel);if(image&&url){image.src=url;image.hidden=false}})})}
+  if(isRef(ref)&&!src){resolveImg(ref).then(url=>{if(ticket!==previewEpoch||IM.u!==ref||!dlg.isConnected)return;['#prev_fig img','#prev_card .pv-ic-slot img'].forEach(sel=>{const image=$(sel);if(image&&url){image.src=url;image.hidden=false}})})}
   const dz=$('#ied');
   if(dz){
     if(!dz.children.length)dz.innerHTML=ied();
@@ -386,9 +387,9 @@ function form(d){
   </div>
   <div class="md-ctrl" data-tab="1" hidden>
     <button type="button" class="btn2 rp" style="margin:0 0 4px" data-a="pasteOpen">${ic('list',18)}<span>Вставить рецепт текстом</span></button>
-    ${mf('fi','Состав: продукт, количество, единица',`<div class="food-auto"><textarea id="fi" data-in="ing" rows="5">${esc(d.ing.replace(/,(?!\d) ?/g,'\n'))}</textarea><div class="food-suggest" id="fiSug" hidden></div></div>`)}
+    <div class="md-field ingredient-editor-field"><label for="fi">Состав: продукт, количество, единица</label><div class="food-auto"><textarea id="fi" data-in="ing" rows="5" aria-label="Состав: продукт, количество, единица" placeholder="Состав: продукт, количество, единица">${esc(d.ing.replace(/,(?!\d) ?/g,'\n'))}</textarea><div class="food-suggest" id="fiSug" hidden></div></div></div>
     <div id="ingp" style="margin-top:8px">${ingT(P(d))}</div>
-    ${mf('fs','Шаги рецепта, каждый с новой строки',`<textarea id="fs" rows="4">${esc(d.st.replace(/\|/g,'\n'))}</textarea>`)}
+    <div class="md-field recipe-steps-editor-field"><label for="fs">Шаги рецепта, каждый с новой строки</label><textarea id="fs" rows="4" aria-label="Шаги рецепта, каждый с новой строки" placeholder="Шаги рецепта, каждый с новой строки">${esc(d.st.replace(/\|/g,'\n'))}</textarea></div>
   </div>
   <div class="md-ctrl" data-tab="2" hidden>${imgTab()}</div>
   <div class="md-actions"><button class="btn3 rp" data-a="close">Отмена</button><button class="btn rp grow" data-a="save" data-id="${d.id||''}">Сохранить</button></div></div>`;
@@ -1428,7 +1429,7 @@ const A={
     const url=photoUrl(photoQuery());
     if(t)t.href=url;else window.open(url,'_blank','noopener');
   },
-  save:id=>{
+  save:async id=>{
     const v=x=>$('#'+x).value.trim(),n=cap(v('fn'));
     const bad=(el,msg)=>{switchTab(el==='fi'?1:0);setTimeout(()=>{const t=$('#'+el);if(t){t.focus();t.classList.add('err');t.scrollIntoView?.({block:'center',behavior:'smooth'});const f=t.closest('.md-field');if(f){let e=f.querySelector('.md-err');if(!e){e=document.createElement('div');e.className='md-err';f.appendChild(e)}e.textContent=msg}setTimeout(()=>t.classList.remove('err'),1600)}},40)};
     if(!n)return bad('fn','Без названия блюдо не сохранить');
@@ -1441,7 +1442,12 @@ const A={
     const tgStr=tgTags.join(',');
     const o={n,c:v('fc'),t:+v('ft')||0,k:+v('fk')||0,b:Math.max(1,+v('fb')||2),ps:v('fp'),timeByPortions:$('#ftb')?.value==='portion',timeMultiplier:[1,1.5,2].includes(+($('#ftm')?.value))?+($('#ftm')?.value):1,tg:tgStr,ing,st,...imO(),ic:IM.ic||'',ts:now()};
     if(id)Object.assign(dish(id),o);else S.dishes.unshift({id:'d'+uid(),...o});
-    syncCatIc(o);save();dlg._dirty=false;dlg.close();render();T('Сохранено')
+    const localPhoto=isRef(o.img),syncPhoto=localPhoto&&S.sbPilot&&!!SB.user;
+    syncCatIc(o);save(syncPhoto?1:undefined);dlg._dirty=false;dlg.close();render();
+    if(syncPhoto){T('Сохранено · отправляем фото');try{await SB.writeSerial();T('Фото и блюдо синхронизированы')}catch(e){const message=String(e?.message||e||'ошибка Supabase').slice(0,150);SB.fail(e);T(`Фото не синхронизировано: ${message}`)}}
+    else if(localPhoto&&S.sbPilot&&!SB.user)T('Фото сохранено локально: войдите в Supabase для синхронизации');
+    else if(localPhoto&&SB.user&&!S.sbPilot)T('Фото сохранено локально: запустите синхронизацию Supabase');
+    else T('Сохранено')
   },
   order:()=>{
     if(!cids().length)return T('Корзина пуста — добавьте блюда');
@@ -1506,6 +1512,7 @@ const A={
 
   /* профиль */
   role:id=>{const field=$('#profile_name');if(field){const name=field.value.trim();if(S.role==='admin')S.cookName=name;else S.guest=name;save()}if(id=='admin'&&S.role!='admin'){showPinModal('login');return}applyRole(id)},
+  quickRole:()=>{if(adm()){applyRole('guest');T('Режим клиента включён')}else showPinModal('login')},
   pin:()=>showPinModal('change'),
   pin_ok:()=>{if(Date.now()<(dlg2._pinRejectUntil||0))return;const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){dlg2._pinRejectUntil=0;dlg2.close();applyRole('admin');T('Режим повара включён')}else{dlg2._pinRejectUntil=Date.now()+500;const i=$('#pin_inp'),m=$('#pinError');if(m){m.textContent='Неверный PIN-код';m.hidden=false;requestAnimationFrame(()=>{if(!m.hidden&&m.textContent)m.classList.add('show')})}if(i){i.value='';i.classList.remove('pin-invalid');void i.offsetWidth;i.classList.add('pin-invalid');i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
@@ -1734,7 +1741,7 @@ document.addEventListener('keydown',e=>{
   if(['pn','sn','fi'].includes(e.target.id)){
     const box=$('#'+e.target.id+'Sug'),opts=box&&!box.hidden?[...box.querySelectorAll('.food-option')]:[];
     if(opts.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const i=opts.findIndex(b=>b.classList.contains('on')),n=(i+(e.key==='ArrowDown'?1:opts.length-1))%opts.length;opts.forEach((b,j)=>b.classList.toggle('on',j===n));return}
-    if(opts.length&&e.key==='Enter'&&e.target.id!=='fi'){e.preventDefault();const b=opts.find(x=>x.classList.contains('on'))||opts[0];foodAutoPick(b.dataset.id,b);return}
+    if(opts.length&&e.key==='Enter'&&!(e.target.id==='fi'&&e.shiftKey)){e.preventDefault();const b=opts.find(x=>x.classList.contains('on'))||opts[0];foodAutoPick(b.dataset.id,b);return}
   }
   if(e.key!=='Enter')return;
   if(e.target.id==='sn'){e.preventDefault();A.sadd2()}
