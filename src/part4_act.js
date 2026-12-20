@@ -584,18 +584,6 @@ function tmrLoad(){try{const v=localStorage.getItem(TMRK);S.tmr=v!==null?JSON.pa
 function tmrActive(){return !!(S.tmr&&(S.tmr.end>0||(S.tmr.paused&&S.tmr.left>0)))}
 function tmrLeft(){const t=S.tmr;if(!t)return 0;return t.paused?Math.max(0,t.left||0):Math.max(0,(t.end||0)-Date.now())}
 function tmrFmt(ms){const r=Math.max(0,Math.round(ms/1000));return`${p2(Math.floor(r/60))}:${p2(r%60)}`}
-function flipClockValue(el,value){
-  if(!el)return;const next=String(value),known=el.dataset.flipValue,previous=known??el.textContent.trim();if(known===next)return;
-  const reduce=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch{return false}})(),oldDigits=[...previous].filter(c=>/\d/.test(c)),newDigits=[...next].filter(c=>/\d/.test(c)),seq=String((+el.dataset.flipSeq||0)+1);let ordinal=0,animated=false;
-  const html=[...next].map(ch=>{
-    if(!/\d/.test(ch))return`<span class="flip-sep">${ch}</span>`;
-    const oldIndex=oldDigits.length-newDigits.length+ordinal,old=oldIndex>=0?oldDigits[oldIndex]:null;ordinal++;
-    if(!reduce&&known!==undefined&&old!=null&&old!==ch){animated=true;return`<span class="flip-digit is-flipping" data-flip-seq="${seq}"><span class="flip-half flip-top flip-old"><span>${old}</span></span><span class="flip-half flip-bottom flip-old"><span>${old}</span></span><span class="flip-half flip-top flip-new"><span>${ch}</span></span><span class="flip-half flip-bottom flip-new"><span>${ch}</span></span></span>`}
-    return`<span class="flip-digit">${ch}</span>`;
-  }).join('');
-  if(animated)el.dataset.flipSeq=seq;el.dataset.flipValue=next;el.setAttribute('role','text');el.setAttribute('aria-label',next);el.innerHTML=`<span class="flip-number" aria-hidden="true">${html}</span>`;
-  el.querySelectorAll('.flip-digit.is-flipping .flip-bottom.flip-new').forEach(face=>face.addEventListener('animationend',()=>{const digit=face.closest('.flip-digit');if(digit?.dataset.flipSeq===el.dataset.flipSeq){digit.classList.remove('is-flipping');digit.textContent=digit.querySelector('.flip-new.flip-bottom span')?.textContent||''}},{once:true}));
-}
 /* звук таймера: короткая трель WebAudio (без файлов) */
 let AC=null;
 function tmrBeep(times=3){
@@ -635,10 +623,10 @@ function tmrTick(){
   if(!tmrActive()){stopTicker();tmrBar();return}
   const left=tmrLeft();
   const existingBar=$('#tmrbar');if(!dlg.open&&existingBar?.hidden&&!S.tmr.paused)tmrBar();
-  const bt=$('#tmrBarTxt');if(bt)flipClockValue(bt,tmrFmt(left));
-  const bb=$('#tmrbar');if(bb&&bb._sig){const ring=bb.querySelector('.tb-ring');if(ring)ring.innerHTML=cwRing(Math.max(0,Math.min(1,left/(S.tmr?.total||1))),{size:34,strokeWidth:3.5,amplitude:.85,wavelength:15,trackColor:'var(--sch)',color:'var(--p)',animated:false})}
+  const bt=$('#tmrBarTxt');if(bt)bt.textContent=tmrFmt(left);
+  const bb=$('#tmrbar');if(bb&&bb._sig){const bt2=$('#tmrBarTxt');if(bt2&&bt2.textContent!==tmrFmt(left)){bt2.textContent=tmrFmt(left);const ring=bb.querySelector('.tb-ring');if(ring)ring.innerHTML=cwRing(Math.max(0,Math.min(1,left/(S.tmr?.total||1))),{size:34,strokeWidth:3.5,amplitude:.85,wavelength:15,trackColor:'var(--sch)',color:'var(--p)',animated:false})}}
   if(dlg.open&&dlg.dataset.k=='cook'){
-    const e=$('#tmr');if(e)flipClockValue(e,tmrFmt(left));
+    const e=$('#tmr');if(e)e.textContent=tmrFmt(left);
     const r=$('#ctRing');if(r)cpSet(r,Math.max(0,Math.min(1,left/(S.tmr.total||1))));
     const lb=$('#ctLbl');if(lb){const want=S.tmr.paused?'пауза':(S.tmr.name||'идёт');if(lb.textContent!==want)lb.textContent=want}
   }
@@ -714,10 +702,10 @@ function timerPaint(left,fresh){
   cpSet(ring,Math.max(0,Math.min(1,left/total)));
   const sec=Math.max(0,Math.ceil(left/1000)),m=Math.floor(sec/60),s=sec%60;
   const big=$('#tmrBig'),un=$('#tmrUnit'),e=$('#tmrEnd span');
-  if(big)flipClockValue(big,String(m));
+  if(big)big.textContent=String(m);
   if(un)un.textContent=pl(Math.max(1,m),'минута','минуты','минут');
   if(e)e.textContent=t.paused?'Пауза':tmrEndLabel(t);
-  const secEl=$('#tmrSec');if(secEl)flipClockValue(secEl,`:${p2(s)}`);
+  const secEl=$('#tmrSec');if(secEl)secEl.textContent=`:${p2(s)}`;
   ring?.classList.toggle('done',sec<=0&&!t.paused);
   ring?.classList.toggle('paused',!!t.paused);
 }
@@ -1418,10 +1406,10 @@ const A={
   ibgMore:()=>{photoPaletteOpen=!photoPaletteOpen;if(photoPaletteOpen&&(!/^#[0-9a-f]{6}$/i.test(IM.bg)||colorHsv(IM.bg).s<5)){photoHueValue=180;photoSatValue=50;photoValue=100;IM.bg=photoHex(photoHueValue,photoSatValue,photoValue);dlg._dirty=true;prev()}refreshBgPalette(true)},
   tmrStart:()=>tmrStart(),
   tmrInline:x=>{if(CK.ids&&CK.ids.length)tmrStartInline(+x||S.tmrMin||25);else showTimer()},
-  tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();const b=$('#tmr'),l=$('#ctLbl'),a=$('#ctMain'),r=$('#ctRing');if(b)flipClockValue(b,tmrFmt(t.left));if(l)l.textContent='пауза';if(a){a.dataset.a='tmrResumeInline';a.setAttribute('aria-label','Продолжить');a.innerHTML=ic('play',20,2)}if(r)cpSet(r,t.left/(t.total||1))},
+  tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();const b=$('#tmr'),l=$('#ctLbl'),a=$('#ctMain'),r=$('#ctRing');if(b)b.textContent=tmrFmt(t.left);if(l)l.textContent='пауза';if(a){a.dataset.a='tmrResumeInline';a.setAttribute('aria-label','Продолжить');a.innerHTML=ic('play',20,2)}if(r)cpSet(r,t.left/(t.total||1))},
   tmrResumeInline:()=>{const t=S.tmr;if(!t||!t.paused)return;t.end=Date.now()+Math.max(0,t.left||0);delete t.paused;tmrSave();ensureTicker();tmrBar();const l=$('#ctLbl'),a=$('#ctMain');if(l)l.textContent=t.name||'идёт';if(a){a.dataset.a='tmrPauseInline';a.setAttribute('aria-label','Пауза');a.innerHTML=ic('pause',20,2)}},
   tmrClose:()=>dismissDialog(dlg),
-  tmrPick:m=>{const M=+m;$('#tmrSel').value=M;const b=$('#tmrBig');if(b)flipClockValue(b,String(M));const u=$('#tmrUnit');if(u)u.textContent=pl(M,'минута','минуты','минут');$$('#tmrChips .chip').forEach(x=>x.classList.toggle('on',+x.dataset.id==M));if(!S.tmr){const e=$('#tmrEnd span');if(e)e.textContent='—'}if(document.activeElement)document.activeElement.blur()},
+  tmrPick:m=>{const M=+m;$('#tmrSel').value=M;const b=$('#tmrBig');if(b)b.textContent=M;const u=$('#tmrUnit');if(u)u.textContent=pl(M,'минута','минуты','минут');$$('#tmrChips .chip').forEach(x=>x.classList.toggle('on',+x.dataset.id==M));if(!S.tmr){const e=$('#tmrEnd span');if(e)e.textContent='—'}if(document.activeElement)document.activeElement.blur()},
   tmrPause:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();timerPaint(t.left);const b=$('#tmrGo');if(b){b.dataset.a='tmrResume';b.innerHTML=ic('play',20,2.1)+'<span>Продолжить</span>';b.classList.add('paused')}},
   tmrResume:()=>{const t=S.tmr;if(!t||!t.paused)return;t.end=Date.now()+Math.max(0,t.left||0);delete t.paused;tmrSave();ensureTicker();tmrBar();timerPaint(tmrLeft());const b=$('#tmrGo');if(b){b.dataset.a='tmrPause';b.innerHTML=ic('pause',20,2.1)+'<span>Пауза</span>';b.classList.remove('paused')}},
   tmrAdd:m=>{const t=S.tmr;if(!t)return;const add=(+m||0)*60000;if(!add)return;if(t.paused)t.left=Math.max(0,t.left||0)+add;else t.end=(t.end||Date.now())+add;t.total=Math.max(1,+t.total||0)+add;t.min=Math.ceil(t.total/60000);tmrSave();timerPaint(tmrLeft());tmrBar();},
