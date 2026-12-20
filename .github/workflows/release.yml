@@ -54,9 +54,12 @@ jobs:
           cd apkbuild
           node -e 'const fs=require("fs");const f="www/index.html";let h=fs.readFileSync(f,"utf8");h=h.replace("</head>",`<script>window.__EDULKA_CHANNEL__="${process.env.EDULKA_CHANNEL}";</script></head>`);fs.writeFileSync(f,h);'
           npm init -y
-          plugins=( @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/status-bar@7 @capacitor/local-notifications@7 )
+          plugins=( @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/status-bar@7 @capacitor/local-notifications@7 @capacitor/app@7 esbuild )
           if [ "$EDULKA_CHANNEL" = beta ]; then plugins+=( @capgo/capacitor-updater@7 ); fi
           npm install --no-audit --no-fund "${plugins[@]}"
+          cp ../src/capacitor_back.js ./capacitor_back_entry.js
+          ./node_modules/.bin/esbuild capacitor_back_entry.js --bundle --format=iife --outfile=www/app-back.js
+          node -e 'const fs=require("fs"),f="www/index.html";let h=fs.readFileSync(f,"utf8");h=h.replace("</body>",`<script src="app-back.js"></script></body>`);fs.writeFileSync(f,h);'
           npx cap init "Едулька" app.edulka.menu --web-dir www
           node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("capacitor.config.json","utf8"));p.plugins={...(p.plugins||{}),CapacitorHttp:{enabled:true}};if(process.env.EDULKA_CHANNEL==="beta"){const h=fs.readFileSync("www/index.html","utf8"),v=h.match(/name="app-version" content="([^"]+)/)?.[1]?.replace(/^v/,"")||"1.0.0";p.plugins.CapacitorUpdater={autoUpdate:false,version:v}}fs.writeFileSync("capacitor.config.json",JSON.stringify(p,null,2));'
           npx cap add android

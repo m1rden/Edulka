@@ -50,13 +50,14 @@ window.addEventListener('popstate',()=>{
   T('Нажмите «назад» ещё раз, чтобы выйти');xArm=1;setTimeout(()=>xArm=0,2200);
   history.pushState({app:true},'');
 });
-/* Capacitor Android: системная «назад» — закрываем модалки/возвращаемся на «Меню», не вылетаем */
-(function(){try{const App=window.Capacitor?.Plugins?.App;if(!App?.addListener)return;App.addListener('backButton',()=>{
+/* Android system-back is forwarded by the bundled Capacitor App plugin. */
+window.addEventListener('edulka-native-back',e=>{
   const openModal=dlg2.open?dlg2:dlg.open?dlg:null;
   if(openModal){dismissDialog(openModal);return}
+  if(q){q='';render();return}
   if(tab!=0){tab=0;render(1,-1);return}
-  App.exitApp&&App.exitApp();
-})}catch(e){}})();
+  e.detail?.exitApp?.();
+});
 
 function showDish(){
   const d=dish(cur);if(!d)return;const a=adm(),k=sv/d.b;
