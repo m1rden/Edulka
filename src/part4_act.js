@@ -1382,6 +1382,10 @@ const OTA_BASE='https://m1rden.github.io/Edulka/beta/ota/';
 const OTA_DISMISSED_KEY='edulka-beta-ota-dismissed';
 let otaPromptVersion='';
 const otaPlugin=()=>APP_CHANNEL==='beta'&&IS_NATIVE?capPlugin('CapacitorUpdater'):null;
+async function disableNativeServiceWorker(){
+  if(!IS_NATIVE||!navigator.serviceWorker)return;
+  try{const registrations=await navigator.serviceWorker.getRegistrations();await Promise.all(registrations.map(reg=>reg.unregister()))}catch(e){console.info('[Edulka] native service worker cleanup skipped:',e?.message||e)}
+}
 async function otaJson(url){
   const r=await transport(url,{},'json','Проверка обновления');
   return r.json();
@@ -2051,6 +2055,8 @@ document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifi
 
 /* ================= Бутстрап ================= */
 Promise.resolve().then(async function init(){
+  /* Native WebView не должен отдавать старые файлы из PWA-кэша поверх OTA-бандла. */
+  if(IS_NATIVE)await disableNativeServiceWorker();
   /* Сразу подтверждаем рабочий запуск OTA-пакета: если он сломался, плагин откатит его. */
   const updater=otaPlugin();if(updater)try{await updater.notifyAppReady()}catch(e){console.warn('[Edulka] updater ready check:',e?.message||e)}
   /* Не восстанавливаем прежнюю прокрутку при F5: контент гидратируется асинхронно. */
@@ -2076,7 +2082,7 @@ setInterval(()=>{S.auto&&syncConfigured()&&!document.hidden&&sync();if(S.tmr&&S.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.auto&&syncConfigured()&&sync();try{chrome()}catch(e){}if(tmrActive()){ensureTicker();tmrBar()}}});
 
 /* PWA: офлайн-кэш и установка на домашний экран (если сайт открыт по http/https) */
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+if(!IS_NATIVE&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 

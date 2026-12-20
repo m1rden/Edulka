@@ -3993,10 +3993,10 @@ function suggestBase(d){
 function parseRecipe(text){
   const FRAC=/\d+\s*\/\s*\d+|½|¼|¾|⅓|⅔/g;
   const frac=s=>String(s).replace(/(\d+)\s*(\d+)\s*\/\s*(\d+)/g,(_,w,a,b)=>String(+(+w+(+a/+b)).toFixed(2))).replace(/(\d+)\s*([½¼¾⅓⅔])/g,(_,w,f)=>String(+(+w+({'½':.5,'¼':.25,'¾':.75,'⅓':.33,'⅔':.67}[f])).toFixed(2))).replace(/(\d+)\s*\/\s*(\d+)/g,(_,a,b)=>String(+(((+a)/(+b)).toFixed(2)))).replace(/½/g,'0.5').replace(/¼/g,'0.25').replace(/¾/g,'0.75').replace(/⅓/g,'0.33').replace(/⅔/g,'0.67');
-  const U='(?:кг|гр|г|грамм(?:ов|а)?|мл|литр(?:а|ов)?|л|штук[иа]?|шт|ст\.?\\s*л\.?|столов(?:ая|ые)\\s+ложк[аи]?|ч\.?\\s*л\.?|чайн(?:ая|ые)\\s+ложк[аи]?|зубчик(?:а|ов)?|зуб\.?|щепотк[аи]?|щеп\.?|стакан(?:а|ов)?|дольк[аи]?|пуч(?:ок|ка|ков)?|банк[аи]?|упаковк[аи]?|кус(?:ок|ка|ков)?|веточк[аи]?|лист(?:а|ов|ьев)?|ломтик(?:а|ов)?)';
-  const reBefore=new RegExp('^(\d+(?:[.,]\d+)?)(?:\\s*[-–—]\\s*(\d+(?:[.,]\d+)?))?\\s*('+U+')?\.?\\s+(.+)$','i');
-  const reAfter=new RegExp('^(.+?)\\s+(\d+(?:[.,]\d+)?)(?:\\s*[-–—]\\s*(\d+(?:[.,]\d+)?))?\\s*('+U+')?\.?\\s*$','i');
-  const reQty=new RegExp('(?:^|\\s)(\d+(?:[.,]\d+)?)(?:\\s*[-–—]\\s*(\d+(?:[.,]\d+)?))?\\s*'+U+'\.?(?=[\\s.,;)]|$)','i');
+  const U='(?:кг|гр|г|грамм(?:ов|а)?|мл|литр(?:а|ов)?|л|штук[иа]?|шт|ст\\.?\\s*л\\.?|столов(?:ая|ые)\\s+ложк[аи]?|ч\\.?\\s*л\\.?|чайн(?:ая|ые)\\s+ложк[аи]?|зубчик(?:а|ов)?|зуб\\.?|щепотк[аи]?|щеп\\.?|стакан(?:а|ов)?|дольк[аи]?|пуч(?:ок|ка|ков)?|банк[аи]?|упаковк[аи]?|кус(?:ок|ка|ков)?|веточк[аи]?|лист(?:а|ов|ьев)?|ломтик(?:а|ов)?)';
+  const reBefore=new RegExp('^(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*('+U+')?\\.?\\s+(.+)$','i');
+  const reAfter=new RegExp('^(.+?)\\s+(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*('+U+')?\\.?\\s*$','i');
+  const reQty=new RegExp('(?:^|\\s)(\\d+(?:[.,]\\d+)?)(?:\\s*[-–—]\\s*(\\d+(?:[.,]\\d+)?))?\\s*'+U+'\\.?(?=[\\s.,;)]|$)','i');
   const VERB=/^(смеш|взбей|взбить|нарез|нарезать|обжар|обжарить|варить|отварить|туш|запек|запечь|добав|вылож|посол|поперч|перемеш|довед|сними|снять|подава|подать|сформ|разогрей|разогреть|просей|растоп|очист|помой|промой|закипят|вскипят|залей|налей|полож|убав|прибав|накрой|дай|остав|постав|жарь|пеки|мешай|готовь|соедин|распредел|смажь|приправ|украс|охлад|остудить|протри|раздел|раскат|заверн|слегка|затем|после|теперь|когда|пока|чтобы|если|взять|возьмите|влейте|замесите|смешайте|добавьте|выложите|обжарьте|тушите|варите|доведите|подавайте)/i;
   const ING_HEAD=/^(состав|ингредиент|продукты|нам понадоб|понадобит|для этого|что нужно|что понадобит)/i;
   const STEP_HEAD=/^(приготовлен|инструкц|шаги|способ|как готов|процесс)/i;
@@ -5289,6 +5289,10 @@ const OTA_BASE='https://m1rden.github.io/Edulka/beta/ota/';
 const OTA_DISMISSED_KEY='edulka-beta-ota-dismissed';
 let otaPromptVersion='';
 const otaPlugin=()=>APP_CHANNEL==='beta'&&IS_NATIVE?capPlugin('CapacitorUpdater'):null;
+async function disableNativeServiceWorker(){
+  if(!IS_NATIVE||!navigator.serviceWorker)return;
+  try{const registrations=await navigator.serviceWorker.getRegistrations();await Promise.all(registrations.map(reg=>reg.unregister()))}catch(e){console.info('[Edulka] native service worker cleanup skipped:',e?.message||e)}
+}
 async function otaJson(url){
   const r=await transport(url,{},'json','Проверка обновления');
   return r.json();
@@ -5595,10 +5599,10 @@ function bridgePreviewHtml(d){
 }
 function normalizeBridgeIngredient(item){
   const x={...(item||{})};let name=String(x.name||'').trim(),amount=String(x.amount||'').trim(),unit=String(x.unit||'').trim();
-  const unitRe='(г|гр|грамм(?:а|ов)?|кг|мл|л|шт\.?|ст\.?\\s*л\.?|ч\.?\\s*л\.?)';
-  const tail=new RegExp('^(.*?)(?:\\s*[-–—]\\s*|\\s+)(\d+(?:[.,]\d+)?)\\s*'+unitRe+'\\s*$','i').exec(name);
+  const unitRe='(г|гр|грамм(?:а|ов)?|кг|мл|л|шт\\.?|ст\\.?\\s*л\\.?|ч\\.?\\s*л\\.?)';
+  const tail=new RegExp('^(.*?)(?:\\s*[-–—]\\s*|\\s+)(\\d+(?:[.,]\\d+)?)\\s*'+unitRe+'\\s*$','i').exec(name);
   if(tail){name=tail[1].trim();if(!amount)amount=tail[2].replace(',','.');if(!unit)unit=tail[3]}
-  const qty=new RegExp('^\\s*[-–—]?\\s*(\d+(?:[.,]\d+)?)\\s*'+unitRe+'?\\s*$','i').exec(amount);
+  const qty=new RegExp('^\\s*[-–—]?\\s*(\\d+(?:[.,]\\d+)?)\\s*'+unitRe+'?\\s*$','i').exec(amount);
   if(qty){amount=qty[1].replace(',','.');if(!unit)unit=qty[2]||''}
   unit=unit.toLowerCase().replace(/\./g,'').trim();
   if(/^(г|гр|грамм(а|ов)?)$/.test(unit))unit='г';else if(unit==='кг')unit='кг';else if(unit==='мл')unit='мл';else if(unit==='л')unit='л';else if(/^шт/.test(unit))unit='шт';else if(/^ст\s*л$/.test(unit))unit='ст. л.';else if(/^ч\s*л$/.test(unit))unit='ч. л.';
@@ -5958,6 +5962,8 @@ document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifi
 
 /* ================= Бутстрап ================= */
 Promise.resolve().then(async function init(){
+  /* Native WebView не должен отдавать старые файлы из PWA-кэша поверх OTA-бандла. */
+  if(IS_NATIVE)await disableNativeServiceWorker();
   /* Сразу подтверждаем рабочий запуск OTA-пакета: если он сломался, плагин откатит его. */
   const updater=otaPlugin();if(updater)try{await updater.notifyAppReady()}catch(e){console.warn('[Edulka] updater ready check:',e?.message||e)}
   /* Не восстанавливаем прежнюю прокрутку при F5: контент гидратируется асинхронно. */
@@ -5983,7 +5989,7 @@ setInterval(()=>{S.auto&&syncConfigured()&&!document.hidden&&sync();if(S.tmr&&S.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.auto&&syncConfigured()&&sync();try{chrome()}catch(e){}if(tmrActive()){ensureTicker();tmrBar()}}});
 
 /* PWA: офлайн-кэш и установка на домашний экран (если сайт открыт по http/https) */
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+if(!IS_NATIVE&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 
