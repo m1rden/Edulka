@@ -45,6 +45,13 @@ const SB={
     return this.user;
   },
   requireReady(){if(!this.client||!this.user)throw new Error('Сначала войдите в заранее созданную учётную запись Supabase')},
+  async assertFamilyMember(){
+    this.requireReady();
+    const {data,error}=await this.client.rpc('edulka_is_member');
+    if(error)throw new Error(`Не удалось проверить допуск семьи (${error.message||error}). Выполните основной SQL setup Supabase.`);
+    if(data!==true)throw new Error('Вход выполнен, но этот пользователь не добавлен в private.edulka_members. Выполните отдельный SQL-допуск семьи (шаг 3 гайда).');
+    return true;
+  },
   async attachChannel(){
     this.requireReady();if(this.channel)return true;
     return new Promise((resolve,reject)=>{
@@ -90,8 +97,17 @@ const SB={
       for(const k of Object.keys(obj)){const v=obj[k];if(k==='photo'&&isRef(v)){const key=v.slice(5);let remote=cache.get(key);if(!remote){if(!await PH.get(key))throw new Error(`Локальный файл фото «${key}» не найден — облачный снимок не будет записан без изображения`);remote=await this.uploadPhoto(key);cache.set(key,remote)}obj[k]=remote}else if(v&&typeof v==='object')obj[k]=await visit(v)}return obj};
     return visit(snapshot);
   },
+  async syncPlanOnly(){
+    await this.assertFamilyMember();
+    const {data,error}=await this.client.from('edulka_device_snapshots').select('snapshot,updated_at').eq('channel',APP_CHANNEL).order('updated_at',{ascending:true});
+    if(error)throw error;
+    const before=stableJSON(S.plan);
+    for(const row of data||[])if(row?.snapshot?.plan&&typeof row.snapshot.plan==='object')merge({plan:row.snapshot.plan,dishes:[],fridge:[],shop:[],orders:[]},'supabase');
+    if(stableJSON(S.plan)!==before){save(1);if(tab===3)this.refreshView()}
+    return true;
+  },
   async fullSync(writeBack=true){
-    this.requireReady();
+    await this.assertFamilyMember();
     const {data,error}=await this.client.from('edulka_device_snapshots').select('device_id,snapshot,updated_at').eq('channel',APP_CHANNEL).order('updated_at',{ascending:true});
     if(error)throw error;
     const before=this.signature();
@@ -107,7 +123,7 @@ const SB={
     const task=this.writeChain.then(()=>this.writeSnapshot());this.writeChain=task.catch(()=>{});return task;
   },
   async writeSnapshot(){
-    this.requireReady();
+    await this.assertFamilyMember();
     const snapshot=await this.snapshotForCloud();
     const saveRow=()=>this.client.from('edulka_device_snapshots').upsert({channel:APP_CHANNEL,device_id:this.deviceId(),owner_id:this.user.id,snapshot,updated_at:new Date().toISOString()},{onConflict:'channel,device_id'});
     let result=await saveRow();

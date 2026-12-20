@@ -331,7 +331,9 @@ function prev(){
 function readImg(f,cb,fail=()=>{}){
   if(!(f instanceof Blob)||!/^image\//i.test(f.type)){fail(new Error('Выберите файл изображения'));return}
   const key=uid(),ref='@idb:'+key;
-  PH.set(key,f).then(()=>{IMGC[key]=URL.createObjectURL(f);cb(ref)}).catch(fail);
+  /* Paint from the File immediately; PH.set records it in memory synchronously, then persists it to IDB. */
+  const persist=PH.set(key,f);IMGC[key]=URL.createObjectURL(f);cb(ref);
+  persist.catch(fail);
 }
 /* поиск фото: Яндекс.Картинки, запрос с «белый фон» — чтобы в кадре было блюдо, а не обои */
 const photoQuery=()=>((($('#fn')?.value||'')+'').trim()||'блюдо');
@@ -1151,8 +1153,8 @@ async function importJSON(file){
 function clearPhotoPreview(){
   if(!isUrlPhoto(IM.u))return;
   if(document.activeElement)document.activeElement.blur();
-  IM.u='';IM.z=1;IM.x=0;IM.y=0;dlg._dirty=true;
-  const ticket=++previewEpoch,targets=[$('#prev_fig')?.closest('.md-pv-frame'),$('#prev_card')].filter(Boolean);
+  IM.u='';dlg._dirty=true;
+  const ticket=++previewEpoch,targets=[$('#prev_fig img'),$('#prev_card .pv-ic-slot img')].filter(Boolean);
   const animations=targets.map(el=>el.animate?.([{opacity:1,transform:'scale(1)',filter:'blur(0)'},{opacity:0,transform:'scale(.94)',filter:'blur(4px)'}],{duration:240,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'})).filter(Boolean);
   if(!animations.length){refreshImgTab();return}
   Promise.all(animations.map(a=>a.finished.catch(()=>{}))).then(()=>{if(ticket===previewEpoch&&IM.u==='')refreshImgTab()});
@@ -1349,7 +1351,7 @@ const A={
   tmrReset:()=>{S.tmr=null;tmrSave();stopTicker();tmrBar();showTimer();T('Таймер сброшен')},
   timer:()=>{showTimer()},
 
-  tab:id=>{dlg.open&&dlg.close();dlg2.open&&dlg2.close();const dx=+id>tab?1:+id<tab?-1:0;tab=+id;hap(6);render(1,dx);scrollTo({top:0})},
+  tab:id=>{dlg.open&&dlg.close();dlg2.open&&dlg2.close();const dx=+id>tab?1:+id<tab?-1:0;tab=+id;hap(6);render(1,dx);scrollTo({top:0});if(tab===3&&S.sbPilot&&SB.user)setTimeout(()=>SB.syncPlanOnly().catch(e=>{SB.fail(e,false);T(`План не обновлён из Supabase: ${String(e?.message||e).slice(0,170)}`)}),0)},
   close:()=>{if((dlg.dataset.k=='form'||dlg.dataset.k=='fform')&&dlg._dirty){askDirty(dlg);return}dlg.close()},
   cclose:()=>{if(dlg2.dataset.k==='external-recipe'&&dlg2._externalRecipe)window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:dlg2._externalRecipe.id,imported:false},location.origin);dlg2.close()},
   appConfirmYes:()=>finishAppConfirm(true),
