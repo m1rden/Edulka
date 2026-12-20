@@ -1197,6 +1197,10 @@ button:active,.card:active,.sumb:active,.role:active,.fab:active,.tmr:active{tra
 .pick-menu.compact{min-width:112px;flex:none}
 .pick-menu.compact>summary{height:40px;padding-left:10px;border-radius:14px;font-size:13px}
 .pick-menu.compact>summary i{right:12px}
+/* Time options float over the settings list without changing row height or page scroll. */
+.notif-time-row{position:relative;overflow:visible}
+.notif-time-row .pick-menu[open]{z-index:45}
+.notif-time-row .pick-options{position:absolute;right:0;top:calc(100% + 6px);z-index:46;width:max(100%,132px);margin:0;max-height:min(220px,36dvh);overflow:auto}
 
 /* v7.4 — stable quantities, nav-only ripple, clearer timer and sync status */
 .card{height:112px;min-height:112px;padding:12px 14px}

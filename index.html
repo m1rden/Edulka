@@ -1219,6 +1219,10 @@ button:active,.card:active,.sumb:active,.role:active,.fab:active,.tmr:active{tra
 .pick-menu.compact{min-width:112px;flex:none}
 .pick-menu.compact>summary{height:40px;padding-left:10px;border-radius:14px;font-size:13px}
 .pick-menu.compact>summary i{right:12px}
+/* Time options float over the settings list without changing row height or page scroll. */
+.notif-time-row{position:relative;overflow:visible}
+.notif-time-row .pick-menu[open]{z-index:45}
+.notif-time-row .pick-options{position:absolute;right:0;top:calc(100% + 6px);z-index:46;width:max(100%,132px);margin:0;max-height:min(220px,36dvh);overflow:auto}
 
 /* v7.4 — stable quantities, nav-only ripple, clearer timer and sync status */
 .card{height:112px;min-height:112px;padding:12px 14px}
@@ -3368,7 +3372,7 @@ function theme(){
   for(const k in v)r.setProperty('--'+k,v[k]);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',v.s);
   const dark=effMode()==='indigo'||effMode()==='violet',status=capPlugin('StatusBar');
-  if(status){try{const c=document.createElement('canvas').getContext('2d');c.fillStyle=v.s;const color=c.fillStyle;status.setOverlaysWebView({overlay:false});status.setBackgroundColor({color});status.setStyle({style:dark?'LIGHT':'DARK'})}catch(e){}}
+  if(status){try{const c=document.createElement('canvas').getContext('2d');c.fillStyle=v.s;const color=c.fillStyle;status.setOverlaysWebView({overlay:false});status.setBackgroundColor({color});status.setStyle({style:dark?'DARK':'LIGHT'})}catch(e){}}
   document.documentElement.style.colorScheme=dark?'dark':'light';
   document.documentElement.style.setProperty('--r',(Math.max(6,Math.min(40,+S.rad||26)))+'px');
 }
@@ -3691,7 +3695,7 @@ const V=[
 
   return`<div class="sec"><h3>${ic('user',20)}Профиль</h3><div class="role-switch ${cook?'cook':'client'}" role="group" aria-label="Режим приложения"><span class="role-indicator" aria-hidden="true"></span><button class="rp ${!cook?'on':''}" data-a="role" data-id="guest" aria-pressed="${!cook}">${ic('user',19)}<span>Клиент</span></button><button class="rp ${cook?'on':''}" data-a="role" data-id="admin" aria-pressed="${cook}">${ic('pot',19)}<span>Повар</span></button></div><div class="hint">${cook?'Рецепты, калькулятор порций, редактирование меню и холодильника, статусы заказов.':'Просмотр меню, вкуса, состава и калорий, заказ повару, продукты в холодильнике и список покупок.'}</div><label class="l" for="profile_name">Имя профиля</label><input class="in" id="profile_name" autocomplete="name" placeholder="Введите имя" value="${esc(cook?(S.cookName||''):(S.guest||''))}"></div>
   <div class="sec"><h3>${ic('palette',20)}Оформление</h3><div class="row sw-row">${sw}</div><label class="l">Тема фона</label><div class="theme-grid">${modes}</div><label class="l" style="display:flex;align-items:center;justify-content:space-between">Закругления <b class="rngv" id="radv">${S.rad} px</b></label><input class="rng md-slider" type="range" min="6" max="40" step="1" value="${S.rad}" data-in="rad" aria-label="Закругления" style="--v:${((S.rad-6)/34*100).toFixed(1)}%"></div>
-  <div class="sec"><h3>${ic('bell',20)}Уведомления</h3><div class="sl">${row('bell','Мгновенные пуши на этом устройстве','заказы, статусы готовки, таймер и сроки годности')}${tg('notif',S.notif)}</div><div class="sl">${row('clock','Время напоминаний о сроках')}${pickMenu('nh',String(S.nh||9),[7,8,9,10,12,18,20].map(h=>[String(h),`${p2(h)}:00`]),'compact')}</div><div class="row" style="margin-top:8px"><button class="btn2 rp" data-a="ntest">Проверить пуш</button>${Object.keys(S.dis).length?`<button class="btn3 rp" data-a="nshow">Вернуть скрытые</button>`:''}</div>
+  <div class="sec"><h3>${ic('bell',20)}Уведомления</h3><div class="sl">${row('bell','Мгновенные пуши на этом устройстве','заказы, статусы готовки, таймер и сроки годности')}${tg('notif',S.notif)}</div><div class="sl notif-time-row">${row('clock','Время напоминаний о сроках')}${pickMenu('nh',String(S.nh||9),[7,8,9,10,12,18,20].map(h=>[String(h),`${p2(h)}:00`]),'compact')}</div><div class="row" style="margin-top:8px"><button class="btn2 rp" data-a="ntest">Проверить пуш</button>${Object.keys(S.dis).length?`<button class="btn3 rp" data-a="nshow">Вернуть скрытые</button>`:''}</div>
   <details class="dt"><summary>${ic('share',18)} Пуши между телефонами (Telegram)</summary><div class="hint" style="margin:0 0 8px">Необязательно. Своего сервера не нужно: запросы идут напрямую в Bot API по токену бота от @BotFather. Данечка получает «Анечка добавила в корзину / сделала заказ», Анечка — «Повар принял / Готовится / Готово».</div><label class="l">Токен бота от @BotFather</label><input class="in" id="tgt" placeholder="123456:ABC-DEF…" value="${esc(S.tg?.token||'')}"><label class="l">Chat ID (ваш или общий чат)</label><input class="in" id="tgc" placeholder="123456789" value="${esc(S.tg?.chat||'')}"><div class="row" style="margin-top:8px"><button class="btn2 rp" data-a="tgsave">Сохранить</button><button class="btn3 rp" data-a="tgtest">Проверить</button><button class="btn2 rp" data-a="tgsend">Отправить статус</button></div></details>
   <details class="dt digest-config"><summary>${ic('send',18,2)} Сводка в Telegram</summary><div class="hint">Можно выбрать содержимое и время. Автоотправка работает, пока Едулька открыта на этом устройстве.</div>
   <div class="sl"><span>План на завтра</span><button class="tg ${S.digest?.plan!==false?'on':''}" data-a="digestToggle" data-id="plan" role="switch" aria-checked="${S.digest?.plan!==false}"></button></div>
@@ -4703,12 +4707,27 @@ function cookStart(ids,orderId=null,resume=false){
 
 /* ================= Пуш-уведомления (единый канал «Едулька») ================= */
 const CH={id:'edulka_main',name:'Едулька'};
+let pushChannelReady=null;
+async function ensurePushChannel(LN){
+  if(!LN?.createChannel)return;
+  if(!pushChannelReady)pushChannelReady=LN.createChannel({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true}).catch(e=>{pushChannelReady=null;throw e});
+  await pushChannelReady;
+}
+async function ensureExactAlarmAccess(LN){
+  if(!IS_NATIVE||!LN?.checkExactNotificationSetting||!LN?.changeExactNotificationSetting)return true;
+  const exact=await LN.checkExactNotificationSetting();
+  if(exact.exact_alarm==='granted')return true;
+  const open=await appConfirm({title:'Убрать задержки уведомлений?',message:'Android может откладывать напоминания. Разрешите Едульке точные будильники в системных настройках — это поможет показывать пуши вовремя.',accept:'Открыть настройки'});
+  if(!open)return false;
+  const updated=await LN.changeExactNotificationSetting();
+  return updated.exact_alarm==='granted';
+}
 async function pushNow(title,body){
   const LN=capPlugin('LocalNotifications');
   try{
     if(LN){
-      await LN.createChannel?.({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true});
-      await LN.schedule({notifications:[{id:Math.floor(Math.random()*80000)+1000,title,body,channelId:CH.id,schedule:{at:new Date(Date.now()+150)}}]});
+      await ensurePushChannel(LN);
+      await LN.schedule({notifications:[{id:Math.floor(Math.random()*80000)+1000,title,body,channelId:CH.id,schedule:{at:new Date(Date.now()+500),allowWhileIdle:true}}]});
     }else if('Notification' in window){
       if(Notification.permission=='granted')new Notification(title,{body,vibrate:[200,100,200]});
     }
@@ -4718,10 +4737,10 @@ async function pushNow(title,body){
 async function schedSys(){
   const LN=capPlugin('LocalNotifications');if(!LN||!S.notif)return;
   try{
-    await LN.createChannel?.({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true});
+    await ensurePushChannel(LN);
     const pr=await LN.getPending();if(pr.notifications.length)await LN.cancel({notifications:pr.notifications});
     const L=[];
-    FR().forEach(f=>[2,0].forEach(b=>{const t=new Date(f.x+'T00:00');t.setDate(t.getDate()-b);t.setHours(S.nh||9,0,0,0);if(t>Date.now()&&L.length<60)L.push({id:L.length+1,title:b?'Скоро срок годности':'Сегодня последний день',body:`${f.n}: ${b?'осталось 2 дня':'используйте сегодня'}`,channelId:CH.id,schedule:{at:t}})}));
+    FR().forEach(f=>[2,0].forEach(b=>{const t=new Date(f.x+'T00:00');t.setDate(t.getDate()-b);t.setHours(S.nh||9,0,0,0);if(t>Date.now()&&L.length<60)L.push({id:L.length+1,title:b?'Скоро срок годности':'Сегодня последний день',body:`${f.n}: ${b?'осталось 2 дня':'используйте сегодня'}`,channelId:CH.id,schedule:{at:t,allowWhileIdle:true}})}));
     if(L.length)await LN.schedule({notifications:L});
   }catch(e){T(`Не удалось запланировать системные уведомления: ${e.message||e}`)}
 }
@@ -5558,12 +5577,13 @@ const A={
     const LN=capPlugin('LocalNotifications');
     if(!S.notif){
       let ok=false;
-      try{if(LN){await LN.createChannel?.({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true});const perm=await LN.requestPermissions();ok=perm.display==='granted'||perm.receive==='granted'}else if('Notification' in window){ok=(await Notification.requestPermission())=='granted'}}catch(e){T(`Не удалось запросить разрешение уведомлений: ${e.message||e}`);return}
+      try{if(LN){await ensurePushChannel(LN);const perm=await LN.requestPermissions();ok=perm.display==='granted'||perm.receive==='granted'}else if('Notification' in window){ok=(await Notification.requestPermission())=='granted'}}catch(e){T(`Не удалось запросить разрешение уведомлений: ${e.message||e}`);return}
       if(!ok){T('Системные пуши доступны в APK. Здесь работает колокольчик.');return}
+      if(IS_NATIVE&&LN)try{if(!await ensureExactAlarmAccess(LN))T('Без точных будильников Android может задерживать напоминания')}catch(e){console.info('[Edulka] exact alarm setting:',e?.message||e)}
     }
     t.classList.toggle('on',!S.notif);S.notif=!S.notif;save(1);schedSys();setTimeout(render,200);
   },
-  ntest:async()=>{const ok=await pushNow('Едулька','Пуш-уведомление работает отлично!');T(ok?'Пуш-уведомление отправлено':'Не удалось отправить системное уведомление — проверьте разрешения Android')},
+  ntest:async()=>{const LN=capPlugin('LocalNotifications');if(IS_NATIVE&&LN)try{if(!await ensureExactAlarmAccess(LN)){T('Без точных будильников Android может задерживать уведомления');return}}catch(e){console.info('[Edulka] exact alarm check:',e?.message||e)}const ok=await pushNow('Едулька','Пуш-уведомление работает отлично!');T(ok?'Пуш-уведомление отправлено':'Не удалось отправить системное уведомление — проверьте разрешения Android')},
   /* telegram */
   tgsave:()=>{const tk=($('#tgt')?.value||'').trim();const ch=($('#tgc')?.value||'').trim();if(!/^\d+:[\w-]+$/.test(tk))return T('Токен бота выглядит иначе: 123456:ABC-DEF');if(!/^-?\d+$/.test(ch))return T('Chat ID — это число (или -100… для канала)');S.tg={token:tk,chat:ch};save(1);T('Telegram-пуши включены')},
   tgtest:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID');const ok=await tgSend('Проверка связи — пуши работают!');T(ok?'Тестовое сообщение отправлено':'Не удалось отправить — проверьте токен и Chat ID')},

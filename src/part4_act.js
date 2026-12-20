@@ -796,12 +796,27 @@ function cookStart(ids,orderId=null,resume=false){
 
 /* ================= Пуш-уведомления (единый канал «Едулька») ================= */
 const CH={id:'edulka_main',name:'Едулька'};
+let pushChannelReady=null;
+async function ensurePushChannel(LN){
+  if(!LN?.createChannel)return;
+  if(!pushChannelReady)pushChannelReady=LN.createChannel({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true}).catch(e=>{pushChannelReady=null;throw e});
+  await pushChannelReady;
+}
+async function ensureExactAlarmAccess(LN){
+  if(!IS_NATIVE||!LN?.checkExactNotificationSetting||!LN?.changeExactNotificationSetting)return true;
+  const exact=await LN.checkExactNotificationSetting();
+  if(exact.exact_alarm==='granted')return true;
+  const open=await appConfirm({title:'Убрать задержки уведомлений?',message:'Android может откладывать напоминания. Разрешите Едульке точные будильники в системных настройках — это поможет показывать пуши вовремя.',accept:'Открыть настройки'});
+  if(!open)return false;
+  const updated=await LN.changeExactNotificationSetting();
+  return updated.exact_alarm==='granted';
+}
 async function pushNow(title,body){
   const LN=capPlugin('LocalNotifications');
   try{
     if(LN){
-      await LN.createChannel?.({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true});
-      await LN.schedule({notifications:[{id:Math.floor(Math.random()*80000)+1000,title,body,channelId:CH.id,schedule:{at:new Date(Date.now()+150)}}]});
+      await ensurePushChannel(LN);
+      await LN.schedule({notifications:[{id:Math.floor(Math.random()*80000)+1000,title,body,channelId:CH.id,schedule:{at:new Date(Date.now()+500),allowWhileIdle:true}}]});
     }else if('Notification' in window){
       if(Notification.permission=='granted')new Notification(title,{body,vibrate:[200,100,200]});
     }
@@ -811,10 +826,10 @@ async function pushNow(title,body){
 async function schedSys(){
   const LN=capPlugin('LocalNotifications');if(!LN||!S.notif)return;
   try{
-    await LN.createChannel?.({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true});
+    await ensurePushChannel(LN);
     const pr=await LN.getPending();if(pr.notifications.length)await LN.cancel({notifications:pr.notifications});
     const L=[];
-    FR().forEach(f=>[2,0].forEach(b=>{const t=new Date(f.x+'T00:00');t.setDate(t.getDate()-b);t.setHours(S.nh||9,0,0,0);if(t>Date.now()&&L.length<60)L.push({id:L.length+1,title:b?'Скоро срок годности':'Сегодня последний день',body:`${f.n}: ${b?'осталось 2 дня':'используйте сегодня'}`,channelId:CH.id,schedule:{at:t}})}));
+    FR().forEach(f=>[2,0].forEach(b=>{const t=new Date(f.x+'T00:00');t.setDate(t.getDate()-b);t.setHours(S.nh||9,0,0,0);if(t>Date.now()&&L.length<60)L.push({id:L.length+1,title:b?'Скоро срок годности':'Сегодня последний день',body:`${f.n}: ${b?'осталось 2 дня':'используйте сегодня'}`,channelId:CH.id,schedule:{at:t,allowWhileIdle:true}})}));
     if(L.length)await LN.schedule({notifications:L});
   }catch(e){T(`Не удалось запланировать системные уведомления: ${e.message||e}`)}
 }
@@ -1651,12 +1666,13 @@ const A={
     const LN=capPlugin('LocalNotifications');
     if(!S.notif){
       let ok=false;
-      try{if(LN){await LN.createChannel?.({id:CH.id,name:CH.name,importance:5,visibility:1,vibration:true});const perm=await LN.requestPermissions();ok=perm.display==='granted'||perm.receive==='granted'}else if('Notification' in window){ok=(await Notification.requestPermission())=='granted'}}catch(e){T(`Не удалось запросить разрешение уведомлений: ${e.message||e}`);return}
+      try{if(LN){await ensurePushChannel(LN);const perm=await LN.requestPermissions();ok=perm.display==='granted'||perm.receive==='granted'}else if('Notification' in window){ok=(await Notification.requestPermission())=='granted'}}catch(e){T(`Не удалось запросить разрешение уведомлений: ${e.message||e}`);return}
       if(!ok){T('Системные пуши доступны в APK. Здесь работает колокольчик.');return}
+      if(IS_NATIVE&&LN)try{if(!await ensureExactAlarmAccess(LN))T('Без точных будильников Android может задерживать напоминания')}catch(e){console.info('[Edulka] exact alarm setting:',e?.message||e)}
     }
     t.classList.toggle('on',!S.notif);S.notif=!S.notif;save(1);schedSys();setTimeout(render,200);
   },
-  ntest:async()=>{const ok=await pushNow('Едулька','Пуш-уведомление работает отлично!');T(ok?'Пуш-уведомление отправлено':'Не удалось отправить системное уведомление — проверьте разрешения Android')},
+  ntest:async()=>{const LN=capPlugin('LocalNotifications');if(IS_NATIVE&&LN)try{if(!await ensureExactAlarmAccess(LN)){T('Без точных будильников Android может задерживать уведомления');return}}catch(e){console.info('[Edulka] exact alarm check:',e?.message||e)}const ok=await pushNow('Едулька','Пуш-уведомление работает отлично!');T(ok?'Пуш-уведомление отправлено':'Не удалось отправить системное уведомление — проверьте разрешения Android')},
   /* telegram */
   tgsave:()=>{const tk=($('#tgt')?.value||'').trim();const ch=($('#tgc')?.value||'').trim();if(!/^\d+:[\w-]+$/.test(tk))return T('Токен бота выглядит иначе: 123456:ABC-DEF');if(!/^-?\d+$/.test(ch))return T('Chat ID — это число (или -100… для канала)');S.tg={token:tk,chat:ch};save(1);T('Telegram-пуши включены')},
   tgtest:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID');const ok=await tgSend('Проверка связи — пуши работают!');T(ok?'Тестовое сообщение отправлено':'Не удалось отправить — проверьте токен и Chat ID')},
