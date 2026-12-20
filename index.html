@@ -2243,6 +2243,28 @@ html{overflow-y:scroll;scrollbar-gutter:stable both-edges}
 .brand-icon-in.go{animation:brandIconPop .48s cubic-bezier(.18,.84,.24,1) both}
 @keyframes brandIconPop{0%{opacity:0;transform:scale(.58) rotate(-18deg)}65%{opacity:1;transform:scale(1.12) rotate(4deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 
+/* Inline photo background palette */
+.md-color{gap:7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:5px 3px 8px;margin-top:5px}
+.md-color::-webkit-scrollbar{display:none}
+.md-color .bg-sw{width:30px;height:30px;flex:0 0 30px;border-radius:50%!important}
+.md-color .bg-custom{width:34px;height:34px;flex:0 0 34px;position:relative;overflow:hidden;display:grid;place-items:center;border-radius:50%;background:var(--sc);color:var(--os);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ol) 50%,transparent)}
+.md-color .bg-custom svg{position:relative;z-index:1;width:16px;height:16px}
+.md-color .bg-current-color{position:relative;inset:auto;width:28px;height:28px;flex:0 0 28px;display:block;border:2px solid var(--sc);border-radius:50%;box-shadow:0 0 0 1px color-mix(in srgb,var(--ol) 45%,transparent)}
+.photo-inline-panel{max-height:0;opacity:0;overflow:hidden;transform:translateY(-5px);transition:max-height .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.photo-inline-panel.is-open{max-height:145px;opacity:1;transform:translateY(0);pointer-events:auto}
+.photo-inline-ranges{display:grid;gap:10px;padding:9px 12px 13px;margin:1px 0 5px;border:1px solid color-mix(in srgb,var(--p) 19%,var(--ol));border-radius:16px;background:color-mix(in srgb,var(--sc) 72%,var(--pc))}
+.photo-inline-ranges label{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:10px;color:var(--osv);font:650 11px/1.2 var(--f)}
+.photo-inline-range{--thumb:var(--p);width:100%;height:24px!important;margin:0!important;padding:0;appearance:none;-webkit-appearance:none;background:transparent;touch-action:pan-y;accent-color:var(--thumb)}
+.photo-inline-range::-webkit-slider-runnable-track{height:7px;border-radius:99px;background:var(--track,linear-gradient(90deg,#f33,#ff0,#0c8,#09f,#b0f,#f33))}
+.photo-inline-range.photo-sat-range::-webkit-slider-runnable-track{background:var(--sat-gradient)}
+.photo-inline-range::-moz-range-track{height:7px;border-radius:99px;background:var(--track,linear-gradient(90deg,#f33,#ff0,#0c8,#09f,#b0f,#f33))}
+.photo-inline-range.photo-sat-range::-moz-range-track{background:var(--sat-gradient)}
+.photo-inline-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin-top:-5.5px;border:2px solid var(--sc);border-radius:50%;background:var(--thumb);box-shadow:0 1px 4px #0004}
+.photo-inline-range::-moz-range-thumb{width:14px;height:14px;border:2px solid var(--sc);border-radius:50%;background:var(--thumb);box-shadow:0 1px 4px #0004}
+.sb-status-actions .is-busy .sb-action-icon{animation:sbBadgePulse .95s ease both}
+.sb-status-actions .is-busy .sb-action-icon svg{animation:sbSyncSpin .95s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.photo-inline-panel{transition:none}.sb-status-actions .is-busy .sb-action-icon,.sb-status-actions .is-busy .sb-action-icon svg{animation:none!important}}
+
 </style>
 </head><body>
 
@@ -2830,6 +2852,10 @@ const IP={
  "drop":'<path d="M12 3l5 7.5a5 5 0 1 1 -10 0z" />',
 
  "home":'<path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />',
+ "wrench":'<path d="M14.8 6.2a5.1 5.1 0 0 0-6.6 6.6l-5.1 5.1a1.8 1.8 0 0 0 2.5 2.5l5.1-5.1a5.1 5.1 0 0 0 6.6-6.6l-3.1 3.1-2.6-2.6z" />',
+ "reconcile":'<path d="M20 7h-5l2-2" /><path d="M4 17h5l-2 2" /><path d="M19 7a8 8 0 0 0-14-2" /><path d="M5 17a8 8 0 0 0 14 2" /><path d="M9 10h6m-6 4h6" />',
+ "stopc":'<rect x="5" y="5" width="14" height="14" rx="3" />',
+ "playc":'<path d="M8 5.8a1.4 1.4 0 0 1 2.1-1.2l9 5.2a2.5 2.5 0 0 1 0 4.4l-9 5.2A1.4 1.4 0 0 1 8 18.2z" />',
  "cart":'<path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M17 17h-11v-14h-2" /><path d="M6 5l14 1l-1 7h-13" />',
  "user":'<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />',
  "menu":'<path d="M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3" />',
@@ -3542,7 +3568,7 @@ const V=[
   const sbStatusTitle=S.sbErr?'Нужно проверить подключение':S.sbPilot?'Облако подключено':SB.user?'Можно запускать':'Supabase не подключён';
   const sbStatusText=SB.statusMsg||S.sbErr||(S.sbPilot?`Realtime активен · последнее обновление ${S.sbLast||'только что'}`:SB.user?'Вход выполнен. Запустите пилот для синхронизации.':'Нажмите «Настроить Supabase», чтобы пройти короткие шаги.');
   const sbPilotBlock=`<div class="sec sb-wizard"><button type="button" class="sb-guide-toggle" data-a="sbGuideToggle" aria-haspopup="dialog"><span class="sb-guide-icon">${ic('tools',20)}</span><span><b>Настроить Supabase</b><small>Пошаговая настройка проекта и фото</small></span><i class="sb-guide-chevron">${ic('r',18)}</i></button>
-    <div class="sb-status-panel ${SB.orbitStopping?'is-stopping ':''}${S.sbErr?'has-error':S.sbPilot?'is-on':''}"><div class="sb-status-main"><div class="sb-orbit" aria-hidden="true"><i>${ic(S.sbErr?'warn':S.sbPilot?'sync':'cube',25)}</i><b></b><em></em></div><div class="sb-status-copy"><div class="sb-status-kicker">SUPABASE · ${S.sbPilot?'REALTIME':'СОСТОЯНИЕ'}</div><h4>${esc(sbStatusTitle)}</h4><p>${esc(sbStatusText)}</p></div><span class="sb-live-dot" aria-hidden="true"></span></div><div class="sb-service-grid"><div><span class="sb-service-icon">${ic('chart',16)}</span><b>Данные</b><small>${SB.user?'доступ есть':'ждут настройки'}</small></div><div><span class="sb-service-icon">${ic('bowl',16)}</span><b>Фото</b><small>${S.sbPilot?'передача включена':'ожидает запуска'}</small></div><div><span class="sb-service-icon">${ic('spark',16)}</span><b>Realtime</b><small>${S.sbPilot?'слушает изменения':'ожидает запуска'}</small></div></div><div class="sb-actions sb-status-actions"><button class="btn rp sb-action-${SB.animAction==='sbStart'?'play':SB.animAction==='sbPause'?'stop':''}" data-a="${S.sbPilot?'sbPause':'sbStart'}" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic(S.sbPilot?'stop':'play',17)}</span><span>${S.sbPilot?'Остановить':'Запустить'}</span></button><button class="btn2 rp ${SB.animAction==='sbSync'?'sb-anim-write':''}" data-a="sbSync" ${!SB.user||!S.sbPilot?'disabled':''}><span class="sb-action-icon">${ic('write',17)}</span><span>Сверить</span></button><button class="btn3 rp ${SB.animAction==='sbRepair'?'sb-anim-wrench':''}" data-a="sbRepair" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic('wrench',17)}</span><span>Починить связь</span></button></div></div></div>`;
+    <div class="sb-status-panel ${SB.orbitStopping?'is-stopping ':''}${S.sbErr?'has-error':S.sbPilot?'is-on':''}"><div class="sb-status-main"><div class="sb-orbit" aria-hidden="true"><i>${ic(S.sbErr?'warn':S.sbPilot?'sync':'cube',25)}</i><b></b><em></em></div><div class="sb-status-copy"><div class="sb-status-kicker">SUPABASE · ${S.sbPilot?'REALTIME':'СОСТОЯНИЕ'}</div><h4>${esc(sbStatusTitle)}</h4><p>${esc(sbStatusText)}</p></div><span class="sb-live-dot" aria-hidden="true"></span></div><div class="sb-service-grid"><div><span class="sb-service-icon">${ic('chart',16)}</span><b>Данные</b><small>${SB.user?'доступ есть':'ждут настройки'}</small></div><div><span class="sb-service-icon">${ic('bowl',16)}</span><b>Фото</b><small>${S.sbPilot?'передача включена':'ожидает запуска'}</small></div><div><span class="sb-service-icon">${ic('spark',16)}</span><b>Realtime</b><small>${S.sbPilot?'слушает изменения':'ожидает запуска'}</small></div></div><div class="sb-actions sb-status-actions"><button class="btn rp sb-action-${SB.animAction==='sbStart'?'play':SB.animAction==='sbPause'?'stop':''}" data-a="${S.sbPilot?'sbPause':'sbStart'}" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic(S.sbPilot?'stopc':'playc',17)}</span><span>${S.sbPilot?'Остановить':'Запустить'}</span></button><button class="btn2 rp ${SB.animAction==='sbSync'?'is-busy sb-anim-write':''}" data-a="sbSync" ${!SB.user||!S.sbPilot?'disabled':''}><span class="sb-action-icon">${ic('reconcile',17)}</span><span>Сверить</span></button><button class="btn3 rp ${SB.animAction==='sbRepair'?'is-busy sb-anim-wrench':''}" data-a="sbRepair" ${!SB.user?'disabled':''}><span class="sb-action-icon">${ic('wrench',17)}</span><span>Починить связь</span></button></div></div></div>`;
 
   return`<div class="sec"><h3>${ic('user',20)}Профиль</h3><div class="role-switch ${cook?'cook':'client'}" role="group" aria-label="Режим приложения"><span class="role-indicator" aria-hidden="true"></span><button class="rp ${!cook?'on':''}" data-a="role" data-id="guest" aria-pressed="${!cook}">${ic('user',19)}<span>Клиент</span></button><button class="rp ${cook?'on':''}" data-a="role" data-id="admin" aria-pressed="${cook}">${ic('pot',19)}<span>Повар</span></button></div><div class="hint">${cook?'Рецепты, калькулятор порций, редактирование меню и холодильника, статусы заказов.':'Просмотр меню, вкуса, состава и калорий, заказ повару, продукты в холодильнике и список покупок.'}</div><label class="l" for="profile_name">Имя профиля</label><input class="in" id="profile_name" autocomplete="name" placeholder="Введите имя" value="${esc(cook?(S.cookName||''):(S.guest||''))}"></div>
   <div class="sec"><h3>${ic('palette',20)}Оформление</h3><div class="row sw-row">${sw}</div><label class="l">Тема фона</label><div class="theme-grid">${modes}</div><label class="l" style="display:flex;align-items:center;justify-content:space-between">Закругления <b class="rngv" id="radv">${S.rad} px</b></label><input class="rng md-slider" type="range" min="6" max="40" step="1" value="${S.rad}" data-in="rad" aria-label="Закругления" style="--v:${((S.rad-6)/34*100).toFixed(1)}%"></div>
@@ -3564,7 +3590,7 @@ const V=[
 const TT=['Меню','Корзина','Холодильник','План','Аккаунт'];
 const NAV_SOLID=[
   '<path d="M5 3h2v5h2V3h2v6a3 3 0 0 1-3 3v9H6v-9a3 3 0 0 1-3-3V3h2v5h2z"/><path d="M17 3c-2.2 2.2-2.5 5.1-2.5 8.2v1.3H17v8.5h3V3z"/>',
-  '<path d="M4 5h17l-1.8 11.5H6.2z"/><path d="M3 3H1v2h2l2.2 13.5h14v-2H6.9z"/><circle cx="8" cy="21" r="1.8"/><circle cx="17" cy="21" r="1.8"/>',
+  '<path d="M20.8 3.2C12.4 3.3 5.8 5.2 3.6 10.1c-1.8 4 1.2 7.3 5.1 6.3 5.8-1.5 9-7.6 12.1-13.2Z"/><path d="M3.4 21c3.1-5.1 7.5-8.9 13.1-12.2" fill="none" stroke="var(--s)" stroke-width="1.5" stroke-linecap="round"/>',
   '<path d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M4 11h16" fill="none" stroke="var(--s)" stroke-width="1.5"/><path d="M7 6v3m0 5v4" fill="none" stroke="var(--s)" stroke-width="1.7" stroke-linecap="round"/>',
   '<path d="M6 3h12a2 2 0 0 1 2 2v16H4V5a2 2 0 0 1 2-2z"/><path d="M4 8h16" fill="none" stroke="var(--s)" stroke-width="1.7"/><path d="M8 2v4m8-4v4" fill="none" stroke="var(--s)" stroke-width="2" stroke-linecap="round"/><path d="M7 11h3v3H7zm7 0h3v3h-3zm-7 5h3v3H7zm7 0h3v3h-3z" fill="var(--s)"/>',
   '<circle cx="12" cy="8" r="4.2"/><path d="M3 21a9 9 0 0 1 18 0z"/>'
@@ -4038,6 +4064,10 @@ function parseRecipeHtml(html,url){
 /* ============ Редактор блюда (M3: вкладки, outlined-поля, форма-фигура, перетаскивание фото) ============ */
 const BG_OPTS=[['#FFFFFF','Белый']];
 const PHOTO_PALETTE=[['Поверхности',[['#FFFFFF','Белый'],['#FBF8FF','Фарфор'],['#F1ECF7','Лаванда'],['#F5F0E8','Овсяный'],['#EAE7EF','Дымка'],['#E5E1EA','Камень']]],['Тёплые',[['#FCE4EC','Розовая пудра'],['#F8BBD0','Роза'],['#FBE9E7','Персик'],['#FFCCBC','Коралл'],['#FFF3E0','Абрикос']]],['Холодные',[['#EDE7F6','Сирень'],['#D1C4E9','Аметист'],['#E3F2FD','Небо'],['#BBDEFB','Лазурь'],['#E0F2F1','Мята']]],['Природные и тёмные',[['#F1F8E9','Фисташка'],['#DCEDC8','Шалфей'],['#FFF9C4','Ваниль'],['#263238','Графит'],['#25243A','Ночь']]]];
+let photoPaletteOpen=false,photoPaletteLightness=96;
+const colorHsl=hex=>{const n=String(hex||'#FFFFFF').replace('#',''),r=parseInt(n.slice(0,2),16)/255,g=parseInt(n.slice(2,4),16)/255,b=parseInt(n.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(h<0)h+=360}return{h:Math.round(h),s:Math.round(s*100),l:Math.min(95,Math.max(18,Math.round(l*100)))}};
+const photoHex=(h,s,l=photoPaletteLightness)=>{const c=(1-Math.abs(2*l/100-1))*s/100,x=c*(1-Math.abs((h/60)%2-1)),m=l/100-c/2,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return '#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('').toUpperCase()};
+const photoControls=()=>{const {h,s,l}=colorHsl(/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF');photoPaletteLightness=l;const current=IM.bg&&/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';return `<div class="photo-inline-panel ${photoPaletteOpen?'is-open':''}" id="photoInlinePanel" aria-hidden="${!photoPaletteOpen}"><div class="photo-inline-ranges"><label><span>Оттенок</span><input id="photoHue" class="photo-inline-range photo-hue-range" type="range" min="0" max="360" value="${h}" aria-label="Оттенок" style="--thumb:${current}"></label><label><span>Насыщенность</span><input id="photoSat" class="photo-inline-range photo-sat-range" type="range" min="0" max="100" value="${s}" aria-label="Насыщенность" style="--thumb:${current};--sat-gradient:linear-gradient(90deg,hsl(${h} 0% ${l}%),hsl(${h} 100% ${l}%))"></label></div></div>`};
 const FIGS=[['m0','Круг'],['m1','Цветок'],['m2','Клякса'],['m3','Волна'],['m4','Скруглённый']];
 const mf=(id,lbl,inner,plain)=>`<div class="md-field"${plain?' style="margin-top:10px"':''}><label for="${id}">${lbl}</label>${inner}</div>`;
 const pickMenu=(id,val,opts,cls='')=>{const rows=Array.isArray(opts)?opts.filter(o=>Array.isArray(o)&&o.length>1):[],selected=rows.find(o=>String(o[0])===String(val))||rows[0]||['','Не выбрано'];return`<input type="hidden" id="${id}" value="${esc(val)}"><details class="pick-menu ${cls}"><summary><span>${esc(selected[1]||'Не выбрано')}</span><i aria-hidden="true"></i></summary><div class="pick-options">${rows.map(([v,t])=>`<button type="button" class="pick-option ${String(v)===String(val)?'on':''}" data-a="pickOpt" data-id="${esc(id)}|${esc(v)}">${esc(t||'—')}</button>`).join('')}</div></details>`};
@@ -4045,20 +4075,11 @@ const pickField=(id,lbl,val,opts)=>mf(id,lbl,pickMenu(id,val,opts));
 const mdTabs=()=>`<div class="md-tabs" role="tablist" aria-label="Разделы"><button type="button" role="tab" aria-selected="true" data-a="mtab" data-id="0">Основное</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="1">Состав</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="2">Фото и форма</button></div>`;
 const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 /* кружки цвета фона: M3-свотчи */
-const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''} ${c==='transparent'?'alpha-swatch':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c||'var(--pc)'}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<button type="button" class="bg-custom" data-a="ibgMore" title="Настроить цвет" aria-label="Настроить цвет фона">${ic('palette',18)}</button></div>`;
-function openPhotoPalette(){
-  dlg2.classList.add('photo-palette-dialog');dlg2.dataset.k='photo-palette';
-  const seed=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';let sh=210,ss=0,sl=100;
-  {const [r,g,b]=[1,3,5].map(i=>parseInt(seed.slice(i,i+2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;sl=(mx+mn)/2;ss=d?d/(1-Math.abs(2*sl-1)):0;sh=d===0?210:mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(sh<0)sh+=360;ss=Math.round(ss*100);sl=Math.round(sl*100);sh=Math.round(sh)}
-  dlg2.innerHTML=`<div class="dc photo-palette"><header class="photo-palette-head"><div><small>ФОН ЗА ФИГУРОЙ</small><h2>Настроить цвет</h2></div><button class="ib rp" data-a="cclose" aria-label="Закрыть">${ic('close',18)}</button></header><div class="photo-color-preview" id="photoColorPreview" style="--preview:${seed}"><span></span><b id="photoColorValue">${seed}</b></div><div class="photo-color-controls"><label class="photo-color-control"><span>Оттенок</span><input class="photo-color-range photo-hue-range" id="photoHue" type="range" min="0" max="360" value="${sh}" aria-label="Оттенок"></label><label class="photo-color-control"><span>Насыщенность</span><input class="photo-color-range photo-sat-range" id="photoSat" type="range" min="0" max="100" value="${ss}" aria-label="Насыщенность"></label><label class="photo-color-control"><span>Светлота</span><input class="photo-color-range photo-fine-range" id="photoFine" type="range" min="25" max="100" value="${sl}" aria-label="Светлота"></label></div><div class="photo-color-rgb"><span class="photo-color-dot" id="photoRgbDot"></span><div><i>R</i><b id="photoR">255</b></div><div><i>G</i><b id="photoG">255</b></div><div><i>B</i><b id="photoB">255</b></div><code id="photoHex">${seed}</code></div><div class="row end"><button class="btn3 rp" data-a="cclose">Отмена</button><button class="btn rp" data-a="photoColorApply">Применить</button></div></div>`;
-  const update=()=>{
-    const h=+$('#photoHue').value,s=+$('#photoSat').value,l=+$('#photoFine').value,c=(1-Math.abs(2*l/100-1))*s/100,x=c*(1-Math.abs((h/60)%2-1)),m=l/100-c/2,[rr,gg,bb]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x],rgb=[rr,gg,bb].map(v=>Math.round((v+m)*255)),hex='#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase(),preview=$('#photoColorPreview');
-    preview.style.setProperty('--preview',hex);$('.photo-color-controls')?.style.setProperty('--photo-hue',h);preview.dataset.color=hex;$('#photoColorValue').textContent=hex;$('#photoHex').textContent=hex;$('#photoR').textContent=rgb[0];$('#photoG').textContent=rgb[1];$('#photoB').textContent=rgb[2];$('#photoRgbDot').style.background=hex;
-  };
-  openD(dlg2);['photoHue','photoSat','photoFine'].forEach(id=>$('#'+id).addEventListener('input',update));update();
-}
+const bgRowFn=()=>`<div class="md-color">${PHOTO_PALETTE.flatMap(([,colors])=>colors).map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<span class="bg-current-color" aria-label="Текущий цвет фона" style="background:${/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF'}"></span><button type="button" class="bg-custom" data-a="ibgMore" title="Настроить цвет" aria-label="Настроить цвет" aria-expanded="${photoPaletteOpen}" aria-controls="photoInlinePanel">${ic('palette',16)}</button></div>${photoControls()}`;
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
 const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
+function refreshBgPalette(){const row=$('.md-color'),panel=$('#photoInlinePanel'),btn=$('.bg-custom'),dot=$('.bg-current-color');if(!panel||!row)return;panel.classList.toggle('is-open',photoPaletteOpen);panel.setAttribute('aria-hidden',String(!photoPaletteOpen));btn?.setAttribute('aria-expanded',String(photoPaletteOpen));if(dot)dot.style.background=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';row.querySelectorAll('.bg-sw').forEach(b=>{const on=b.dataset.id===IM.bg;b.classList.toggle('on',on);b.innerHTML=on?ic('check',16,2.2):''});if(/^#[0-9a-f]{6}$/i.test(IM.bg)){const{h,s,l}=colorHsl(IM.bg),hue=$('#photoHue'),sat=$('#photoSat');photoPaletteLightness=l;if(hue&&sat){hue.value=h;sat.value=s;hue.style.setProperty('--thumb',IM.bg);sat.style.setProperty('--thumb',IM.bg);sat.style.setProperty('--sat-gradient',`linear-gradient(90deg,hsl(${h} 0% ${l}%),hsl(${h} 100% ${l}%))`)}}}
+function updatePhotoColor(){const hue=$('#photoHue'),sat=$('#photoSat');if(!hue||!sat)return;const h=+hue.value,s=+sat.value,color=photoHex(h,s),l=photoPaletteLightness;hue.style.setProperty('--thumb',color);sat.style.setProperty('--thumb',color);sat.style.setProperty('--sat-gradient',`linear-gradient(90deg,hsl(${h} 0% ${l}%),hsl(${h} 100% ${l}%))`);IM.bg=color;dlg._dirty=true;refreshBgPalette();prev()}
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
 let previewEpoch=0;
 function prev(){
@@ -5140,10 +5161,8 @@ const A={
   caticon:id=>{const L=SHAPE_LIST.map(x=>x[0]);const i=L.indexOf(S.catIc[id]);S.catIc[id]=L[(i+1)%L.length];save();render()},
   caturl:id=>{const el=$(`.cat-ln[data-id="${CSS.escape?CSS.escape(id):id}"]`);if(!el)return;const v=el.value.trim();if(v)S.catIc[id]=v;else S.catIc[id]=CI[id]||'bowl-spoon';save();render()},
   mtab:i=>switchTab(i),
-  ibg:id=>{if(document.activeElement)document.activeElement.blur();IM.bg=id;dlg._dirty=true;prev()},
-  ibgMore:()=>openPhotoPalette(),
-  ibgPick:id=>{IM.bg=id;dlg._dirty=true;prev();dlg2.close()},
-  photoColorApply:()=>{IM.bg=$('#photoColorPreview')?.dataset.color||'#FFFFFF';dlg._dirty=true;prev();dlg2.close();},
+  ibg:id=>{if(document.activeElement)document.activeElement.blur();IM.bg=id;photoPaletteOpen=false;dlg._dirty=true;refreshBgPalette();prev()},
+  ibgMore:()=>{photoPaletteOpen=!photoPaletteOpen;refreshBgPalette()},
   tmrStart:()=>tmrStart(),
   tmrInline:x=>{if(CK.ids&&CK.ids.length)tmrStartInline(+x||S.tmrMin||25);else showTimer()},
   tmrPauseInline:()=>{const t=S.tmr;if(!t||t.paused)return;t.left=tmrLeft();t.paused=1;tmrSave();tmrBar();const b=$('#tmr'),l=$('#ctLbl'),a=$('#ctMain'),r=$('#ctRing');if(b)b.textContent=tmrFmt(t.left);if(l)l.textContent='пауза';if(a){a.dataset.a='tmrResumeInline';a.setAttribute('aria-label','Продолжить');a.innerHTML=ic('play',20,2)}if(r)cpSet(r,t.left/(t.total||1))},
@@ -5610,11 +5629,13 @@ document.addEventListener('input',e=>{
   if(k=='q'){ q=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{const l=$('#lst');if(l){l.innerHTML=list();hydrateImgs(l);hydrateIcons(l)}const sb=e.target.closest('.sbar');if(sb){let x=sb.querySelector('[data-a="sclose"]');if(q&&!x){x=document.createElement('button');x.className='ib rp';x.style.cssText='width:34px;height:34px';x.dataset.a='sclose';x.setAttribute('aria-label','Очистить');x.innerHTML=ic('close',18);sb.appendChild(x)}else if(!q&&x)x.remove()}},120)}
   if(e.target.id==='photo_custom'){IM.bg=e.target.value.toUpperCase();dlg._dirty=true;prev();const value=$('#photoCustomValue');if(value)value.textContent=IM.bg}
   if(k=='iu'){
-    const had=isUrlPhoto(IM.u),wasRef=isRef(IM.u);
-    IM.u=e.target.value.trim();if(IM.u)IM.f='cover';
+    const value=e.target.value.trim(),had=isUrlPhoto(IM.u),wasRef=isRef(IM.u);
+    if(!value&&had){clearPhotoPreview();return}
+    IM.u=value;if(IM.u)IM.f='cover';
     if(isUrlPhoto(IM.u)!==had||isRef(IM.u)!==wasRef)refreshImgTab();
     else prev();
   }
+  if(e.target.id==='photoHue'||e.target.id==='photoSat')updatePhotoColor();
   if(k=='iz'||k=='ix'||k=='iy'){
     if(document.activeElement&&document.activeElement!==e.target&&document.activeElement.tagName=='INPUT'&&document.activeElement.type!='range')document.activeElement.blur();
     IM[k[1]]=+e.target.value;
