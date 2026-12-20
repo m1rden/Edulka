@@ -1014,7 +1014,7 @@ dialog[data-k="tmr"] .tmr-go:active, dialog[data-k="tmr"] .btn3:active{transform
 .flip-changing{position:relative;display:inline-block;vertical-align:baseline;white-space:nowrap;perspective:7em;transform-style:preserve-3d}
 .tmr-num b,.tmr-sec,.ct-meta b,#tmrBarTxt{white-space:nowrap}
 .flip-changing .flip-base{display:inline-block}
-.flip-changing .flip-overlay{position:absolute;inset:0;display:block;overflow:hidden;clip-path:inset(0);pointer-events:none;transform-style:preserve-3d}
+.flip-changing .flip-overlay{position:absolute;inset:0;display:block;pointer-events:none;transform-style:preserve-3d}
 .flip-changing .flip-face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;transform-style:preserve-3d}
 .flip-changing .flip-base{visibility:hidden}
 .flip-changing .flip-old{transform-origin:bottom center;animation:flipDigitOut .26s cubic-bezier(.35,.05,.75,.35) both}
