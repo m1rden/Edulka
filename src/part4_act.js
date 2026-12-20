@@ -768,7 +768,19 @@ function showCook(){
   openD(dlg);hydrateImgs(dlg);updateFadeEdges(dlg);
   if(act){ensureTicker();tmrBar()}
 }
-function cookStart(ids,orderId=null,resume=false){if(!ids||!ids.length){T('Сначала добавьте блюда в корзину');return}let i=0,s=0;if(orderId&&resume){const p=OR().find(x=>x.id==orderId)?.cookStep;if(p){const at=ids.indexOf(p.dishId);i=at>=0?at:Math.max(0,ids.findIndex(x=>dish(x)?.n===p.dish));const L=stp(dish(ids[i]));s=Math.max(0,Math.min(L.length-1,(+p.step||1)-1))}}CK={ids:[...ids],i,s,credit:0,orderId};showCook()}
+function cookStart(ids,orderId=null,resume=false){
+  if(!ids||!ids.length){T('Сначала добавьте блюда в корзину');return}
+  let i=0,s=0;
+  if(orderId&&resume){
+    const p=OR().find(x=>x.id==orderId)?.cookStep;
+    if(p){
+      const at=ids.indexOf(p.dishId);i=at>=0?at:Math.max(0,ids.findIndex(x=>dish(x)?.n===p.dish));
+      const L=stp(dish(ids[i])),step=Math.max(1,Math.min(L.length,+p.step||1));
+      if(step>=L.length&&i<ids.length-1){i++;s=0}else s=step-1;
+    }
+  }
+  CK={ids:[...ids],i,s,credit:0,orderId};showCook();
+}
 
 /* ================= Пуш-уведомления (единый канал «Едулька») ================= */
 const CH={id:'edulka_main',name:'Едулька'};

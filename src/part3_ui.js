@@ -46,13 +46,58 @@ const rowMeta=(d,n)=>`${n} ${pl(n,'порция','порции','порций')}
 /* ---------- карточка заказа ---------- */
 function ordName(o){return o.by||'Гость'}
 function ordItems(o){return Object.entries(o.c||{}).map(([id,n])=>(dish(id)?.n||'?')+' ×'+n).join(', ')}
-const COOK_PHOTO_PATH='M 70 5 C 51 4 49 17 47 30 C 45 44 33 51 22 59 C 12 67 13 77 21 88 C 30 101 29 112 31 122 C 32 134 45 141 58 138 C 72 134 82 140 96 138 C 111 136 124 130 129 119 C 133 108 127 100 134 89 L 148 72 L 148 5 Z';
-const COOK_PHOTO_CLIP='M .467 .029 C .34 .023 .327 .098 .313 .172 C .3 .253 .22 .293 .147 .339 C .08 .385 .087 .443 .14 .506 C .2 .58 .193 .644 .207 .701 C .213 .77 .3 .81 .387 .793 C .48 .77 .547 .805 .64 .793 C .74 .782 .827 .747 .86 .684 C .887 .621 .847 .575 .893 .511 L .987 .414 L .987 .029 Z';
-const COOK_PHOTO_OUTLINE='M 64 0 C 46 0 43 15 42 28 C 40 42 29 47 17 56 C 5 66 7 77 15 89 C 24 102 24 112 25 123 C 27 139 43 149 58 145 C 72 141 82 147 96 145 C 115 143 132 136 137 121 C 141 109 135 100 142 89 L 150 77';
+// Маска вращается в собственной системе координат. Фото не трансформируется.
+const cookFlower=(()=>{
+  const point=(i,r)=>{const a=i*Math.PI/12;return [.5+r*Math.cos(a),.5+r*Math.sin(a)]};
+  const points=Array.from({length:24},(_,i)=>point(i,i%2 ? .418 : .525));
+  const mid=(a,b)=>a.map((x,i)=>(x+b[i])/2);
+  return 'M'+mid(points[23],points[0])+points.map((pt,i)=>`Q${pt} ${mid(pt,points[(i+1)%24])}`).join('')+'Z';
+})();
 function cookPhotoArt(d,orderId){
-  const id='cook-photo-'+String(orderId||'order').replace(/[^a-zA-Z0-9_-]/g,'');
-  return`<div class="cook-art" aria-hidden="true"><span class="cook-haze"></span><svg class="cook-mask-defs" aria-hidden="true"><defs><clipPath id="${id}" clipPathUnits="objectBoundingBox"><path d="${COOK_PHOTO_CLIP}"/></clipPath></defs></svg><svg class="cook-art-contours" viewBox="0 0 150 174" preserveAspectRatio="none" aria-hidden="true"><path class="contour contour-back" d="${COOK_PHOTO_OUTLINE}"/><path class="contour contour-front" d="${COOK_PHOTO_PATH}" fill="none"/></svg><div class="cook-photo-mask" style="clip-path:url(#${id})">${d?pic(d,icOf(d),'big',mOf(d)):ic('pot',32)}</div></div>`;
+  const id='cook-photo-'+String(orderId).replace(/[^a-zA-Z0-9_-]/g,'');
+  const spin=matchMedia('(prefers-reduced-motion: reduce)').matches?'':'<animateTransform attributeName="transform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="64s" repeatCount="indefinite"/>';
+  return `<div class="cook-art" aria-hidden="true">
+    <svg viewBox="0 0 1 1" class="cd-outline"><defs><clipPath id="${id}" clipPathUnits="objectBoundingBox"><path d="${cookFlower}">${spin}</path></clipPath></defs>
+    <path d="${cookFlower}" stroke="currentColor" stroke-width=".006" fill="none">${spin}</path></svg>
+    <div class="cd-photo" style="clip-path:url(#${id})">${d?pic(d,icOf(d),'big',mOf(d)):ic('pot',32)}</div>
+  </div>`;
 }
+function digestStart(o){
+  const raw=o.cookTs;
+  const stamp=Number(raw)||Date.parse(raw||'');
+  if(stamp>0)return stamp<1e11?stamp*1000:stamp;
+  // Старые заказы без отметки начала: не вычитать время ожидания заказа.
+  const key='edulka:cook-start:'+o.id;
+  try{const start=Number(localStorage.getItem(key))||Date.now();localStorage.setItem(key,String(start));return start}catch{return Date.now()}
+}
+const digestNumber=n=>{const s=String(n);return`<span class="nf cd-nf" data-nf="${s}" role="text" aria-label="${s}">${nfHTML(s)}</span>`};
+function digestClock(end){
+  if(!end)return{shape:'unknown',values:[],html:'<div class="cd-time">—</div><span class="cd-left">время не указано</span>'};
+  const delta=end-Date.now(),minutes=Math.max(1,delta>0?Math.ceil(delta/60000):Math.floor(-delta/60000));
+  if(delta<=0&&delta>-60000)return{shape:'due',values:[],html:'<div class="cd-time cd-hours">Пора!</div><span class="cd-left">время вышло</span>'};
+  const h=Math.floor(minutes/60),m=minutes%60,label=delta>0?'осталось':'сверх плана',values=[];
+  const hours=h?(values.push(h),`<span class="cd-unit">${digestNumber(h)}<small>ч</small></span>`):'';
+  const mins=m?(values.push(m),`<span class="cd-unit">${digestNumber(m)}<small>мин</small></span>`):'';
+  return{shape:`${label}:${h?1:0}:${m?1:0}`,values,html:`<div class="cd-time${h?' cd-hours':''}">${hours}${mins}</div><span class="cd-left">${label}</span>`};
+}
+function tickDigests(){
+  document.querySelectorAll('[data-cook-end]').forEach(clock=>{
+    const state=digestClock(+clock.dataset.cookEnd),nums=[...clock.querySelectorAll('.cd-nf')];
+    if(clock.dataset.clockShape===state.shape&&nums.length===state.values.length){
+      nums.forEach((num,i)=>nfSet(num,state.values[i]));
+      return;
+    }
+    if(clock.innerHTML!==state.html){
+      clock.innerHTML=state.html;clock.dataset.clockShape=state.shape;
+      clock.querySelectorAll('.cd-nf').forEach(num=>{
+        const value=num.dataset.nf;num.innerHTML=nfHTML(value,1);
+        requestAnimationFrame(()=>requestAnimationFrame(()=>nfApply(num,value)));
+      });
+    }
+  });
+}
+setInterval(tickDigests,1000);
+document.addEventListener('visibilitychange',tickDigests);
 function ordSteps(st,o={}){
   const cook=o.cookStep,base={new:.04,taken:.1,cook:.12,ready:.94,done:1},total=Math.max(1,+cook?.total||1),completed=Math.max(0,Math.min(total,(+cook?.step||1)-1)),pct=st==='cook'&&cook?Math.min(.92,.12+.8*(completed/total)):(base[st]??0),value=Math.round(pct*100);
   return`<div class="ord-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" aria-label="Этап заказа: ${esc(STL[st]||st)} · ${value}%"><div class="ord-track"><div class="wbp-live" data-wave-key="${o.id}:progress" data-mode="determinate" data-progress="${pct}" data-h="14" data-sw="8" data-wl="22"></div></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
@@ -63,7 +108,7 @@ function ordCard(o,cook){
   if(cook){
     if(st=='new')btns=`<button class="btn rp" data-a="oaccept" data-id="${o.id}">Принять</button>`;
     else if(st=='taken')btns=`<button class="btn rp" data-a="ocookit" data-id="${o.id}">${ic('play',18)}Готовить</button>`;
-    else if(st=='cook')btns=`<button class="btn2 rp" data-a="oready" data-id="${o.id}">Готово</button>`;
+    else if(st=='cook')btns='';
     else if(st=='ready')btns=`<button class="btn2 rp" data-a="odone" data-id="${o.id}">Отдать заказ</button>`;
     else btns=`<button class="btn2 rp" data-a="orepeat" data-id="${o.id}">${ic('replay',18)}Повторить</button><button class="btn3 rp" data-a="odel" data-id="${o.id}">Удалить</button>`;
   }else{
@@ -73,11 +118,26 @@ function ordCard(o,cook){
   }
   const eta=(()=>{if(cook||st=='done'||st=='ready'||!o.cookTs&&st!='cook'&&!o.cookTs)return'';const ids=Object.keys(o.c||{}).filter(id=>dish(id));const total=ids.reduce((a,id)=>a+recipeMinutes(dish(id),o.c[id]),0);if(!total)return'';const start=o.cookTs||o.ts||0;const left=Math.max(0,total*60000-(Date.now()-start));if(!start||!left)return'';const m=Math.ceil(left/60000);return`<span class="eta">${ic('clock',13)}<span data-eta="${o.id}" data-start="${start}" data-total="${total}">~${m} ${pl(m,'минута','минуты','минут')}</span></span>`})();
   const cooking=st==='cook'&&cook?(()=>{
-    const p=o.cookStep||{},dishId=p.dishId||Object.keys(o.c||{}).find(x=>dish(x)),d0=dish(dishId),stepNo=Math.max(1,+p.step||1),stepTotal=Math.max(1,+p.total||(d0?stp(d0).length:1));
-    const ids=Object.keys(o.c||{}).filter(x=>dish(x)),totMin=ids.reduce((a,x)=>a+recipeMinutes(dish(x),o.c[x]),0),t0=o.cookTs||o.ts||0;
-    const left=t0&&totMin?Math.max(0,Math.ceil((totMin*60000-(Date.now()-t0))/60000)):0,h=Math.floor(left/60),mm=left%60;
-    const time=left?`<div class="cd-time">${h?`<span>${h}<small>ч</small></span>`:''}<span>${mm}<small>мин</small></span></div><em class="cd-left">осталось</em>`:`<div class="cd-time"><span>${p.step||1}<small>из ${p.total||'—'}</small></span></div>`;
-    return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong><span class="cook-step-meta">Шаг ${stepNo} из ${stepTotal}</span><div class="cook-step-wave wbp-live" data-wave-key="${o.id}:cook-step" data-mode="determinate" data-progress="${(stepNo/stepTotal).toFixed(4)}" data-h="10" data-sw="5" data-wl="18" role="progressbar" aria-valuemin="0" aria-valuemax="${stepTotal}" aria-valuenow="${Math.min(stepNo,stepTotal)}" aria-label="Шаг ${stepNo} из ${stepTotal}"></div></div>${cookPhotoArt(d0,o.id)}<div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}" aria-label="Продолжить готовку с шага ${Math.max(1,+p.step||1)}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
+    const p=o.cookStep||{},ids=Object.keys(o.c||{}).filter(x=>dish(x)),dishId=p.dishId||ids.find(x=>dish(x)?.n===p.dish)||ids[0],d0=dish(dishId),stepNo=Math.max(1,+p.step||1),stepTotal=Math.max(1,+p.total||(d0?stp(d0).length:1));
+    const dishIndex=ids.indexOf(dishId),dishComplete=stepNo>=stepTotal,finishOrder=dishComplete&&ids.length>0&&dishIndex===ids.length-1,advanceDish=dishComplete&&dishIndex>=0&&dishIndex<ids.length-1;
+    const ctaAction=finishOrder?'oready':'ocontinue',ctaLabel=finishOrder?'Завершить готовку':advanceDish?'Следующее блюдо':'Продолжить готовку';
+    const total=ids.reduce((sum,id)=>sum+recipeMinutes(dish(id),o.c[id]),0)||recipeMinutes(d0);
+    const end=total?digestStart(o)+total*60000:0,timer=digestClock(end);
+    const stepProgress=Math.min(1,stepNo/stepTotal),title=esc(p.dish||d0?.n||'Ваш заказ');
+    return `<div class="cd-shell"><div class="cook-digest">
+      ${cookPhotoArt(d0,o.id)}
+      <div class="cd-copy">
+        <b class="cook-eyebrow">${ic('pot',22)}Сейчас готовится</b>
+        <div class="cd-clock-row"><div data-cook-end="${end}" data-clock-shape="${timer.shape}">${timer.html}</div></div>
+        <strong class="cd-title">${title}</strong>
+        <div class="cd-progress"><span class="cook-step-meta">Шаг ${stepNo} из ${stepTotal}</span>
+        <div class="cook-step-wave wbp-live" data-wave-key="${o.id}:cook-step" data-mode="determinate" data-progress="${stepProgress.toFixed(4)}" data-h="15" data-sw="6" data-wl="24" role="progressbar" aria-valuemin="0" aria-valuemax="${stepTotal}" aria-valuenow="${stepNo}" aria-label="Шаг ${stepNo} из ${stepTotal}"></div></div>
+      </div>
+      <div class="cd-acts">
+        <button class="btn rp cd-main" data-a="${ctaAction}" data-id="${o.id}">${finishOrder?ic('check',20,2):advanceDish?ic('r',20):ic('play',20,2)}<span>${ctaLabel}</span></button>
+        <button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </div></div>`})():'';
   const progress=!cook&&st!='done'?`<div class="ord-guest-progress">${ordSteps(st,o)}${st=='cook'&&o.cookStep?`<div class="ord-cook-step"><b>Сейчас готовит</b><span>${esc(o.cookStep.dish||'Блюдо')} · шаг ${o.cookStep.step}/${o.cookStep.total}</span><small>${esc(o.cookStep.text||'')}</small></div>`:''}</div>`:'';
   return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${cooking||progress}${btns?`<div class="row ord-actions" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }

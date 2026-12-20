@@ -124,7 +124,7 @@ const FM={
 const inv=o=>Object.fromEntries(Object.entries(o).map(([a,b])=>[b,a]));
 function cv(kind,obj,to){
   if(!obj||typeof obj!=='object')return obj;
-  const m=to==='en'?FM[kind]:inv(FM[kind]),o={};
+  const m=to==='en'?inv(FM[kind]):FM[kind],o={};
   for(const k in obj)o[m[k]||k]=obj[k];
   return o;
 }
