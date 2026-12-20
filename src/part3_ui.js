@@ -46,7 +46,10 @@ const rowMeta=(d,n)=>`${n} ${pl(n,'порция','порции','порций')}
 /* ---------- карточка заказа ---------- */
 function ordName(o){return o.by||'Гость'}
 function ordItems(o){return Object.entries(o.c||{}).map(([id,n])=>(dish(id)?.n||'?')+' ×'+n).join(', ')}
-function ordSteps(st){const i=['new','taken','cook','ready'].indexOf(st),pct=[0,24,54,100][Math.max(0,i)];return`<div class="ord-progress" role="img" aria-label="Этап заказа: ${esc(STL[st]||st)}"><div class="ord-track"><i style="width:${pct}%"></i></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`}
+function ordSteps(st){
+  const i=['new','taken','cook','ready'].indexOf(st),p=[.08,.34,.64,1][Math.max(0,i)];
+  return`<div class="ord-progress" role="img" aria-label="Этап заказа: ${esc(STL[st]||st)}"><div class="wbp-live" data-bar="1" data-progress="${p}" data-h="18" data-sw="6" data-wl="26"></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
+}
 function ordCard(o,cook){
   const st=o.st||'new',items=ordItems(o);
   let btns='';
@@ -67,7 +70,7 @@ function ordCard(o,cook){
     const ids=Object.keys(o.c||{}).filter(x=>dish(x)),totMin=ids.reduce((a,x)=>a+recipeMinutes(dish(x),o.c[x]),0),t0=o.cookTs||o.ts||0;
     const left=t0&&totMin?Math.max(0,Math.ceil((totMin*60000-(Date.now()-t0))/60000)):0,h=Math.floor(left/60),mm=left%60;
     const time=left?`<div class="cd-time">${h?`<span>${h}<small>ч</small></span>`:''}<span>${mm}<small>мин</small></span></div><em class="cd-left">осталось</em>`:`<div class="cd-time"><span>${p.step||1}<small>из ${p.total||'—'}</small></span></div>`;
-    return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong></div><div class="cook-art" aria-hidden="true"><i class="steam steam-a"></i><i class="steam steam-b"></i><i class="steam steam-c"></i><span class="cook-haze"></span><div class="cook-food-frame"><div class="cook-food-image">${d0?pic(d0,icOf(d0),'big',mOf(d0)):ic('pot',32)}</div></div></div><div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
+    return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong></div><div class="cook-art" aria-hidden="true"><i class="steam steam-a"></i><i class="steam steam-b"></i><i class="steam steam-c"></i><span class="cook-haze"></span><span class="cook-ring r1"></span><span class="cook-ring r2"></span><div class="cook-food-image">${d0?pic(d0,icOf(d0),'big',mOf(d0)):ic('pot',32)}</div></div><div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
   const progress=!cook&&st!='done'?`<div class="ord-guest-progress">${ordSteps(st)}${st=='cook'&&o.cookStep?`<div class="ord-cook-step"><b>Сейчас готовит</b><span>${esc(o.cookStep.dish||'Блюдо')} · шаг ${o.cookStep.step}/${o.cookStep.total}</span><small>${esc(o.cookStep.text||'')}</small></div>`:''}</div>`:'';
   return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${cooking||progress}${btns?`<div class="row ord-actions" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }
@@ -123,9 +126,9 @@ const V=[
   }else{
     if(act.length)h+=`<div class="sec"><h3>${ic('mail',20)}Мои заказы</h3>${act.map(o=>ordCard(o,0)).join('')}</div>`;
   }
-  if(!ids.length)h+=empty('cart','Корзина пуста.<br>Выберите блюда в меню.');
+  if(!ids.length){if(!act.length)h+=empty('cart','Корзина пуста.<br>Выберите блюда в меню.')}
   else h+=`<div class="sec">${ids.map(id=>{const d=dish(id),n=S.cart[id];return`<div class="fi">${pic(d,icOf(d),'sm',mOf(d))}<div data-a="open" data-id="${id}" style="cursor:pointer"><b>${esc(d.n)}</b><div class="meta" style="margin:2px 0 0" data-cm="${id}">${rowMeta(d,n)}</div></div><div class="st"><button class="rp" data-a="sub" data-id="${id}" aria-label="Убрать">${ic('rem',18)}</button>${rb(n,'data-cr="'+id+'"')}<button class="rp" data-a="add" data-id="${id}" aria-label="Добавить">${ic('add',18)}</button></div></div>`}).join('')}</div><div class="sum" id="ctot">${cartTot()}</div>`;
-  h+=cook?`<div id="cneed">${ids.length?cartNeed():''}</div>`:(ids.length?`<div class="row center" style="margin-top:16px"><button class="btn rp" style="width:100%;max-width:440px;height:52px" data-a="order">${ic('mail',20)}<span>Отправить заказ Данечке</span></button></div>`:'');
+  h+=cook?`<div id="cneed">${ids.length?cartNeed():''}</div>`:(ids.length?`<div class="row center" style="margin-top:16px"><button class="btn rp" style="width:100%;max-width:440px;height:52px" data-a="order">${ic('mail',20)}<span>Отправить заказ повару</span></button></div>`:'');
   if(hist.length)h+=`<div class="sec"><h3>${ic('hist',20)}История заказов</h3>${hist.map(o=>ordCard(o,cook?1:0)).join('')}</div>`;
   return h;
 },

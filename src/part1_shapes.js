@@ -19,6 +19,10 @@ function shp(N,a){const v=1+a;let d='';for(let i=0;i<=140;i++){const t=i/140*2*M
 [[4,.18],[8,.11],[6,.13],[12,.065]].forEach((s,i)=>document.documentElement.style.setProperty('--m'+i,shp(...s)));
 /* m4 — скруглённый квадрат (superellipse) для фигур-контейнеров */
 document.documentElement.style.setProperty('--m4',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='3' y='3' width='94' height='94' rx='30'/></svg>`)}")`);
+const wv=(n,a,r,mode)=>{let d='';for(let i=0;i<=180;i++){const t=i/180*2*Math.PI,k=r*(1+a*Math.cos(n*t));d+=(i?'L':'M')+(k*Math.cos(t)).toFixed(3)+','+(k*Math.sin(t)).toFixed(3)}d+='Z';
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-1.25 -1.25 2.5 2.5'><path d='${d}'${mode==='fill'?'':` fill='none' stroke='#000' stroke-width='${mode}'`}/></svg>`;
+  return`url("data:image/svg+xml,${encodeURIComponent(svg)}")`};
+{const rs=document.documentElement.style;rs.setProperty('--mc-fill',wv(6,.075,.8,'fill'));rs.setProperty('--mc-r1',wv(6,.075,.93,.04));rs.setProperty('--mc-r2',wv(6,.075,1.06,.022))}
 
 const R=[
 ['Мясная котлета','Котлеты',35,290,'сытное,нежное','фарш говяжий 400 г,лук 1 шт,яйца 1 шт,хлеб белый 50 г,соль','Лук измельчить, смешать с фаршем, яйцом и размоченным хлебом|Сформировать котлеты|Обжарить по 5 минут с каждой стороны, довести под крышкой 10 минут'],

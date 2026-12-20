@@ -1298,6 +1298,7 @@ main{padding-bottom:132px}
 
 #tmrbar{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ord-progress{margin-top:8px;padding:0 1px}
+.ord-progress .wbp-live{display:block;width:100%;height:18px}
 .ord-track{height:5px;border-radius:99px;background:var(--sch);overflow:hidden}
 .ord-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--p),color-mix(in srgb,var(--p) 65%,#88A6FF));transition:width .45s var(--e)}
 .ord-progress-foot{display:flex;justify-content:space-between;margin-top:5px;font:500 10px/1.2 var(--fm);color:var(--osv)}
@@ -1485,16 +1486,18 @@ main{padding-bottom:132px}
 .cd-arrow{flex:none;width:60px;padding:0;border-radius:8px 20px 20px 8px;background:color-mix(in srgb,var(--opc) 14%,transparent);color:var(--opc)}
 .cook-art{grid-area:art;width:112px;height:120px;position:relative;display:grid;place-items:center;isolation:isolate}
 .cook-haze{position:absolute;inset:6px;border-radius:48% 52% 44% 56%/60% 42% 58% 40%;background:color-mix(in srgb,var(--p) 26%,transparent);filter:blur(16px);animation:hazePulse 3.2s ease-in-out infinite;z-index:-1}
-.cook-food-frame{position:relative;width:92px;height:98px;border-radius:56% 44% 51% 49%/43% 57% 43% 57%;transform:rotate(4deg);z-index:2}
-.cook-food-frame::before{content:"";position:absolute;inset:-7px;border-radius:inherit;border:2px solid color-mix(in srgb,var(--p) 55%,transparent)}
-.cook-food-image{width:100%;height:100%;overflow:hidden;border-radius:inherit;background:var(--pc);transform:rotate(-4deg) scale(1.08)}
-.cook-food-image>.pic{width:100%;height:100%;min-width:0;min-height:0;border-radius:inherit}
+.cook-ring{position:absolute;inset:2px;z-index:1;background:color-mix(in srgb,var(--p) 58%,var(--opc));pointer-events:none}
+.cook-ring.r1{-webkit-mask:var(--mc-r1) center/100% 100% no-repeat;mask:var(--mc-r1) center/100% 100% no-repeat;opacity:.68}
+.cook-ring.r2{-webkit-mask:var(--mc-r2) center/100% 100% no-repeat;mask:var(--mc-r2) center/100% 100% no-repeat;opacity:.42;transform:rotate(10deg)}
+.cook-food-image{position:relative;z-index:2;width:82px;height:88px;display:grid;place-items:center;overflow:hidden;background:var(--pc);-webkit-mask:var(--mc-fill) center/100% 100% no-repeat;mask:var(--mc-fill) center/100% 100% no-repeat}
+.cook-food-image>.pic{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;margin:0!important;border-radius:0!important;-webkit-mask:none!important;mask:none!important;background:transparent}
 .cook-food-image .pic.big img{object-fit:cover}
+.cook-food-image .pic.big svg{width:62%;height:62%}
 .cook-art .steam{position:absolute;bottom:98px;width:5px;height:19px;border-left:2px solid color-mix(in srgb,var(--p) 78%,var(--osv));border-radius:50%;opacity:0;z-index:3;animation:steamRise 2.1s ease-in-out infinite}
 .cook-art .steam-a{left:28px;animation-delay:0s}.cook-art .steam-b{left:52px;height:23px;animation-delay:.55s}.cook-art .steam-c{left:74px;height:17px;animation-delay:1.05s}
 @keyframes steamRise{0%{opacity:0;transform:translateY(8px) scale(.75)}30%{opacity:.8}100%{opacity:0;transform:translateY(-10px) scale(1.12)}}
 @keyframes hazePulse{50%{transform:scale(1.1);opacity:.65}}
-@media(max-width:390px){.cook-digest{grid-template-columns:minmax(0,1fr) 88px;padding:13px}.cook-art{width:88px;height:100px}.cook-food-frame{width:72px;height:80px}.cook-art .steam{bottom:80px}.cook-art .steam-a{left:20px}.cook-art .steam-b{left:41px}.cook-art .steam-c{left:60px}}
+@media(max-width:390px){.cook-digest{grid-template-columns:minmax(0,1fr) 88px;padding:13px}.cook-art{width:88px;height:100px}.cook-food-image{width:68px;height:76px}.cook-art .steam{bottom:80px}.cook-art .steam-a{left:20px}.cook-art .steam-b{left:41px}.cook-art .steam-c{left:60px}}
 
 /* Холодильник: кнопки-заголовок + обе панели списка внутри единой карточки */
 .sec.fridge-card{padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--ol) 42%,transparent);border-radius:var(--r,26px)}
@@ -1575,7 +1578,7 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(172px + env(safe-are
 .nav:has(button:nth-child(5).on){--i:4}
 
 /* скользящее выделение */
-.nav-pill{position:absolute;z-index:0;left:3px;top:3px;bottom:3px;width:calc((100% - 6px)/5);border-radius:999px;background:color-mix(in srgb,var(--p) 20%,transparent);transform:translateX(calc(var(--i)*100%));clip-path:circle(150% at 50% 50%);transition:transform .56s cubic-bezier(.2,.8,.2,1),clip-path .62s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.nav-pill{position:absolute;z-index:0;left:3px;top:3px;bottom:3px;width:calc((100% - 6px)/5);border-radius:999px;background:color-mix(in srgb,var(--p) 20%,transparent);transform:translateX(calc(var(--i)*100%));clip-path:circle(150% at 50% 50%);transition:transform .9s cubic-bezier(.22,.61,.36,1),clip-path 1.3s cubic-bezier(.22,.61,.36,1);pointer-events:none}
 .nav:not(.nav-ready) .nav-pill{clip-path:circle(0 at 50% 50%);transition:none!important}
 
 .nav button,.nav button.rp{position:relative;z-index:1;min-width:0;height:100%;padding:0;margin:0;background:none;border:0;border-radius:999px;overflow:hidden;color:var(--osv);font:600 11px/1.15 var(--f);transition:color .3s}
@@ -2159,8 +2162,7 @@ dialog.sb-setup-dialog{width:min(480px,calc(100vw - 24px))!important;max-width:4
 .cd-main,.cd-arrow{border-radius:999px!important}
 .cd-main{box-shadow:0 4px 12px color-mix(in srgb,var(--p) 16%,transparent)}
 .cd-arrow{width:52px;height:52px;background:color-mix(in srgb,var(--p) 11%,var(--sc));border:1px solid color-mix(in srgb,var(--p) 20%,transparent)}
-.cook-food-frame::before{inset:-5px;border:1.5px solid color-mix(in srgb,var(--p) 42%,var(--s));border-radius:50%;box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 8%,transparent)}
-.cook-food-image{transform:rotate(-4deg) scale(1.04);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--s) 76%,transparent)}
+.cook-food-image{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--s) 76%,transparent)}
 .sb-status-actions .sb-action-stop .sb-action-icon svg{animation:sbStopTap .7s cubic-bezier(.2,.8,.2,1) both!important}
 .sb-status-actions .sb-action-play .sb-action-icon svg{animation:sbPlayTap .7s cubic-bezier(.2,.8,.2,1) both!important}
 .sb-status-actions .sb-anim-write .sb-action-icon svg{animation:sbSyncSpin .95s cubic-bezier(.2,.8,.2,1) both!important}
@@ -2842,6 +2844,10 @@ function shp(N,a){const v=1+a;let d='';for(let i=0;i<=140;i++){const t=i/140*2*M
 [[4,.18],[8,.11],[6,.13],[12,.065]].forEach((s,i)=>document.documentElement.style.setProperty('--m'+i,shp(...s)));
 /* m4 — скруглённый квадрат (superellipse) для фигур-контейнеров */
 document.documentElement.style.setProperty('--m4',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='3' y='3' width='94' height='94' rx='30'/></svg>`)}")`);
+const wv=(n,a,r,mode)=>{let d='';for(let i=0;i<=180;i++){const t=i/180*2*Math.PI,k=r*(1+a*Math.cos(n*t));d+=(i?'L':'M')+(k*Math.cos(t)).toFixed(3)+','+(k*Math.sin(t)).toFixed(3)}d+='Z';
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-1.25 -1.25 2.5 2.5'><path d='${d}'${mode==='fill'?'':` fill='none' stroke='#000' stroke-width='${mode}'`}/></svg>`;
+  return`url("data:image/svg+xml,${encodeURIComponent(svg)}")`};
+{const rs=document.documentElement.style;rs.setProperty('--mc-fill',wv(6,.075,.8,'fill'));rs.setProperty('--mc-r1',wv(6,.075,.93,.04));rs.setProperty('--mc-r2',wv(6,.075,1.06,.022))}
 
 const R=[
 ['Мясная котлета','Котлеты',35,290,'сытное,нежное','фарш говяжий 400 г,лук 1 шт,яйца 1 шт,хлеб белый 50 г,соль','Лук измельчить, смешать с фаршем, яйцом и размоченным хлебом|Сформировать котлеты|Обжарить по 5 минут с каждой стороны, довести под крышкой 10 минут'],
@@ -3138,7 +3144,7 @@ function notes(){
 const vis=()=>notes().filter(n=>!S.dis[n.k]),hotN=()=>vis().filter(n=>n.hot).length;
 
 /* ---------- корзина / потребности ---------- */
-function need(){const m={};for(const id in S.cart){const d=dish(id);if(!d)continue;P(d).forEach(i=>{if(!i.q)return;const k=key(i.n)+'|'+i.u;(m[k]=m[k]||{n:cap(i.n),u:i.u,q:0}).q+=i.q*S.cart[id]/d.b})}return Object.values(m)}
+function need(c=S.cart){const m={};for(const id in c){const d=dish(id);if(!d)continue;P(d).forEach(i=>{if(!i.q)return;const k=key(i.n)+'|'+i.u;(m[k]=m[k]||{n:cap(i.n),u:i.u,q:0}).q+=i.q*c[id]/d.b})}return Object.values(m)}
 const have=(n,u)=>FR().filter(f=>key(f.n)==key(n)&&f.u==u&&dl(f.x)>=0).reduce((a,f)=>a+f.q,0);
 const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0),cids=()=>Object.keys(S.cart).filter(id=>dish(id)&&!dish(id).d);
 const addShop=n=>{const cn=foodName(cap(n)),k=key(n);if(cn&&!SH().some(x=>key(x.n)==k))S.shop.push({id:uid(),n:cn,ts:now()})};
@@ -3204,7 +3210,10 @@ const rowMeta=(d,n)=>`${n} ${pl(n,'порция','порции','порций')}
 /* ---------- карточка заказа ---------- */
 function ordName(o){return o.by||'Гость'}
 function ordItems(o){return Object.entries(o.c||{}).map(([id,n])=>(dish(id)?.n||'?')+' ×'+n).join(', ')}
-function ordSteps(st){const i=['new','taken','cook','ready'].indexOf(st),pct=[0,24,54,100][Math.max(0,i)];return`<div class="ord-progress" role="img" aria-label="Этап заказа: ${esc(STL[st]||st)}"><div class="ord-track"><i style="width:${pct}%"></i></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`}
+function ordSteps(st){
+  const i=['new','taken','cook','ready'].indexOf(st),p=[.08,.34,.64,1][Math.max(0,i)];
+  return`<div class="ord-progress" role="img" aria-label="Этап заказа: ${esc(STL[st]||st)}"><div class="wbp-live" data-bar="1" data-progress="${p}" data-h="18" data-sw="6" data-wl="26"></div><div class="ord-progress-foot"><span>Заказ оформлен</span><span>Готово</span></div></div>`;
+}
 function ordCard(o,cook){
   const st=o.st||'new',items=ordItems(o);
   let btns='';
@@ -3225,7 +3234,7 @@ function ordCard(o,cook){
     const ids=Object.keys(o.c||{}).filter(x=>dish(x)),totMin=ids.reduce((a,x)=>a+recipeMinutes(dish(x),o.c[x]),0),t0=o.cookTs||o.ts||0;
     const left=t0&&totMin?Math.max(0,Math.ceil((totMin*60000-(Date.now()-t0))/60000)):0,h=Math.floor(left/60),mm=left%60;
     const time=left?`<div class="cd-time">${h?`<span>${h}<small>ч</small></span>`:''}<span>${mm}<small>мин</small></span></div><em class="cd-left">осталось</em>`:`<div class="cd-time"><span>${p.step||1}<small>из ${p.total||'—'}</small></span></div>`;
-    return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong></div><div class="cook-art" aria-hidden="true"><i class="steam steam-a"></i><i class="steam steam-b"></i><i class="steam steam-c"></i><span class="cook-haze"></span><div class="cook-food-frame"><div class="cook-food-image">${d0?pic(d0,icOf(d0),'big',mOf(d0)):ic('pot',32)}</div></div></div><div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
+    return`<div class="cook-digest"><div class="cd-copy"><b class="cook-eyebrow">СЕЙЧАС ГОТОВИТСЯ</b>${time}<strong class="cd-title">${esc(p.dish||d0?.n||'Ваш заказ')}</strong></div><div class="cook-art" aria-hidden="true"><i class="steam steam-a"></i><i class="steam steam-b"></i><i class="steam steam-c"></i><span class="cook-haze"></span><span class="cook-ring r1"></span><span class="cook-ring r2"></span><div class="cook-food-image">${d0?pic(d0,icOf(d0),'big',mOf(d0)):ic('pot',32)}</div></div><div class="cd-acts"><button class="btn rp cd-main" data-a="ocontinue" data-id="${o.id}">${ic('play',18,2)}<span>Продолжить готовку</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${dishId||''}" aria-label="Открыть рецепт">${ic('r',20)}</button></div></div>`})():'';
   const progress=!cook&&st!='done'?`<div class="ord-guest-progress">${ordSteps(st)}${st=='cook'&&o.cookStep?`<div class="ord-cook-step"><b>Сейчас готовит</b><span>${esc(o.cookStep.dish||'Блюдо')} · шаг ${o.cookStep.step}/${o.cookStep.total}</span><small>${esc(o.cookStep.text||'')}</small></div>`:''}</div>`:'';
   return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${cooking||progress}${btns?`<div class="row ord-actions" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }
@@ -3281,9 +3290,9 @@ const V=[
   }else{
     if(act.length)h+=`<div class="sec"><h3>${ic('mail',20)}Мои заказы</h3>${act.map(o=>ordCard(o,0)).join('')}</div>`;
   }
-  if(!ids.length)h+=empty('cart','Корзина пуста.<br>Выберите блюда в меню.');
+  if(!ids.length){if(!act.length)h+=empty('cart','Корзина пуста.<br>Выберите блюда в меню.')}
   else h+=`<div class="sec">${ids.map(id=>{const d=dish(id),n=S.cart[id];return`<div class="fi">${pic(d,icOf(d),'sm',mOf(d))}<div data-a="open" data-id="${id}" style="cursor:pointer"><b>${esc(d.n)}</b><div class="meta" style="margin:2px 0 0" data-cm="${id}">${rowMeta(d,n)}</div></div><div class="st"><button class="rp" data-a="sub" data-id="${id}" aria-label="Убрать">${ic('rem',18)}</button>${rb(n,'data-cr="'+id+'"')}<button class="rp" data-a="add" data-id="${id}" aria-label="Добавить">${ic('add',18)}</button></div></div>`}).join('')}</div><div class="sum" id="ctot">${cartTot()}</div>`;
-  h+=cook?`<div id="cneed">${ids.length?cartNeed():''}</div>`:(ids.length?`<div class="row center" style="margin-top:16px"><button class="btn rp" style="width:100%;max-width:440px;height:52px" data-a="order">${ic('mail',20)}<span>Отправить заказ Данечке</span></button></div>`:'');
+  h+=cook?`<div id="cneed">${ids.length?cartNeed():''}</div>`:(ids.length?`<div class="row center" style="margin-top:16px"><button class="btn rp" style="width:100%;max-width:440px;height:52px" data-a="order">${ic('mail',20)}<span>Отправить заказ повару</span></button></div>`:'');
   if(hist.length)h+=`<div class="sec"><h3>${ic('hist',20)}История заказов</h3>${hist.map(o=>ordCard(o,cook?1:0)).join('')}</div>`;
   return h;
 },
@@ -4249,7 +4258,7 @@ function stepIngs(d,stepTxt,portions){
 function showCook(){
   dlg._tmrReturnCook=false;
   const c=CK,id=c.ids[c.i];if(!id||!dish(id)){dlg.close&&dlg.close();return}
-  const d=dish(id),L=stp(d),n=S.cart[id]||1,tot=c.ids.reduce((a,x)=>a+stp(dish(x)).length,0),dn=c.ids.reduce((a,x,j)=>a+(j<c.i?stp(dish(x)).length:j==c.i?Math.min(stp(dish(x)).length,c.s+1):0),0),m=(L[c.s]||'').match(/(\d+)(?:[–-]\d+)?\s*мин/),last=c.i==c.ids.length-1&&c.s==L.length-1;
+  const d=dish(id),L=stp(d),n=((c.orderId&&OR().find(x=>x.id==c.orderId)?.c[id])||S.cart[id]||1),tot=c.ids.reduce((a,x)=>a+stp(dish(x)).length,0),dn=c.ids.reduce((a,x,j)=>a+(j<c.i?stp(dish(x)).length:j==c.i?Math.min(stp(dish(x)).length,c.s+1):0),0),m=(L[c.s]||'').match(/(\d+)(?:[–-]\d+)?\s*мин/),last=c.i==c.ids.length-1&&c.s==L.length-1;
   if(c.orderId){const o=OR().find(x=>x.id==c.orderId);if(o&&o.st==='cook'){const progress={dish:d.n,dishId:id,step:c.s+1,total:L.length,text:L[c.s]||''};if(JSON.stringify(o.cookStep)!==JSON.stringify(progress)){o.cookStep=progress;save();if(tab===1)render()}}}
   const act=tmrActive();
   const stepTxt=(L[c.s]||'').toLowerCase();
@@ -4957,14 +4966,14 @@ const A={
     const o={id:uid(),c:{...S.cart},at:new Date().toLocaleString('ru',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}),by:profileName('guest'),st:'new',ts:now()};
     S.orders.push(o);S.cart={};save();
     const sum=ordItems(o);render();
-    T('Заказ отправлен Данечке');pushNow('Заказ отправлен',sum);
+    T('Заказ отправлен повару');pushNow('Заказ отправлен',sum);
     tgSend(`Новый заказ от ${o.by}: ${sum}`);
     if(S.auto&&syncConfigured())setTimeout(()=>sync(),1200);
   },
   oaccept:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='taken';o.ts=now();save();render();T('Заказ принят');pushNow('Заказ принят','Можно начинать готовить');tgSend(`Данечка принял заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&syncConfigured())setTimeout(()=>sync(),900)},
   oload:id=>{const o=OR().find(x=>x.id==id);if(!o)return;for(const k in o.c)S.cart[k]=(S.cart[k]||0)+o.c[k];o.st='taken';o.ts=now();save();tab=1;render();T('Заказ в корзине')},
-  ocookit:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='cook';o.ts=now();o.cookTs=Date.now();S.cart={...o.c};save();tab=1;render();T('Готовим!');tgSend(`Данечка готовит заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&syncConfigured())setTimeout(()=>sync(),900);cookStart(cids(),id)},
-  ocontinue:id=>{const o=OR().find(x=>x.id==id);if(!o||o.st!=='cook')return;S.cart={...o.c};const ids=Object.keys(o.c||{}).filter(x=>dish(x));save();tab=1;render();cookStart(ids,id,true)},
+  ocookit:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='cook';o.ts=now();o.cookTs=Date.now();save();tab=1;render();T('Готовим!');tgSend(`Данечка готовит заказ ${o.by}: ${ordItems(o)}`);if(S.auto&&syncConfigured())setTimeout(()=>sync(),900);cookStart(Object.keys(o.c||{}).filter(x=>dish(x)),id)},
+  ocontinue:id=>{const o=OR().find(x=>x.id==id);if(!o||o.st!=='cook')return;const ids=Object.keys(o.c||{}).filter(x=>dish(x));tab=1;render();cookStart(ids,id,true)},
   oready:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='ready';o.ts=now();save();render();T('Отмечено: готово');pushNow('Заказ готов','Ждём Анечку');tgSend(`Готово! Заказ ${o.by} готов — забирай`);if(S.auto&&syncConfigured())setTimeout(()=>sync(),900)},
   odel:async id=>{if(!await appConfirm({title:'Удалить заказ?',message:'Заказ исчезнет из истории на этом устройстве и при синхронизации.',accept:'Удалить'}))return;const o=OR().find(x=>x.id==id);if(o){o.d=1;o.ts=now();save();render();T('Заказ удалён из истории')}},
   odone:id=>{const o=OR().find(x=>x.id==id);if(!o)return;o.st='done';o.ts=now();save();render();T('Заказ выполнен')},
@@ -4983,7 +4992,7 @@ const A={
   cj:id=>{CK.i=+id;CK.s=0;CK.credit=0;showCook()},
   tm:m=>{const d=dish(CK.ids[CK.i]),M=+m;S.tmr={ids:[...CK.ids],i:CK.i,s:CK.s,end:Date.now()+M*6e4,total:M*6e4,left:0,min:M,name:d?d.n:'Блюдо',ts:now()};tmrSave();ensureTicker();tmrBar();showCook();hap(12);T(`Таймер на ${M} мин — работает даже если закрыть экран`);pushNow('Едулька · таймер',`Поставлен на ${M} мин: ${d?.n||''}`)},
   tmstop:()=>{S.tmr=null;tmrSave();stopTicker();tmrBar();if(dlg.open&&dlg.dataset.k=='cook')showCook()},
-  cfin:id=>{if(id=='1')deduct();const order=CK.orderId&&OR().find(x=>x.id==CK.orderId);if(order){order.st='done';order.ts=now()}S.cart={};S.tmr=null;tmrSave();stopTicker();tmrBar();save();dlg.close();render();T(order?'Заказ отдан':id=='1'?'Приятного аппетита! Продукты списаны':'Приятного аппетита!')},
+  cfin:id=>{const order=CK.orderId&&OR().find(x=>x.id==CK.orderId);if(id=='1')deduct(order?order.c:S.cart);if(order){order.st='done';order.ts=now()}else S.cart={};S.tmr=null;tmrSave();stopTicker();tmrBar();save();dlg.close();render();T(order?'Заказ отдан':id=='1'?'Приятного аппетита! Продукты списаны':'Приятного аппетита!')},
   /* план */
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
@@ -5168,7 +5177,7 @@ function showEnd(){
   dlg.innerHTML=`<div class="dc"><div class="hd"></div>${empty('check','<b style="font:800 22px/1.2 var(--fd);color:var(--os);display:block;margin-bottom:4px">Всё приготовлено!</b>Списать использованные продукты из холодильника?')}<div class="row center" style="margin-top:16px"><button class="btn2 rp" data-a="cfin" data-id="0">${CK.orderId?'Отдать заказ':'Не списывать'}</button><button class="btn rp" data-a="cfin" data-id="1">${CK.orderId?'Списать и отдать заказ':'Списать продукты'}</button></div></div>`;
   openD(dlg);
 }
-function deduct(){need().forEach(i=>{let r=i.q;FR().filter(f=>key(f.n)==key(i.n)&&f.u==i.u&&dl(f.x)>=0).sort((a,b)=>dl(a.x)-dl(b.x)).forEach(f=>{const t=Math.min(f.q,r);f.q=fm(f.q-t);f.ts=now();r-=t})})}
+function deduct(c=S.cart){need(c).forEach(i=>{let r=i.q;FR().filter(f=>key(f.n)==key(i.n)&&f.u==i.u&&dl(f.x)>=0).sort((a,b)=>dl(a.x)-dl(b.x)).forEach(f=>{const t=Math.min(f.q,r);f.q=fm(f.q-t);f.ts=now();r-=t})})}
 
 /* Автоподсказки продукта: общий каталог названий из рецептов, холодильника и покупок. */
 function foodAutoUpdate(el){
