@@ -40,7 +40,7 @@ function updTot(up){
   box[3].querySelector('.lbl').textContent=pl(ids.length,'блюдо','блюда','блюд');
   const sm=h.querySelector('small');if(sm)sm.textContent=`вместе ${a}, по очереди ${b}`;
 }
-function cartNeed(){const n=need(),miss=n.filter(i=>have(i.n,i.u)<i.q);return`<div class="sec"><h3>${ic('bag',20)}Продукты на заказ</h3><table class="tb"><tr><th>Продукт</th><th>Нужно</th><th>В наличии</th></tr>${n.map(i=>{const hv=have(i.n,i.u),ok=hv>=i.q;return`<tr><td>${esc(cap(i.n))}</td><td>${fm(i.q)} ${esc(i.u)}</td><td><span class="pl ${ok?'':'er'}">${ok?'хватает':'не хватает '+fm(i.q-hv)+' '+esc(i.u)}</span></td></tr>`}).join('')}</table></div><div class="row" style="margin-top:12px;justify-content:center">${miss.length?`<button class="btn2 rp" style="flex:1;min-width:180px" data-a="tobuy">В список покупок (${miss.length})</button>`:''}<button class="btn rp" style="flex:1;min-width:180px" data-a="cook">${ic('play',20)}Начать готовить</button></div>`}
+function cartNeed(){const n=need(),miss=n.filter(i=>have(i.n,i.u)<i.q),active=!!(CK?.active&&!CK.orderId),label=active?(CK.done?'Завершить готовку':'Продолжить готовку'):'Начать готовить',action=active?'cookResume':'cook';return`<div class="sec"><h3>${ic('bag',20)}Продукты на заказ</h3><table class="tb"><tr><th>Продукт</th><th>Нужно</th><th>В наличии</th></tr>${n.map(i=>{const hv=have(i.n,i.u),ok=hv>=i.q;return`<tr><td>${esc(cap(i.n))}</td><td>${fm(i.q)} ${esc(i.u)}</td><td><span class="pl ${ok?'':'er'}">${ok?'хватает':'не хватает '+fm(i.q-hv)+' '+esc(i.u)}</span></td></tr>`}).join('')}</table></div><div class="row" style="margin-top:12px;justify-content:center">${miss.length?`<button class="btn2 rp" style="flex:1;min-width:180px" data-a="tobuy">В список покупок (${miss.length})</button>`:''}<button class="btn rp" style="flex:1;min-width:180px" data-a="${action}">${ic(active?'play':'play',20)}${label}</button></div>`}
 const rowMeta=(d,n)=>`${n} ${pl(n,'порция','порции','порций')} · ${esc(psOf(d))}`;
 
 /* ---------- карточка заказа ---------- */
@@ -162,6 +162,19 @@ function ordCard(o,cook){
   return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${cooking||progress}${btns?`<div class="row ord-actions" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }
 
+function personalCookCard(){
+  const c=CK;if(!c?.active||c.orderId||!c.ids?.length)return'';
+  const ids=c.ids.filter(id=>dish(id)),index=Math.max(0,ids.indexOf(c.ids[c.i])),id=ids[index],d=dish(id);if(!d)return'';
+  const counts=ids.map(x=>stp(dish(x)).length),totalSteps=Math.max(1,counts.reduce((sum,n)=>sum+n,0)),before=counts.slice(0,index).reduce((sum,n)=>sum+n,0),stepNo=c.done?totalSteps:before+Math.min(counts[index],Math.max(1,(+c.s||0)+1)),pct=Math.min(1,stepNo/totalSteps),total=ids.reduce((sum,x)=>sum+recipeMinutes(dish(x),S.cart[x]||1),0),saved=Math.max(0,+c.savedMs||0),start=+c.startedAt||Date.now(),end=total?start+Math.max(0,total*60000-saved):0,timer=digestClock(end),finished=!!c.done;
+  return`<div class="cd-shell"><div class="cook-digest">
+    ${cookPhotoArt(d,`personal-${start}`)}
+    <div class="cd-copy"><b class="cook-eyebrow">${ic('pot',22)}${finished?'Готовка завершена':'Сейчас готовится'}</b>
+      <div class="cd-clock-row"><div data-cook-end="${end}" data-clock-shape="${timer.shape}">${timer.html}</div></div>
+      <strong class="cd-title">${esc(d.n)}</strong>
+      <div class="cd-progress"><span class="cook-step-meta">Шаг ${stepNo} из ${totalSteps}</span><div class="cook-step-wave wbp-live" data-wave-key="personal:${start}:cook-step" data-mode="determinate" data-progress="${pct.toFixed(4)}" data-h="15" data-sw="6" data-wl="24" data-end-inset="5" role="progressbar" aria-valuemin="0" aria-valuemax="${totalSteps}" aria-valuenow="${stepNo}" aria-label="Шаг ${stepNo} из ${totalSteps}"></div></div>
+    </div><div class="cd-acts"><button class="btn rp cd-main" data-a="cookResume">${finished?ic('check',20,2):ic('play',20,2)}<span>${finished?'Завершить готовку':'Продолжить готовку'}</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${id}" aria-label="Открыть рецепт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+  </div></div>`;
+}
 function fridgeRows(items,loc){return items.map(i=>{const d=dl(i.x),c=d<0?'er':d<=2?'wr':'ok',s=d<0?`просрочено ${-d} дн.`:d==0?'последний день':`${d} дн. · до ${fS(i.x)}`,lv=d<0?0:d<=1?1:d<=3?2:d<=7?3:d<=14?4:5;return`<div class="fi" data-a="fopen" data-id="${i.id}" style="cursor:pointer">${pic(i,'box','sm',1)}<div class="fmid"><b class="nm">${esc(cap(i.n))}</b><div class="${c} fs">${s}</div><div class="fl"><div class="lv l${lv}">${[1,2,3,4,5].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')}</div><span class="fq">${fm(i.q)} ${esc(i.u)}${i.q<=i.mn?'<em class="lowt">мало</em>':''}</span></div></div></div>`}).join('')||empty(loc=='fz'?'snow':'fridge','Здесь пока пусто')}
 
 const sortRow=()=>{
@@ -213,6 +226,7 @@ const V=[
   }else{
     if(act.length)h+=`<div class="sec"><h3>${ic('mail',20)}Мои заказы</h3>${act.map(o=>ordCard(o,0)).join('')}</div>`;
   }
+  if(cook&&CK?.active&&!CK.orderId)h+=personalCookCard();
   if(!ids.length){if(!act.length)h+=empty('cart','Корзина пуста.<br>Выберите блюда в меню.')}
   else h+=`<div class="sec">${ids.map(id=>{const d=dish(id),n=S.cart[id];return`<div class="fi">${pic(d,icOf(d),'sm',mOf(d))}<div data-a="open" data-id="${id}" style="cursor:pointer"><b>${esc(d.n)}</b><div class="meta" style="margin:2px 0 0" data-cm="${id}">${rowMeta(d,n)}</div></div><div class="st"><button class="rp" data-a="sub" data-id="${id}" aria-label="Убрать">${ic('rem',18)}</button>${rb(n,'data-cr="'+id+'"')}<button class="rp" data-a="add" data-id="${id}" aria-label="Добавить">${ic('add',18)}</button></div></div>`}).join('')}</div><div class="sum" id="ctot">${cartTot()}</div>`;
   h+=cook?(ids.length?`<div id="cneed">${cartNeed()}</div>`:''):(ids.length?`<div class="row center" style="margin-top:16px"><button class="btn rp" style="width:100%;max-width:440px;height:52px" data-a="order">${ic('mail',20)}<span>Отправить заказ повару</span></button></div>`:'');

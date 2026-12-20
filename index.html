@@ -3459,7 +3459,7 @@ function updTot(up){
   box[3].querySelector('.lbl').textContent=pl(ids.length,'блюдо','блюда','блюд');
   const sm=h.querySelector('small');if(sm)sm.textContent=`вместе ${a}, по очереди ${b}`;
 }
-function cartNeed(){const n=need(),miss=n.filter(i=>have(i.n,i.u)<i.q);return`<div class="sec"><h3>${ic('bag',20)}Продукты на заказ</h3><table class="tb"><tr><th>Продукт</th><th>Нужно</th><th>В наличии</th></tr>${n.map(i=>{const hv=have(i.n,i.u),ok=hv>=i.q;return`<tr><td>${esc(cap(i.n))}</td><td>${fm(i.q)} ${esc(i.u)}</td><td><span class="pl ${ok?'':'er'}">${ok?'хватает':'не хватает '+fm(i.q-hv)+' '+esc(i.u)}</span></td></tr>`}).join('')}</table></div><div class="row" style="margin-top:12px;justify-content:center">${miss.length?`<button class="btn2 rp" style="flex:1;min-width:180px" data-a="tobuy">В список покупок (${miss.length})</button>`:''}<button class="btn rp" style="flex:1;min-width:180px" data-a="cook">${ic('play',20)}Начать готовить</button></div>`}
+function cartNeed(){const n=need(),miss=n.filter(i=>have(i.n,i.u)<i.q),active=!!(CK?.active&&!CK.orderId),label=active?(CK.done?'Завершить готовку':'Продолжить готовку'):'Начать готовить',action=active?'cookResume':'cook';return`<div class="sec"><h3>${ic('bag',20)}Продукты на заказ</h3><table class="tb"><tr><th>Продукт</th><th>Нужно</th><th>В наличии</th></tr>${n.map(i=>{const hv=have(i.n,i.u),ok=hv>=i.q;return`<tr><td>${esc(cap(i.n))}</td><td>${fm(i.q)} ${esc(i.u)}</td><td><span class="pl ${ok?'':'er'}">${ok?'хватает':'не хватает '+fm(i.q-hv)+' '+esc(i.u)}</span></td></tr>`}).join('')}</table></div><div class="row" style="margin-top:12px;justify-content:center">${miss.length?`<button class="btn2 rp" style="flex:1;min-width:180px" data-a="tobuy">В список покупок (${miss.length})</button>`:''}<button class="btn rp" style="flex:1;min-width:180px" data-a="${action}">${ic(active?'play':'play',20)}${label}</button></div>`}
 const rowMeta=(d,n)=>`${n} ${pl(n,'порция','порции','порций')} · ${esc(psOf(d))}`;
 
 /* ---------- карточка заказа ---------- */
@@ -3581,6 +3581,19 @@ function ordCard(o,cook){
   return`<div class="ord"><div class="ord-h"><b>${esc(ordName(o))}${o.at?' · '+esc(o.at):''}</b><span class="ost o-${st}">${esc(STL[st]||st)}</span></div><div class="ord-b">${esc(items)}</div>${eta?`<div style="margin-top:6px">${eta}</div>`:''}${cooking||progress}${btns?`<div class="row ord-actions" style="margin-top:8px;gap:8px">${btns}</div>`:''}</div>`;
 }
 
+function personalCookCard(){
+  const c=CK;if(!c?.active||c.orderId||!c.ids?.length)return'';
+  const ids=c.ids.filter(id=>dish(id)),index=Math.max(0,ids.indexOf(c.ids[c.i])),id=ids[index],d=dish(id);if(!d)return'';
+  const counts=ids.map(x=>stp(dish(x)).length),totalSteps=Math.max(1,counts.reduce((sum,n)=>sum+n,0)),before=counts.slice(0,index).reduce((sum,n)=>sum+n,0),stepNo=c.done?totalSteps:before+Math.min(counts[index],Math.max(1,(+c.s||0)+1)),pct=Math.min(1,stepNo/totalSteps),total=ids.reduce((sum,x)=>sum+recipeMinutes(dish(x),S.cart[x]||1),0),saved=Math.max(0,+c.savedMs||0),start=+c.startedAt||Date.now(),end=total?start+Math.max(0,total*60000-saved):0,timer=digestClock(end),finished=!!c.done;
+  return`<div class="cd-shell"><div class="cook-digest">
+    ${cookPhotoArt(d,`personal-${start}`)}
+    <div class="cd-copy"><b class="cook-eyebrow">${ic('pot',22)}${finished?'Готовка завершена':'Сейчас готовится'}</b>
+      <div class="cd-clock-row"><div data-cook-end="${end}" data-clock-shape="${timer.shape}">${timer.html}</div></div>
+      <strong class="cd-title">${esc(d.n)}</strong>
+      <div class="cd-progress"><span class="cook-step-meta">Шаг ${stepNo} из ${totalSteps}</span><div class="cook-step-wave wbp-live" data-wave-key="personal:${start}:cook-step" data-mode="determinate" data-progress="${pct.toFixed(4)}" data-h="15" data-sw="6" data-wl="24" data-end-inset="5" role="progressbar" aria-valuemin="0" aria-valuemax="${totalSteps}" aria-valuenow="${stepNo}" aria-label="Шаг ${stepNo} из ${totalSteps}"></div></div>
+    </div><div class="cd-acts"><button class="btn rp cd-main" data-a="cookResume">${finished?ic('check',20,2):ic('play',20,2)}<span>${finished?'Завершить готовку':'Продолжить готовку'}</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${id}" aria-label="Открыть рецепт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+  </div></div>`;
+}
 function fridgeRows(items,loc){return items.map(i=>{const d=dl(i.x),c=d<0?'er':d<=2?'wr':'ok',s=d<0?`просрочено ${-d} дн.`:d==0?'последний день':`${d} дн. · до ${fS(i.x)}`,lv=d<0?0:d<=1?1:d<=3?2:d<=7?3:d<=14?4:5;return`<div class="fi" data-a="fopen" data-id="${i.id}" style="cursor:pointer">${pic(i,'box','sm',1)}<div class="fmid"><b class="nm">${esc(cap(i.n))}</b><div class="${c} fs">${s}</div><div class="fl"><div class="lv l${lv}">${[1,2,3,4,5].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')}</div><span class="fq">${fm(i.q)} ${esc(i.u)}${i.q<=i.mn?'<em class="lowt">мало</em>':''}</span></div></div></div>`}).join('')||empty(loc=='fz'?'snow':'fridge','Здесь пока пусто')}
 
 const sortRow=()=>{
@@ -3632,6 +3645,7 @@ const V=[
   }else{
     if(act.length)h+=`<div class="sec"><h3>${ic('mail',20)}Мои заказы</h3>${act.map(o=>ordCard(o,0)).join('')}</div>`;
   }
+  if(cook&&CK?.active&&!CK.orderId)h+=personalCookCard();
   if(!ids.length){if(!act.length)h+=empty('cart','Корзина пуста.<br>Выберите блюда в меню.')}
   else h+=`<div class="sec">${ids.map(id=>{const d=dish(id),n=S.cart[id];return`<div class="fi">${pic(d,icOf(d),'sm',mOf(d))}<div data-a="open" data-id="${id}" style="cursor:pointer"><b>${esc(d.n)}</b><div class="meta" style="margin:2px 0 0" data-cm="${id}">${rowMeta(d,n)}</div></div><div class="st"><button class="rp" data-a="sub" data-id="${id}" aria-label="Убрать">${ic('rem',18)}</button>${rb(n,'data-cr="'+id+'"')}<button class="rp" data-a="add" data-id="${id}" aria-label="Добавить">${ic('add',18)}</button></div></div>`}).join('')}</div><div class="sum" id="ctot">${cartTot()}</div>`;
   h+=cook?(ids.length?`<div id="cneed">${cartNeed()}</div>`:''):(ids.length?`<div class="row center" style="margin-top:16px"><button class="btn rp" style="width:100%;max-width:440px;height:52px" data-a="order">${ic('mail',20)}<span>Отправить заказ повару</span></button></div>`:'');
@@ -4272,12 +4286,12 @@ function form(d){
     ${mf('fn','Название',`<input id="fn" value="${esc(d.n)}" autocomplete="off">`)}
     <div class="md-grid">
       ${pickField('fc','Категория',selectedCategory,formCats.map(c=>[c,c]))}
-      ${mf('fp','Размер порции',`<input id="fp" value="${esc(d.ps||'')}" placeholder="Например: 150 г на порцию">`)}
+      ${mf('fp','Вес или объём порции',`<input id="fp" value="${esc(d.ps||'')}" placeholder="Например: 150 г на порцию"><small class="hint">Что составляет одну порцию.</small>`)}
     </div>
     <div class="md-grid">
       ${mf('ft','Минут',`<input type="number" id="ft" value="${d.t}" inputmode="numeric">`)}
       ${mf('fk','Ккал',`<input type="number" id="fk" value="${d.k}" inputmode="numeric">`)}
-      ${mf('fb','Порций',`<input type="number" id="fb" value="${d.b}" inputmode="numeric" placeholder="В исходном рецепте">`)}
+      ${mf('fb','Порций',`<input type="number" id="fb" value="${d.b}" inputmode="numeric"><small class="hint">Сколько порций получается из состава.</small>`)}
     </div>
     <div class="md-field time-scale-field"><label>Как учитывать время при увеличении порций?</label><input type="hidden" id="ftb" value="${scaleRecipeTime?'portion':'fixed'}"><input type="hidden" id="ftm" value="${timeMultiplier}"><div class="time-scale-options" role="radiogroup" aria-label="Влияние количества порций на время"><div class="time-scale-card ${scaleRecipeTime?'':'selected'}"><button type="button" class="time-scale-option ${scaleRecipeTime?'':'on'}" data-a="timeScalePick" data-id="fixed" role="radio" aria-checked="${!scaleRecipeTime}"><b>Не увеличивать</b><small>Одно и то же время для любой порции</small></button></div><div class="time-scale-card has-multiplier ${scaleRecipeTime?'selected':''}"><button type="button" class="time-scale-option ${scaleRecipeTime?'on':''}" data-a="timeScalePick" data-id="portion" role="radio" aria-checked="${scaleRecipeTime}"><b>Увеличивать</b><small>Больше порций — больше ручной работы</small></button><button type="button" class="time-multiplier-cycle" data-a="timeMultiplierCycle" aria-label="Кратность роста ×${String(timeMultiplier).replace('.',',')}; нажмите для следующего шага"${scaleRecipeTime?'':' hidden'}><span id="ftmLabel">×${String(timeMultiplier).replace('.',',')}</span></button></div></div><small class="hint">Кратность задаёт скорость роста только для порций сверх базового числа. Например, 30 мин на 2 порции при ×1,5 дадут 75 мин на 4 порции.</small></div>
     <button type="button" class="btn3 rp" style="margin:4px 0 0;padding:0 12px;height:36px" data-a="calcB">${ic('scale',16)}<span>Посчитать порции из состава</span></button>
@@ -4660,15 +4674,16 @@ function showCook(){
   <div class="cook-nav"><button class="btn2 rp cook-back" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp cook-next" data-a="cn"><span>${last?(c.orderId?'Отдать заказ':'Всё готово'):c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
   openD(dlg);hydrateImgs(dlg);updateFadeEdges(dlg);
   if(act){ensureTicker();tmrBar()}
+  if(tab===1&&!c.orderId)render();
 }
 function creditSkippedCookTimer(){
   const id=CK.ids?.[CK.i],timer=S.tmr;
   if(!id||!timer||timer.i!==CK.i||timer.s!==CK.s||timer.ids?.[CK.i]!==id)return;
   const step=stp(dish(id))[CK.s]||'',match=step.match(/(\d+)(?:[–-](\d+))?\s*мин/),planned=match?Number(match[1])*60000:0;
   const remaining=tmrActive()?tmrLeft():0,credit=Math.min(planned,remaining);
-  if(credit>0&&CK.orderId){
-    const order=OR().find(x=>x.id==CK.orderId),key=`${id}:${CK.s}`;
-    if(order){const keys=Array.isArray(order.cookCreditedSteps)?order.cookCreditedSteps:[];if(!keys.includes(key)){order.cookSavedMs=Math.max(0,+order.cookSavedMs||0)+credit;order.cookCreditedSteps=[...keys,key];order.ts=now();save()}}
+  if(credit>0){
+    if(CK.orderId){const order=OR().find(x=>x.id==CK.orderId),key=`${id}:${CK.s}`;if(order){const keys=Array.isArray(order.cookCreditedSteps)?order.cookCreditedSteps:[];if(!keys.includes(key)){order.cookSavedMs=Math.max(0,+order.cookSavedMs||0)+credit;order.cookCreditedSteps=[...keys,key];order.ts=now();save()}}}
+    else CK.savedMs=Math.max(0,+CK.savedMs||0)+credit;
   }
   S.tmr=null;tmrSave();stopTicker();tmrBar();
 }
@@ -4683,7 +4698,7 @@ function cookStart(ids,orderId=null,resume=false){
       if(step>=L.length&&i<ids.length-1){i++;s=0}else s=step-1;
     }
   }
-  CK={ids:[...ids],i,s,credit:0,orderId};showCook();
+  CK={ids:[...ids],i,s,credit:0,orderId,active:true,done:false,startedAt:Date.now(),savedMs:0};showCook();
 }
 
 /* ================= Пуш-уведомления (единый канал «Едулька») ================= */
@@ -5438,17 +5453,18 @@ const A={
   orepeat:id=>{const o=OR().find(x=>x.id==id);if(!o)return;for(const k in o.c){if(dish(k))S.cart[k]=(S.cart[k]||0)+o.c[k]}save();tab=1;render();T('Заказ добавлен в корзину')},
   tobuy:()=>{need().filter(i=>have(i.n,i.u)<i.q).forEach(i=>addShop(i.n));save();tab=2;render(1);T('Добавлено в список покупок')},
   cook:()=>cookStart(cids()),
+  cookResume:()=>{if(!CK?.active)return;if(CK.done)showEnd();else showCook()},
   tmropen:()=>{showTimer()},
   ctmrOpen:()=>{showTimer()},
   tmrCollapse:()=>dismissDialog(dlg),
 
-  cn:()=>{const cd=dish(CK.ids[CK.i]);if(!cd){showEnd();return}const L=stp(cd);creditSkippedCookTimer();CK.credit=1;if(CK.s<L.length-1)CK.s++;else if(CK.i<CK.ids.length-1){CK.i++;CK.s=0}else{if(CK.orderId){const o=OR().find(x=>x.id==CK.orderId);if(o&&o.st==='cook'){o.st='ready';o.ts=now();save();if(tab===1)render()}}return showEnd()}showCook()},
+  cn:()=>{const cd=dish(CK.ids[CK.i]);if(!cd){showEnd();return}const L=stp(cd);creditSkippedCookTimer();CK.credit=1;if(CK.s<L.length-1)CK.s++;else if(CK.i<CK.ids.length-1){CK.i++;CK.s=0}else{if(CK.orderId){const o=OR().find(x=>x.id==CK.orderId);if(o&&o.st==='cook'){o.st='ready';o.ts=now();save()}CK.active=false}else CK.done=true;if(tab===1)render();return showEnd()}showCook()},
   cdone:()=>{/* отметить шаг выполненным без перехода */CK.credit=1;showCook()},
   cp:()=>{if(!dish(CK.ids[CK.i]))return;CK.credit=0;if(CK.s>0)CK.s--;else if(CK.i>0){CK.i--;CK.s=stp(dish(CK.ids[CK.i])).length-1}showCook()},
   cj:id=>{CK.i=+id;CK.s=0;CK.credit=0;showCook()},
   tm:m=>{const d=dish(CK.ids[CK.i]),M=+m;S.tmr={ids:[...CK.ids],i:CK.i,s:CK.s,end:Date.now()+M*6e4,total:M*6e4,left:0,min:M,name:d?d.n:'Блюдо',ts:now()};tmrSave();ensureTicker();tmrBar();showCook();hap(12);T(`Таймер на ${M} мин — работает даже если закрыть экран`);pushNow('Едулька · таймер',`Поставлен на ${M} мин: ${d?.n||''}`)},
   tmstop:()=>{S.tmr=null;tmrSave();stopTicker();tmrBar();if(dlg.open&&dlg.dataset.k=='cook')showCook()},
-  cfin:id=>{const order=CK.orderId&&OR().find(x=>x.id==CK.orderId);if(id=='1')deduct(order?order.c:S.cart);if(order){order.st='done';order.ts=now()}else S.cart={};S.tmr=null;tmrSave();stopTicker();tmrBar();save();dlg.close();render();T(order?'Заказ отдан':id=='1'?'Приятного аппетита! Продукты списаны':'Приятного аппетита!')},
+  cfin:id=>{const order=CK.orderId&&OR().find(x=>x.id==CK.orderId);if(id=='1')deduct(order?order.c:S.cart);if(order){order.st='done';order.ts=now()}else S.cart={};CK.active=false;S.tmr=null;tmrSave();stopTicker();tmrBar();save();dlg.close();render();T(order?'Заказ отдан':id=='1'?'Приятного аппетита! Продукты списаны':'Приятного аппетита!')},
   /* план */
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
