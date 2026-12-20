@@ -4660,7 +4660,7 @@ function showCook(){
   const act=tmrActive();
   const stepTxt=(L[c.s]||'').toLowerCase();
   const ing=stepIngs(d,stepTxt,n);
-  const showTmr=!!m;
+  const showTmr=!!m||act;
   dlg.dataset.k='cook';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips" data-fade-scroll>${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}" aria-label="Пройдено ${dn} из ${tot} шагов готовки"><u style="width:${tot?dn/tot*100:0}%"></u></div>
   <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')}</div><div class="stepc cook-step-card"><div class="step-number"><span class="step-tag">ШАГ</span><b>${c.s+1}<small>из ${L.length}</small></b></div><div class="step-copy"><strong>${esc(L[c.s]||'')}</strong></div><div class="cook-step-art" aria-hidden="true"><i class="cook-step-ring ring-a"></i><i class="cook-step-ring ring-b"></i>${pic(d,icOf(d),'big',mOf(d))}</div></div>
@@ -5573,7 +5573,7 @@ const A={
   ctmrOpen:()=>{showTimer()},
   tmrCollapse:()=>dismissDialog(dlg),
 
-  cn:()=>{const cd=dish(CK.ids[CK.i]);if(!cd){showEnd();return}const L=stp(cd);creditSkippedCookTimer();CK.credit=1;if(CK.s<L.length-1)CK.s++;else if(CK.i<CK.ids.length-1){CK.i++;CK.s=0}else{if(CK.orderId){const o=OR().find(x=>x.id==CK.orderId);if(o&&o.st==='cook'){o.st='ready';o.ts=now();save()}CK.active=false}else CK.done=true;if(tab===1)render();return showEnd()}showCook()},
+  cn:()=>{const cd=dish(CK.ids[CK.i]);if(!cd){showEnd();return}const L=stp(cd);if(!tmrActive())creditSkippedCookTimer();CK.credit=1;if(CK.s<L.length-1)CK.s++;else if(CK.i<CK.ids.length-1){CK.i++;CK.s=0}else{if(CK.orderId){const o=OR().find(x=>x.id==CK.orderId);if(o&&o.st==='cook'){o.st='ready';o.ts=now();save()}CK.active=false}else CK.done=true;if(tab===1)render();return showEnd()}showCook()},
   cdone:()=>{/* отметить шаг выполненным без перехода */CK.credit=1;showCook()},
   cp:()=>{if(!dish(CK.ids[CK.i]))return;CK.credit=0;if(CK.s>0)CK.s--;else if(CK.i>0){CK.i--;CK.s=stp(dish(CK.ids[CK.i])).length-1}showCook()},
   cj:id=>{CK.i=+id;CK.s=0;CK.credit=0;showCook()},
