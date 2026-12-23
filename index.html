@@ -265,9 +265,7 @@ input[type=range]{width:100%;accent-color:var(--p);height:30px;margin:0;touch-ac
 /* Theme Swatches & Toggles */
 .sw{position:relative;border:0;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:transform .25s var(--es)}
 .sw.on{transform:scale(1.1)}.sw.on::after{content:"";position:absolute;inset:-4px;border:2.5px solid var(--os);border-radius:50%}
-.tg{width:52px;height:32px;border-radius:16px;border:2px solid var(--ol);background:var(--sch);position:relative;padding:0;transition:.3s var(--e);flex:none}
-.tg:after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--ol);transition:.3s var(--es)}
-.tg.on{background:var(--p);border-color:var(--p)}.tg.on:after{left:24px;top:4px;width:20px;height:20px;background:var(--op)}
+
 
 /* Calendar & Cook Steps */
 .cal-h{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}
@@ -2399,11 +2397,11 @@ input[type=range].md-slider:not(.photo-inline-range){height:48px}
 .tg.on::after{left:16px;background:var(--p)}
 .tg:hover::after,.tg:focus-visible::after{opacity:.07;transform:scale(1)}
 .tg:active::after{opacity:.14;transform:scale(1)}
-.tg-thumb{position:absolute;z-index:1;left:2px;top:12px;width:24px;height:24px;display:grid;place-items:center;border-radius:999px;background:var(--ol);color:var(--s);box-shadow:0 1px 3px #0002;transition:left .36s cubic-bezier(.175,.885,.32,1.275),top .36s cubic-bezier(.175,.885,.32,1.275),width .36s cubic-bezier(.175,.885,.32,1.275),height .36s cubic-bezier(.175,.885,.32,1.275),background-color .25s var(--e),color .25s var(--e),box-shadow .25s var(--e)}
-.tg.on .tg-thumb{left:26px;top:12px;width:24px;height:24px;background:var(--op);color:var(--p)}
-.tg:active .tg-thumb{left:0;top:10px;width:28px;height:28px}
-.tg.on:active .tg-thumb{left:24px;top:10px;width:28px;height:28px}
-.tg-icon{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .2s var(--e),transform .28s cubic-bezier(.175,.885,.32,1.275)}
+.tg-thumb{position:absolute;z-index:1;left:4px;top:12px;width:24px;height:24px;display:grid;place-items:center;border-radius:999px;background:var(--ol);color:var(--s);box-shadow:0 1px 3px #0002;transition:left .36s cubic-bezier(.175,.885,.32,1.275),top .36s cubic-bezier(.175,.885,.32,1.275),width .36s cubic-bezier(.175,.885,.32,1.275),height .36s cubic-bezier(.175,.885,.32,1.275),background-color .25s var(--e),color .25s var(--e),box-shadow .25s var(--e)}
+.tg.on .tg-thumb{left:24px;top:12px;width:24px;height:24px;background:var(--op);color:var(--p)}
+.tg:active .tg-thumb{left:2px;top:10px;width:28px;height:28px}
+.tg.on:active .tg-thumb{left:22px;top:10px;width:28px;height:28px}
+.tg-icon{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;transition:opacity .2s var(--e),transform .28s cubic-bezier(.175,.885,.32,1.275)}
 .tg-icon svg{display:block;flex:none}
 .tg-icon-on{opacity:0;transform:scale(.5) rotate(-45deg)}
 .tg-icon-off{opacity:1;transform:scale(1) rotate(0)}
