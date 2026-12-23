@@ -2463,18 +2463,16 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 @keyframes animateiconsNavCart{0%,100%{transform:translateY(0)}40%{transform:translateY(-1.5px)}}
 @keyframes animateiconsCartWheel{0%,100%{transform:rotate(0)}45%{transform:rotate(100deg)}}
 
-/* Floating pill: enters and grows upward from its bottom edge, then reverses before leaving downward. */
-#toast[popover]{transform-origin:50% 100%;will-change:transform,width,height,opacity;transition:transform .42s cubic-bezier(.2,.75,.25,1),opacity .3s ease,width .62s cubic-bezier(.2,.72,.25,1),height .62s cubic-bezier(.2,.72,.25,1),border-radius .56s cubic-bezier(.2,.72,.25,1),padding .56s cubic-bezier(.2,.72,.25,1),gap .5s cubic-bezier(.2,.72,.25,1)}
+/* Floating pill toast: icon lands first, card unfolds, then collapses before lifting away. */
+#toast{transition:transform .4s var(--es),opacity .24s var(--e),width .38s cubic-bezier(.2,.8,.2,1),height .38s cubic-bezier(.2,.8,.2,1),border-radius .38s var(--es),padding .32s var(--e)}
 #toast.toast-measuring{visibility:hidden!important;transition:none!important}
 #toast.toast-compact{box-sizing:border-box!important;width:54px!important;min-width:54px!important;max-width:54px!important;height:54px!important;padding:8px!important;gap:0!important;justify-content:center!important;border-radius:50%!important;overflow:hidden}
 #toast.toast-compact .tt,#toast.toast-compact .ta{flex:0 0 0!important;width:0!important;max-width:0!important;max-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important}
-#toast.toast-compact .ti{transform:scale(.94);transition:transform .32s cubic-bezier(.2,.72,.25,1)}
-#toast.toast-expanded{box-sizing:border-box!important;width:var(--toast-full-width)!important;min-width:var(--toast-full-width)!important;height:var(--toast-full-height)!important;max-width:min(92vw,430px)!important;padding:12px 18px!important;gap:12px!important;justify-content:flex-start!important;border-radius:22px!important;overflow:hidden}
-#toast.toast-expanded .tt{flex:1 1 auto;width:auto;max-width:none;max-height:none;overflow:visible;opacity:1;visibility:visible;transition:opacity .24s .12s}
-#toast.toast-expanded .ta{flex:0 0 auto;width:auto;max-width:none;max-height:none;opacity:1;visibility:visible;transition:opacity .22s .14s}
-#toast.toast-expanded .ti{animation:toastIconPop .5s cubic-bezier(.2,.72,.25,1) both}
-@keyframes toastIconPop{0%{transform:scale(.9)}55%{transform:scale(1.08)}100%{transform:scale(1)}}
-#toast[popover]:not(.on){transform:translateX(-50%) translateY(30px) scale(.86);opacity:0}
-#toast[popover].on:not(.toast-leaving){transform:translateX(-50%) translateY(0) scale(1);opacity:1}
-#toast.toast-leaving{opacity:0!important;transform:translateX(-50%) translateY(24px) scale(.92)!important;transition:transform .42s cubic-bezier(.35,0,.8,.35),opacity .3s ease!important}
-@media(prefers-reduced-motion:reduce){.animateicon-notification.is-animating .notification-body,.animateicon-notification.is-animating .notification-clapper,.animateicon-cart.is-animating .cart-motion,.animateicon-cart.is-animating .cart-lines,.animateicon-cart-nav.is-animating path:first-child,.animateicon-cart-nav.is-animating circle{animation:none!important}#toast[popover]{transition:none!important;will-change:auto}#toast.toast-expanded .ti{animation:none!important}}
+#toast.toast-compact .ti{transform:scale(.94);transition:transform .24s var(--es)}
+#toast.toast-expanded{box-sizing:border-box!important;width:var(--toast-full-width)!important;min-width:var(--toast-full-width)!important;height:var(--toast-full-height)!important;max-width:min(92vw,430px)!important;padding:12px 18px!important;gap:12px!important;justify-content:flex-start!important;border-radius:22px!important}
+#toast.toast-expanded .tt{flex:1 1 auto;width:auto;max-width:none;max-height:none;overflow:visible;opacity:1;visibility:visible;transition:opacity .18s .08s}
+#toast.toast-expanded .ta{flex:0 0 auto;width:auto;max-width:none;max-height:none;opacity:1;visibility:visible;transition:opacity .16s .1s}
+#toast.toast-expanded .ti{animation:toastIconPop .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes toastIconPop{0%{transform:scale(.86)}58%{transform:scale(1.12)}100%{transform:scale(1)}}
+#toast.toast-leaving{opacity:0!important;transform:translateX(-50%) translateY(-22px) scale(.88)!important;transition:transform .28s var(--e),opacity .22s var(--e)!important}
+@media(prefers-reduced-motion:reduce){#toast{transition:none!important}#toast.toast-expanded .ti{animation:none!important}}
