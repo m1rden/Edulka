@@ -2316,14 +2316,13 @@ dialog[data-k="form"] .md-ctrl[data-tab="2"],dialog[data-k="fform"] .md-ctrl[dat
 @media(max-width:380px){.cook-review-control{flex-wrap:nowrap}.cook-review-control input{min-width:58px}}
 /* Expressive Material-style sliders: native controls keep keyboard, touch and screen-reader behavior. */
 input[type=range]:not(.photo-inline-range){
-  --range-track-h:16px;--range-thumb-h:38px;
+  --range-track-h:16px;--range-thumb-h:38px;--range-cap:8px;--fill-color:transparent;
   width:100%;height:44px;margin:0;padding:0;appearance:none;-webkit-appearance:none;
   background:transparent;accent-color:var(--p);touch-action:pan-y;cursor:pointer;
 }
 input[type=range]:not(.photo-inline-range)::-webkit-slider-runnable-track{
   height:var(--range-track-h);border:0;border-radius:999px;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--p) 18%,var(--sc)) 0%,color-mix(in srgb,var(--p) 18%,var(--sc)) var(--fill-start,0%),var(--p) var(--fill-start,0%),var(--p) var(--fill-end,var(--v,50%)),color-mix(in srgb,var(--p) 18%,var(--sc)) var(--fill-end,var(--v,50%)),color-mix(in srgb,var(--p) 18%,var(--sc)) 100%);
-  transition:background .18s var(--e);
+  background:radial-gradient(circle at var(--fill-start,0%) 50%,var(--fill-color,transparent) 0,var(--fill-color,transparent) var(--range-cap),transparent calc(var(--range-cap) + 1px)),radial-gradient(circle at var(--fill-end,var(--v,50%)) 50%,var(--fill-color,transparent) 0,var(--fill-color,transparent) var(--range-cap),transparent calc(var(--range-cap) + 1px)),linear-gradient(90deg,transparent 0 var(--fill-start,0%),var(--fill-color,transparent) var(--fill-start,0%) var(--fill-end,var(--v,50%)),transparent var(--fill-end,var(--v,50%)) 100%),linear-gradient(color-mix(in srgb,var(--p) 18%,var(--sc)),color-mix(in srgb,var(--p) 18%,var(--sc)));
 }
 input[type=range]:not(.photo-inline-range)::-webkit-slider-thumb{
   width:8px;height:var(--range-thumb-h);margin-top:calc((var(--range-track-h) - var(--range-thumb-h))/2);
@@ -2332,20 +2331,21 @@ input[type=range]:not(.photo-inline-range)::-webkit-slider-thumb{
 }
 input[type=range]:not(.photo-inline-range)::-moz-range-track{
   height:var(--range-track-h);border:0;border-radius:999px;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--p) 18%,var(--sc)) 0%,color-mix(in srgb,var(--p) 18%,var(--sc)) var(--fill-start,0%),var(--p) var(--fill-start,0%),var(--p) var(--fill-end,var(--v,50%)),color-mix(in srgb,var(--p) 18%,var(--sc)) var(--fill-end,var(--v,50%)),color-mix(in srgb,var(--p) 18%,var(--sc)) 100%);
+  background:radial-gradient(circle at var(--fill-start,0%) 50%,var(--fill-color,transparent) 0,var(--fill-color,transparent) var(--range-cap),transparent calc(var(--range-cap) + 1px)),radial-gradient(circle at var(--fill-end,var(--v,50%)) 50%,var(--fill-color,transparent) 0,var(--fill-color,transparent) var(--range-cap),transparent calc(var(--range-cap) + 1px)),linear-gradient(90deg,transparent 0 var(--fill-start,0%),var(--fill-color,transparent) var(--fill-start,0%) var(--fill-end,var(--v,50%)),transparent var(--fill-end,var(--v,50%)) 100%),linear-gradient(color-mix(in srgb,var(--p) 18%,var(--sc)),color-mix(in srgb,var(--p) 18%,var(--sc)));
 }
 input[type=range]:not(.photo-inline-range)::-moz-range-thumb{
   width:8px;height:var(--range-thumb-h);border:1px solid color-mix(in srgb,var(--sc) 86%,transparent);border-radius:999px;
   background:var(--p);box-shadow:0 1px 4px #0002;transition:width .25s var(--es),box-shadow .2s var(--e),background .2s var(--e);
 }
 input[type=range]:not(.photo-inline-range):hover::-webkit-slider-thumb{width:12px}
-input[type=range]:not(.photo-inline-range):active::-webkit-slider-thumb{width:6px;box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 14%,transparent)}
+input[type=range]:not(.photo-inline-range):active::-webkit-slider-thumb{transition:none;width:6px;box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 14%,transparent)}
 input[type=range]:not(.photo-inline-range):focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 18%,transparent)}
 input[type=range]:not(.photo-inline-range):hover::-moz-range-thumb{width:12px}
+input[type=range]:not(.photo-inline-range):active::-moz-range-thumb{transition:none}
 input[type=range]:not(.photo-inline-range):active::-moz-range-thumb,input[type=range]:not(.photo-inline-range):focus-visible::-moz-range-thumb{box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 16%,transparent)}
 input[type=range]:not(.photo-inline-range):focus-visible{outline:none}
 input[type=range]:not(.photo-inline-range):disabled{opacity:.48;cursor:not-allowed}
-.md-slider{--range-track-h:22px;--range-thumb-h:42px}
+.md-slider{--range-track-h:22px;--range-thumb-h:42px;--range-cap:11px}
 input[type=range].md-slider:not(.photo-inline-range){height:48px}
 .photo-inline-range{
   --range-track-h:8px;--range-thumb-h:28px;
