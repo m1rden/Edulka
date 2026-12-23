@@ -239,7 +239,7 @@ class _HomeMenuShellState extends State<HomeMenuShell> {
         Text('$ready ${_plural(ready, 'блюдо', 'блюда', 'блюд')} по запасам', style: TextStyle(color: scheme.onPrimaryContainer.withValues(alpha: .75), fontSize: 11)),
       ])),
       const SizedBox(width: 8),
-      Container(width: 65, height: 65, alignment: Alignment.center, decoration: BoxDecoration(color: scheme.surface.withValues(alpha: .65), borderRadius: BorderRadius.circular(23)), child: const Text('🍲', style: TextStyle(fontSize: 34)),
+      Container(width: 65, height: 65, alignment: Alignment.center, decoration: BoxDecoration(color: scheme.surface.withValues(alpha: .65), borderRadius: BorderRadius.circular(23)), child: const Text('🍲', style: TextStyle(fontSize: 34))),
     ]),
   );
 
@@ -359,7 +359,7 @@ class _HomeMenuShellState extends State<HomeMenuShell> {
   Widget _stepLine(prism.ColorScheme scheme, int number, String text) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Container(width: 24, height: 24, alignment: Alignment.center, decoration: BoxDecoration(color: scheme.secondaryContainer, borderRadius: BorderRadius.circular(9)), child: Text('$number', style: TextStyle(color: scheme.onSecondaryContainer, fontSize: 11, fontWeight: FontWeight.w700)),
+      Container(width: 24, height: 24, alignment: Alignment.center, decoration: BoxDecoration(color: scheme.secondaryContainer, borderRadius: BorderRadius.circular(9)), child: Text('$number', style: TextStyle(color: scheme.onSecondaryContainer, fontSize: 11, fontWeight: FontWeight.w700))),
       const SizedBox(width: 9), Expanded(child: Text(text, style: TextStyle(color: scheme.onSurface, fontSize: 13, height: 1.35))),
     ]),
   );
@@ -466,7 +466,7 @@ class _HomeMenuShellState extends State<HomeMenuShell> {
       ..sort((a, b) => _daysUntil(_str(a['x'])).compareTo(_daysUntil(_str(b['x']))));
     final lowCount = store.fridge.where((food) => _num(food['q']) <= _num(food['mn']) && _num(food['mn']) > 0).length;
     return ListView(padding: const EdgeInsets.fromLTRB(18, 4, 18, 22), children: [
-      Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(23)), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('ПОД РУКОЙ', style: TextStyle(color: scheme.onPrimaryContainer.withValues(alpha: .7), fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.2)), const SizedBox(height: 5), Text('${store.fridge.length} продуктов', style: TextStyle(color: scheme.onPrimaryContainer, fontSize: 17, fontWeight: FontWeight.w700)), const SizedBox(height: 3), Text('$lowCount заканчиваются · следи за сроками', style: TextStyle(color: scheme.onPrimaryContainer.withValues(alpha: .75), fontSize: 11))])), const Text('🧺', style: TextStyle(fontSize: 32))]),
+      Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(23)), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('ПОД РУКОЙ', style: TextStyle(color: scheme.onPrimaryContainer.withValues(alpha: .7), fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.2)), const SizedBox(height: 5), Text('${store.fridge.length} продуктов', style: TextStyle(color: scheme.onPrimaryContainer, fontSize: 17, fontWeight: FontWeight.w700)), const SizedBox(height: 3), Text('$lowCount заканчиваются · следи за сроками', style: TextStyle(color: scheme.onPrimaryContainer.withValues(alpha: .75), fontSize: 11))])), const Text('🧺', style: TextStyle(fontSize: 32))])),
       const SizedBox(height: 13),
       Row(children: [Expanded(child: _filterPill(scheme, 'Холодильник', _fridgeView == 'fr', () => setState(() => _fridgeView = 'fr'))), const SizedBox(width: 7), Expanded(child: _filterPill(scheme, 'Морозилка', _fridgeView == 'fz', () => setState(() => _fridgeView = 'fz')))]),
       const SizedBox(height: 14),
@@ -506,7 +506,7 @@ class _HomeMenuShellState extends State<HomeMenuShell> {
     final today = DateTime.now();
     final dates = List<DateTime>.generate(7, (index) => DateTime(today.year, today.month, today.day + index));
     return ListView(padding: const EdgeInsets.fromLTRB(18, 3, 18, 22), children: [
-      Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: scheme.tertiaryContainer, borderRadius: BorderRadius.circular(23)), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('ПЛАН ПИТАНИЯ', style: TextStyle(color: scheme.onTertiaryContainer.withValues(alpha: .72), fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.2)), const SizedBox(height: 5), Text('Неделя без спешки', style: TextStyle(color: scheme.onTertiaryContainer, fontSize: 17, fontWeight: FontWeight.w700)), const SizedBox(height: 3), Text('Добавь блюда по приёмам пищи', style: TextStyle(color: scheme.onTertiaryContainer.withValues(alpha: .75), fontSize: 11))])), const Text('🗓️', style: TextStyle(fontSize: 32))]),
+      Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: scheme.tertiaryContainer, borderRadius: BorderRadius.circular(23)), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('ПЛАН ПИТАНИЯ', style: TextStyle(color: scheme.onTertiaryContainer.withValues(alpha: .72), fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.2)), const SizedBox(height: 5), Text('Неделя без спешки', style: TextStyle(color: scheme.onTertiaryContainer, fontSize: 17, fontWeight: FontWeight.w700)), const SizedBox(height: 3), Text('Добавь блюда по приёмам пищи', style: TextStyle(color: scheme.onTertiaryContainer.withValues(alpha: .75), fontSize: 11))])), const Text('🗓️', style: TextStyle(fontSize: 32))])),
       const SizedBox(height: 14),
       Row(children: [Expanded(child: _sectionHeading(scheme, 'Ближайшие 7 дней', ''))), _textAction(scheme, 'В покупки', store.planToShopping)]),
       const SizedBox(height: 7),
