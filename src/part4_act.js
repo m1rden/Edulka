@@ -1684,6 +1684,7 @@ const A={
   tm:m=>{const d=dish(CK.ids[CK.i]),M=+m;S.tmr={ids:[...CK.ids],i:CK.i,s:CK.s,end:Date.now()+M*6e4,total:M*6e4,left:0,min:M,name:d?d.n:'Блюдо',ts:now()};tmrSave();scheduleTimerNotification();ensureTicker();tmrBar();showCook();hap(12);T(`Таймер на ${M} мин запущен${S.notif?' — Android покажет уведомление по окончании':' — включите системные уведомления для сигнала в фоне'}`)},
   tmstop:()=>{S.tmr=null;tmrSave();cancelTimerNotification();stopTicker();tmrBar();if(dlg.open&&dlg.dataset.k=='cook')showCook()},
   cfin:id=>{const order=CK.orderId&&OR().find(x=>x.id==CK.orderId);if(id=='1'){showCookReview(order?order.c:S.cart);return}finishCookSession(order)},
+  cookReviewZero:id=>{const field=dlg2.querySelector(`[data-review-stock="${id}"]`);if(field){field.value='0';field.dispatchEvent(new Event('input',{bubbles:true}))}},
   cookReviewCancel:()=>dlg2.close(),
   cookReviewApply:()=>{const review=dlg2._cookReview;if(!review)return;const added=applyCookReview(review);if(added===null)return;const order=review.orderId&&OR().find(x=>x.id==review.orderId);dlg2.close();finishCookSession(order,added)},
   /* план */
@@ -1880,14 +1881,16 @@ function cookReviewRows(c){
   });
 }
 function showCookReview(c){
-  const rows=cookReviewRows(c),order=CK.orderId&&OR().find(x=>x.id==CK.orderId);
+  const rows=cookReviewRows(c),order=CK.orderId&&OR().find(x=>x.id==CK.orderId),manual=rows.flatMap((row,i)=>row.mismatched.map((f,j)=>({row,i,f,j})));
   dlg2._cookReview={rows,orderId:order?.id||null};dlg2.dataset.k='cook-review';
-  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Остатки после готовки</h2><p class="hint" style="margin:4px 0 12px">Совпадающие единицы спишутся автоматически. Для несовпадающих укажите, сколько осталось фактически.</p><div class="cook-review-list">${rows.map((row,i)=>{
-    const req=row.req,exactText=row.missing?'Не найдено в холодильнике':row.exactRows.length?`Совпадает: ${fm(row.exactBefore)} ${esc(req.u)} → останется ${fm(row.exactAfter)} ${esc(req.u)}`:'В холодильнике другая единица измерения';
-    const mismatchText=row.mismatched.map((f,j)=>`<label class="cook-review-stock"><span>В холодильнике ${fm(f.q)} ${esc(f.u)}; в рецепте ${fm(req.q)} ${esc(req.u)}</span><span>Остаток после готовки, ${esc(f.u)}<input type="number" min="0" step="any" value="${f.q}" data-review-stock="${i}:${j}" inputmode="decimal"></span></label>`).join('');
-    const buy=row.missing||row.exactAfter<=0||row.mismatched.length;
-    return`<section class="cook-review-row" data-review-row="${i}"><b>${esc(cap(req.n))}</b><small>Нужно по рецепту: ${fm(req.q)} ${esc(req.u)} · ${exactText}</small>${mismatchText}${buy?`<label class="cook-review-buy"><input type="checkbox" data-review-buy="${i}" ${row.autoBuy?'checked':''}>Добавить в список покупок, если закончилось</label>`:''}</section>`;
-  }).join('')||empty('check','Нет продуктов для списания')}<div class="row end" style="margin-top:14px"><button class="btn3 rp" data-a="cookReviewCancel">Назад</button><button class="btn rp" data-a="cookReviewApply">Списать продукты</button></div></div>`;
+  const autoRows=rows.filter(row=>row.exactRows.length).map(row=>`<div class="cook-review-auto-row"><b>${esc(cap(row.req.n))}</b><span>${fm(row.exactBefore)} ${esc(row.req.u)} → ${fm(row.exactAfter)} ${esc(row.req.u)}</span></div>`).join('');
+  const manualHtml=manual.map(({row,i,f,j})=>`<section class="cook-review-row"><div class="cook-review-head"><b>${esc(cap(row.req.n))}</b><span class="cook-review-badge">Проверьте остаток</span></div><div class="cook-review-facts"><span>В рецепте</span><b>${fm(row.req.q)} ${esc(row.req.u)}</b><span>В холодильнике до готовки</span><b>${fm(f.q)} ${esc(f.u)}</b></div><label class="cook-review-field">Осталось после готовки<div class="cook-review-control"><input type="number" min="0" step="any" value="${f.q}" data-review-stock="${i}:${j}" inputmode="decimal"><span>${esc(f.u)}</span><button type="button" class="btn3 rp" data-a="cookReviewZero" data-id="${i}:${j}">0 осталось</button></div></label></section>`).join('');
+  const shopping=rows.map((row,i)=>({row,i})).filter(({row})=>row.missing||row.exactAfter<=0||row.mismatched.length).map(({row,i})=>{
+    const status=row.missing?'Нет в холодильнике':row.mismatched.length?'Единицы не совпадают':'Запас закончится';
+    const label=row.missing?'Добавить в список покупок':row.mismatched.length?'Добавить, если остаток будет нулевым':'Добавить в список покупок';
+    return`<label class="cook-review-buy"><input type="checkbox" data-review-buy="${i}" ${row.autoBuy?'checked':''}><span><b>${esc(cap(row.req.n))}</b><small>${status} · нужно ${fm(row.req.q)} ${esc(row.req.u)}</small><em>${label}</em></span></label>`;
+  }).join('');
+  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><div class="cook-review-title"><h2>После готовки</h2><p>Совпавшие единицы спишем сами. Остатки в других единицах можно поправить.</p></div><div class="cook-review-list">${autoRows?`<section class="cook-review-group"><b class="cook-review-group-title">Списываем автоматически</b>${autoRows}</section>`:''}${manualHtml?`<section class="cook-review-group"><b class="cook-review-group-title">Проверьте остаток</b>${manualHtml}</section>`:''}${shopping?`<section class="cook-review-group cook-review-shopping"><b class="cook-review-group-title">Список покупок</b>${shopping}</section>`:''}${!rows.length?empty('check','Нет продуктов для списания'):''}<div class="row end" style="margin-top:14px"><button class="btn3 rp" data-a="cookReviewCancel">Назад</button><button class="btn rp" data-a="cookReviewApply">Списать продукты</button></div></div></div>`;
   openD(dlg2);
 }
 function applyCookReview(review){
