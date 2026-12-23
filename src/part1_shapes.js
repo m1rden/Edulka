@@ -59,3 +59,20 @@ const R=[
 ['Чай с лимоном','Напитки',5,25,'кислое,лёгкое','чай чёрный 5 г,лимон 1 шт,вода 500 мл,мёд 15 г','Заварить чай|Добавить лимон и мёд'],
 ['Какао','Напитки',10,190,'сладкое,нежное','молоко 400 мл,какао 20 г,сахар 20 г','Растереть какао с сахаром|Влить горячее молоко, взбить']];
 
+
+const m3LoadingIndicator=(size='sm',variant='uncontained')=>`<span class="m3-loader m3-loader-${['sm','md','lg'].includes(size)?size:'sm'} ${variant==='contained'?'m3-loader-contained':''}" aria-hidden="true"><i></i></span>`;
+
+/* Material 3 Expressive loading morph: seven same-sized, phase-aligned polygons. */
+const M3_LOAD_COUNT=64;
+const M3_LOAD_SHAPES=[
+  t=>1,
+  t=>1/Math.pow(Math.pow(Math.abs(Math.cos(t)),4)+Math.pow(Math.abs(Math.sin(t)),4),.25),
+  t=>1+.13*Math.cos(3*t),
+  t=>1+.16*Math.cos(4*t),
+  t=>1+.14*Math.cos(5*t),
+  t=>1+.12*Math.cos(6*t),
+  t=>1/(Math.abs(Math.cos(t))+Math.abs(Math.sin(t)))
+];
+const M3_LOAD_POLYGONS=M3_LOAD_SHAPES.map(radius=>`polygon(${Array.from({length:M3_LOAD_COUNT},(_,i)=>{const t=i/M3_LOAD_COUNT*Math.PI*2,r=radius(t),x=50+43*r*Math.cos(t),y=50+43*r*Math.sin(t);return`${x.toFixed(2)}% ${y.toFixed(2)}%`}).join(',')})`);
+const M3_LOAD_KEYFRAMES=M3_LOAD_POLYGONS.map((shape,i)=>`${(i/M3_LOAD_POLYGONS.length*100).toFixed(4)}%{clip-path:${shape}}`).join('')+`100%{clip-path:${M3_LOAD_POLYGONS[0]}}`;
+const M3_LOAD_STYLE=document.createElement('style');M3_LOAD_STYLE.textContent=`@keyframes m3LoadingMorph{${M3_LOAD_KEYFRAMES}}`;document.head.appendChild(M3_LOAD_STYLE);

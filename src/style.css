@@ -2422,3 +2422,13 @@ button:disabled{cursor:not-allowed}
 .text-shimmer{color:var(--osv);background-image:linear-gradient(105deg,var(--osv) 0%,var(--osv) 37%,color-mix(in srgb,var(--osv) 38%,var(--os)) 47%,var(--os) 51%,color-mix(in srgb,var(--osv) 38%,var(--os)) 55%,var(--osv) 65%,var(--osv) 100%);background-size:230% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:textShimmer 1.7s linear infinite}
 @keyframes textShimmer{to{background-position:-130% 0}}
 @media(prefers-reduced-motion:reduce){.text-shimmer{animation:none;background:none;-webkit-text-fill-color:currentColor;color:var(--osv)}}
+
+/* Material 3 Expressive loading indicator: interpolated, phase-aligned morphs. */
+.m3-loader{--m3-loader-size:20px;--m3-loader-color:var(--ac,var(--os));display:inline-grid;place-items:center;flex:0 0 auto;width:var(--m3-loader-size);height:var(--m3-loader-size);vertical-align:middle;color:var(--m3-loader-color)}
+.m3-loader i{display:block;width:78%;height:78%;background:currentColor;clip-path:polygon(50% 7%,57% 7%,64% 7%,71% 7%,78% 7%,85% 7%,92% 7%,99% 7%,99% 14%,99% 21%,99% 28%,99% 35%,99% 42%,99% 49%,99% 56%,99% 63%,99% 70%,99% 77%,99% 84%,99% 91%,99% 98%,92% 98%,85% 98%,78% 98%,71% 98%,64% 98%,57% 98%,50% 98%,43% 98%,36% 98%,29% 98%,22% 98%,15% 98%,8% 98%,1% 98%,1% 91%,1% 84%,1% 77%,1% 70%,1% 63%,1% 56%,1% 49%,1% 42%,1% 35%,1% 28%,1% 21%,1% 14%,1% 7%,8% 7%,15% 7%,22% 7%,29% 7%,36% 7%,43% 7%);animation:m3LoadingMorph 3.2s cubic-bezier(.2,.75,.25,1) infinite}
+.m3-loader-sm{--m3-loader-size:20px}.m3-loader-md{--m3-loader-size:32px}.m3-loader-lg{--m3-loader-size:48px}
+.m3-loader-contained{border-radius:50%;background:color-mix(in srgb,var(--m3-loader-color) 12%,transparent)}
+.m3-loader-contained i{width:66%;height:66%}
+.sb-status-message{display:flex;align-items:center;gap:7px}
+@media(prefers-reduced-motion:reduce){.m3-loader i{animation:none!important}}
+.text-shimmer>.m3-loader{margin-right:6px}.tt.is-loading{display:inline-flex;align-items:center;gap:6px}.sb-status-message .m3-loader{margin-right:0}
