@@ -551,7 +551,7 @@ function bform(sid){
 }
 
 function showSum(k){
-  const L=FR().filter(i=>k=='ex'?dl(i.x)<=2:i.q<=i.mn&&dl(i.x)>=0).sort((a,b)=>dl(a.x)-dl(b.x));
+  const L=FR().filter(i=>k=='ex'?dl(i.x)<=2:isLowStock(i)).sort((a,b)=>dl(a.x)-dl(b.x));
   dlg.dataset.k=k;
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>${k=='ex'?'Скоро испортятся':'Нужно докупить'}</h2><div style="margin-top:14px">${L.map(i=>{const d=dl(i.x),w=SH().some(s=>key(s.n)==key(i.n));return`<div class="li-wrap" style="background:var(--sch)"><div class="li" style="background:var(--s)"><div class="ci2">${ic(i.loc=='fz'?'snow':'fridge',20)}</div><div><b>${esc(cap(i.n))}</b><small>${k=='ex'?(d<0?`просрочено ${-d} дн.`:d==0?'последний день':`ещё ${d} дн.`):`осталось ${fm(i.q)} ${esc(i.u)}`} · ${i.loc=='fz'?'морозилка':'холодильник'}</small></div>${k=='lo'?(w?`<span class="hint">в списке</span>`:`<button class="chip rp" style="height:34px" data-a="sadd" data-id="${esc(cap(i.n))}">${ic('add',16)}В список</button>`):`<button class="ib rp" data-a="fopen" data-id="${i.id}" aria-label="Изменить">${ic('edit',20)}</button>`}</div></div>`}).join('')||empty('check','Всё в порядке')}</div></div>`;
   openD(dlg);hydrateImgs(dlg);
@@ -1408,7 +1408,7 @@ function resizeFridge(box,pane,animate=true){
 function refreshFridgeCounts(){
   const all=FR();$('.fridge-switch button[data-id="fr"] .n')?.replaceChildren(String(all.filter(x=>x.loc!=='fz').length));
   $('.fridge-switch button[data-id="fz"] .n')?.replaceChildren(String(all.filter(x=>x.loc==='fz').length));
-  const n={ex:all.filter(x=>dl(x.x)<=2).length,lo:all.filter(x=>x.q<=x.mn&&dl(x.x)>=0).length};
+  const n={ex:all.filter(x=>dl(x.x)<=2).length,lo:all.filter(isLowStock).length};
   $$('#v [data-a="sumd"]').forEach(b=>{const count=b.querySelector('b');if(count)count.textContent=n[b.dataset.id]??0});
 }
 function deleteFridgeProduct(id){

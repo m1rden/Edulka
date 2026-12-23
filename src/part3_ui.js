@@ -175,7 +175,7 @@ function personalCookCard(){
     </div><div class="cd-acts"><button class="btn rp cd-main" data-a="cookResume">${finished?ic('check',20,2):ic('play',20,2)}<span>${finished?'Завершить готовку':'Продолжить готовку'}</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${id}" aria-label="Открыть рецепт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
   </div></div>`;
 }
-function fridgeRows(items,loc){return items.map(i=>{const d=dl(i.x),c=d<0?'er':d<=2?'wr':'ok',s=d<0?`просрочено ${-d} дн.`:d==0?'последний день':`${d} дн. · до ${fS(i.x)}`,lv=d<0?0:d<=1?1:d<=3?2:d<=7?3:d<=14?4:5;return`<div class="fi" data-a="fopen" data-id="${i.id}" style="cursor:pointer">${pic(i,'box','sm',1)}<div class="fmid"><b class="nm">${esc(cap(i.n))}</b><div class="${c} fs">${s}</div><div class="fl"><div class="lv l${lv}">${[1,2,3,4,5].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')}</div>${d<0?`<button type="button" class="f-expired-trash" data-a="ftrash" data-id="${esc(i.id)}" aria-label="Выбросить ${esc(i.n)}" title="В помойку">${ic('trash',15)}</button>`:''}<span class="fq">${fm(i.q)} ${esc(i.u)}${i.q<=i.mn?'<em class="lowt">мало</em>':''}</span></div></div>`}).join('')||empty(loc=='fz'?'snow':'fridge','Здесь пока пусто')}
+function fridgeRows(items,loc){return items.map(i=>{const d=dl(i.x),c=d<0?'er':d<=2?'wr':'ok',s=d<0?`просрочено ${-d} дн.`:d==0?'последний день':`${d} дн. · до ${fS(i.x)}`,lv=d<0?0:d<=1?1:d<=3?2:d<=7?3:d<=14?4:5;return`<div class="fi" data-a="fopen" data-id="${i.id}" style="cursor:pointer">${pic(i,'box','sm',1)}<div class="fmid"><b class="nm">${esc(cap(i.n))}</b><div class="${c} fs">${s}</div><div class="fl"><div class="lv l${lv}">${[1,2,3,4,5].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')}</div>${d<0?`<button type="button" class="f-expired-trash" data-a="ftrash" data-id="${esc(i.id)}" aria-label="Выбросить ${esc(i.n)}" title="В помойку">${ic('trash',15)}</button>`:''}<span class="fq">${fm(i.q)} ${esc(i.u)}${isLowStock(i)?'<em class="lowt">мало</em>':''}</span></div></div></div>`}).join('')||empty(loc=='fz'?'snow':'fridge','Здесь пока пусто')}
 
 const sortRow=()=>{
   const btn=(k,icn,lbl)=>{
@@ -235,7 +235,7 @@ const V=[
 },
 /* 2: Холодильник */
 ()=>{
-  const all=FR(),ex=all.filter(i=>dl(i.x)<=2).length,lo=all.filter(i=>i.q<=i.mn&&dl(i.x)>=0).length,n1=all.filter(i=>i.loc!='fz').length,n2=all.length-n1;
+  const all=FR(),ex=all.filter(i=>dl(i.x)<=2).length,lo=all.filter(isLowStock).length,n1=all.filter(i=>i.loc!='fz').length,n2=all.length-n1;
   const byLoc=loc=>all.filter(i=>(i.loc||'fr')==loc).sort((a,b)=>dl(a.x)-dl(b.x));
   const k=fl=='fz'?'fz':'fr';
   return`<div class="sum"><button class="sumb rp" data-a="sumd" data-id="ex"><span class="lbl">скоро испортятся${ic('r',20)}</span><b>${ex}</b></button><button class="sumb b2 rp" data-a="sumd" data-id="lo"><span class="lbl">нужно докупить${ic('r',20)}</span><b>${lo}</b></button></div>

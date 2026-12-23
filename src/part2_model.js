@@ -263,7 +263,7 @@ function notes(){
   FR().forEach(i=>{const d=dl(i.x),w=i.loc=='fz'?'морозилка':'холодильник';
     if(d<0)add({k:'x'+i.id,ic:'warn',t:`${i.n}: срок истёк`,s:`${-d} дн. назад · ${w}`,tab:2,hot:1});
     else if(d<=2)add({k:'e'+i.id,ic:'clock',t:`${i.n}: ${d==0?'сегодня последний день':d==1?'истекает завтра':'истекает через 2 дня'}`,s:w,tab:2,hot:1});
-    if(i.q<=i.mn&&d>=0)add({k:'l'+i.id+i.q,ic:'cart',t:`${i.n}: пора докупить`,s:`осталось ${fm(i.q)} ${i.u}`,tab:2,hot:1});
+    if(isLowStock(i))add({k:'l'+i.id+i.q,ic:'cart',t:`${i.n}: пора докупить`,s:`осталось ${fm(i.q)} ${i.u}`,tab:2,hot:1});
   });
   const ot=o=>Object.entries(o.c||{}).map(([id,n])=>(dish(id)?.n||'?')+' ×'+n).join(', ');
   const stL={new:'ждёт повара',taken:'повар принял',cook:'готовится',ready:'готово — забирай!',done:'выполнен'};
@@ -279,6 +279,16 @@ const vis=()=>notes().filter(n=>!S.dis[n.k]),hotN=()=>vis().filter(n=>n.hot).len
 /* ---------- корзина / потребности ---------- */
 function need(c=S.cart){const m={};for(const id in c){const d=dish(id);if(!d)continue;P(d).forEach(i=>{if(!i.q)return;const k=key(i.n)+'|'+i.u;(m[k]=m[k]||{n:cap(i.n),u:i.u,q:0}).q+=i.q*c[id]})}return Object.values(m)}
 const have=(n,u)=>FR().filter(f=>key(f.n)==key(n)&&f.u==u&&dl(f.x)>=0).reduce((a,f)=>a+f.q,0);
+function minStock(f){
+  const saved=+f.mn||0;if(saved>0)return saved;
+  const usages=[];
+  for(const d of DL())for(const p of P(d))if(p.q>0&&p.u===f.u&&key(p.n)===key(f.n))usages.push(+p.q);
+  if(usages.length){usages.sort((a,b)=>a-b);const m=Math.floor(usages.length/2);return usages.length%2?usages[m]:(usages[m-1]+usages[m])/2}
+  const full=Math.max(+f.mx||0,+f.q||0);if(!full)return 0;
+  if(f.u==='шт')return full>=2?1:full*.2;
+  return Math.min(full*.8,Math.max(50,full*.2));
+}
+const isLowStock=f=>dl(f.x)>=0&&+f.q<=minStock(f);
 const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0),cids=()=>Object.keys(S.cart).filter(id=>dish(id)&&!dish(id).d),portionCnt=()=>cids().reduce((sum,id)=>sum+(+S.cart[id]||0)*Math.max(1,+dish(id)?.b||1),0);
 const addShop=n=>{const cn=foodName(cap(n)),k=key(n);if(cn&&!SH().some(x=>key(x.n)==k))S.shop.push({id:uid(),n:cn,ts:now()})};
 const empty=(i,t)=>`<div class="empty"><div>${ic(i,38)}</div>${t}</div>`;

@@ -3532,7 +3532,7 @@ function notes(){
   FR().forEach(i=>{const d=dl(i.x),w=i.loc=='fz'?'морозилка':'холодильник';
     if(d<0)add({k:'x'+i.id,ic:'warn',t:`${i.n}: срок истёк`,s:`${-d} дн. назад · ${w}`,tab:2,hot:1});
     else if(d<=2)add({k:'e'+i.id,ic:'clock',t:`${i.n}: ${d==0?'сегодня последний день':d==1?'истекает завтра':'истекает через 2 дня'}`,s:w,tab:2,hot:1});
-    if(i.q<=i.mn&&d>=0)add({k:'l'+i.id+i.q,ic:'cart',t:`${i.n}: пора докупить`,s:`осталось ${fm(i.q)} ${i.u}`,tab:2,hot:1});
+    if(isLowStock(i))add({k:'l'+i.id+i.q,ic:'cart',t:`${i.n}: пора докупить`,s:`осталось ${fm(i.q)} ${i.u}`,tab:2,hot:1});
   });
   const ot=o=>Object.entries(o.c||{}).map(([id,n])=>(dish(id)?.n||'?')+' ×'+n).join(', ');
   const stL={new:'ждёт повара',taken:'повар принял',cook:'готовится',ready:'готово — забирай!',done:'выполнен'};
@@ -3548,6 +3548,16 @@ const vis=()=>notes().filter(n=>!S.dis[n.k]),hotN=()=>vis().filter(n=>n.hot).len
 /* ---------- корзина / потребности ---------- */
 function need(c=S.cart){const m={};for(const id in c){const d=dish(id);if(!d)continue;P(d).forEach(i=>{if(!i.q)return;const k=key(i.n)+'|'+i.u;(m[k]=m[k]||{n:cap(i.n),u:i.u,q:0}).q+=i.q*c[id]})}return Object.values(m)}
 const have=(n,u)=>FR().filter(f=>key(f.n)==key(n)&&f.u==u&&dl(f.x)>=0).reduce((a,f)=>a+f.q,0);
+function minStock(f){
+  const saved=+f.mn||0;if(saved>0)return saved;
+  const usages=[];
+  for(const d of DL())for(const p of P(d))if(p.q>0&&p.u===f.u&&key(p.n)===key(f.n))usages.push(+p.q);
+  if(usages.length){usages.sort((a,b)=>a-b);const m=Math.floor(usages.length/2);return usages.length%2?usages[m]:(usages[m-1]+usages[m])/2}
+  const full=Math.max(+f.mx||0,+f.q||0);if(!full)return 0;
+  if(f.u==='шт')return full>=2?1:full*.2;
+  return Math.min(full*.8,Math.max(50,full*.2));
+}
+const isLowStock=f=>dl(f.x)>=0&&+f.q<=minStock(f);
 const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0),cids=()=>Object.keys(S.cart).filter(id=>dish(id)&&!dish(id).d),portionCnt=()=>cids().reduce((sum,id)=>sum+(+S.cart[id]||0)*Math.max(1,+dish(id)?.b||1),0);
 const addShop=n=>{const cn=foodName(cap(n)),k=key(n);if(cn&&!SH().some(x=>key(x.n)==k))S.shop.push({id:uid(),n:cn,ts:now()})};
 const empty=(i,t)=>`<div class="empty"><div>${ic(i,38)}</div>${t}</div>`;
@@ -3741,7 +3751,7 @@ function personalCookCard(){
     </div><div class="cd-acts"><button class="btn rp cd-main" data-a="cookResume">${finished?ic('check',20,2):ic('play',20,2)}<span>${finished?'Завершить готовку':'Продолжить готовку'}</span></button><button class="btn2 rp cd-arrow" data-a="open" data-id="${id}" aria-label="Открыть рецепт"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
   </div></div>`;
 }
-function fridgeRows(items,loc){return items.map(i=>{const d=dl(i.x),c=d<0?'er':d<=2?'wr':'ok',s=d<0?`просрочено ${-d} дн.`:d==0?'последний день':`${d} дн. · до ${fS(i.x)}`,lv=d<0?0:d<=1?1:d<=3?2:d<=7?3:d<=14?4:5;return`<div class="fi" data-a="fopen" data-id="${i.id}" style="cursor:pointer">${pic(i,'box','sm',1)}<div class="fmid"><b class="nm">${esc(cap(i.n))}</b><div class="${c} fs">${s}</div><div class="fl"><div class="lv l${lv}">${[1,2,3,4,5].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')}</div>${d<0?`<button type="button" class="f-expired-trash" data-a="ftrash" data-id="${esc(i.id)}" aria-label="Выбросить ${esc(i.n)}" title="В помойку">${ic('trash',15)}</button>`:''}<span class="fq">${fm(i.q)} ${esc(i.u)}${i.q<=i.mn?'<em class="lowt">мало</em>':''}</span></div></div>`}).join('')||empty(loc=='fz'?'snow':'fridge','Здесь пока пусто')}
+function fridgeRows(items,loc){return items.map(i=>{const d=dl(i.x),c=d<0?'er':d<=2?'wr':'ok',s=d<0?`просрочено ${-d} дн.`:d==0?'последний день':`${d} дн. · до ${fS(i.x)}`,lv=d<0?0:d<=1?1:d<=3?2:d<=7?3:d<=14?4:5;return`<div class="fi" data-a="fopen" data-id="${i.id}" style="cursor:pointer">${pic(i,'box','sm',1)}<div class="fmid"><b class="nm">${esc(cap(i.n))}</b><div class="${c} fs">${s}</div><div class="fl"><div class="lv l${lv}">${[1,2,3,4,5].map(k=>`<i class="${k<=lv?'on':''}"></i>`).join('')}</div>${d<0?`<button type="button" class="f-expired-trash" data-a="ftrash" data-id="${esc(i.id)}" aria-label="Выбросить ${esc(i.n)}" title="В помойку">${ic('trash',15)}</button>`:''}<span class="fq">${fm(i.q)} ${esc(i.u)}${isLowStock(i)?'<em class="lowt">мало</em>':''}</span></div></div></div>`}).join('')||empty(loc=='fz'?'snow':'fridge','Здесь пока пусто')}
 
 const sortRow=()=>{
   const btn=(k,icn,lbl)=>{
@@ -3801,7 +3811,7 @@ const V=[
 },
 /* 2: Холодильник */
 ()=>{
-  const all=FR(),ex=all.filter(i=>dl(i.x)<=2).length,lo=all.filter(i=>i.q<=i.mn&&dl(i.x)>=0).length,n1=all.filter(i=>i.loc!='fz').length,n2=all.length-n1;
+  const all=FR(),ex=all.filter(i=>dl(i.x)<=2).length,lo=all.filter(isLowStock).length,n1=all.filter(i=>i.loc!='fz').length,n2=all.length-n1;
   const byLoc=loc=>all.filter(i=>(i.loc||'fr')==loc).sort((a,b)=>dl(a.x)-dl(b.x));
   const k=fl=='fz'?'fz':'fr';
   return`<div class="sum"><button class="sumb rp" data-a="sumd" data-id="ex"><span class="lbl">скоро испортятся${ic('r',20)}</span><b>${ex}</b></button><button class="sumb b2 rp" data-a="sumd" data-id="lo"><span class="lbl">нужно докупить${ic('r',20)}</span><b>${lo}</b></button></div>
@@ -4605,7 +4615,7 @@ function bform(sid){
 }
 
 function showSum(k){
-  const L=FR().filter(i=>k=='ex'?dl(i.x)<=2:i.q<=i.mn&&dl(i.x)>=0).sort((a,b)=>dl(a.x)-dl(b.x));
+  const L=FR().filter(i=>k=='ex'?dl(i.x)<=2:isLowStock(i)).sort((a,b)=>dl(a.x)-dl(b.x));
   dlg.dataset.k=k;
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>${k=='ex'?'Скоро испортятся':'Нужно докупить'}</h2><div style="margin-top:14px">${L.map(i=>{const d=dl(i.x),w=SH().some(s=>key(s.n)==key(i.n));return`<div class="li-wrap" style="background:var(--sch)"><div class="li" style="background:var(--s)"><div class="ci2">${ic(i.loc=='fz'?'snow':'fridge',20)}</div><div><b>${esc(cap(i.n))}</b><small>${k=='ex'?(d<0?`просрочено ${-d} дн.`:d==0?'последний день':`ещё ${d} дн.`):`осталось ${fm(i.q)} ${esc(i.u)}`} · ${i.loc=='fz'?'морозилка':'холодильник'}</small></div>${k=='lo'?(w?`<span class="hint">в списке</span>`:`<button class="chip rp" style="height:34px" data-a="sadd" data-id="${esc(cap(i.n))}">${ic('add',16)}В список</button>`):`<button class="ib rp" data-a="fopen" data-id="${i.id}" aria-label="Изменить">${ic('edit',20)}</button>`}</div></div>`}).join('')||empty('check','Всё в порядке')}</div></div>`;
   openD(dlg);hydrateImgs(dlg);
@@ -5462,7 +5472,7 @@ function resizeFridge(box,pane,animate=true){
 function refreshFridgeCounts(){
   const all=FR();$('.fridge-switch button[data-id="fr"] .n')?.replaceChildren(String(all.filter(x=>x.loc!=='fz').length));
   $('.fridge-switch button[data-id="fz"] .n')?.replaceChildren(String(all.filter(x=>x.loc==='fz').length));
-  const n={ex:all.filter(x=>dl(x.x)<=2).length,lo:all.filter(x=>x.q<=x.mn&&dl(x.x)>=0).length};
+  const n={ex:all.filter(x=>dl(x.x)<=2).length,lo:all.filter(isLowStock).length};
   $$('#v [data-a="sumd"]').forEach(b=>{const count=b.querySelector('b');if(count)count.textContent=n[b.dataset.id]??0});
 }
 function deleteFridgeProduct(id){
