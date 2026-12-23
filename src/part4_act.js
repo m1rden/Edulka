@@ -1683,7 +1683,9 @@ const A={
   cj:id=>{CK.i=+id;CK.s=0;CK.credit=0;showCook()},
   tm:m=>{const d=dish(CK.ids[CK.i]),M=+m;S.tmr={ids:[...CK.ids],i:CK.i,s:CK.s,end:Date.now()+M*6e4,total:M*6e4,left:0,min:M,name:d?d.n:'Блюдо',ts:now()};tmrSave();scheduleTimerNotification();ensureTicker();tmrBar();showCook();hap(12);T(`Таймер на ${M} мин запущен${S.notif?' — Android покажет уведомление по окончании':' — включите системные уведомления для сигнала в фоне'}`)},
   tmstop:()=>{S.tmr=null;tmrSave();cancelTimerNotification();stopTicker();tmrBar();if(dlg.open&&dlg.dataset.k=='cook')showCook()},
-  cfin:id=>{const order=CK.orderId&&OR().find(x=>x.id==CK.orderId);if(id=='1')deduct(order?order.c:S.cart);if(order){order.st='done';order.ts=now()}else S.cart={};CK.active=false;S.tmr=null;tmrSave();cancelTimerNotification();stopTicker();tmrBar();save();dlg.close();render();T(order?'Заказ отдан':id=='1'?'Приятного аппетита! Продукты списаны':'Приятного аппетита!')},
+  cfin:id=>{const order=CK.orderId&&OR().find(x=>x.id==CK.orderId);if(id=='1'){showCookReview(order?order.c:S.cart);return}finishCookSession(order)},
+  cookReviewCancel:()=>dlg2.close(),
+  cookReviewApply:()=>{const review=dlg2._cookReview;if(!review)return;const added=applyCookReview(review);if(added===null)return;const order=review.orderId&&OR().find(x=>x.id==review.orderId);dlg2.close();finishCookSession(order,added)},
   /* план */
   planAuto:()=>{planAuto();render();T('Неделя заполнена — можно править')},
   planShop:()=>planShop(),
@@ -1799,7 +1801,12 @@ function renderBridgeImport(payload){
   dlg2._externalRecipe=payload;dlg2._bridgeDraft={title:cleanRecipeTitle(r.title||''),description:r.description||'',image:r.image||'',source:r.source||'КУХНЯ.РФ',cookMinutes:r.cookMinutes??'',servings:r.servings??'',calories:r.calories??'',ingredients:(r.ingredients||[]).map(normalizeBridgeIngredient),steps:(r.steps||[]).map(x=>({...x,text:x.text||''}))};
   dlg2.dataset.k='external-recipe';dlg2._dirty=false;renderBridgeEditor();openD(dlg2);
 }
-dlg2.addEventListener('input',()=>{if(dlg2.dataset.k==='external-recipe')bridgeSyncDraft()});
+dlg2.addEventListener('input',e=>{
+  if(dlg2.dataset.k==='external-recipe')bridgeSyncDraft();
+  if(!e.target.matches('[data-review-stock]'))return;
+  const [i]=e.target.dataset.reviewStock.split(':').map(Number),row=dlg2._cookReview?.rows?.[i];if(!row||row.exactAfter>0)return;
+  const fields=[...dlg2.querySelectorAll(`[data-review-stock^="${i}:"]`)],done=fields.length&&fields.every(x=>Number(x.value)===0),buy=dlg2.querySelector(`[data-review-buy="${i}"]`);if(buy)buy.checked=done;
+});
 A.bridgeAddIngredient=()=>{bridgeSyncDraft();dlg2._bridgeDraft.ingredients.push({name:'',amount:'',unit:'',image:''});renderBridgeEditor()};
 A.bridgeRemoveIngredient=i=>{bridgeSyncDraft();dlg2._bridgeDraft.ingredients.splice(+i,1);renderBridgeEditor()};
 A.bridgeAddStep=()=>{bridgeSyncDraft();dlg2._bridgeDraft.steps.push({text:'',durationMinutes:null,ingredientRefs:[]});renderBridgeEditor()};
@@ -1863,6 +1870,43 @@ function orderEta(o){
   const total=ids.reduce((a,id)=>a+recipeMinutes(dish(id),recipePortions(dish(id),o.c[id])),0);
   const cooked=(o.cookStart||o.ts||Date.now()), left=Math.max(0,total*60000-(Date.now()-cooked));
   return{total,left,ready:new Date(cooked+total*60000)};
+}
+function cookReviewRows(c){
+  return need(c).map(req=>{
+    const same=FR().filter(f=>key(f.n)==key(req.n)&&dl(f.x)>=0),exact=same.filter(f=>f.u==req.u).sort((a,b)=>dl(a.x)-dl(b.x));
+    let left=req.q;const exactRows=exact.map(f=>{const used=Math.min(f.q,left),after=fm(Math.max(0,f.q-used));left=fm(Math.max(0,left-used));return{id:f.id,before:f.q,after,u:f.u}});
+    const mismatched=left>0?same.filter(f=>f.u!=req.u).map(f=>({id:f.id,q:f.q,u:f.u})):[];
+    return{req,exactRows,exactBefore:exact.reduce((a,f)=>a+f.q,0),exactAfter:exactRows.reduce((a,f)=>a+f.after,0),mismatched,missing:!same.length,autoBuy:!same.length||(!mismatched.length&&exactRows.reduce((a,f)=>a+f.after,0)<=0)};
+  });
+}
+function showCookReview(c){
+  const rows=cookReviewRows(c),order=CK.orderId&&OR().find(x=>x.id==CK.orderId);
+  dlg2._cookReview={rows,orderId:order?.id||null};dlg2.dataset.k='cook-review';
+  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Остатки после готовки</h2><p class="hint" style="margin:4px 0 12px">Совпадающие единицы спишутся автоматически. Для несовпадающих укажите, сколько осталось фактически.</p><div class="cook-review-list">${rows.map((row,i)=>{
+    const req=row.req,exactText=row.missing?'Не найдено в холодильнике':row.exactRows.length?`Совпадает: ${fm(row.exactBefore)} ${esc(req.u)} → останется ${fm(row.exactAfter)} ${esc(req.u)}`:'В холодильнике другая единица измерения';
+    const mismatchText=row.mismatched.map((f,j)=>`<label class="cook-review-stock"><span>В холодильнике ${fm(f.q)} ${esc(f.u)}; в рецепте ${fm(req.q)} ${esc(req.u)}</span><span>Остаток после готовки, ${esc(f.u)}<input type="number" min="0" step="any" value="${f.q}" data-review-stock="${i}:${j}" inputmode="decimal"></span></label>`).join('');
+    const buy=row.missing||row.exactAfter<=0||row.mismatched.length;
+    return`<section class="cook-review-row" data-review-row="${i}"><b>${esc(cap(req.n))}</b><small>Нужно по рецепту: ${fm(req.q)} ${esc(req.u)} · ${exactText}</small>${mismatchText}${buy?`<label class="cook-review-buy"><input type="checkbox" data-review-buy="${i}" ${row.autoBuy?'checked':''}>Добавить в список покупок, если закончилось</label>`:''}</section>`;
+  }).join('')||empty('check','Нет продуктов для списания')}<div class="row end" style="margin-top:14px"><button class="btn3 rp" data-a="cookReviewCancel">Назад</button><button class="btn rp" data-a="cookReviewApply">Списать продукты</button></div></div>`;
+  openD(dlg2);
+}
+function applyCookReview(review){
+  const manual=[];
+  for(let i=0;i<review.rows.length;i++)for(let j=0;j<review.rows[i].mismatched.length;j++){
+    const field=$(`[data-review-stock="${i}:${j}"]`),remaining=Number(field?.value);
+    if(!field||field.value.trim()===''||!Number.isFinite(remaining)||remaining<0){T('Укажите остаток продукта после готовки');return null}
+    manual.push({id:review.rows[i].mismatched[j].id,remaining:fm(remaining)});
+  }
+  let added=0;
+  for(const row of review.rows)for(const stock of row.exactRows){const f=S.fridge.find(x=>x.id==stock.id);if(!f)continue;f.q=stock.after;f.ts=now();if(f.q<=0){f.q=0;f.d=1}}
+  for(const stock of manual){const f=S.fridge.find(x=>x.id==stock.id);if(!f)continue;f.q=stock.remaining;f.ts=now();if(f.q<=0){f.q=0;f.d=1}else delete f.d}
+  for(let i=0;i<review.rows.length;i++)if($(`[data-review-buy="${i}"]`)?.checked){const before=SH().length;addShop(review.rows[i].req.n);if(SH().length>before)added++}
+  save();return added;
+}
+function finishCookSession(order,added=0){
+  if(order){order.st='done';order.ts=now()}else S.cart={};
+  CK.active=false;S.tmr=null;tmrSave();cancelTimerNotification();stopTicker();tmrBar();save();dlg.close();render();
+  T(added?`Готово · в список покупок добавлено ${added}`:order?'Заказ отдан':'Приятного аппетита!');
 }
 function showEnd(){
   dlg.dataset.k='end';
