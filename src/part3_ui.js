@@ -452,7 +452,7 @@ function planShop(){
   const ids=new Set();Object.values(S.plan).forEach(P=>SLOTS.forEach(([k])=>(P[k]||[]).forEach(id=>ids.add(id))));
   if(!ids.size)return T('Сначала заполните или добавьте блюда в план');
   const m={};
-  ids.forEach(id=>{const d=dish(id);if(!d)return;P(d).forEach(i=>{if(!i.q)return;const kk=key(i.n)+'|'+i.u;(m[kk]=m[kk]||{n:i.n,u:i.u,q:0}).q+=i.q/d.b})});
+  ids.forEach(id=>{const d=dish(id);if(!d)return;P(d).forEach(i=>{if(!i.q)return;const kk=foodKey(i.n)+'|'+i.u;(m[kk]=m[kk]||{n:foodCanonicalName(i.n),u:i.u,q:0}).q+=i.q/d.b})});
   let added=0;
   Object.values(m).forEach(i=>{if(have(i.n,i.u)<i.q){const before=SH().length;addShop(i.n);if(SH().length>before)added++}});
   save();T(added?`В список покупок добавлено: ${added}`:'Всё уже есть в холодильнике или в списке');

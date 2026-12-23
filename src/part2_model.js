@@ -7,8 +7,8 @@ const DEF=()=>({
   cats:['Блюда','Гарниры','Котлеты','Супы','Топпинг','Напитки'],
   catIc:{},
   dishes:R.map((r,i)=>({id:'d'+i,n:r[0],c:r[1],t:r[2],k:r[3],tg:r[4],ing:r[5],st:r[6],b:2,ibg:'',ts:0})),
-  cart:{},orders:[],shop:[],history:[],plan:{},stockUse:{},tmr:null,seen:{},
-  fridge:[F('Куриное филе',800,'г',1000,300,3),F('Фарш говяжий',500,'г',800,300,2),F('Яйца',8,'шт',10,3,12),F('Молоко',1000,'мл',1000,300,1),F('Картофель',2500,'г',3000,800,20),F('Лук',5,'шт',6,2,25),F('Макароны',400,'г',900,200,300),F('Сыр',150,'г',400,100,5),F('Сливки',100,'мл',300,100,-1),F('Гречка',300,'г',900,200,300),F('Креветки',400,'г',600,200,90,'fz'),F('Стейк форели',2,'шт',4,1,60,'fz'),F('Фарш куриный',600,'г',800,250,45,'fz')].map((f,i)=>({id:'f'+i,ibg:'',ts:0,...f}))
+  cart:{},orders:[],shop:[],foodCatalog:[],history:[],plan:{},stockUse:{},tmr:null,seen:{},
+  fridge:[F('Куриное филе',800,'г',1000,300,3),F('Фарш говяжий',500,'г',800,300,2),F('Яйца',8,'шт',10,3,12),F('Молоко',1000,'мл',1000,300,1),F('Картофель',2500,'г',3000,800,20),F('Лук',5,'шт',6,2,25),F('Макароны',400,'г',900,200,300),F('Сыр',150,'г',400,100,5),F('Сливки',100,'мл',300,100,-1),F('Гречневая крупа',300,'г',900,200,300),F('Креветки',400,'г',600,200,90,'fz'),F('Стейк форели',2,'шт',4,1,60,'fz'),F('Фарш куриный',600,'г',800,250,45,'fz')].map((f,i)=>({id:'f'+i,ibg:'',ts:0,...f}))
 });
 
 /* миграция: старые ключи dom1/dom2/dom3 + tmode/tm + новые поля */
@@ -43,6 +43,7 @@ function mig(o){
   (o.fridge||[]).forEach((f,i)=>{f.id=f.id||'f'+i;f.n=cap(f.n);f.loc=f.loc||'fr';f.ibg=f.ibg||'';f.ts=f.ts||0;f.u=f.u||'г';f.q=+f.q||0;f.mn=+f.mn||0;f.mx=Math.max(+f.mx||0,f.q,1);f.x=f.x||iso(7)});
   (o.dishes||[]).forEach(d=>{d.ibg=d.ibg||'';d.ts=d.ts||0;d.b=Math.max(1,+d.b||2);d.t=+d.t||0;d.k=+d.k||0});
   o.shop=(o.shop||[]).map(s=>typeof s=='string'?{id:uid(),n:cap(s),ts:0}:{id:s.id||uid(),n:cap(s.n),ts:s.ts||0,...(s.d?{d:1}:{})});
+  o.foodCatalog=Array.isArray(o.foodCatalog)?o.foodCatalog.filter(x=>typeof x==='string'&&x.trim()).map(cap):[];
   const wholeRecipes=c=>Object.fromEntries(Object.entries(c&&typeof c==='object'?c:{}).filter(([,n])=>Number.isFinite(+n)&&+n>0).map(([id,n])=>[id,Math.max(1,Math.round(+n))]));
   (Array.isArray(o.orders)?o.orders:[]).forEach(x=>{x.id=x.id||uid();x.ts=x.ts||0;x.st=x.st||'new';x.c=wholeRecipes(x.c)});
   if(!Array.isArray(o.orders))o.orders=[];
@@ -139,14 +140,16 @@ function normSync(r){
     return out;
   });
   const d=g(r.dishes||r.d, 'dishes').filter(x=>x.n||x.d), f=g(r.fridge||r.f,'fridge').filter(x=>x.n||x.d), sh=g(r.shop||r.s,'shop').filter(x=>x.n||x.d), o=g(r.orders||r.o,'orders');
-  if(!d.length&&!f.length&&!sh.length&&!o.length&&!r.cats&&!r.plan&&!r.p)return null;
+  const foodCatalog=Array.isArray(r.foodCatalog)?r.foodCatalog.filter(x=>typeof x==='string'&&x.trim()).map(cap):[];
+  if(!d.length&&!f.length&&!sh.length&&!o.length&&!foodCatalog.length&&!r.cats&&!r.plan&&!r.p)return null;
   const pl=r.plan||r.p||{};
-  return {dishes:d,fridge:f,shop:sh,orders:o,cats:Array.isArray(r.cats)?r.cats.filter(x=>typeof x==='string'&&x):null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,hueBy:r.hueBy&&typeof r.hueBy==='object'?r.hueBy:null,photos:r._photos||null};
+  return {dishes:d,fridge:f,shop:sh,orders:o,foodCatalog,cats:Array.isArray(r.cats)?r.cats.filter(x=>typeof x==='string'&&x):null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,hueBy:r.hueBy&&typeof r.hueBy==='object'?r.hueBy:null,photos:r._photos||null};
 }
 /* глубокое равенство JSON-значений (для выбора свежей записи) */
 const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-let saveT=0,syncT=0,sysT=0;
+let saveT=0,syncT=0,sysT=0,foodCatalogReady=false;
 function save(now_){
+  if(foodCatalogReady)rememberFoodNames();
   if(saveT){clearTimeout(saveT);saveT=0}
   const doIt=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){T('Не хватает места — уменьшите фото или экспортируйте данные')}if(!now_&&S.auto&&syncConfigured()){clearTimeout(syncT);syncT=setTimeout(()=>sync(),2500)}if(!now_&&S.sbPilot&&typeof SB!=='undefined')SB.scheduleWrite();clearTimeout(sysT);sysT=setTimeout(schedSys,3000)};
   saveT=setTimeout(doIt,now_?0:180);
@@ -168,21 +171,44 @@ const P=d=>splitIng(d.ing).map(s=>{
   const dash=s.match(/^(.+?)\s+[–—-]\s+(.+)$/);
   if(dash){
     const amount=dash[2].match(/^(\d+(?:[.,]\d+)?(?:\s*[–—-]\s*\d+(?:[.,]\d+)?)?)\s*(.*)$/);
-    if(!amount)return{n:cap(dash[1]),q:0,u:'',quantity:dash[2].trim()};
+    if(!amount)return{n:foodCanonicalName(cap(dash[1])),q:0,u:'',quantity:dash[2].trim()};
     const rng=amount[1].split(/[–—-]/),q=+rng[rng.length-1].replace(',','.');
-    return{n:cap(dash[1]),q,u:amount[2]||'',quantity:dash[2].trim()};
+    return{n:foodCanonicalName(cap(dash[1])),q,u:amount[2]||'',quantity:dash[2].trim()};
   }
   const m=s.match(/^(.+?)\s+(\d+(?:[.,]\d+)?(?:\s*[–—-]\s*\d+(?:[.,]\d+)?)?)\s*(.*)$/);
-  if(!m)return{n:cap(s),q:0,u:''};
+  if(!m)return{n:foodCanonicalName(cap(s)),q:0,u:''};
   const rng=m[2].split(/[–—-]/),q=+rng[rng.length-1].replace(',','.');
-  return{n:cap(m[1]),q,u:m[3]};
+  return{n:foodCanonicalName(cap(m[1])),q,u:m[3]};
 });
 const ingT=(L,k=1)=>L.length?`<table class=tb><tr><th>Продукт</th><th>Количество</th></tr>${L.map(i=>`<tr><td>${esc(i.n)}</td><td>${i.q?fm(i.q*k)+' '+esc(i.u):esc(i.quantity||'по вкусу')}</td></tr>`).join('')}</table>`:'<div class=hint>Добавьте продукты — таблица появится здесь</div>';
-/* ключ продукта: полное нормализованное имя (никаких «первых 5 букв») */
+/* Короткий словарь частых синонимов: алиасы компактны, пользовательские названия хранятся отдельно. */
 const key=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').trim();
-const foodNames=()=>{const m=new Map();[...FR().map(x=>x.n),...SH().map(x=>x.n),...DL().flatMap(d=>P(d).map(i=>i.n))].filter(Boolean).forEach(n=>{const k=key(n);if(k&&!m.has(k))m.set(k,cap(n))});return[...m.values()]};
-const foodName=s=>{const n=cap(s),k=key(n);return foodNames().find(x=>key(x)===k)||n};
+const FOOD_ALIAS_GROUPS=[
+  ['Гречневая крупа',['гречка','гречки','гречке','гречку','гречкой','греча','гречи','грече','гречу','гречей','гречневой крупы','гречневой крупе','гречневую крупу','гречневой крупой','крупа гречневая','крупы гречневой','крупе гречневой','крупу гречневую','крупой гречневой']],
+  ['Картофель',['картошка','картошки','картошке','картошку','картошкой','картошек','картофеля','картофелю','картофелем','картофеле']],
+  ['Растительное масло',['масло растительное','растительного масла','растительному маслу','растительным маслом','растительном масле']],
+  ['Подсолнечное масло',['масло подсолнечное','подсолнечного масла','подсолнечному маслу','подсолнечным маслом','подсолнечном масле','масла подсолнечного','маслу подсолнечному','маслом подсолнечным','масле подсолнечном']]
+];
+const FOOD_ALIAS_BY_KEY=new Map(),FOOD_ALIASES_BY_KEY=new Map();
+FOOD_ALIAS_GROUPS.forEach(([canonical,aliases])=>{const ck=key(canonical),all=[canonical,...aliases];FOOD_ALIASES_BY_KEY.set(ck,all);all.forEach(name=>FOOD_ALIAS_BY_KEY.set(key(name),canonical))});
+const foodCanonicalName=s=>FOOD_ALIAS_BY_KEY.get(key(s))||cap(s),foodKey=s=>key(foodCanonicalName(s));
+const FOOD_COMPATIBLE_STOCK=new Map([[foodKey('Растительное масло'),new Set([foodKey('Подсолнечное масло')])]]);
+const foodCanSatisfy=(available,requested)=>{const a=foodKey(available),r=foodKey(requested);return a===r||FOOD_COMPATIBLE_STOCK.get(r)?.has(a)||false};
+const foodSuggestMatches=(name,qk)=>foodKey(name).startsWith(qk)||(FOOD_ALIASES_BY_KEY.get(foodKey(name))||[]).some(alias=>key(alias).startsWith(qk));
+const rememberFoodNames=()=>{
+  let changed=false;const catalog=[],seen=new Set(),add=name=>{const canonical=foodCanonicalName(name),k=foodKey(canonical);if(!canonical||!k||seen.has(k))return;seen.add(k);catalog.push(canonical)};
+  (Array.isArray(S.foodCatalog)?S.foodCatalog:[]).forEach(n=>{const v=foodCanonicalName(n);if(v!==n)changed=true;add(v)});
+  (S.fridge||[]).forEach(f=>{if(!f?.n)return;const v=foodCanonicalName(f.n);if(v!==f.n){f.n=v;changed=true}add(v)});
+  (S.shop||[]).forEach(x=>{if(!x?.n)return;const v=foodCanonicalName(x.n);if(v!==x.n){x.n=v;changed=true}add(v)});
+  (S.dishes||[]).forEach(d=>{if(!d?.ing)return;const v=canonicalIngredients(d.ing);if(v!==d.ing){d.ing=v;changed=true}P(d).forEach(i=>add(i.n))});
+  if(catalog.length!==(S.foodCatalog||[]).length||catalog.some((n,i)=>n!==S.foodCatalog?.[i]))changed=true;
+  S.foodCatalog=catalog;return changed;
+};
+foodCatalogReady=true;
+const foodNames=()=>[...(S.foodCatalog||[])];
+const foodName=s=>foodCanonicalName(s);
 const canonicalIngredients=s=>splitIng(s).map(line=>{const m=line.match(/^(.+?)(?=\s+\d|$)/),n=m?.[1]?.trim();return n?foodName(n)+line.slice(n.length):line}).join(', ');
+if(rememberFoodNames())save();
 const pl=(n,a,b,c)=>{const m=Math.abs(n)%100,k=m%10;return m>10&&m<20?c:k==1?a:k>1&&k<5?b:c};
 const CPS={Котлеты:'2 шт',Гарниры:'150 г',Супы:'300 мл',Блюда:'1 порция',Допинг:'30 г',Напитки:'250 мл'},psOf=d=>d.ps||CPS[d.c]||'1 порция',mOf=d=>{if(d.ifig==='m0')return'round';const k=['m0','m1','m2','m3','m4'].indexOf(d.ifig);return k>=0?k:Math.max(0,S.cats.indexOf(d.c))%4};
 const tags=d=>String(d.tg||'').split(',').filter(x=>x.trim()).map(t=>`<span>#${esc(t.trim())}</span>`).join('');
@@ -277,12 +303,12 @@ function notes(){
 const vis=()=>notes().filter(n=>!S.dis[n.k]),hotN=()=>vis().filter(n=>n.hot).length;
 
 /* ---------- корзина / потребности ---------- */
-function need(c=S.cart){const m={};for(const id in c){const d=dish(id);if(!d)continue;P(d).forEach(i=>{if(!i.q)return;const k=key(i.n)+'|'+i.u;(m[k]=m[k]||{n:cap(i.n),u:i.u,q:0}).q+=i.q*c[id]})}return Object.values(m)}
-const have=(n,u)=>FR().filter(f=>key(f.n)==key(n)&&f.u==u&&dl(f.x)>=0).reduce((a,f)=>a+f.q,0);
+function need(c=S.cart){const m={};for(const id in c){const d=dish(id);if(!d)continue;P(d).forEach(i=>{if(!i.q)return;const k=foodKey(i.n)+'|'+i.u;(m[k]=m[k]||{n:foodCanonicalName(i.n),u:i.u,q:0}).q+=i.q*c[id]})}return Object.values(m)}
+const have=(n,u)=>FR().filter(f=>foodCanSatisfy(f.n,n)&&f.u==u&&dl(f.x)>=0).reduce((a,f)=>a+f.q,0);
 function minStock(f){
   const saved=+f.mn||0;if(saved>0)return saved;
   const usages=[];
-  for(const d of DL())for(const p of P(d))if(p.q>0&&p.u===f.u&&key(p.n)===key(f.n))usages.push(+p.q);
+  for(const d of DL())for(const p of P(d))if(p.q>0&&p.u===f.u&&foodCanSatisfy(f.n,p.n))usages.push(+p.q);
   if(usages.length){usages.sort((a,b)=>a-b);const m=Math.floor(usages.length/2);return usages.length%2?usages[m]:(usages[m-1]+usages[m])/2}
   const full=Math.max(+f.mx||0,+f.q||0);if(!full)return 0;
   if(f.u==='шт')return full>=2?1:full*.2;
@@ -290,7 +316,7 @@ function minStock(f){
 }
 const isLowStock=f=>dl(f.x)>=0&&+f.q<=minStock(f);
 const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0),cids=()=>Object.keys(S.cart).filter(id=>dish(id)&&!dish(id).d),portionCnt=()=>cids().reduce((sum,id)=>sum+(+S.cart[id]||0)*Math.max(1,+dish(id)?.b||1),0);
-const addShop=n=>{const cn=foodName(cap(n)),k=key(n);if(cn&&!SH().some(x=>key(x.n)==k))S.shop.push({id:uid(),n:cn,ts:now()})};
+const addShop=n=>{const cn=foodName(cap(n));if(cn&&!SH().some(x=>foodCanSatisfy(x.n,cn)))S.shop.push({id:uid(),n:cn,ts:now()})};
 const empty=(i,t)=>`<div class="empty"><div>${ic(i,38)}</div>${t}</div>`;
 const rb=(t,a='')=>{const isAttr=/^[a-z-]+=/i.test(a||'');return`<b class="rb${isAttr?'':' '+a}"${isAttr?' '+a:''}><span>${t}</span></b>`};
 const NF_REEL=[...'0123456789'].map(d=>`<i>${d}</i>`).join('');

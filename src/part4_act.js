@@ -75,8 +75,8 @@ function suggestBase(d){
   const all=[...new Set(P(d).filter(i=>i.q).map(i=>i.n))];
   if(!all.length)return[];
   const main=all[0];
-  const have0=FR().find(f=>key(f.n)==key(main));
-  return all.slice(0,3).map(n=>({n,q:have0&&key(have0.n)==key(n)?have0.q:0,u:(P(d).find(i=>i.n==n)||{}).u||''}));
+  const have0=FR().find(f=>foodCanSatisfy(f.n,main));
+  return all.slice(0,3).map(n=>({n:foodCanonicalName(n),q:have0&&foodCanSatisfy(have0.n,n)?have0.q:0,u:(P(d).find(i=>foodKey(i.n)==foodKey(n))||{}).u||''}));
 }
 /* ---- умная вставка рецепта: текст из заметок/интернета -> состав и шаги ----
    Отличия от прежнего парсера:
@@ -501,8 +501,8 @@ function tasteAdd(tag){
 function tasteCommit(){const inp=$('#fg');if(!inp)return;const tail=(inp.value||'').trim().toLowerCase();if(tail){tasteAdd(tail);return}inp.value='';tasteRender()}
 const dbtn=x=>`<button type="button" class="in dtb rp" id="pxb" data-a="pickdate" style="padding-top:12px">${ic('cal',20)}<span>${fD(x)}</span></button><input type="hidden" id="px" value="${x}">`;
 function previousFridgePhoto(name){
-  const nk=key(name);if(!nk)return null;
-  return S.fridge.filter(x=>key(x.n)===nk&&x.img).sort((a,b)=>(+b.ts||0)-(+a.ts||0))[0]||null;
+  const nk=foodKey(name);if(!nk)return null;
+  return S.fridge.filter(x=>foodKey(x.n)===nk&&x.img).sort((a,b)=>(+b.ts||0)-(+a.ts||0))[0]||null;
 }
 function restoreFridgePhoto(name){
   if(!name||IM.u||dlg.dataset.k!=='fform'||dlg._fridgeEditing)return;
@@ -544,7 +544,7 @@ function cal(){
 
 function bform(sid){
   const s=S.shop.find(x=>x.id==sid);if(!s)return;
-  const f=FR().find(x=>key(x.n)==key(s.n));if(!f)return;
+  const f=FR().find(x=>foodCanSatisfy(x.n,s.n));if(!f)return;
   dlg.dataset.k='';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>Купил: ${esc(cap(f.n))}</h2><div class="hint">Сейчас в запасе: ${fm(f.q)} ${f.u}</div><div class="row" style="margin:0;flex-wrap:nowrap"><div style="flex:2;min-width:0"><label class="l">Сколько добавить</label><input class="in" type="number" id="bq" value="${fm(Math.max(1,f.mx-f.q))}" inputmode="decimal"></div><div style="flex:1;min-width:0"><label class="l">Ед.</label>${pickMenu('bu',f.u,['г','мл','шт'].map(u=>[u,u]))}</div></div><label class="l">Новый срок годности</label>${dbtn(iso(7))}<div class="row end"><button class="btn3 rp" data-a="close">Отмена</button><button class="btn rp" data-a="bsave" data-id="${s.id}">Пополнить</button></div></div>`;
   openD(dlg);
@@ -553,7 +553,7 @@ function bform(sid){
 function showSum(k){
   const L=FR().filter(i=>k=='ex'?dl(i.x)<=2:isLowStock(i)).sort((a,b)=>dl(a.x)-dl(b.x));
   dlg.dataset.k=k;
-  dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>${k=='ex'?'Скоро испортятся':'Нужно докупить'}</h2><div style="margin-top:14px">${L.map(i=>{const d=dl(i.x),w=SH().some(s=>key(s.n)==key(i.n));return`<div class="li-wrap" style="background:var(--sch)"><div class="li" style="background:var(--s)"><div class="ci2">${ic(i.loc=='fz'?'snow':'fridge',20)}</div><div><b>${esc(cap(i.n))}</b><small>${k=='ex'?(d<0?`просрочено ${-d} дн.`:d==0?'последний день':`ещё ${d} дн.`):`осталось ${fm(i.q)} ${esc(i.u)}`} · ${i.loc=='fz'?'морозилка':'холодильник'}</small></div>${k=='lo'?(w?`<span class="hint">в списке</span>`:`<button class="chip rp" style="height:34px" data-a="sadd" data-id="${esc(cap(i.n))}">${ic('add',16)}В список</button>`):`<button class="ib rp" data-a="fopen" data-id="${i.id}" aria-label="Изменить">${ic('edit',20)}</button>`}</div></div>`}).join('')||empty('check','Всё в порядке')}</div></div>`;
+  dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>${k=='ex'?'Скоро испортятся':'Нужно докупить'}</h2><div style="margin-top:14px">${L.map(i=>{const d=dl(i.x),w=SH().some(s=>foodCanSatisfy(s.n,i.n));return`<div class="li-wrap" style="background:var(--sch)"><div class="li" style="background:var(--s)"><div class="ci2">${ic(i.loc=='fz'?'snow':'fridge',20)}</div><div><b>${esc(cap(i.n))}</b><small>${k=='ex'?(d<0?`просрочено ${-d} дн.`:d==0?'последний день':`ещё ${d} дн.`):`осталось ${fm(i.q)} ${esc(i.u)}`} · ${i.loc=='fz'?'морозилка':'холодильник'}</small></div>${k=='lo'?(w?`<span class="hint">в списке</span>`:`<button class="chip rp" style="height:34px" data-a="sadd" data-id="${esc(cap(i.n))}">${ic('add',16)}В список</button>`):`<button class="ib rp" data-a="fopen" data-id="${i.id}" aria-label="Изменить">${ic('edit',20)}</button>`}</div></div>`}).join('')||empty('check','Всё в порядке')}</div></div>`;
   openD(dlg);hydrateImgs(dlg);
 }
 
@@ -936,7 +936,7 @@ function cleanTok(raw){
 }
 const SYNC_V=2;
 const pack=()=>({v:SYNC_V,ts:now(),
-  dishes:S.dishes.map(x=>toEn('dishes',x)),fridge:S.fridge.map(x=>toEn('fridge',x)),shop:S.shop.map(x=>toEn('shop',x)),orders:S.orders.map(x=>toEn('orders',x)),
+  dishes:S.dishes.map(x=>toEn('dishes',x)),fridge:S.fridge.map(x=>toEn('fridge',x)),shop:S.shop.map(x=>toEn('shop',x)),orders:S.orders.map(x=>toEn('orders',x)),foodCatalog:S.foodCatalog||[],
   cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,hueBy:S.hueBy||{},plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
 const stableValue=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(stableValue):Object.fromEntries(Object.keys(x).sort().map(k=>[k,stableValue(x[k])])):x;const stableJSON=x=>JSON.stringify(stableValue(x));
 const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=m.get(x.id),ot=o?.ts||0,xt=x.ts||0;if(!o||xt>ot||(xt===ot&&stableJSON(x)>stableJSON(o)))m.set(x.id,x)});return[...m.values()]};
@@ -962,7 +962,7 @@ function merge(raw,source='local'){
   cleanPlan();
   const before=new Map(S.orders.map(o=>[o.id,o.st]));
   S.dishes=lwwList(S.dishes,r.dishes);S.fridge=lwwList(S.fridge,r.fridge);S.shop=lwwList(S.shop,r.shop);S.orders=lwwList(S.orders,r.orders);
-  normalizeRecords(S);
+  normalizeRecords(S);S.foodCatalog=[...(S.foodCatalog||[]),...(r.foodCatalog||[])];rememberFoodNames();
   S.orders.forEach(o=>{if(o.c&&typeof o.c==='object')o.c=Object.fromEntries(Object.entries(o.c).filter(([id,n])=>dish(id)&&Number.isFinite(+n)&&+n>0))});
   if(r.cats&&r.cu>S.cu){S.cats=r.cats;S.cu=r.cu}
   ensureDishCategories();
@@ -1711,8 +1711,8 @@ const A={
   sadd:n=>{addShop(n);save();if(dlg.open&&['ex','lo'].includes(dlg.dataset.k))showSum(dlg.dataset.k);if(tab==2)render()},
   sadd2:()=>{const el=$('#sn');const v=cap(el?.value||'');if(v){addShop(v);save();render()}},
   sdel:(id,t)=>{const s=S.shop.find(x=>x.id==id),r=t.closest('.sl'),go=()=>{s.d=1;s.ts=now();save();render()};if(r){r.style.transition='opacity .25s,transform .25s';r.style.opacity='0';r.style.transform='translateX(50px)';setTimeout(go,250)}else go()},
-  bought:id=>{const s=S.shop.find(x=>x.id==id);if(!s)return;const f=FR().find(x=>key(x.n)==key(s.n));if(f)bform(id);else{s.d=1;s.ts=now();save();render();fform(null,cap(s.n))}},
-  bsave:id=>{const s=S.shop.find(x=>x.id==id);if(!s)return;const f=FR().find(x=>key(x.n)==key(s.n)),a=+$('#bq').value||0,u=$('#bu').value;if(!f)return dlg.close();if(a<=0)return T('Укажите, сколько купили');if(u==f.u)f.q=fm(f.q+a);else{f.u=u;f.q=a}f.mx=Math.max(f.mx||0,f.q);f.x=$('#px').value;f.ts=now();s.d=1;s.ts=now();save();dlg.close();render();T(`Добавлено: ${a} ${u} — ${f.n}`)},
+  bought:id=>{const s=S.shop.find(x=>x.id==id);if(!s)return;const f=FR().find(x=>foodCanSatisfy(x.n,s.n));if(f)bform(id);else{s.d=1;s.ts=now();save();render();fform(null,cap(s.n))}},
+  bsave:id=>{const s=S.shop.find(x=>x.id==id);if(!s)return;const f=FR().find(x=>foodCanSatisfy(x.n,s.n)),a=+$('#bq').value||0,u=$('#bu').value;if(!f)return dlg.close();if(a<=0)return T('Укажите, сколько купили');if(u==f.u)f.q=fm(f.q+a);else{f.u=u;f.q=a}f.mx=Math.max(f.mx||0,f.q);f.x=$('#px').value;f.ts=now();s.d=1;s.ts=now();save();dlg.close();render();T(`Добавлено: ${a} ${u} — ${f.n}`)},
   /* уведомления */
   ndel:(id,t)=>removeNoteAnimated(id,t.closest('.li-wrap')),
   ndelall:()=>{const wraps=$$('#bell_list .li-wrap');wraps.forEach((w,i)=>{w.classList.add('rm');w.style.transitionDelay=i*25+'ms'});setTimeout(()=>{notes().forEach(n=>S.dis[n.k]=1);save(1);chrome();showBell(true)},wraps.length*25+300)},
@@ -1877,7 +1877,7 @@ function orderEta(o){
 }
 function cookReviewRows(c){
   return need(c).map(req=>{
-    const same=FR().filter(f=>key(f.n)==key(req.n)&&dl(f.x)>=0),exact=same.filter(f=>f.u==req.u).sort((a,b)=>dl(a.x)-dl(b.x));
+    const same=FR().filter(f=>foodCanSatisfy(f.n,req.n)&&dl(f.x)>=0),exact=same.filter(f=>f.u==req.u).sort((a,b)=>dl(a.x)-dl(b.x));
     let left=req.q;const exactRows=exact.map(f=>{const used=Math.min(f.q,left),after=fm(Math.max(0,f.q-used));left=fm(Math.max(0,left-used));return{id:f.id,before:f.q,after,u:f.u}});
     const mismatched=left>0?same.filter(f=>f.u!=req.u).map(f=>({id:f.id,q:f.q,u:f.u})):[];
     return{req,exactRows,exactBefore:exact.reduce((a,f)=>a+f.q,0),exactAfter:exactRows.reduce((a,f)=>a+f.after,0),mismatched,missing:!same.length,autoBuy:!same.length||(!mismatched.length&&exactRows.reduce((a,f)=>a+f.after,0)<=0)};
@@ -1919,9 +1919,9 @@ function showEnd(){
   dlg.innerHTML=`<div class="dc"><div class="hd"></div>${empty('check','<b style="font:800 22px/1.2 var(--fd);color:var(--os);display:block;margin-bottom:4px">Всё приготовлено!</b>Списать использованные продукты из холодильника?')}<div class="row center" style="margin-top:16px"><button class="btn2 rp" data-a="cfin" data-id="0">${CK.orderId?'Отдать заказ':'Не списывать'}</button><button class="btn rp" data-a="cfin" data-id="1">${CK.orderId?'Списать и отдать заказ':'Списать продукты'}</button></div></div>`;
   openD(dlg);
 }
-function deduct(c=S.cart){need(c).forEach(i=>{let r=i.q;FR().filter(f=>key(f.n)==key(i.n)&&f.u==i.u&&dl(f.x)>=0).sort((a,b)=>dl(a.x)-dl(b.x)).forEach(f=>{const t=Math.min(f.q,r);f.q=fm(f.q-t);f.ts=now();if(f.q<=0){f.q=0;f.d=1}r-=t})})}
+function deduct(c=S.cart){need(c).forEach(i=>{let r=i.q;FR().filter(f=>foodCanSatisfy(f.n,i.n)&&f.u==i.u&&dl(f.x)>=0).sort((a,b)=>dl(a.x)-dl(b.x)).forEach(f=>{const t=Math.min(f.q,r);f.q=fm(f.q-t);f.ts=now();if(f.q<=0){f.q=0;f.d=1}r-=t})})}
 
-/* Автоподсказки продукта: общий каталог названий из рецептов, холодильника и покупок. */
+/* Автоподсказки продукта: постоянный локальный каталог плюс рецепты, холодильник и покупки. */
 function foodAutoUpdate(el){
   if(!el||!['pn','sn','fi'].includes(el.id))return;
   const box=$('#'+el.id+'Sug');if(!box)return;
@@ -1934,7 +1934,7 @@ function foodAutoUpdate(el){
   }else{query=val.trim();start=0;end=pos}
   const qk=key(query);
   if(qk.length<2){box.hidden=true;box.innerHTML='';return}
-  const hits=foodNames().filter(n=>key(n).startsWith(qk)&&key(n)!==qk).slice(0,6);
+  const hits=foodNames().filter(n=>foodSuggestMatches(n,qk)&&foodKey(n)!==foodKey(query)).slice(0,6);
   box.dataset.field=el.id;box.dataset.start=String(start);box.dataset.end=String(end);
   box.innerHTML=hits.map((n,i)=>`<button type="button" class="food-option ${i===0?'on':''}" data-a="foodPick" data-id="${esc(n)}">${esc(n)}</button>`).join('');
   box.hidden=!hits.length;
