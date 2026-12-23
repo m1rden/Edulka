@@ -286,7 +286,7 @@ class EdulkaStore extends ChangeNotifier {
 
   Future<void> setOrderStatus(String orderId, String status) async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    final order = _asMapList(_data['orders']).firstWhere((entry) => entry['id'] == orderId);
+    final order = (_data['orders'] as List).whereType<Map>().firstWhere((entry) => entry['id'] == orderId);
     order['st'] = status;
     order['ts'] = now;
     if (status == 'cook') order['cookTs'] = now;
