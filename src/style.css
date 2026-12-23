@@ -2363,3 +2363,6 @@ input[type=range].md-slider:not(.photo-inline-range){height:48px}
 .photo-inline-range:active::-webkit-slider-thumb,.photo-inline-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 7px color-mix(in srgb,var(--p) 16%,transparent)}
 .photo-inline-range:focus-visible{outline:none}
 @media(prefers-reduced-motion:reduce){input[type=range]::-webkit-slider-thumb,input[type=range]::-moz-range-thumb,input[type=range]::-webkit-slider-runnable-track{transition:none!important}}
+.cook-review-auto-row .cook-review-before{color:#23834f}
+.cook-review-auto-row .cook-review-after{color:#bd6900}
+.cook-review-field>label{font:inherit}
