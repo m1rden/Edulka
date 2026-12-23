@@ -40,7 +40,7 @@ const _orderFields = <String, String>{
 Map<String, dynamic> _map(Object? value) => value is Map
     ? value.map((key, value) => MapEntry(key.toString(), value))
     : <String, dynamic>{};
-List<Map<String, dynamic>> _list(Object? value) => value is List
+List<Map<String, dynamic>> _asMapList(Object? value) => value is List
     ? value.whereType<Map>().map((item) => _map(item)).toList()
     : <Map<String, dynamic>>[];
 String _string(Object? value, [String fallback = '']) =>
@@ -67,16 +67,16 @@ class EdulkaStore extends ChangeNotifier {
   DateTime? lastSync;
   bool ready = true;
 
-  List<Map<String, dynamic>> get dishes => _list(_data['dishes'])
+  List<Map<String, dynamic>> get dishes => _asMapList(_data['dishes'])
       .where((dish) => dish['d'] != 1 && dish['d'] != true)
       .toList();
-  List<Map<String, dynamic>> get fridge => _list(_data['fridge'])
+  List<Map<String, dynamic>> get fridge => _asMapList(_data['fridge'])
       .where((food) => food['d'] != 1 && food['d'] != true)
       .toList();
-  List<Map<String, dynamic>> get shopping => _list(_data['shop'])
+  List<Map<String, dynamic>> get shopping => _asMapList(_data['shop'])
       .where((item) => item['d'] != 1 && item['d'] != true)
       .toList();
-  List<Map<String, dynamic>> get orders => _list(_data['orders'])
+  List<Map<String, dynamic>> get orders => _asMapList(_data['orders'])
       .where((order) => order['d'] != 1 && order['d'] != true)
       .toList();
   List<String> get categories =>
@@ -173,7 +173,7 @@ class EdulkaStore extends ChangeNotifier {
   }
 
   static List<Map<String, dynamic>> _normalizeRows(Object? source, Map<String, String> fields) {
-    return _list(source).map((row) {
+    return _asMapList(source).map((row) {
       final result = Map<String, dynamic>.from(row);
       for (final entry in fields.entries) {
         if (entry.key != entry.value && row.containsKey(entry.key)) {
@@ -244,7 +244,7 @@ class EdulkaStore extends ChangeNotifier {
         't': minutes, 'k': calories, 'tg': '', 'ing': ingredients.trim(),
         'st': steps.trim(), 'b': 2, 'ts': now,
       },
-      ..._list(_data['dishes']),
+      ..._asMapList(_data['dishes']),
     ];
     if (!categories.contains(category)) {
       _data['cats'] = <String>[...categories, category];
@@ -278,7 +278,7 @@ class EdulkaStore extends ChangeNotifier {
         'by': _string(_data['guest']).trim().isEmpty ? 'Гость' : _data['guest'],
         'st': 'new', 'ts': now.millisecondsSinceEpoch,
       },
-      ..._list(_data['orders']),
+      ..._asMapList(_data['orders']),
     ];
     _data['cart'] = <String, dynamic>{};
     await _persist();
@@ -286,7 +286,7 @@ class EdulkaStore extends ChangeNotifier {
 
   Future<void> setOrderStatus(String orderId, String status) async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    final order = _list(_data['orders']).firstWhere((entry) => entry['id'] == orderId);
+    final order = _asMapList(_data['orders']).firstWhere((entry) => entry['id'] == orderId);
     order['st'] = status;
     order['ts'] = now;
     if (status == 'cook') order['cookTs'] = now;
@@ -308,13 +308,13 @@ class EdulkaStore extends ChangeNotifier {
         'mx': max(quantity, 1), 'mn': 0, 'x': _dayString(expiry),
         'loc': location, 'ts': now,
       },
-      ..._list(_data['fridge']),
+      ..._asMapList(_data['fridge']),
     ];
     await _persist();
   }
 
   Future<void> changeFoodQuantity(String id, double delta) async {
-    final food = _list(_data['fridge']).firstWhere((entry) => entry['id'] == id);
+    final food = _asMapList(_data['fridge']).firstWhere((entry) => entry['id'] == id);
     final next = max(0, (_number(food['q']) + delta));
     food['q'] = next;
     food['ts'] = DateTime.now().millisecondsSinceEpoch;
@@ -323,7 +323,7 @@ class EdulkaStore extends ChangeNotifier {
   }
 
   Future<void> deleteFood(String id) async {
-    final row = _list(_data['fridge']).firstWhere((entry) => entry['id'] == id);
+    final row = _asMapList(_data['fridge']).firstWhere((entry) => entry['id'] == id);
     row['d'] = 1;
     row['ts'] = DateTime.now().millisecondsSinceEpoch;
     await _persist();
@@ -336,13 +336,13 @@ class EdulkaStore extends ChangeNotifier {
     if (existing) return;
     _data['shop'] = <Map<String, dynamic>>[
       <String, dynamic>{'id': 's${_randomId()}', 'n': clean, 'ts': DateTime.now().millisecondsSinceEpoch},
-      ..._list(_data['shop']),
+      ..._asMapList(_data['shop']),
     ];
     await _persist();
   }
 
   Future<void> deleteShopping(String id) async {
-    final row = _list(_data['shop']).firstWhere((entry) => entry['id'] == id);
+    final row = _asMapList(_data['shop']).firstWhere((entry) => entry['id'] == id);
     row['d'] = 1;
     row['ts'] = DateTime.now().millisecondsSinceEpoch;
     await _persist();
@@ -360,7 +360,7 @@ class EdulkaStore extends ChangeNotifier {
       rows.add(<String, dynamic>{'id': 's${_randomId()}', 'n': normalized, 'ts': now});
     }
     if (rows.isEmpty) return;
-    _data['shop'] = <Map<String, dynamic>>[...rows, ..._list(_data['shop'])];
+    _data['shop'] = <Map<String, dynamic>>[...rows, ..._asMapList(_data['shop'])];
     await _persist();
   }
 
@@ -399,7 +399,7 @@ class EdulkaStore extends ChangeNotifier {
   }
 
   Map<String, dynamic>? findDish(String id) {
-    for (final dish in _list(_data['dishes'])) {
+    for (final dish in _asMapList(_data['dishes'])) {
       if (dish['id'] == id && dish['d'] != 1 && dish['d'] != true) return dish;
     }
     return null;
@@ -416,7 +416,7 @@ class EdulkaStore extends ChangeNotifier {
     final photos = _map(incoming['_photos']);
     if (photos.isNotEmpty) {
       for (final entries in <List<Map<String, dynamic>>>[
-        _list(_data['dishes']), _list(_data['fridge']),
+        _asMapList(_data['dishes']), _asMapList(_data['fridge']),
       ]) {
         for (final item in entries) {
           final ref = _string(item['img']);
@@ -463,11 +463,11 @@ class EdulkaStore extends ChangeNotifier {
 
   void _mergeSnapshot(Map<String, dynamic> incoming) {
     for (final key in ['dishes', 'fridge', 'shop', 'orders']) {
-      final current = _list(_data[key]);
+      final current = _asMapList(_data[key]);
       final byId = <String, Map<String, dynamic>>{
         for (final item in current) _string(item['id']): item,
       };
-      for (final item in _list(incoming[key])) {
+      for (final item in _asMapList(incoming[key])) {
         final id = _string(item['id']);
         if (id.isEmpty) continue;
         final existing = byId[id];
@@ -523,10 +523,10 @@ class EdulkaStore extends ChangeNotifier {
   Map<String, dynamic> _pack() => <String, dynamic>{
     'v': 2,
     'ts': DateTime.now().millisecondsSinceEpoch,
-    'dishes': _list(_data['dishes']).map((row) => _toCloud(row, _dishFields)).toList(),
-    'fridge': _list(_data['fridge']).map((row) => _toCloud(row, _foodFields)).toList(),
-    'shop': _list(_data['shop']).map((row) => _toCloud(row, _shopFields)).toList(),
-    'orders': _list(_data['orders']).map((row) => _toCloud(row, _orderFields)).toList(),
+    'dishes': _asMapList(_data['dishes']).map((row) => _toCloud(row, _dishFields)).toList(),
+    'fridge': _asMapList(_data['fridge']).map((row) => _toCloud(row, _foodFields)).toList(),
+    'shop': _asMapList(_data['shop']).map((row) => _toCloud(row, _shopFields)).toList(),
+    'orders': _asMapList(_data['orders']).map((row) => _toCloud(row, _orderFields)).toList(),
     'foodCatalog': _data['foodCatalog'] ?? <String>[],
     'cats': _data['cats'], 'cu': _data['cu'], 'rad': _data['rad'],
     'tmode': _data['tmode'], 'hue': _data['hue'],
@@ -628,7 +628,7 @@ class EdulkaStore extends ChangeNotifier {
       final response = await _request(token, uri);
       final data = _map(jsonDecode(response.body));
       final embedded = _map(data['_embedded']);
-      final page = _list(embedded['items']);
+      final page = _asMapList(embedded['items']);
       items.addAll(page);
       total = _int(embedded['total'], items.length);
       if (page.isEmpty) break;
