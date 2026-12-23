@@ -500,8 +500,19 @@ function tasteAdd(tag){
 }
 function tasteCommit(){const inp=$('#fg');if(!inp)return;const tail=(inp.value||'').trim().toLowerCase();if(tail){tasteAdd(tail);return}inp.value='';tasteRender()}
 const dbtn=x=>`<button type="button" class="in dtb rp" id="pxb" data-a="pickdate" style="padding-top:12px">${ic('cal',20)}<span>${fD(x)}</span></button><input type="hidden" id="px" value="${x}">`;
+function previousFridgePhoto(name){
+  const nk=key(name);if(!nk)return null;
+  return S.fridge.filter(x=>key(x.n)===nk&&x.img).sort((a,b)=>(+b.ts||0)-(+a.ts||0))[0]||null;
+}
+function restoreFridgePhoto(name){
+  if(!name||IM.u||dlg.dataset.k!=='fform'||dlg._fridgeEditing)return;
+  const previous=previousFridgePhoto(name);if(!previous)return;
+  IM=imgOf(previous);refreshImgTab();
+}
 function fform(id,nm){
-  const f=id?FR().find(x=>x.id==id):{n:cap(nm||''),q:0,u:'г',mn:0,x:iso(7),loc:fl,img:'',ibg:''};IM=imgOf(f);dlg._dirty=false;
+  const f=id?FR().find(x=>x.id==id):{n:cap(nm||''),q:0,u:'г',mn:0,x:iso(7),loc:fl,img:'',ibg:''};
+  if(!id&&nm){const previous=previousFridgePhoto(nm);if(previous)Object.assign(f,{img:previous.img,iz:previous.iz,ix:previous.ix,iy:previous.iy,ifit:previous.ifit,ifig:previous.ifig,ibg:previous.ibg,ic:previous.ic})}
+  IM=imgOf(f);dlg._dirty=false;dlg._fridgeEditing=!!id;
   dlg.dataset.k='fform';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><h2>${id?'Продукт':'Новый продукт'}</h2><div class="md-tabs" role="tablist" aria-label="Разделы"><button type="button" role="tab" aria-selected="true" data-a="mtab" data-id="0">Основное</button><button type="button" role="tab" aria-selected="false" data-a="mtab" data-id="2">Фото и форма</button></div>
   <div class="md-ctrl" data-tab="0">
@@ -1980,6 +1991,7 @@ document.addEventListener('input',e=>{
     }
   }
   if(['pn','sn','fi'].includes(e.target.id))foodAutoUpdate(e.target);
+  if(e.target.id==='pn')restoreFridgePhoto(e.target.value.trim());
   if(dlg.open&&['form','fform'].includes(dlg.dataset.k)&&e.target.closest('.md-ctrl')&&e.target.type!='range')dlg._dirty=true;
   const k=e.target.dataset.in;
   if(['fn','ft','fk','pn','pq'].includes(e.target.id)&&$('#prev_card'))prev();
