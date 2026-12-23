@@ -2409,11 +2409,12 @@ button:disabled{cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.trash-lid{transition:none}.f-expired-trash:hover .trash-body,.f-expired-trash:focus-visible .trash-body{animation:none}}
 .fl .fq{flex:none;margin-left:6px}
 /* Lift the switch thumb slightly; keep its center aligned to the icons. */
-/* Animated Play/Stop affordance in the Supabase Realtime control. */
-.sb-status-actions .sb-action-play:not(:disabled):hover .sb-action-icon svg,
-.sb-status-actions .sb-action-play:not(:disabled):focus-visible .sb-action-icon svg{animation:sbRealtimePlay .72s cubic-bezier(.2,.8,.2,1) both!important}
-.sb-status-actions .sb-action-stop:not(:disabled):hover .sb-action-icon svg,
-.sb-status-actions .sb-action-stop:not(:disabled):focus-visible .sb-action-icon svg{animation:sbRealtimeStop .72s cubic-bezier(.2,.8,.2,1) both!important}
-@keyframes sbRealtimePlay{0%{opacity:.55;transform:translateX(-3px) rotate(-12deg) scale(.72)}60%{opacity:1;transform:translateX(1px) rotate(5deg) scale(1.16)}100%{transform:none;opacity:1}}
-@keyframes sbRealtimeStop{0%{opacity:.55;transform:rotate(18deg) scale(.72)}60%{opacity:1;transform:rotate(-5deg) scale(1.14)}100%{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){.sb-status-actions .sb-action-play:not(:disabled):hover .sb-action-icon svg,.sb-status-actions .sb-action-play:not(:disabled):focus-visible .sb-action-icon svg,.sb-status-actions .sb-action-stop:not(:disabled):hover .sb-action-icon svg,.sb-status-actions .sb-action-stop:not(:disabled):focus-visible .sb-action-icon svg{animation:none!important}}
+/* Exact AnimateIcons Huge Play/Stop paths and motion, kept inline for offline use. */
+.sb-status-actions .animateicon-play,.sb-status-actions .animateicon-stop{transform-box:view-box;transform-origin:12px 12px}
+.sb-status-actions .sb-action-play .animateicon-play{animation:animateiconsPlay .6s ease-in-out both!important}
+.sb-status-actions .sb-action-stop .animateicon-stop{animation:animateiconsStop .5s ease-in-out both!important}
+.sb-status-actions .sb-action-play:not(:disabled):hover .animateicon-play,.sb-status-actions .sb-action-play:not(:disabled):focus-visible .animateicon-play{animation:animateiconsPlay .6s ease-in-out both!important}
+.sb-status-actions .sb-action-stop:not(:disabled):hover .animateicon-stop,.sb-status-actions .sb-action-stop:not(:disabled):focus-visible .animateicon-stop{animation:animateiconsStop .5s ease-in-out both!important}
+@keyframes animateiconsPlay{0%{transform:translateX(0) scale(1)}40%{transform:translateX(3px) scale(1.1)}75%{transform:translateX(-.6px) scale(1)}100%{transform:none}}
+@keyframes animateiconsStop{0%{transform:scale(1)}35%{transform:scale(.82)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.sb-status-actions .animateicon-play,.sb-status-actions .animateicon-stop{animation:none!important}}
