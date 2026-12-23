@@ -1130,7 +1130,7 @@ async function syncPhotos(tok,root,id,deviceFiles,legacyPath){
   if(changed)await diskPut(tok,ownPath,JSON.stringify(manifest),'application/json');
   return{uploaded,downloaded};
 }
-function setSyncButtonBusy(on){const b=document.querySelector('[data-a=syncnow]');if(!b)return;b.disabled=!!on;b.setAttribute('aria-busy',String(!!on));b.classList.toggle('syncing',!!on);const label=b.querySelector('.sync-label');if(label)label.textContent=on?'Синхронизируется':'Синхронизировать'}
+function setSyncButtonBusy(on){const b=document.querySelector('[data-a=syncnow]');if(!b)return;b.disabled=!!on;b.setAttribute('aria-busy',String(!!on));b.classList.toggle('syncing',!!on);const label=b.querySelector('.sync-label'),status=$('#sync-status-text');if(label){label.textContent=on?'Синхронизируется':'Синхронизировать';label.classList.toggle('text-shimmer',!!on)}if(status){status.classList.toggle('text-shimmer',!!on);status.setAttribute('aria-busy',String(!!on))}}
 async function syncYandex(man){
   S.yt=cleanTok(S.yt);if(!S.yt){S.err='Укажите токен Яндекс Диска';if(tab===4)render();man&&T(S.err);return false}
   if(busy)return false;const id=deviceId(),lock=acquireSyncLock(id);if(!lock){man&&T('Синхронизация уже выполняется на этом устройстве');return false}busy=1;if(tab===4)setSyncButtonBusy(true)
@@ -1488,7 +1488,7 @@ async function otaDownload(){
   const showError=text=>{if(errorBox){errorBox.textContent=text;errorBox.hidden=false}else T(text)};
   if(!manifest||manifest.version!==version||typeof manifest.bundleUrl!=='string'||! /^[a-f0-9]{64}$/i.test(manifest.checksum||'')){showError('Не удалось проверить обновление. Попробуйте позже.');return}
   if(errorBox)errorBox.hidden=true;
-  button.disabled=true;button.textContent='Скачиваем…';
+  button.disabled=true;button.innerHTML='<span class="text-shimmer" aria-busy="true">Скачиваем…</span>';
   try{
     const url=new URL(manifest.bundleUrl);
     if(url.origin!=='https://m1rden.github.io'||!url.pathname.startsWith('/Edulka/beta/ota/'))throw new Error('Некорректная ссылка обновления');
@@ -1571,7 +1571,7 @@ const A={
   recipeImportFetch:async()=>{
     const button=$('[data-a="recipeImportFetch"]',dlg2),url=$('#recipe_import_url')?.value.trim()||'',err=$('#recipe_import_error');
     if(!url){if(err){err.textContent='Вставьте ссылку на рецепт.';err.hidden=false}return}
-    if(button){button.disabled=true;button.textContent='Загружаем…'}
+    if(button){button.disabled=true;button.innerHTML='<span class="text-shimmer" aria-busy="true">Загружаем…</span>'}
     if(err)err.hidden=true;dlg2._recipeDraft=null;
     try{const html=await fetchRecipePage(url),r=recipeDraftFromHtml(html,url);showRecipeImportPreview(r)}
     catch(e){

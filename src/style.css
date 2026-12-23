@@ -2418,3 +2418,7 @@ button:disabled{cursor:not-allowed}
 @keyframes animateiconsPlay{0%{transform:translateX(0) scale(1)}40%{transform:translateX(3px) scale(1.1)}75%{transform:translateX(-.6px) scale(1)}100%{transform:none}}
 @keyframes animateiconsStop{0%{transform:scale(1)}35%{transform:scale(.82)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.sb-status-actions .animateicon-play,.sb-status-actions .animateicon-stop{animation:none!important}}
+/* Theme-aware shimmer for short-lived progress/status copy only. */
+.text-shimmer{color:var(--osv);background-image:linear-gradient(105deg,var(--osv) 0%,var(--osv) 37%,color-mix(in srgb,var(--osv) 38%,var(--os)) 47%,var(--os) 51%,color-mix(in srgb,var(--osv) 38%,var(--os)) 55%,var(--osv) 65%,var(--osv) 100%);background-size:230% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:textShimmer 1.7s linear infinite}
+@keyframes textShimmer{to{background-position:-130% 0}}
+@media(prefers-reduced-motion:reduce){.text-shimmer{animation:none;background:none;-webkit-text-fill-color:currentColor;color:var(--osv)}}
