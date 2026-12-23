@@ -5,7 +5,7 @@ const STL={new:'Ждёт повара',taken:'Повар принял',cook:'Г�
 function roll(b,t,up=1){if(!b)return;clearTimeout(b._t);const c=b.lastElementChild,prev=c?c.textContent.trim():'';if(prev===String(t))return;b.classList.toggle('dn',!up);b.innerHTML=`${prev?`<span class="no">${prev}</span>`:''}<span class="ni">${t}</span>`;b._t=setTimeout(()=>{b.innerHTML=`<span>${t}</span>`},450)}
 
 function ctl(d,f,b2){const n=S.cart[d.id]||0;return n?`<div class="st v"><button class="rp" data-a="add" data-id="${d.id}" aria-label="Добавить">${ic('add',18)}</button>${rb(n)}<button class="rp" data-a="sub" data-id="${d.id}" aria-label="Убрать">${ic('rem',18)}</button></div>`:`<button class="plus rp ${b2?'in2':''}" data-a="add" data-id="${d.id}" aria-label="В корзину">${ic('add')}</button>`}
-function card(d,index=0){const servings=Math.max(1,+d.b||1);return`<div class="card rp" style="--card-index:${Math.min(12,index)}" data-a="open" data-id="${d.id}">${pic(d,icOf(d),'',mOf(d),'data-icon')}<div class="ci"><b class="title">${esc(d.n)}</b><div class="meta"><span class="mi">${ic('clock',13)}${Number.isFinite(+d.t)?+d.t:0} мин</span><span class="mi">${ic('fire',13)}${Number.isFinite(+d.k)?+d.k:0} ккал</span><span>${esc(psOf(d))}${servings>1?` · рецепт на ${servings} ${pl(servings,'порцию','порции','порций')}`:''}</span></div><div class="tags">${tags(d)}</div></div><div class="ctlw" data-cid="${d.id}">${ctl(d)}</div></div>`}
+function card(d,index=0){const servings=Math.max(1,+d.b||1);return`<div class="card rp" style="--card-index:${Math.min(12,index)}" data-a="open" data-id="${d.id}">${pic(d,icOf(d),'',mOf(d),'data-icon')}<div class="ci"><b class="title">${esc(d.n)}</b><div class="meta"><span class="mi">${ic('clock',13)}${Number.isFinite(+d.t)?+d.t:0} мин</span><span class="mi">${ic('fire',13)}${Number.isFinite(+d.k)?+d.k:0} ккал</span><span>${servings} ${pl(servings,'порция','порции','порций')}</span></div><div class="tags">${tags(d)}</div></div><div class="ctlw" data-cid="${d.id}">${ctl(d)}</div></div>`}
 
 let randOrder=new Map();
 function filteredDishes(){
@@ -25,13 +25,13 @@ function list(){
 const chips=()=>{ensureDishCategories();const all=DL();return chip('Все',all.length)+S.cats.map(c=>chip(c,all.filter(x=>dishCategoryKey(x)===categoryKey(c)).length)).join('')};
 const chip=(c,count)=>{const ci=c=='Все'?ic('grid',16):fs(catIc(c),16);return`<button class="chip rp ${categoryKey(c)===categoryKey(flt)?'on':''}" data-a="flt" data-id="${esc(c)}">${ci}${esc(c)}<b class="cnt">${count}</b></button>`};
 
-const tmR=ids=>{const t=ids.map(id=>recipeMinutes(dish(id),S.cart[id]));return[Math.max(...t),t.reduce((a,b)=>a+b,0)]};
+const tmR=ids=>{const t=ids.map(id=>recipeMinutes(dish(id),recipePortions(dish(id),S.cart[id])));return[Math.max(...t),t.reduce((a,b)=>a+b,0)]};
 const timeRangeContent=(a,b)=>a===b?`<span>${a}</span>`:`<span>${a}</span><i aria-hidden="true">–</i><span>${b}</span>`;
 const timeRangeMetric=(a,b)=>`<b class="cart-time-range" role="text" aria-label="${a===b?a:`${a}–${b}`} минут">${timeRangeContent(a,b)}</b>`;
-function cartTot(){const ids=cids(),kc=ids.reduce((a,id)=>a+S.cart[id]*dish(id).k,0),[a,b]=tmR(ids),n=cnt();return`<div class="sumb">${nb(n)}<span class="lbl">${pl(n,'порция','порции','порций')}</span></div><div class="sumb b2">${nb(kc)}<span class="lbl">ккал на весь заказ</span></div><div class="sumb">${timeRangeMetric(a,b)}<span class="lbl">минут на готовку</span>${a==b?'':`<small>вместе ${a}, по очереди ${b}</small>`}</div><div class="sumb b2">${nb(ids.length)}<span class="lbl">${pl(ids.length,'блюдо','блюда','блюд')}</span></div>`}
+function cartTot(){const ids=cids(),kc=ids.reduce((a,id)=>a+S.cart[id]*dish(id).k*Math.max(1,+dish(id).b||1),0),[a,b]=tmR(ids),n=portionCnt();return`<div class="sumb">${nb(n)}<span class="lbl">${pl(n,'порция','порции','порций')}</span></div><div class="sumb b2">${nb(kc)}<span class="lbl">ккал на весь заказ</span></div><div class="sumb">${timeRangeMetric(a,b)}<span class="lbl">минут на готовку</span>${a==b?'':`<small>вместе ${a}, по очереди ${b}</small>`}</div><div class="sumb b2">${nb(ids.length)}<span class="lbl">${pl(ids.length,'блюдо','блюда','блюд')}</span></div>`}
 function updTot(up){
   const h=$('#ctot');if(!h||!cids().length)return;
-  const ids=cids(),kc=ids.reduce((a,id)=>a+S.cart[id]*dish(id).k,0),[a,b]=tmR(ids),n=cnt();
+  const ids=cids(),kc=ids.reduce((a,id)=>a+S.cart[id]*dish(id).k*Math.max(1,+dish(id).b||1),0),[a,b]=tmR(ids),n=portionCnt();
   if(!!h.querySelector('small')!==(a!=b)){h.innerHTML=cartTot();return}
   const box=h.querySelectorAll('.sumb');
   nfSet(box[0].querySelector('.nf'),n);nfSet(box[1].querySelector('.nf'),kc);nfSet(box[3].querySelector('.nf'),ids.length);
@@ -41,7 +41,7 @@ function updTot(up){
   const sm=h.querySelector('small');if(sm)sm.textContent=`вместе ${a}, по очереди ${b}`;
 }
 function cartNeed(){const n=need(),miss=n.filter(i=>have(i.n,i.u)<i.q),active=!!(CK?.active&&!CK.orderId),label=active?(CK.done?'Завершить готовку':'Продолжить готовку'):'Начать готовить',action=active?'cookResume':'cook';return`<div class="sec"><h3>${ic('bag',20)}Продукты на заказ</h3><table class="tb"><tr><th>Продукт</th><th>Нужно</th><th>В наличии</th></tr>${n.map(i=>{const hv=have(i.n,i.u),ok=hv>=i.q;return`<tr><td>${esc(cap(i.n))}</td><td>${fm(i.q)} ${esc(i.u)}</td><td><span class="pl ${ok?'':'er'}">${ok?'хватает':'не хватает '+fm(i.q-hv)+' '+esc(i.u)}</span></td></tr>`}).join('')}</table></div><div class="row" style="margin-top:12px;justify-content:center">${miss.length?`<button class="btn2 rp" style="flex:1;min-width:180px" data-a="tobuy">В список покупок (${miss.length})</button>`:''}<button class="btn rp" style="flex:1;min-width:180px" data-a="${action}">${ic(active?'play':'play',20)}${label}</button></div>`}
-const rowMeta=(d,n)=>`${n} ${pl(n,'порция','порции','порций')} · ${esc(psOf(d))}`;
+const rowMeta=(d,n)=>`${n} ${pl(n,'блюдо','блюда','блюд')}`;
 
 /* ---------- карточка заказа ---------- */
 function ordName(o){return o.by||'Гость'}
@@ -136,12 +136,12 @@ function ordCard(o,cook){
     else if(st=='done')btns=`<button class="btn2 rp" data-a="orepeat" data-id="${o.id}">${ic('replay',18)}Повторить</button><button class="btn3 rp" data-a="odel" data-id="${o.id}">Удалить</button>`;
     else btns=`<button class="btn3 rp" data-a="ocancel" data-id="${o.id}">Отменить</button>`;
   }
-  const eta=(()=>{if(cook||st=='done'||st=='ready'||!o.cookTs&&st!='cook'&&!o.cookTs)return'';const ids=Object.keys(o.c||{}).filter(id=>dish(id));const total=ids.reduce((a,id)=>a+recipeMinutes(dish(id),o.c[id]),0);if(!total)return'';const start=o.cookTs||o.ts||0;const left=Math.max(0,total*60000-(Date.now()-start));if(!start||!left)return'';const m=Math.ceil(left/60000);return`<span class="eta">${ic('clock',13)}<span data-eta="${o.id}" data-start="${start}" data-total="${total}">~${m} ${pl(m,'минута','минуты','минут')}</span></span>`})();
+  const eta=(()=>{if(cook||st=='done'||st=='ready'||!o.cookTs&&st!='cook'&&!o.cookTs)return'';const ids=Object.keys(o.c||{}).filter(id=>dish(id));const total=ids.reduce((a,id)=>a+recipeMinutes(dish(id),recipePortions(dish(id),o.c[id])),0);if(!total)return'';const start=o.cookTs||o.ts||0;const left=Math.max(0,total*60000-(Date.now()-start));if(!start||!left)return'';const m=Math.ceil(left/60000);return`<span class="eta">${ic('clock',13)}<span data-eta="${o.id}" data-start="${start}" data-total="${total}">~${m} ${pl(m,'минута','минуты','минут')}</span></span>`})();
   const cooking=st==='cook'&&cook?(()=>{
     const p=o.cookStep||{},ids=Object.keys(o.c||{}).filter(x=>dish(x)),dishId=p.dishId||ids.find(x=>dish(x)?.n===p.dish)||ids[0],d0=dish(dishId),stepNo=Math.max(1,+p.step||1),stepTotal=Math.max(1,+p.total||(d0?stp(d0).length:1));
     const dishIndex=ids.indexOf(dishId),dishComplete=stepNo>=stepTotal,finishOrder=dishComplete&&ids.length>0&&dishIndex===ids.length-1,advanceDish=dishComplete&&dishIndex>=0&&dishIndex<ids.length-1;
     const ctaAction=finishOrder?'oready':'ocontinue',ctaLabel=finishOrder?'Завершить готовку':advanceDish?'Следующее блюдо':'Продолжить готовку';
-    const total=ids.reduce((sum,id)=>sum+recipeMinutes(dish(id),o.c[id]),0)||recipeMinutes(d0);
+    const total=ids.reduce((sum,id)=>sum+recipeMinutes(dish(id),recipePortions(dish(id),o.c[id])),0)||recipeMinutes(d0);
     const savedMs=Math.max(0,+o.cookSavedMs||0),end=total?digestStart(o)+Math.max(0,total*60000-savedMs):0,timer=digestClock(end);
     const stepProgress=Math.min(1,stepNo/stepTotal),title=esc(p.dish||d0?.n||'Ваш заказ');
     return `<div class="cd-shell"><div class="cook-digest">
@@ -165,7 +165,7 @@ function ordCard(o,cook){
 function personalCookCard(){
   const c=CK;if(!c?.active||c.orderId||!c.ids?.length)return'';
   const ids=c.ids.filter(id=>dish(id)),index=Math.max(0,ids.indexOf(c.ids[c.i])),id=ids[index],d=dish(id);if(!d)return'';
-  const counts=ids.map(x=>stp(dish(x)).length),totalSteps=Math.max(1,counts.reduce((sum,n)=>sum+n,0)),before=counts.slice(0,index).reduce((sum,n)=>sum+n,0),stepNo=c.done?totalSteps:before+Math.min(counts[index],Math.max(1,(+c.s||0)+1)),pct=Math.min(1,stepNo/totalSteps),total=ids.reduce((sum,x)=>sum+recipeMinutes(dish(x),S.cart[x]||1),0),saved=Math.max(0,+c.savedMs||0),start=+c.startedAt||Date.now(),end=total?start+Math.max(0,total*60000-saved):0,timer=digestClock(end),finished=!!c.done;
+  const counts=ids.map(x=>stp(dish(x)).length),totalSteps=Math.max(1,counts.reduce((sum,n)=>sum+n,0)),before=counts.slice(0,index).reduce((sum,n)=>sum+n,0),stepNo=c.done?totalSteps:before+Math.min(counts[index],Math.max(1,(+c.s||0)+1)),pct=Math.min(1,stepNo/totalSteps),total=ids.reduce((sum,x)=>sum+recipeMinutes(dish(x),recipePortions(dish(x),S.cart[x]||1)),0),saved=Math.max(0,+c.savedMs||0),start=+c.startedAt||Date.now(),end=total?start+Math.max(0,total*60000-saved):0,timer=digestClock(end),finished=!!c.done;
   return`<div class="cd-shell"><div class="cook-digest">
     ${cookPhotoArt(d,`personal-${start}`)}
     <div class="cd-copy"><b class="cook-eyebrow">${ic('pot',22)}${finished?'Готовка завершена':'Сейчас готовится'}</b>
@@ -203,7 +203,7 @@ const V=[
         <div class="yap-badge-dark"><span class="role-dot" aria-hidden="true"></span>${adm()?'повар':'гость'}</div>
       </div>
     </div>
-    <div class="yap-code-tag" style="margin-top:10px">В корзине: ${cnt()} ${pl(cnt(),'порция','порции','порций')}</div>
+    <div class="yap-code-tag" style="margin-top:10px">В корзине: ${cnt()} ${pl(cnt(),'блюдо','блюда','блюд')}</div>
   </div>
   <div class="row stock-action" style="margin:0 0 10px"><button class="btn2 rp" style="width:100%;height:42px" data-a="stock">${ic('pot',20)}Что приготовить из того, что есть</button></div>
   <div class="sbar">${ic('search',20)}<input id="qs" data-in="q" placeholder="Поиск по имени, вкусу и составу" value="${esc(q)}" enterkeyhint="search">${q?`<button class="ib rp" style="width:34px;height:34px" data-a="sclose" aria-label="Очистить">${ic('close',18)}</button>`:''}</div>
@@ -394,7 +394,7 @@ function render(first){
 function patch(id,first,up){
   chrome();const d=dish(id),n=S.cart[id]||0;
   if(tab==0){
-    const tag=$('.yap-code-tag');if(tag)tag.textContent=`В корзине: ${cnt()} ${pl(cnt(),'порция','порции','порций')}`;
+    const tag=$('.yap-code-tag');if(tag)tag.textContent=`В корзине: ${cnt()} ${pl(cnt(),'блюдо','блюда','блюд')}`;
     $$(`[data-cid="${id}"]`).forEach(w=>{const st=w.querySelector('.st');clearTimeout(w._t);if(n){if(st){st.getAnimations?.().forEach(a=>a.cancel());st.classList.remove('out');roll(st.querySelector('.rb'),n,up)}else{w.innerHTML=ctl(d,0);const incoming=w.querySelector('.st');incoming?.animate?.([{opacity:0,transform:'scale(.62) translateY(8px)'},{opacity:1,transform:'scale(1) translateY(0)'}],{duration:290,easing:'cubic-bezier(.2,.85,.25,1)'})}}else if(st){st.getAnimations?.().forEach(a=>a.cancel());const collapse=st.animate?.([{opacity:1,transform:'scale(1)',clipPath:'inset(0 0 0 0 round 24px)'},{opacity:0,transform:'scale(.72) translateY(-7px)',clipPath:'inset(35% 0 35% 0 round 24px)'}],{duration:220,easing:'cubic-bezier(.4,0,.8,.3)'});if(collapse)collapse.onfinish=()=>{if(w.isConnected&&!S.cart[id]){w.innerHTML=ctl(d,0,1);const plus=w.querySelector('.plus');plus?.animate?.([{opacity:0,transform:'scale(.55) rotate(-35deg)'},{opacity:1,transform:'scale(1) rotate(0)'}],{duration:260,easing:'cubic-bezier(.2,.85,.25,1)'})}};else w._t=setTimeout(()=>{if(w.isConnected&&!S.cart[id])w.innerHTML=ctl(d,0,1)},220)}});
     /* счётчик в навигации: сразу показываем правильное число, без промежуточного «пустого» кадра */
     const navC=$('#nav button[data-id="1"] .bd');

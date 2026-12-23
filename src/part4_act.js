@@ -742,12 +742,12 @@ function tmrStartInline(mins){
   S.tmr={ids:CK.ids&&CK.ids.length?[...CK.ids]:[],i:CK.i||0,s:CK.s||0,end:Date.now()+m*6e4,total:m*6e4,left:0,min:m,name:nm,ts:now()};
   tmrSave();scheduleTimerNotification();ensureTicker();tmrBar();showCook();hap(12);T(`Таймер на ${m} мин запущен${S.notif?' — Android покажет уведомление по окончании':' — включите системные уведомления для сигнала в фоне'}`);wrRing();
 }
-function scaleIngs(d,portions){
-  return P(d).map(i=>i.q?{n:i.n,q:fm(i.q*portions/d.b),u:i.u}:null).filter(Boolean);
+function scaleIngs(d,recipes){
+  return P(d).map(i=>i.q?{n:i.n,q:fm(i.q*recipes),u:i.u}:null).filter(Boolean);
 }
 /* продукты, которые упомянуты в тексте конкретного шага (а не все сразу) */
-function stepIngs(d,stepTxt,portions){
-  const all=scaleIngs(d,portions),suffix=/(ами|ями|ого|его|ому|ему|ыми|ими|ую|юю|ая|яя|ое|ее|ые|ие|ой|ей|ом|ем|ам|ям|ах|ях|ов|ев|ью|ия|иям|а|я|ы|и|у|ю|е|о)$/;
+function stepIngs(d,stepTxt,recipes){
+  const all=scaleIngs(d,recipes),suffix=/(ами|ями|ого|его|ому|ему|ыми|ими|ую|юю|ая|яя|ое|ее|ые|ие|ой|ей|ом|ем|ам|ям|ах|ях|ов|ев|ью|ия|иям|а|я|ы|и|у|ю|е|о)$/;
   const stem=w=>{let x=String(w||'').toLowerCase().replace(/ё/g,'е');if(x.length>4)x=x.replace(suffix,'');return x};
   const words=(String(stepTxt||'').toLowerCase().replace(/ё/g,'е').match(/[a-zа-я]{3,}/g)||[]).map(stem);
   if(!words.length)return[];
@@ -767,7 +767,7 @@ function showCook(){
   const showTmr=!!m||act;
   dlg.dataset.k='cook';
   dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips" data-fade-scroll>${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}" aria-label="Пройдено ${dn} из ${tot} шагов готовки"><u style="width:${tot?dn/tot*100:0}%"></u></div>
-  <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'порция','порции','порций')}</div><div class="stepc cook-step-card"><div class="step-number"><span class="step-tag">ШАГ</span><b>${c.s+1}<small>из ${L.length}</small></b></div><div class="step-copy"><strong>${esc(L[c.s]||'')}</strong></div><div class="cook-step-art" aria-hidden="true"><i class="cook-step-ring ring-a"></i><i class="cook-step-ring ring-b"></i>${pic(d,icOf(d),'big',mOf(d))}</div></div>
+  <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'блюдо','блюда','блюд')}</div><div class="stepc cook-step-card"><div class="step-number"><span class="step-tag">ШАГ</span><b>${c.s+1}<small>из ${L.length}</small></b></div><div class="step-copy"><strong>${esc(L[c.s]||'')}</strong></div><div class="cook-step-art" aria-hidden="true"><i class="cook-step-ring ring-a"></i><i class="cook-step-ring ring-b"></i>${pic(d,icOf(d),'big',mOf(d))}</div></div>
   ${ing.length?`<div class="cook-ing ci-${Math.min(3,ing.length)}">${ing.map(i=>`<div class="ci-tile"><b>${i.q} ${esc(i.u)}</b><span>${esc(cap(i.n))}</span></div>`).join('')}</div>`:''}
   ${showTmr?`<div class="cook-timer" id="cookTimer">
     <div class="ct-ring" id="ctRing">${cpRing(act?Math.max(0,Math.min(1,tmrLeft()/(S.tmr?.total||1))):1,'cp-mini')}<span class="ct-clock">${ic('clock',23,1.8)}</span></div>
@@ -778,7 +778,7 @@ function showCook(){
       <button class="ct-btn rp" data-a="tmropen" aria-label="Открыть таймер">${ic('open',18)}</button>
     </div>
   </div>`:''}
-  <details class="dt" style="background:var(--s);border-radius:18px;padding:4px 14px;margin:12px 0"><summary style="padding:10px 0;font-weight:700;cursor:pointer">Продукты на ${n} ${pl(n,'порцию','порции','порций')}</summary>${ingT(P(d),n/d.b)}</details>
+  <details class="dt" style="background:var(--s);border-radius:18px;padding:4px 14px;margin:12px 0"><summary style="padding:10px 0;font-weight:700;cursor:pointer">Продукты на ${n} ${pl(n,'блюдо','блюда','блюд')}</summary>${ingT(P(d),n)}</details>
   <div class="cook-nav"><button class="btn2 rp cook-back" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp cook-next" data-a="cn"><span>${last?(c.orderId?'Отдать заказ':'Всё готово'):c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
   openD(dlg);hydrateImgs(dlg);updateFadeEdges(dlg);
   if(act){ensureTicker();tmrBar()}
@@ -1557,7 +1557,7 @@ const A={
   sv:id=>{sv=Math.max(1,sv+ +id);showDish()},
   add:(id,t)=>{fly(t);setQty(id,1);if(tab==0)fireCartEvt()},
   sub:id=>setQty(id,-1),
-  tocart:(id,t)=>{fly(t);const p=S.cart[id]||0;S.cart[id]=Math.max(1,Math.round(p+(adm()?sv/dish(id).b:1)));save();dlg.close();patch(id,p==0,true);if(tab==0)fireCartEvt();T('Добавлено в корзину')},
+  tocart:(id,t)=>{fly(t);const p=S.cart[id]||0;S.cart[id]=Math.max(1,Math.round(p+1));save();dlg.close();patch(id,p==0,true);if(tab==0)fireCartEvt();T('Добавлено в корзину')},
   newdish:()=>form(),edit:id=>form(dish(id)),
   plquick:id=>{const days=planDays();const d=days[0];const k=adm()?'d':'d';planSet(d,k,[...(S.plan[d]?.[k]||[]),id]);save();T('Добавлено в план на сегодня');dlg.close()},
   timeScalePick:(id,t)=>{if(!['fixed','portion'].includes(id))return;const input=$('#ftb');if(!input)return;input.value=id;dlg.querySelectorAll('[data-a="timeScalePick"]').forEach(b=>{const on=b.dataset.id===id;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});const group=t.closest('.time-scale-options');group?.querySelectorAll('.time-scale-card').forEach(c=>c.classList.toggle('selected',c.querySelector('[data-a="timeScalePick"]')?.dataset.id===id));const cycle=group?.querySelector('.time-multiplier-cycle');if(cycle)cycle.hidden=id!=='portion';dlg._dirty=true},
@@ -1860,7 +1860,7 @@ function showYGuide(){
 /* обратный отсчёт для гостя: «как курьер» — статус заказа и сколько ждать */
 function orderEta(o){
   const ids=Object.keys(o.c||{}).filter(id=>dish(id));
-  const total=ids.reduce((a,id)=>a+recipeMinutes(dish(id),o.c[id]),0);
+  const total=ids.reduce((a,id)=>a+recipeMinutes(dish(id),recipePortions(dish(id),o.c[id])),0);
   const cooked=(o.cookStart||o.ts||Date.now()), left=Math.max(0,total*60000-(Date.now()-cooked));
   return{total,left,ready:new Date(cooked+total*60000)};
 }

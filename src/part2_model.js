@@ -43,7 +43,8 @@ function mig(o){
   (o.fridge||[]).forEach((f,i)=>{f.id=f.id||'f'+i;f.n=cap(f.n);f.loc=f.loc||'fr';f.ibg=f.ibg||'';f.ts=f.ts||0;f.u=f.u||'г';f.q=+f.q||0;f.mn=+f.mn||0;f.mx=Math.max(+f.mx||0,f.q,1);f.x=f.x||iso(7)});
   (o.dishes||[]).forEach(d=>{d.ibg=d.ibg||'';d.ts=d.ts||0;d.b=Math.max(1,+d.b||2);d.t=+d.t||0;d.k=+d.k||0});
   o.shop=(o.shop||[]).map(s=>typeof s=='string'?{id:uid(),n:cap(s),ts:0}:{id:s.id||uid(),n:cap(s.n),ts:s.ts||0,...(s.d?{d:1}:{})});
-  (Array.isArray(o.orders)?o.orders:[]).forEach(x=>{x.id=x.id||uid();x.ts=x.ts||0;x.st=x.st||'new';x.c=x.c||{}});
+  const wholeRecipes=c=>Object.fromEntries(Object.entries(c&&typeof c==='object'?c:{}).filter(([,n])=>Number.isFinite(+n)&&+n>0).map(([id,n])=>[id,Math.max(1,Math.round(+n))]));
+  (Array.isArray(o.orders)?o.orders:[]).forEach(x=>{x.id=x.id||uid();x.ts=x.ts||0;x.st=x.st||'new';x.c=wholeRecipes(x.c)});
   if(!Array.isArray(o.orders))o.orders=[];
   if(!Array.isArray(o.history))o.history=[];
   if(!o.plan||typeof o.plan!=='object')o.plan={};
@@ -51,7 +52,7 @@ function mig(o){
   if(!o.seen||typeof o.seen!=='object')o.seen={};
   o.cu=o.cu||0;o.dis=o.dis||{};o.cats=Array.isArray(o.cats)&&o.cats.length?o.cats:DEF().cats;
   o.digest={plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:'',...(o.digest||{})};
-  o.cart=o.cart||{};
+  o.cart=wholeRecipes(o.cart);
   o.rad=Math.max(6,Math.min(40,+o.rad||26));
   if(!o.catIc||typeof o.catIc!=='object')o.catIc={};
   o.cats.forEach(c=>{if(!o.catIc[c])o.catIc[c]=(typeof CI!=='undefined'&&CI[c])||'bowl-spoon'});
@@ -155,7 +156,7 @@ function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let tab=(()=>{try{return Math.max(0,Math.min(4,+sessionStorage.getItem('edulka-tab')||0))}catch{return 0}})(),flt='Все',q='',sortBy='def',sortDir=1,cur=null,sv=2,fl='fr',IM={u:'',z:1,x:0,y:0,f:'cover',bg:''},PD={},CK={ids:[],i:0,s:0,end:0},TI,tmrT;
 const adm=()=>S.role=='admin',dish=id=>S.dishes.find(d=>d.id==id),DL=()=>S.dishes.filter(x=>!x.d),FR=()=>S.fridge.filter(x=>!x.d),SH=()=>S.shop.filter(x=>!x.d),OR=()=>S.orders.filter(x=>!x.d);
 const defaultTimeByPortions=category=>/(котлет|фрикадел|тефтел)/i.test(String(category||''));
-const recipeMinutes=(d,portions=1)=>{const t=Math.max(0,+d?.t||0);if(!d||!(d.timeByPortions??defaultTimeByPortions(d.c)))return t;const base=Math.max(1,+d.b||1),count=Math.max(1,+portions||1),extra=Math.max(0,count/base-1),factor=[1,1.5,2].includes(+d.timeMultiplier)?+d.timeMultiplier:1;return Math.ceil(t*(1+extra*factor))};
+const recipeMinutes=(d,portions=1)=>{const t=Math.max(0,+d?.t||0);if(!d||!(d.timeByPortions??defaultTimeByPortions(d.c)))return t;const base=Math.max(1,+d.b||1),count=Math.max(1,+portions||1),extra=Math.max(0,count/base-1),factor=[1,1.5,2].includes(+d.timeMultiplier)?+d.timeMultiplier:1;return Math.ceil(t*(1+extra*factor))},recipePortions=(d,recipes=1)=>Math.max(1,+d?.b||1)*(+recipes||0);
 const syncConfigured=()=>IS_NATIVE?!!S.yt:!!S.gcid;
 
 /* ---------- парсеры (исправлены диапазоны «1–2 шт», ключи продуктов без коллизий) ---------- */
@@ -276,9 +277,9 @@ function notes(){
 const vis=()=>notes().filter(n=>!S.dis[n.k]),hotN=()=>vis().filter(n=>n.hot).length;
 
 /* ---------- корзина / потребности ---------- */
-function need(c=S.cart){const m={};for(const id in c){const d=dish(id);if(!d)continue;P(d).forEach(i=>{if(!i.q)return;const k=key(i.n)+'|'+i.u;(m[k]=m[k]||{n:cap(i.n),u:i.u,q:0}).q+=i.q*c[id]/d.b})}return Object.values(m)}
+function need(c=S.cart){const m={};for(const id in c){const d=dish(id);if(!d)continue;P(d).forEach(i=>{if(!i.q)return;const k=key(i.n)+'|'+i.u;(m[k]=m[k]||{n:cap(i.n),u:i.u,q:0}).q+=i.q*c[id]})}return Object.values(m)}
 const have=(n,u)=>FR().filter(f=>key(f.n)==key(n)&&f.u==u&&dl(f.x)>=0).reduce((a,f)=>a+f.q,0);
-const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0),cids=()=>Object.keys(S.cart).filter(id=>dish(id)&&!dish(id).d);
+const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0),cids=()=>Object.keys(S.cart).filter(id=>dish(id)&&!dish(id).d),portionCnt=()=>cids().reduce((sum,id)=>sum+(+S.cart[id]||0)*Math.max(1,+dish(id)?.b||1),0);
 const addShop=n=>{const cn=foodName(cap(n)),k=key(n);if(cn&&!SH().some(x=>key(x.n)==k))S.shop.push({id:uid(),n:cn,ts:now()})};
 const empty=(i,t)=>`<div class="empty"><div>${ic(i,38)}</div>${t}</div>`;
 const rb=(t,a='')=>{const isAttr=/^[a-z-]+=/i.test(a||'');return`<b class="rb${isAttr?'':' '+a}"${isAttr?' '+a:''}><span>${t}</span></b>`};
