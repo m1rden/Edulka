@@ -283,8 +283,8 @@ function dismissToast(t){
   clearTimeout(T.expand);clearTimeout(T.close);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){t.classList.remove('on');T.close=setTimeout(()=>{if(t.hidePopover){try{if(t.matches(':popover-open'))t.hidePopover()}catch(e){}}},40);return}
   t.classList.remove('toast-expanded');t.classList.add('toast-compact');
-  T.expand=setTimeout(()=>{t.classList.add('toast-leaving');t.classList.remove('on')},280);
-  T.close=setTimeout(()=>{if(t.hidePopover){try{if(t.matches(':popover-open'))t.hidePopover()}catch(e){}}t.classList.remove('toast-compact','toast-expanded','toast-leaving');t.style.removeProperty('--toast-full-width');t.style.removeProperty('--toast-full-height')},620);
+  T.expand=setTimeout(()=>{t.classList.add('toast-leaving');t.classList.remove('on')},420);
+  T.close=setTimeout(()=>{if(t.hidePopover){try{if(t.matches(':popover-open'))t.hidePopover()}catch(e){}}t.classList.remove('toast-compact','toast-expanded','toast-leaving');t.style.removeProperty('--toast-full-width');t.style.removeProperty('--toast-full-height')},850);
 }
 const T=(m,lab,act)=>{
   const t=$('#toast');if(!t)return;
@@ -302,8 +302,8 @@ const T=(m,lab,act)=>{
   t.style.setProperty('--toast-full-width',`${fullW}px`);t.style.setProperty('--toast-full-height',`${fullH}px`);
   t.classList.remove('toast-measuring');t.classList.add('toast-compact');t.style.visibility='';void t.offsetWidth;
   requestAnimationFrame(()=>t.classList.add('on'));
-  T.expand=setTimeout(()=>{t.classList.remove('toast-compact');t.classList.add('toast-expanded')},360);
-  T.i=setTimeout(()=>dismissToast(t),(lab?5000:2600)+360);
+  T.expand=setTimeout(()=>{t.classList.remove('toast-compact');t.classList.add('toast-expanded')},420);
+  T.i=setTimeout(()=>dismissToast(t),(lab?5000:2600)+420);
 };
 /* ---------- уведомления (единый канал «Едулька») ---------- */
 function notes(){
