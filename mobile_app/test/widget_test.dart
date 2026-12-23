@@ -58,7 +58,7 @@ void main() {
     expect(find.text('В холодильнике'), findsOneWidget);
   });
 
-  test('order state uses the web-compatible statuses', () async {
+  test('order status, pantry quantity and tombstones persist in the store', () async {
     final store = makeStore();
     await store.changeCart('d0', 2);
     expect(store.cartCountFor('d0'), 2);
@@ -68,5 +68,15 @@ void main() {
     final orderId = store.orders.single['id'] as String;
     await store.setOrderStatus(orderId, 'taken');
     expect(store.orders.single['st'], 'taken');
+
+    await store.changeFoodQuantity('f0', -600);
+    expect(store.fridge.single['q'], 300);
+    await store.deleteFood('f0');
+    expect(store.fridge, isEmpty);
+
+    await store.addShopping('Хлеб');
+    final shoppingId = store.shopping.single['id'] as String;
+    await store.deleteShopping(shoppingId);
+    expect(store.shopping, isEmpty);
   });
 }

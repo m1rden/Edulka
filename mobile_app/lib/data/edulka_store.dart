@@ -286,7 +286,7 @@ class EdulkaStore extends ChangeNotifier {
 
   Future<void> setOrderStatus(String orderId, String status) async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    final order = (_data['orders'] as List).whereType<Map>().firstWhere((entry) => entry['id'] == orderId);
+    final order = _findMutableRow('orders', orderId);
     order['st'] = status;
     order['ts'] = now;
     if (status == 'cook') order['cookTs'] = now;
@@ -313,8 +313,11 @@ class EdulkaStore extends ChangeNotifier {
     await _persist();
   }
 
+  Map<String, dynamic> _findMutableRow(String key, String id) =>
+      (_data[key] as List).cast<Map<String, dynamic>>().firstWhere((entry) => entry['id'] == id);
+
   Future<void> changeFoodQuantity(String id, double delta) async {
-    final food = _asMapList(_data['fridge']).firstWhere((entry) => entry['id'] == id);
+    final food = _findMutableRow('fridge', id);
     final next = max(0, (_number(food['q']) + delta));
     food['q'] = next;
     food['ts'] = DateTime.now().millisecondsSinceEpoch;
@@ -323,7 +326,7 @@ class EdulkaStore extends ChangeNotifier {
   }
 
   Future<void> deleteFood(String id) async {
-    final row = _asMapList(_data['fridge']).firstWhere((entry) => entry['id'] == id);
+    final row = _findMutableRow('fridge', id);
     row['d'] = 1;
     row['ts'] = DateTime.now().millisecondsSinceEpoch;
     await _persist();
@@ -342,7 +345,7 @@ class EdulkaStore extends ChangeNotifier {
   }
 
   Future<void> deleteShopping(String id) async {
-    final row = _asMapList(_data['shop']).firstWhere((entry) => entry['id'] == id);
+    final row = _findMutableRow('shop', id);
     row['d'] = 1;
     row['ts'] = DateTime.now().millisecondsSinceEpoch;
     await _persist();
