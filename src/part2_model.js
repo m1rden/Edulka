@@ -278,32 +278,23 @@ function theme(){
 }
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.tmode==='auto')themeSwap(()=>theme())})}catch(e){}
 
-/* ---------- floating-pill тосты: сброс на компактную пилюлю, раскрытие и обратное схлопывание ---------- */
+/* ---------- Простые тосты: появляются снизу и исчезают без изменения размера ---------- */
 function dismissToast(t){
-  clearTimeout(T.expand);clearTimeout(T.close);
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){t.classList.remove('on');T.close=setTimeout(()=>{if(t.hidePopover){try{if(t.matches(':popover-open'))t.hidePopover()}catch(e){}}},40);return}
-  t.classList.remove('toast-expanded');t.classList.add('toast-compact');
-  T.expand=setTimeout(()=>{t.classList.add('toast-leaving');t.classList.remove('on')},620);
-  T.close=setTimeout(()=>{if(t.hidePopover){try{if(t.matches(':popover-open'))t.hidePopover()}catch(e){}}t.classList.remove('toast-compact','toast-expanded','toast-leaving');t.style.removeProperty('--toast-full-width');t.style.removeProperty('--toast-full-height')},1050);
+  clearTimeout(T.close);
+  t.classList.remove('on');
+  T.close=setTimeout(()=>{if(t.hidePopover){try{if(t.matches(':popover-open'))t.hidePopover()}catch(e){}}},350);
 }
 const T=(m,lab,act)=>{
   const t=$('#toast');if(!t)return;
-  clearTimeout(T.i);clearTimeout(T.expand);clearTimeout(T.close);
+  clearTimeout(T.i);clearTimeout(T.close);
   const bad=/^(Ошибка|Не |Неверн|Укажите|Введите|В категории|Системные|Код не)/.test(m),i=bad?'warn':/корзин/i.test(m)?'cart':/заказ/i.test(m)?'mail':/уведомл|таймер/i.test(m)?'bell':/синхрон|объединен/i.test(m)?'sync':/скопир/i.test(m)?'copy':/продукт|холодильник|добавлено:/i.test(m)?'fridge':'check';
   const waiting=/(?:…|\.\.\.)\s*$/.test(String(m)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  t.classList.remove('on','toast-expanded','toast-compact','toast-leaving','toast-measuring');
-  t.style.visibility='hidden';
+  t.classList.remove('on');
   t.innerHTML=`<span class="ti">${ic(i,20)}</span><span class="tt ${waiting?'text-shimmer is-loading':''}" ${waiting?'aria-busy="true"':''}>${waiting?m3LoadingIndicator('sm'):''}${esc(m)}</span>`+(lab?`<button class="ta" data-a="${act}">${lab}</button>`:'');
   t.classList.toggle('bad',bad);t.classList.toggle('act',!!lab);
   if(t.showPopover){try{if(!t.matches(':popover-open'))t.showPopover()}catch(e){}}
-  if(reduced){t.style.visibility='';t.classList.add('on');T.i=setTimeout(()=>dismissToast(t),lab?5000:2600);return}
-  t.classList.add('toast-measuring');
-  const fullW=t.offsetWidth||Math.min(window.innerWidth*.92,430),fullH=t.offsetHeight||58;
-  t.style.setProperty('--toast-full-width',`${fullW}px`);t.style.setProperty('--toast-full-height',`${fullH}px`);
-  t.classList.remove('toast-measuring');t.classList.add('toast-compact');t.style.visibility='';void t.offsetWidth;
-  requestAnimationFrame(()=>t.classList.add('on'));
-  T.expand=setTimeout(()=>{t.classList.remove('toast-compact');t.classList.add('toast-expanded')},620);
-  T.i=setTimeout(()=>dismissToast(t),(lab?5000:2600)+620);
+  if(reduced)t.classList.add('on');else{void t.offsetWidth;requestAnimationFrame(()=>t.classList.add('on'))}
+  T.i=setTimeout(()=>dismissToast(t),lab?5000:2600);
 };
 /* ---------- уведомления (единый канал «Едулька») ---------- */
 function notes(){

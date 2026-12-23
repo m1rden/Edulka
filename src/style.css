@@ -264,9 +264,8 @@ dialog[data-k="cook"] .stepc,.cook-tmr .tmr{max-width:100%}
 dialog[data-k="cook"]{overflow-x:hidden}
 dialog[data-k="cook"] .dc{overflow:visible}
 
-/* Toast Notification with Enter & Exit Animations */
-#toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--sc) 86%,transparent);color:var(--os);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,var(--p) 25%,transparent);border-radius:99px;padding:8px 18px 8px 8px;box-shadow:0 12px 32px #0004;min-width:210px;max-width:min(92vw,430px);font-size:14px;font-weight:600;line-height:1.3;transform:translateX(-50%) translateY(36px) scale(.88);opacity:0;transition:transform .42s var(--es),opacity .26s var(--e);z-index:40;pointer-events:none}
-#toast.on{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+/* Toast notification surface and content */
+#toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--sc) 86%,transparent);color:var(--os);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,var(--p) 25%,transparent);border-radius:99px;padding:8px 18px 8px 8px;box-shadow:0 12px 32px #0004;min-width:210px;max-width:min(92vw,430px);font-size:14px;font-weight:600;line-height:1.3;z-index:40;pointer-events:none}
 #toast.act{pointer-events:auto}
 #toast .ti{flex:none;width:38px;height:38px;display:grid;place-items:center;background:var(--pc);color:var(--opc);-webkit-mask:var(--m0) center/100% 100% no-repeat;mask:var(--m0) center/100% 100% no-repeat}
 #toast.bad .ti{background:var(--er);color:var(--s)}
@@ -1025,9 +1024,8 @@ dialog[data-k="tmr"] .tmr-go:active, dialog[data-k="tmr"] .btn3:active{transform
 .stk-miss{margin-top:4px;font-size:12px;color:var(--osv)}
 
 /* ---- 9. уведомления и плашка таймера поверх затемнения (top layer) ---- */
-#toast[popover]{position:fixed;inset:auto;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));margin:0;overflow:visible;transform:translateX(-50%) translateY(36px) scale(.88)}
+#toast[popover]{position:fixed;inset:auto;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));margin:0;overflow:visible }
 #toast[popover]:not(:popover-open),#tmrbar[popover]:not(:popover-open){display:none}
-#toast[popover].on{transform:translateX(-50%) translateY(0) scale(1)}
 body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(152px + env(safe-area-inset-bottom,0px))}
 #tmrbar[popover]{position:fixed;inset:auto;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0;display:inline-flex;align-items:center;gap:10px;background:var(--sc);color:var(--os);border:1.5px solid color-mix(in srgb,var(--os) 12%,transparent);border-radius:22px;padding:8px 14px 8px 8px;font:700 14px/1 var(--fm);box-shadow:0 10px 28px #0003;max-width:92vw;white-space:nowrap}
 #tmrbar .tb-ring{width:34px;height:34px;flex:none;display:grid;place-items:center;position:relative}
@@ -1126,10 +1124,6 @@ details.dt > .hint,details.dt > label,details.dt > input,details.dt > div,detail
 /* ---- 12: выбранное состояние кнопок в корзине анимируется как блоки ---- */
 .st .rb{transition:transform .2s var(--es)}
 .st.v{animation:qfade .22s var(--e) both}
-
-/* ---- 10: тосты — уходят вниз-внутрь, а не в сторону ---- */
-#toast[popover]{transform:translateX(-50%) translateY(26px) scale(.9)}
-#toast[popover].on{transform:translateX(-50%) translateY(0) scale(1)}
 
 /* ---- герой: плавное замедление фигуры под курсором (управляется JS, без рывка) ---- */
 .yap-seal-bg.run{animation:none;will-change:transform;transition:none}
@@ -1379,12 +1373,6 @@ main{padding-bottom:132px}
 
 
 
-
-/* Toasts enter under the top bar, away from the floating dock. */
-#toast{top:calc(var(--hh,62px) + 10px + env(safe-area-inset-top,0px));bottom:auto;transform:translateX(-50%) translateY(-16px) scale(.94)}
-#toast.on{transform:translateX(-50%) translateY(0) scale(1)}
-#toast[popover]{transform:translateX(-50%) translateY(-16px) scale(.94)}
-#toast[popover].on{transform:translateX(-50%) translateY(0) scale(1)}
 
 /* Unsaved editor confirmation: fit both actions in one compact horizontal row. */
 .unsaved-actions{flex-direction:row!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:7px}
@@ -2463,18 +2451,7 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 @keyframes animateiconsNavCart{0%,100%{transform:translateY(0)}40%{transform:translateY(-1.5px)}}
 @keyframes animateiconsCartWheel{0%,100%{transform:rotate(0)}45%{transform:rotate(100deg)}}
 
-/* Floating pill toast: reveal a fixed-size card from a bottom-anchored circle to avoid layout reflow during the motion. */
-#toast[popover]{transform-origin:50% 100%;will-change:clip-path,transform,opacity;transition:clip-path .62s cubic-bezier(.2,.72,.25,1),transform .42s cubic-bezier(.2,.75,.25,1),opacity .3s ease}
-#toast.toast-measuring{visibility:hidden!important;transition:none!important}
-#toast.toast-compact,#toast.toast-expanded{box-sizing:border-box!important;width:var(--toast-full-width)!important;min-width:var(--toast-full-width)!important;max-width:min(92vw,430px)!important;height:var(--toast-full-height)!important;padding:12px 18px!important;gap:12px!important;justify-content:flex-start!important;overflow:hidden!important;border-radius:22px!important}
-#toast.toast-compact{clip-path:inset(calc(100% - 54px) calc(50% - 27px) 0 round 27px)}
-#toast.toast-expanded{clip-path:inset(0 round 22px)}
-#toast.toast-compact .tt,#toast.toast-compact .ta{flex:0 0 0!important;width:0!important;max-width:0!important;max-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important}
-#toast.toast-compact .ti{transform:translateX(calc((var(--toast-full-width) - 74px)/2));transition:transform .62s cubic-bezier(.2,.72,.25,1)}
-#toast.toast-expanded .ti{transform:translateX(0);transition:transform .62s cubic-bezier(.2,.72,.25,1)}
-#toast.toast-expanded .tt{flex:1 1 auto;width:auto;max-width:none;max-height:none;overflow:visible;opacity:1;visibility:visible;transition:opacity .24s .16s}
-#toast.toast-expanded .ta{flex:0 0 auto;width:auto;max-width:none;max-height:none;opacity:1;visibility:visible;transition:opacity .22s .18s}
-#toast[popover]:not(.on){transform:translateX(-50%) translateY(24px);opacity:0}
-#toast[popover].on:not(.toast-leaving){transform:translateX(-50%) translateY(0);opacity:1}
-#toast.toast-leaving{opacity:0!important;transform:translateX(-50%) translateY(22px)!important;transition:transform .42s cubic-bezier(.35,0,.8,.35),opacity .3s ease!important}
+/* Toasts simply slide up from below; the pill never morphs or changes size. */
+#toast[popover]{inset:auto;top:auto;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));margin:0;transform:translateX(-50%) translateY(18px);opacity:0;transition:transform .28s cubic-bezier(.2,.7,.25,1),opacity .22s ease;will-change:transform,opacity}
+#toast[popover].on{transform:translateX(-50%) translateY(0);opacity:1}
 @media(prefers-reduced-motion:reduce){#toast[popover]{transition:none!important;will-change:auto}}
