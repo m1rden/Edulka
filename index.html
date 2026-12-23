@@ -3428,7 +3428,7 @@ const STL={new:'Ждёт повара',taken:'Повар принял',cook:'Г�
 function roll(b,t,up=1){if(!b)return;clearTimeout(b._t);const c=b.lastElementChild,prev=c?c.textContent.trim():'';if(prev===String(t))return;b.classList.toggle('dn',!up);b.innerHTML=`${prev?`<span class="no">${prev}</span>`:''}<span class="ni">${t}</span>`;b._t=setTimeout(()=>{b.innerHTML=`<span>${t}</span>`},450)}
 
 function ctl(d,f,b2){const n=S.cart[d.id]||0;return n?`<div class="st v"><button class="rp" data-a="add" data-id="${d.id}" aria-label="Добавить">${ic('add',18)}</button>${rb(n)}<button class="rp" data-a="sub" data-id="${d.id}" aria-label="Убрать">${ic('rem',18)}</button></div>`:`<button class="plus rp ${b2?'in2':''}" data-a="add" data-id="${d.id}" aria-label="В корзину">${ic('add')}</button>`}
-function card(d,index=0){return`<div class="card rp" style="--card-index:${Math.min(12,index)}" data-a="open" data-id="${d.id}">${pic(d,icOf(d),'',mOf(d),'data-icon')}<div class="ci"><b class="title">${esc(d.n)}</b><div class="meta"><span class="mi">${ic('clock',13)}${Number.isFinite(+d.t)?+d.t:0} мин</span><span class="mi">${ic('fire',13)}${Number.isFinite(+d.k)?+d.k:0} ккал</span><span>${esc(psOf(d))}</span></div><div class="tags">${tags(d)}</div></div><div class="ctlw" data-cid="${d.id}">${ctl(d)}</div></div>`}
+function card(d,index=0){const servings=Math.max(1,+d.b||1);return`<div class="card rp" style="--card-index:${Math.min(12,index)}" data-a="open" data-id="${d.id}">${pic(d,icOf(d),'',mOf(d),'data-icon')}<div class="ci"><b class="title">${esc(d.n)}</b><div class="meta"><span class="mi">${ic('clock',13)}${Number.isFinite(+d.t)?+d.t:0} мин</span><span class="mi">${ic('fire',13)}${Number.isFinite(+d.k)?+d.k:0} ккал</span><span>${servings} ${pl(servings,'порция','порции','порций')}</span></div><div class="tags">${tags(d)}</div></div><div class="ctlw" data-cid="${d.id}">${ctl(d)}</div></div>`}
 
 let randOrder=new Map();
 function filteredDishes(){
@@ -3970,12 +3970,13 @@ window.addEventListener('edulka-native-back',e=>{
   e.detail?.exitApp?.();
 });
 
+function cleanRecipeStep(text){return String(text||'').trim().replace(/^шаг\s*\d+\s*[:.)-]?\s*/i,'').replace(/^\d+[).:]\s+/,'').trim()}
 function showDish(){
-  const d=dish(cur);if(!d)return;const a=adm(),k=sv/d.b;
+  const d=dish(cur);if(!d)return;const a=adm(),k=sv/d.b,baseServings=Math.max(1,+d.b||1);
   dlg.dataset.k='dish';
-  dlg.innerHTML=`<div class="dc"><div class="hd"></div>${pic(d,icOf(d),'big')}<h2>${esc(d.n)}</h2><div class="meta"><span class="mi">${ic('clock',14)}${d.t} мин</span><span class="mi">${ic('fire',14)}${d.k} ккал</span><span>порция: ${esc(psOf(d))}</span><span>${esc(d.c)}</span></div><div class="tags">${tags(d)}</div>
+  dlg.innerHTML=`<div class="dc"><div class="hd"></div>${pic(d,icOf(d),'big')}<h2>${esc(d.n)}</h2><div class="meta"><span class="mi">${ic('clock',14)}${d.t} мин</span><span class="mi">${ic('fire',14)}${d.k} ккал</span><span>Выход: ${baseServings} ${pl(baseServings,'порция','порции','порций')}</span>${d.ps?`<span>порция: ${esc(d.ps)}</span>`:''}<span>${esc(d.c)}</span></div><div class="tags">${tags(d)}</div>
   ${a?`<div class="calc"><b>Состав на ${sv} ${pl(sv,'порцию','порции','порций')}${sv>1?` · ${d.k*sv} ккал`:''}</b><div class="st"><button class="rp" data-a="sv" data-id="-1" aria-label="Меньше">${ic('rem',18)}</button><b class="rb"><span>${sv}</span></b><button class="rp" data-a="sv" data-id="1" aria-label="Больше">${ic('add',18)}</button></div></div>`:''}<h3 style="margin:16px 0 8px">Состав</h3>${a?ingT(P(d),k):`<div class="tags">${P(d).map(i=>`<span>${esc(i.n)}</span>`).join('')}</div>`}
-  ${a?`<h3 style="margin:16px 0 8px">Рецепт</h3><ol class="steps">${d.st.split('|').map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}<div class="row end">${a?`<button class="btn2 rp" data-a="edit" data-id="${d.id}" aria-label="Изменить">${ic('edit',20)}</button><button class="btn2 rp" data-a="del" data-id="${d.id}" aria-label="Удалить">${ic('del',20)}</button><button class="btn2 rp" data-a="plquick" data-id="${d.id}">${ic('cal',18)}В план</button>`:''}<button class="btn rp" data-a="tocart" data-id="${d.id}">${ic('cart',20)}<span>В корзину</span></button></div></div>`;
+  ${a?`<h3 style="margin:16px 0 8px">Рецепт</h3><ol class="steps">${d.st.split('|').map(s=>`<li>${esc(cleanRecipeStep(s))}</li>`).join('')}</ol>`:''}<div class="row end">${a?`<button class="btn2 rp" data-a="edit" data-id="${d.id}" aria-label="Изменить">${ic('edit',20)}</button><button class="btn2 rp" data-a="del" data-id="${d.id}" aria-label="Удалить">${ic('del',20)}</button><button class="btn2 rp" data-a="plquick" data-id="${d.id}">${ic('cal',18)}В план</button>`:''}<button class="btn rp" data-a="tocart" data-id="${d.id}">${ic('cart',20)}<span>В корзину</span></button></div></div>`;
   openD(dlg);hydrateImgs(dlg);
 }
 
@@ -5538,7 +5539,7 @@ const A={
     if(dupName)return bad('fn',`Блюдо «${dupName.n}» уже есть в меню — добавьте к названию цифру`);
     const ing=canonicalIngredients($('#fi').value);
     if(!ing)return bad('fi','Нужен состав: продукт и количество, например «мука 300 г»');
-    const st=v('fs').split('\n').map(s=>s.trim()).filter(Boolean).join('|')||'Приготовить по вкусу';
+    const st=v('fs').split('\n').map(cleanRecipeStep).filter(Boolean).join('|')||'Приготовить по вкусу';
     const tgTags=[...(dlg._tags||[])];v('fg').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).forEach(x=>{if(!tgTags.includes(x))tgTags.push(x)});
     const tgStr=tgTags.join(',');
     const o={n,c:v('fc'),t:+v('ft')||0,k:+v('fk')||0,b:Math.max(1,+v('fb')||2),ps:v('fp'),timeByPortions:$('#ftb')?.value==='portion',timeMultiplier:[1,1.5,2].includes(+($('#ftm')?.value))?+($('#ftm')?.value):1,tg:tgStr,ing,st,...imO(),ic:IM.ic||'',ts:now()};
@@ -5663,7 +5664,7 @@ const A={
 const cleanRecipeTitle=v=>cap(v).replace(/\s*[—–-]\s*классический рецепт в домашних условиях с фото\s*$/i,'').trim();
 function bridgePreviewHtml(d){
   const ingredients=d.ingredients.map(x=>`<li class="bridge-preview-ing"><span class="bridge-preview-thumb">${x.image?`<img src="${esc(x.image)}" alt="">`:ic('photo',18)}</span><span><b>${esc(x.name||'Продукт')}</b><small>${esc([x.amount,x.unit].filter(Boolean).join(' ')||'по вкусу')}</small></span></li>`).join('');
-  const steps=d.steps.map((x,i)=>`<li><b>Шаг ${i+1}</b><p>${esc(x.text||'')}</p></li>`).join('');
+  const steps=d.steps.map((x,i)=>`<li><b>Шаг ${i+1}</b><p>${esc(cleanRecipeStep(x.text))}</p></li>`).join('');
   const meta=[d.cookMinutes?`${d.cookMinutes} мин`:null,d.servings?`${d.servings} порц.`:null,d.calories?`${d.calories} ккал`:null].filter(Boolean);
   return`<article class="bridge-live-card">${d.image?`<img class="bridge-live-hero" src="${esc(d.image)}" alt="Фото блюда">`:''}<div class="bridge-live-body"><div class="bridge-live-meta">${meta.map(x=>`<span>${esc(x)}</span>`).join('')}</div><h3>${esc(d.title||'Название блюда')}</h3><section><h4>Ингредиенты · ${d.ingredients.length}</h4><ul class="bridge-preview-list">${ingredients||'<li class="bridge-empty">Нет ингредиентов</li>'}</ul></section><section><h4>Шаги · ${d.steps.length}</h4><ol class="bridge-preview-steps">${steps||'<li class="bridge-empty">Нет шагов</li>'}</ol></section></div></article>`;
 }
@@ -5706,7 +5707,7 @@ A.bridgeRemoveStep=i=>{bridgeSyncDraft();dlg2._bridgeDraft.steps.splice(+i,1);re
 window.__EDULKA_IMPORT_HANDLER__=payload=>{if(!payload||!payload.id||!payload.recipe)return;renderBridgeImport(payload)};
 A.recipeBridgeApply=async()=>{
   const p=dlg2._externalRecipe;if(!p)return;bridgeSyncDraft();const d=dlg2._bridgeDraft,r=p.recipe;
-  const title=cleanRecipeTitle(d.title),cleanIngredients=d.ingredients.map(normalizeBridgeIngredient).filter(x=>x.name.trim()),ingredientLines=cleanIngredients.map(x=>[x.amount,x.unit,x.name].filter(Boolean).join(' ').trim()),stepLines=d.steps.map(x=>String(x.text||'').trim()).filter(Boolean);
+  const title=cleanRecipeTitle(d.title),cleanIngredients=d.ingredients.map(normalizeBridgeIngredient).filter(x=>x.name.trim()),ingredientLines=cleanIngredients.map(x=>[x.amount,x.unit,x.name].filter(Boolean).join(' ').trim()),stepLines=d.steps.map(x=>cleanRecipeStep(x.text)).filter(Boolean);
   const numeric=v=>v===''||v==null?null:Math.max(0,Number(v)||0);
   const cookMinutes=numeric(d.cookMinutes),servings=numeric(d.servings),calories=numeric(d.calories);
   if(!title||!cleanIngredients.length||!stepLines.length){T('Нужны название, хотя бы один ингредиент с названием и один шаг');return}
