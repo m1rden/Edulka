@@ -2293,3 +2293,16 @@ dialog[data-k="form"] .md-ctrl[data-tab="2"],dialog[data-k="fform"] .md-ctrl[dat
 .cook-review-buy small{color:var(--osv);font-size:11px;font-weight:500}
 .cook-review-buy em{color:var(--p);font-size:11px;font-style:normal;font-weight:700}
 @media(max-width:380px){.cook-review-control{flex-wrap:wrap}.cook-review-control input{min-width:55px}.cook-review-control button{margin-left:auto}}
+.cook-review-title{text-align:center}
+.cook-review-title h2{font-size:22px}
+.cook-review-auto-row{align-items:flex-start}
+.cook-review-auto-values{display:flex;align-items:baseline;justify-content:flex-end;gap:5px;flex-wrap:wrap;text-align:right;font-variant-numeric:tabular-nums}
+.cook-review-auto-values small{color:#ad3653;font-size:10px;font-weight:700;white-space:nowrap}
+.cook-review-before{color:#23834f;font-weight:800;white-space:nowrap}
+.cook-review-after{color:#ad3653;font-size:12px;font-weight:650;white-space:nowrap}
+.cook-review-unit-options{display:flex;gap:6px;margin-top:1px}
+.cook-review-unit{min-width:46px;height:32px;padding:0 12px;border:1px solid var(--ol);border-radius:10px;background:var(--s);color:var(--osv);font:700 12px var(--f);cursor:pointer}
+.cook-review-unit.on{border-color:var(--p);background:color-mix(in srgb,var(--p) 12%,var(--s));color:var(--p)}
+.cook-review-control [data-review-unit-label]{min-width:24px}
+@media(max-width:380px){.cook-review-auto-row{align-items:center}.cook-review-auto-values{max-width:68%;gap:4px}}
+.cook-review-after::before{content:'→ ';color:var(--osv);font-size:10px}
