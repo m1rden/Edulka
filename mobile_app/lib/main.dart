@@ -470,7 +470,7 @@ class _HomeMenuShellState extends State<HomeMenuShell> {
       const SizedBox(height: 13),
       Row(children: [Expanded(child: _filterPill(scheme, 'Холодильник', _fridgeView == 'fr', () => setState(() => _fridgeView = 'fr'))), const SizedBox(width: 7), Expanded(child: _filterPill(scheme, 'Морозилка', _fridgeView == 'fz', () => setState(() => _fridgeView = 'fz')))]),
       const SizedBox(height: 14),
-      Row(children: [Expanded(child: _sectionHeading(scheme, _fridgeView == 'fr' ? 'В холодильнике' : 'В морозилке', '${shown.length}'))), _roundAction(scheme, '+', _showAddFood, label: 'Добавить продукт')]),
+      Row(children: [Expanded(child: _sectionHeading(scheme, _fridgeView == 'fr' ? 'В холодильнике' : 'В морозилке', '${shown.length}')), _roundAction(scheme, '+', _showAddFood, label: 'Добавить продукт')]),
       const SizedBox(height: 8),
       if (shown.isEmpty) _emptyState(scheme, 'Здесь пока пусто', 'Добавь продукт — и запас появится в списке.'),
       for (final food in shown) Padding(padding: const EdgeInsets.only(bottom: 7), child: _foodRow(scheme, food)),
