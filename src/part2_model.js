@@ -290,7 +290,7 @@ const T=(m,lab,act)=>{
   const bad=/^(Ошибка|Не |Неверн|Укажите|Введите|В категории|Системные|Код не)/.test(m),i=bad?'warn':/корзин/i.test(m)?'cart':/заказ/i.test(m)?'mail':/уведомл|таймер/i.test(m)?'bell':/синхрон|объединен/i.test(m)?'sync':/скопир/i.test(m)?'copy':/продукт|холодильник|добавлено:/i.test(m)?'fridge':'check';
   const waiting=/(?:…|\.\.\.)\s*$/.test(String(m)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   t.classList.remove('on');
-  t.innerHTML=`<span class="ti">${ic(i,20)}</span><span class="tt ${waiting?'text-shimmer is-loading':''}" ${waiting?'aria-busy="true"':''}>${waiting?m3LoadingIndicator('sm'):''}${esc(m)}</span>`+(lab?`<button class="ta" data-a="${act}">${lab}</button>`:'');
+  t.innerHTML=`<span class="ti">${ic(i,20)}</span><span class="tt ${waiting?'is-loading':''}" ${waiting?'aria-busy="true"':''}>${waiting?m3LoadingIndicator('sm'):''}${esc(m)}</span>`+(lab?`<button class="ta" data-a="${act}">${lab}</button>`:'');
   t.classList.toggle('bad',bad);t.classList.toggle('act',!!lab);
   if(t.showPopover){try{if(!t.matches(':popover-open'))t.showPopover()}catch(e){}}
   if(reduced)t.classList.add('on');else{void t.offsetWidth;requestAnimationFrame(()=>t.classList.add('on'))}

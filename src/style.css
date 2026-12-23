@@ -2409,10 +2409,6 @@ button:disabled{cursor:not-allowed}
 @keyframes animateiconsPlay{0%{transform:translateX(0) scale(1)}40%{transform:translateX(3px) scale(1.1)}75%{transform:translateX(-.6px) scale(1)}100%{transform:none}}
 @keyframes animateiconsStop{0%{transform:scale(1)}35%{transform:scale(.82)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.sb-status-actions .animateicon-play,.sb-status-actions .animateicon-stop{animation:none!important}}
-/* Theme-aware shimmer for short-lived progress/status copy only. */
-.text-shimmer{color:var(--osv);background-image:linear-gradient(105deg,var(--osv) 0%,var(--osv) 37%,color-mix(in srgb,var(--osv) 38%,var(--os)) 47%,var(--os) 51%,color-mix(in srgb,var(--osv) 38%,var(--os)) 55%,var(--osv) 65%,var(--osv) 100%);background-size:230% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:textShimmer 1.7s linear infinite}
-@keyframes textShimmer{to{background-position:-130% 0}}
-@media(prefers-reduced-motion:reduce){.text-shimmer{animation:none;background:none;-webkit-text-fill-color:currentColor;color:var(--osv)}}
 
 /* Material 3 Expressive loading indicator: interpolated, phase-aligned morphs. */
 .m3-loader{--m3-loader-size:20px;--m3-loader-color:var(--ac,var(--os));display:inline-grid;place-items:center;flex:0 0 auto;width:var(--m3-loader-size);height:var(--m3-loader-size);vertical-align:middle;color:var(--m3-loader-color)}
@@ -2422,7 +2418,7 @@ button:disabled{cursor:not-allowed}
 .m3-loader-contained i{width:66%;height:66%}
 .sb-status-message{display:flex;align-items:center;gap:7px}
 @media(prefers-reduced-motion:reduce){.m3-loader i{animation:none!important}}
-.text-shimmer>.m3-loader{margin-right:6px}.tt.is-loading{display:inline-flex;align-items:center;gap:6px}.sb-status-message .m3-loader{margin-right:0}
+.tt.is-loading{display:inline-flex;align-items:center;gap:6px}.sb-status-message .m3-loader{margin-right:0}
 
 /* Round badges in dialog and notification surfaces; keep expressive flower shapes elsewhere. */
 .pin-heading-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--pc);color:var(--opc)}
