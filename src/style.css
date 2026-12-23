@@ -2463,16 +2463,18 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 @keyframes animateiconsNavCart{0%,100%{transform:translateY(0)}40%{transform:translateY(-1.5px)}}
 @keyframes animateiconsCartWheel{0%,100%{transform:rotate(0)}45%{transform:rotate(100deg)}}
 
-/* Floating pill toast: icon lands first, card unfolds, then collapses before lifting away. */
-#toast{transition:transform .4s var(--es),opacity .24s var(--e),width .38s cubic-bezier(.2,.8,.2,1),height .38s cubic-bezier(.2,.8,.2,1),border-radius .38s var(--es),padding .32s var(--e)}
+/* Floating pill toast: reveal a fixed-size card from a bottom-anchored circle to avoid layout reflow during the motion. */
+#toast[popover]{transform-origin:50% 100%;will-change:clip-path,transform,opacity;transition:clip-path .62s cubic-bezier(.2,.72,.25,1),transform .42s cubic-bezier(.2,.75,.25,1),opacity .3s ease}
 #toast.toast-measuring{visibility:hidden!important;transition:none!important}
-#toast.toast-compact{box-sizing:border-box!important;width:54px!important;min-width:54px!important;max-width:54px!important;height:54px!important;padding:8px!important;gap:0!important;justify-content:center!important;border-radius:50%!important;overflow:hidden}
+#toast.toast-compact,#toast.toast-expanded{box-sizing:border-box!important;width:var(--toast-full-width)!important;min-width:var(--toast-full-width)!important;max-width:min(92vw,430px)!important;height:var(--toast-full-height)!important;padding:12px 18px!important;gap:12px!important;justify-content:flex-start!important;overflow:hidden!important;border-radius:22px!important}
+#toast.toast-compact{clip-path:inset(calc(100% - 54px) calc(50% - 27px) 0 round 27px)}
+#toast.toast-expanded{clip-path:inset(0 round 22px)}
 #toast.toast-compact .tt,#toast.toast-compact .ta{flex:0 0 0!important;width:0!important;max-width:0!important;max-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important}
-#toast.toast-compact .ti{transform:scale(.94);transition:transform .24s var(--es)}
-#toast.toast-expanded{box-sizing:border-box!important;width:var(--toast-full-width)!important;min-width:var(--toast-full-width)!important;height:var(--toast-full-height)!important;max-width:min(92vw,430px)!important;padding:12px 18px!important;gap:12px!important;justify-content:flex-start!important;border-radius:22px!important}
-#toast.toast-expanded .tt{flex:1 1 auto;width:auto;max-width:none;max-height:none;overflow:visible;opacity:1;visibility:visible;transition:opacity .18s .08s}
-#toast.toast-expanded .ta{flex:0 0 auto;width:auto;max-width:none;max-height:none;opacity:1;visibility:visible;transition:opacity .16s .1s}
-#toast.toast-expanded .ti{animation:toastIconPop .42s cubic-bezier(.2,.8,.2,1) both}
-@keyframes toastIconPop{0%{transform:scale(.86)}58%{transform:scale(1.12)}100%{transform:scale(1)}}
-#toast.toast-leaving{opacity:0!important;transform:translateX(-50%) translateY(-22px) scale(.88)!important;transition:transform .28s var(--e),opacity .22s var(--e)!important}
-@media(prefers-reduced-motion:reduce){#toast{transition:none!important}#toast.toast-expanded .ti{animation:none!important}}
+#toast.toast-compact .ti{transform:translateX(calc((var(--toast-full-width) - 74px)/2));transition:transform .62s cubic-bezier(.2,.72,.25,1)}
+#toast.toast-expanded .ti{transform:translateX(0);transition:transform .62s cubic-bezier(.2,.72,.25,1)}
+#toast.toast-expanded .tt{flex:1 1 auto;width:auto;max-width:none;max-height:none;overflow:visible;opacity:1;visibility:visible;transition:opacity .24s .16s}
+#toast.toast-expanded .ta{flex:0 0 auto;width:auto;max-width:none;max-height:none;opacity:1;visibility:visible;transition:opacity .22s .18s}
+#toast[popover]:not(.on){transform:translateX(-50%) translateY(24px);opacity:0}
+#toast[popover].on:not(.toast-leaving){transform:translateX(-50%) translateY(0);opacity:1}
+#toast.toast-leaving{opacity:0!important;transform:translateX(-50%) translateY(22px)!important;transition:transform .42s cubic-bezier(.35,0,.8,.35),opacity .3s ease!important}
+@media(prefers-reduced-motion:reduce){#toast[popover]{transition:none!important;will-change:auto}}
