@@ -295,7 +295,7 @@ const isUrlPhoto=u=>!!u&&(isRef(u)||/^https?:|^data:image\//.test(u));
 /* кружки цвета фона: M3-свотчи */
 const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="button" class="bg-sw ${IM.bg==c?'on':''}" data-a="ibg" data-id="${c}" title="${n}" aria-label="${n}" style="background:${c}">${IM.bg==c?ic('check',16,2.2):''}</button>`).join('')}<button type="button" class="bg-custom" data-a="ibgMore" title="Настроить цвет" aria-label="Настроить цвет" aria-expanded="${photoPaletteOpen}" aria-controls="photoInlinePanel">${ic('palette',16)}</button><span class="bg-current-color" aria-label="Текущий цвет фона" style="background:${/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:photoHex(180,50,100)}"></span></div>${photoControls()}`;
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
-const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%"></div>`;
+const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" data-centered="true" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%;--fill-start:${Math.min(50,IM.x+50)}%;--fill-end:${Math.max(50,IM.x+50)}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" data-centered="true" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%;--fill-start:${Math.min(50,IM.y+50)}%;--fill-end:${Math.max(50,IM.y+50)}%"></div>`;
 function refreshBgPalette(syncSliders=false){const row=$('.md-color'),panel=$('#photoInlinePanel'),btn=$('.bg-custom'),dot=$('.bg-current-color');if(!panel||!row)return;panel.classList.toggle('is-open',photoPaletteOpen);panel.setAttribute('aria-hidden',String(!photoPaletteOpen));btn?.setAttribute('aria-expanded',String(photoPaletteOpen));if(dot)dot.style.background=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:photoHex(180,50,100);row.querySelectorAll('.bg-sw').forEach(b=>{const on=b.dataset.id===IM.bg;b.classList.toggle('on',on);b.innerHTML=on?ic('check',16,2.2):''});const hue=$('#photoHue'),sat=$('#photoSat');if(syncSliders&&/^#[0-9a-f]{6}$/i.test(IM.bg)){const parsed=colorHsv(IM.bg);photoHueValue=parsed.h;photoSatValue=parsed.s;photoValue=parsed.v;if(hue&&sat){hue.value=photoHueValue;sat.value=photoSatValue}}else if(hue&&sat){photoHueValue=+hue.value;photoSatValue=+sat.value}if(hue&&sat){const color=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';hue.style.setProperty('--thumb',photoHex(photoHueValue,100,photoValue));sat.style.setProperty('--thumb',color);sat.style.setProperty('--sat-gradient',`linear-gradient(90deg,${photoHex(photoHueValue,0,photoValue)},${photoHex(photoHueValue,100,photoValue)})`)}}
 function updatePhotoColor(){const hue=$('#photoHue'),sat=$('#photoSat');if(!hue||!sat)return;const h=photoHueValue=+hue.value,s=photoSatValue=+sat.value,color=photoHex(h,s);hue.style.setProperty('--thumb',photoHex(h,100,photoValue));sat.style.setProperty('--thumb',color);sat.style.setProperty('--sat-gradient',`linear-gradient(90deg,${photoHex(h,0,photoValue)},${photoHex(h,100,photoValue)})`);IM.bg=color;dlg._dirty=true;refreshBgPalette();prev()}
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
@@ -2019,12 +2019,21 @@ document.addEventListener('pointerdown',e=>{
   r.style.borderRadius='50%';
   host.appendChild(r);setTimeout(()=>r.remove(),600);
 },{passive:true});
+/* Shared M3-style progress paint for native range controls. */
+function updateRangeVisual(el){
+  if(!el||el.type!=='range')return;
+  const min=Number.isFinite(+el.min)?+el.min:0,max=Number.isFinite(+el.max)?+el.max:100,value=Number(el.value),pct=max>min?Math.max(0,Math.min(100,(value-min)/(max-min)*100)):0;
+  el.style.setProperty('--v',pct+'%');
+  el.style.setProperty('--fill-start',el.dataset.centered==='true'?Math.min(50,pct)+'%':'0%');
+  el.style.setProperty('--fill-end',el.dataset.centered==='true'?Math.max(50,pct)+'%':pct+'%');
+}
 /* поиск с дебаунсом — чтобы не тормозило на ПК */
 let qT=0;
 document.addEventListener('beforeinput',e=>{
   if(e.target.id==='pin_inp'&&e.inputType?.startsWith('insert')&&e.data&&/\D/.test(e.data))e.preventDefault();
 });
 document.addEventListener('input',e=>{
+  if(e.target instanceof HTMLInputElement&&e.target.type==='range')updateRangeVisual(e.target);
   const sbDraft={sbUrl:'url',sbKey:'key',sbEmail:'email',sbPassword:'password'}[e.target.id];if(sbDraft&&typeof SB!=='undefined')SB.form[sbDraft]=e.target.value;
   if(e.target.id==='profile_name'){const v=e.target.value.trim();if(S.role==='admin')S.cookName=v;else S.guest=v;save();const rl=$('#rl');if(rl){rl.innerHTML=`<span class="role-dot"></span>`+esc(profileName());pulseNickname(rl)}e.target.classList.remove('name-field-updated');void e.target.offsetWidth;e.target.classList.add('name-field-updated');setTimeout(()=>e.target.classList.remove('name-field-updated'),360)}
   if(e.target.id==='pin_inp'&&dlg2.dataset.k==='pin'){
