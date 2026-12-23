@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/widgets.dart';
@@ -508,7 +509,7 @@ class _HomeMenuShellState extends State<HomeMenuShell> {
     return ListView(padding: const EdgeInsets.fromLTRB(18, 3, 18, 22), children: [
       Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: scheme.tertiaryContainer, borderRadius: BorderRadius.circular(23)), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('ПЛАН ПИТАНИЯ', style: TextStyle(color: scheme.onTertiaryContainer.withValues(alpha: .72), fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.2)), const SizedBox(height: 5), Text('Неделя без спешки', style: TextStyle(color: scheme.onTertiaryContainer, fontSize: 17, fontWeight: FontWeight.w700)), const SizedBox(height: 3), Text('Добавь блюда по приёмам пищи', style: TextStyle(color: scheme.onTertiaryContainer.withValues(alpha: .75), fontSize: 11))])), const Text('🗓️', style: TextStyle(fontSize: 32))])),
       const SizedBox(height: 14),
-      Row(children: [Expanded(child: _sectionHeading(scheme, 'Ближайшие 7 дней', ''))), _textAction(scheme, 'В покупки', store.planToShopping)]),
+      Row(children: [Expanded(child: _sectionHeading(scheme, 'Ближайшие 7 дней', '')), _textAction(scheme, 'В покупки', store.planToShopping)]),
       const SizedBox(height: 7),
       for (final (index, date) in dates.indexed) Padding(padding: const EdgeInsets.only(bottom: 9), child: _planDay(scheme, date, index)),
     ]);
@@ -550,7 +551,7 @@ class _HomeMenuShellState extends State<HomeMenuShell> {
   }
 
   Widget _accountPage(prism.ColorScheme scheme) => ListView(padding: const EdgeInsets.fromLTRB(18, 3, 18, 22), children: [
-    Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(23)), child: Row(children: [Container(width: 46, height: 46, alignment: Alignment.center, decoration: BoxDecoration(color: scheme.surface.withValues(alpha: .66), borderRadius: BorderRadius.circular(17)), child: Text(store.isCook ? '👩‍🍳' : '🍽️', style: const TextStyle(fontSize: 23))), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(store.displayName, style: TextStyle(color: scheme.onPrimaryContainer, fontSize: 17, fontWeight: FontWeight.w700)), const SizedBox(height: 3), Text(store.isCook ? 'Режим повара' : 'Домашнее меню', style: TextStyle(color: scheme.onPrimaryContainer.withValues(alpha: .75), fontSize: 11))]))]),
+    Container(padding: const EdgeInsets.all(17), decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(23)), child: Row(children: [Container(width: 46, height: 46, alignment: Alignment.center, decoration: BoxDecoration(color: scheme.surface.withValues(alpha: .66), borderRadius: BorderRadius.circular(17)), child: Text(store.isCook ? '👩‍🍳' : '🍽️', style: const TextStyle(fontSize: 23))), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(store.displayName, style: TextStyle(color: scheme.onPrimaryContainer, fontSize: 17, fontWeight: FontWeight.w700)), const SizedBox(height: 3), Text(store.isCook ? 'Режим повара' : 'Домашнее меню', style: TextStyle(color: scheme.onPrimaryContainer.withValues(alpha: .75), fontSize: 11))]))])),
     const SizedBox(height: 16),
     _sectionHeading(scheme, 'Профиль', 'Роль видна этому устройству'),
     const SizedBox(height: 8),
@@ -657,7 +658,7 @@ class _HomeMenuShellState extends State<HomeMenuShell> {
         await store.addFood(name: name.text, quantity: quantity, unit: unit.text, expiry: expiry, location: location);
         if (sheetContext.mounted) Navigator.of(sheetContext).pop();
       }),
-    ])))));
+    ]))))));
     name.dispose(); amount.dispose(); unit.dispose(); days.dispose();
   }
 
