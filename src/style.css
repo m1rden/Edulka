@@ -2368,3 +2368,30 @@ input[type=range].md-slider:not(.photo-inline-range){height:48px}
 .cook-review-auto-row .cook-review-before{color:#23834f}
 .cook-review-auto-row .cook-review-after{color:#bd6900}
 .cook-review-field>label{font:inherit}
+/* M3 Expressive switch and button states, using the app's active theme tokens. */
+.tg{width:52px;height:48px;flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:999px;background:transparent;overflow:visible;cursor:pointer;transition:none}
+.tg::before{content:"";position:absolute;z-index:0;left:0;top:8px;width:52px;height:32px;border:2px solid var(--ol);border-radius:999px;background:var(--sch);transition:background-color .28s var(--e),border-color .28s var(--e)}
+.tg.on{border:0;background:transparent}
+.tg.on::before{border-color:var(--p);background:var(--p)}
+.tg::after{content:"";position:absolute;z-index:0;left:-4px;top:4px;width:40px;height:40px;border-radius:50%;background:var(--os);opacity:0;transform:scale(.5);pointer-events:none;transition:opacity .2s var(--e),transform .25s var(--es),left .28s var(--es)}
+.tg.on::after{left:16px;background:var(--p)}
+.tg:active::after{opacity:.12;transform:scale(1)}
+.tg-thumb{position:absolute;z-index:1;left:4px;top:16px;width:16px;height:16px;display:grid;place-items:center;border-radius:999px;background:var(--ol);color:var(--osv);box-shadow:0 1px 3px #0002;transition:left .3s cubic-bezier(.175,.885,.32,1.275),top .3s cubic-bezier(.175,.885,.32,1.275),width .3s cubic-bezier(.175,.885,.32,1.275),height .3s cubic-bezier(.175,.885,.32,1.275),background-color .25s var(--e),color .25s var(--e),box-shadow .25s var(--e)}
+.tg.on .tg-thumb{left:24px;top:12px;width:24px;height:24px;background:var(--op);color:var(--p)}
+.tg:active .tg-thumb{left:2px;top:10px;width:28px;height:28px}
+.tg.on:active .tg-thumb{left:22px;top:10px;width:28px;height:28px}
+.tg-icon{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .2s var(--e),transform .28s cubic-bezier(.175,.885,.32,1.275)}
+.tg-icon-on{opacity:0;transform:scale(.5) rotate(-45deg)}
+.tg-icon-off{opacity:1;transform:scale(1) rotate(0)}
+.tg.on .tg-icon-on{opacity:1;transform:scale(1) rotate(0)}
+.tg.on .tg-icon-off{opacity:0;transform:scale(.5) rotate(45deg)}
+.tg:focus-visible{outline:2px solid var(--p);outline-offset:3px}
+.tg:disabled{opacity:.5;cursor:not-allowed}
+.btn,.btn2,.btn3{transition:transform .24s cubic-bezier(.175,.885,.32,1.275),background-color .24s var(--e),color .24s var(--e),box-shadow .24s var(--e),border-color .24s var(--e)}
+.btn:hover:not(:disabled){box-shadow:0 3px 10px color-mix(in srgb,var(--p) 22%,transparent)}
+.btn2:hover:not(:disabled){background:color-mix(in srgb,var(--sec) 82%,var(--p) 18%)}
+.btn3:hover:not(:disabled){background:color-mix(in srgb,var(--p) 9%,transparent)}
+.btn:active:not(:disabled),.btn2:active:not(:disabled),.btn3:active:not(:disabled){transform:scale(.97)}
+button:not(.tg):focus-visible{outline:2px solid color-mix(in srgb,var(--p) 72%,var(--os));outline-offset:2px}
+button:disabled{cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.tg::before,.tg::after,.tg-thumb,.tg-icon,.btn,.btn2,.btn3{transition:none!important}}

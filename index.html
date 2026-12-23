@@ -2390,6 +2390,33 @@ input[type=range].md-slider:not(.photo-inline-range){height:48px}
 .cook-review-auto-row .cook-review-before{color:#23834f}
 .cook-review-auto-row .cook-review-after{color:#bd6900}
 .cook-review-field>label{font:inherit}
+/* M3 Expressive switch and button states, using the app's active theme tokens. */
+.tg{width:52px;height:48px;flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:999px;background:transparent;overflow:visible;cursor:pointer;transition:none}
+.tg::before{content:"";position:absolute;z-index:0;left:0;top:8px;width:52px;height:32px;border:2px solid var(--ol);border-radius:999px;background:var(--sch);transition:background-color .28s var(--e),border-color .28s var(--e)}
+.tg.on{border:0;background:transparent}
+.tg.on::before{border-color:var(--p);background:var(--p)}
+.tg::after{content:"";position:absolute;z-index:0;left:-4px;top:4px;width:40px;height:40px;border-radius:50%;background:var(--os);opacity:0;transform:scale(.5);pointer-events:none;transition:opacity .2s var(--e),transform .25s var(--es),left .28s var(--es)}
+.tg.on::after{left:16px;background:var(--p)}
+.tg:active::after{opacity:.12;transform:scale(1)}
+.tg-thumb{position:absolute;z-index:1;left:4px;top:16px;width:16px;height:16px;display:grid;place-items:center;border-radius:999px;background:var(--ol);color:var(--osv);box-shadow:0 1px 3px #0002;transition:left .3s cubic-bezier(.175,.885,.32,1.275),top .3s cubic-bezier(.175,.885,.32,1.275),width .3s cubic-bezier(.175,.885,.32,1.275),height .3s cubic-bezier(.175,.885,.32,1.275),background-color .25s var(--e),color .25s var(--e),box-shadow .25s var(--e)}
+.tg.on .tg-thumb{left:24px;top:12px;width:24px;height:24px;background:var(--op);color:var(--p)}
+.tg:active .tg-thumb{left:2px;top:10px;width:28px;height:28px}
+.tg.on:active .tg-thumb{left:22px;top:10px;width:28px;height:28px}
+.tg-icon{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .2s var(--e),transform .28s cubic-bezier(.175,.885,.32,1.275)}
+.tg-icon-on{opacity:0;transform:scale(.5) rotate(-45deg)}
+.tg-icon-off{opacity:1;transform:scale(1) rotate(0)}
+.tg.on .tg-icon-on{opacity:1;transform:scale(1) rotate(0)}
+.tg.on .tg-icon-off{opacity:0;transform:scale(.5) rotate(45deg)}
+.tg:focus-visible{outline:2px solid var(--p);outline-offset:3px}
+.tg:disabled{opacity:.5;cursor:not-allowed}
+.btn,.btn2,.btn3{transition:transform .24s cubic-bezier(.175,.885,.32,1.275),background-color .24s var(--e),color .24s var(--e),box-shadow .24s var(--e),border-color .24s var(--e)}
+.btn:hover:not(:disabled){box-shadow:0 3px 10px color-mix(in srgb,var(--p) 22%,transparent)}
+.btn2:hover:not(:disabled){background:color-mix(in srgb,var(--sec) 82%,var(--p) 18%)}
+.btn3:hover:not(:disabled){background:color-mix(in srgb,var(--p) 9%,transparent)}
+.btn:active:not(:disabled),.btn2:active:not(:disabled),.btn3:active:not(:disabled){transform:scale(.97)}
+button:not(.tg):focus-visible{outline:2px solid color-mix(in srgb,var(--p) 72%,var(--os));outline-offset:2px}
+button:disabled{cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.tg::before,.tg::after,.tg-thumb,.tg-icon,.btn,.btn2,.btn3{transition:none!important}}
 
 </style>
 </head><body>
@@ -3789,7 +3816,7 @@ const V=[
   const sw=HUES.map(([h,nm])=>{const p=PAL(h,mk),on=accHue(mk)==h&&S.accSat==null;return`<button class="sw ${on?'on':''}" data-a="hue" data-id="${h}" aria-label="${nm}" title="${nm}"><span class="swi" style="background:${p.p}"><span class="swi2" style="background:${p.pc};color:${p.opc}">${on?ic('check',22,2.4):''}</span></span></button>`}).join('');
   const MODES=[['yapkg','Фиалковая YapKG'],['cream','Кремовая тёплая'],['indigo','Синяя Индиго (Тёмная)'],['violet','Фиолетовая (Тёмная)'],['auto','Как в системе']];
   const modes=MODES.map(([k,lbl])=>{const km=k==='auto'?(sysDark()?'indigo':'yapkg'):k,p=PAL(accHue(km),km);return`<button class="tbtn ${S.tmode==k?'on':''}" data-a="tmode" data-id="${k}" aria-pressed="${S.tmode==k}"><i class="theme-sample" style="--sample-bg:${p.s};--sample-accent:${p.p}"><b></b></i><span>${lbl}${k=='auto'?' · '+(sysDark()?'тёмная':'светлая'):''}</span></button>`}).join('');
-  const tg=(a,on)=>`<button class="tg ${on?'on':''}" data-a="${a}" role="switch" aria-checked="${on?'true':'false'}"></button>`,row=(i,t,s)=>`<span style="display:flex;align-items:center;gap:12px">${ic(i)}<span>${t}${s?`<small class="hint" style="display:block;margin:0">${s}</small>`:''}</span></span>`;
+  const tg=(a,on)=>`<button type="button" class="tg ${on?'on':''}" data-a="${a}" role="switch" aria-checked="${on?'true':'false'}"><span class="tg-thumb" aria-hidden="true"><span class="tg-icon tg-icon-on">${ic('check',13,3)}</span><span class="tg-icon tg-icon-off">${ic('close',11,3)}</span></span></button>`,row=(i,t,s)=>`<span style="display:flex;align-items:center;gap:12px">${ic(i)}<span>${t}${s?`<small class="hint" style="display:block;margin:0">${s}</small>`:''}</span></span>`;
   const catsBlock=cook?`<div class="sec"><h3>${ic('tag',20)}Категории</h3><div class="cat-edit">${S.cats.map(c=>`<div class="cat-row"><span class="cat-ic" data-a="caticon" data-id="${esc(c)}" title="Сменить иконку">${fs(catIc(c),22)}</span><input class="in cat-nm" data-in="catname" data-id="${esc(c)}" value="${esc(c)}" aria-label="Название категории"><input class="in cat-ln" data-in="caturl" data-id="${esc(c)}" placeholder="ссылка на иконку" aria-label="Ссылка на иконку для ${esc(c)}" value="${/^https?:|^data:/.test(S.catIc[c]||'')?esc(S.catIc[c]):''}"><button class="ib rp" data-a="cdel" data-id="${esc(c)}" aria-label="Удалить категорию">${ic('close',18)}</button></div>`).join('')}</div>
   <div class="row" style="flex-wrap:nowrap;margin-top:8px"><input class="in" id="nc" placeholder="Новая категория" aria-label="Название новой категории" style="flex:1"><input class="in" id="ncu" placeholder="Ссылка на иконку" aria-label="Ссылка на иконку" style="flex:1"><button class="ib rp cat-add" data-a="cadd" aria-label="Добавить категорию">${ic('add',20)}</button></div><div class="hint">Иконка: нажмите слева, выберите в наборе <a href="https://tabler.io/icons" target="_blank" rel="noopener">tabler.io/icons</a> или вставьте ссылку.</div></div>`:'';
   const syncStatus=(err,last)=>`<div class="sync-status ${err?'bad':last?'ok':''}"><i></i><span id="sync-status-text">${err?esc(err):last?`Обновлено сегодня в ${esc(last)}`:'Синхронизация ещё не запускалась'}</span></div>`;
@@ -5751,7 +5778,7 @@ const A={
       try{if(LN){await ensurePushChannel(LN);const perm=await LN.requestPermissions();ok=perm.display==='granted'||perm.receive==='granted'}else if('Notification' in window){ok=(await Notification.requestPermission())=='granted'}}catch(e){T(`Не удалось запросить разрешение уведомлений: ${e.message||e}`);return}
       if(!ok){T('Системные пуши доступны в APK. Здесь работает колокольчик.');return}
     }
-    t.classList.toggle('on',!S.notif);S.notif=!S.notif;save(1);await schedSys(true);if(S.notif)await scheduleTimerNotification();else await cancelTimerNotification();setTimeout(render,200);
+    S.notif=!S.notif;t.classList.toggle('on',S.notif);t.setAttribute('aria-checked',String(S.notif));save(1);await schedSys(true);if(S.notif)await scheduleTimerNotification();else await cancelTimerNotification();setTimeout(render,200);
   },
   ntest:async()=>{const ok=await pushNow('Едулька','Пуш-уведомление работает отлично!');T(ok?'Пуш-уведомление отправлено':'Не удалось отправить системное уведомление — проверьте разрешения Android')},
   /* telegram */
@@ -5759,7 +5786,7 @@ const A={
   tgtest:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID');const ok=await tgSend('Проверка связи — пуши работают!');T(ok?'Тестовое сообщение отправлено':'Не удалось отправить — проверьте токен и Chat ID')},
   tgsend:async()=>{if(!tgOK())return T('Сначала сохраните токен и Chat ID');const o=OR().slice(-1)[0];const ok=await tgSend(`${who()} на связи${o?`: заказ «${ordItems(o)}» — ${STL[o.st]||o.st}`:''}`);T(ok?'Статус отправлен':'Не удалось отправить')},
   /* синхронизация */
-  auto:(_,t)=>{t.classList.toggle('on');S.auto=!S.auto;if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);S.yf=$('#yf')?.value.trim()||S.yf}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);S.auto&&syncConfigured()&&sync(1)},
+  auto:(_,t)=>{S.auto=!S.auto;t.classList.toggle('on',S.auto);t.setAttribute('aria-checked',String(S.auto));if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);S.yf=$('#yf')?.value.trim()||S.yf}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);S.auto&&syncConfigured()&&sync(1)},
   gconnect:async()=>{S.gcid=($('#gcid')?.value||S.gcid||'').trim();if(!S.gcid)return T('Введите Google OAuth Web Client ID');save(1);try{if(!googleIdentityReady()){const loaded=await loadGoogleIdentity();if(loaded!=='ready'){const reason=loaded==='network-error'?'Браузер не смог получить файл: возможны DNS, прокси, сеть или блокировщик.':loaded==='timeout'?'Загрузка не завершилась за 9 секунд: проверьте соединение, прокси и блокировщики.':'Файл пришёл, но API входа не появился; возможно, скрипт фильтруется или изменяется расширением.';throw new Error(`Google Identity Services (${reason}) · accounts.google.com/gsi/client. Это до OAuth Client ID и не связано с Authorized JavaScript origins.`)}T('Модуль входа Google готов. Нажмите «Подключить Google Drive» ещё раз.');return}await googleAccessToken(true);T('Google Drive подключён. Нажмите «Синхронизировать» для обмена данными')}catch(e){S.gErr=String(e?.message||e);if(tab===4)render();T(S.gErr)} },
   syncnow:async()=>{const b=document.querySelector('[data-a=syncnow]');if(!b||b.disabled)return;setSyncButtonBusy(true);if($('#sync-status-text'))$('#sync-status-text').textContent='Синхронизация…';if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);if($('#yt'))$('#yt').value=S.yt;S.yf=($('#yf')?.value.trim())||S.yf||'app:/kitchen-sync.json'}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);let ok=false;try{ok=await sync(1)}finally{setSyncButtonBusy(false);const btn=document.querySelector('[data-a=syncnow]');if(btn){btn.classList.toggle('sync-done',!!ok);setTimeout(()=>btn.classList.remove('sync-done'),2600)}}},
   sbGuideToggle:()=>openSBGuide(1),
