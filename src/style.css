@@ -2366,3 +2366,20 @@ input[type=range].md-slider:not(.photo-inline-range){height:48px}
 .cook-review-auto-row .cook-review-before{color:#23834f}
 .cook-review-auto-row .cook-review-after{color:#bd6900}
 .cook-review-field>label{font:inherit}
+/* Local, theme-aware adaptation of the cinematic M3 slider showcase. */
+.slider-cinematic{position:relative;isolation:isolate;color:var(--p);border-radius:24px;}
+.slider-cinematic::before,.slider-cinematic::after{content:"";position:absolute;inset:-16px -12px;z-index:0;pointer-events:none;border-radius:inherit;}
+.slider-cinematic::before{background-image:radial-gradient(circle at center,currentColor 1px,transparent 1px);background-size:24px 24px;opacity:var(--slider-grid-alpha,.1);mask-image:radial-gradient(ellipse 60% 60% at center,#000 10%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 60% 60% at center,#000 10%,transparent 100%)}
+.slider-cinematic::after{inset:-12px -8px;background:radial-gradient(ellipse 70% 70% at center,color-mix(in srgb,var(--p) 10%,transparent),transparent 78%),radial-gradient(ellipse at center,transparent 32%,color-mix(in srgb,var(--sc) 68%,transparent) 125%)}
+.slider-cinematic>*{position:relative;z-index:1}
+.md-rng.slider-cinematic{padding:7px 10px 2px}
+.settings-slider{padding:0 10px}
+input[type=range]:not(.photo-inline-range){--range-thumb-h:44px}
+input[type=range]:not(.photo-inline-range)::-webkit-slider-thumb{width:4px}
+input[type=range]:not(.photo-inline-range):hover::-webkit-slider-thumb{width:4px}
+input[type=range]:not(.photo-inline-range):active::-webkit-slider-thumb{width:2px}
+input[type=range]:not(.photo-inline-range)::-moz-range-thumb{width:4px}
+input[type=range]:not(.photo-inline-range):hover::-moz-range-thumb{width:4px}
+input[type=range]:not(.photo-inline-range):active::-moz-range-thumb{width:2px}
+.md-slider{--range-track-h:24px;--range-thumb-h:44px;--range-cap:12px}
+.photo-inline-ranges label.slider-cinematic{border-radius:18px;padding:6px 8px}
