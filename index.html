@@ -2345,7 +2345,7 @@ input[type=range]:not(.photo-inline-range){
 input[type=range]:not(.photo-inline-range)::-webkit-slider-runnable-track{
   height:var(--range-track-h);border:0;border-radius:999px;
   background:linear-gradient(90deg,color-mix(in srgb,var(--p) 18%,var(--sc)) 0%,color-mix(in srgb,var(--p) 18%,var(--sc)) var(--fill-start,0%),var(--p) var(--fill-start,0%),var(--p) var(--fill-end,var(--v,50%)),color-mix(in srgb,var(--p) 18%,var(--sc)) var(--fill-end,var(--v,50%)),color-mix(in srgb,var(--p) 18%,var(--sc)) 100%);
-  transition:background .18s var(--e);
+  /* Progress follows the native thumb directly; animating this gradient causes drag lag. */
 }
 input[type=range]:not(.photo-inline-range)::-webkit-slider-thumb{
   width:8px;height:var(--range-thumb-h);margin-top:calc((var(--range-track-h) - var(--range-thumb-h))/2);
@@ -2361,9 +2361,10 @@ input[type=range]:not(.photo-inline-range)::-moz-range-thumb{
   background:var(--p);box-shadow:0 1px 4px #0002;transition:width .25s var(--es),box-shadow .2s var(--e),background .2s var(--e);
 }
 input[type=range]:not(.photo-inline-range):hover::-webkit-slider-thumb{width:12px}
-input[type=range]:not(.photo-inline-range):active::-webkit-slider-thumb{width:6px;box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 14%,transparent)}
+input[type=range]:not(.photo-inline-range):active::-webkit-slider-thumb{transition:none;width:6px;box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 14%,transparent)}
 input[type=range]:not(.photo-inline-range):focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 18%,transparent)}
 input[type=range]:not(.photo-inline-range):hover::-moz-range-thumb{width:12px}
+input[type=range]:not(.photo-inline-range):active::-moz-range-thumb{transition:none}
 input[type=range]:not(.photo-inline-range):active::-moz-range-thumb,input[type=range]:not(.photo-inline-range):focus-visible::-moz-range-thumb{box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 16%,transparent)}
 input[type=range]:not(.photo-inline-range):focus-visible{outline:none}
 input[type=range]:not(.photo-inline-range):disabled{opacity:.48;cursor:not-allowed}
@@ -2382,6 +2383,7 @@ input[type=range].md-slider:not(.photo-inline-range){height:48px}
   box-shadow:0 1px 4px #0004;transition:width .25s var(--es),box-shadow .2s var(--e);
 }
 .photo-inline-range:hover::-webkit-slider-thumb{width:12px}
+.photo-inline-range:active::-webkit-slider-thumb{transition:none;width:8px}
 .photo-inline-range:active::-webkit-slider-thumb,.photo-inline-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 7px color-mix(in srgb,var(--p) 16%,transparent)}
 .photo-inline-range:focus-visible{outline:none}
 @media(prefers-reduced-motion:reduce){input[type=range]::-webkit-slider-thumb,input[type=range]::-moz-range-thumb,input[type=range]::-webkit-slider-runnable-track{transition:none!important}}
@@ -4299,7 +4301,7 @@ function parseRecipeHtml(html,url){
 /* ============ Редактор блюда (M3: вкладки, outlined-поля, форма-фигура, перетаскивание фото) ============ */
 const BG_OPTS=[['#FFFFFF','Белый'],['#FBF8FF','Фарфор'],['#F5F0E8','Овсяный'],['#FCE4EC','Розовая пудра'],['#E3F2FD','Небо']];
 const PHOTO_PALETTE=[['Поверхности',[['#FFFFFF','Белый'],['#FBF8FF','Фарфор'],['#F1ECF7','Лаванда'],['#F5F0E8','Овсяный'],['#EAE7EF','Дымка'],['#E5E1EA','Камень']]],['Тёплые',[['#FCE4EC','Розовая пудра'],['#F8BBD0','Роза'],['#FBE9E7','Персик'],['#FFCCBC','Коралл'],['#FFF3E0','Абрикос']]],['Холодные',[['#EDE7F6','Сирень'],['#D1C4E9','Аметист'],['#E3F2FD','Небо'],['#BBDEFB','Лазурь'],['#E0F2F1','Мята']]],['Природные и тёмные',[['#F1F8E9','Фисташка'],['#DCEDC8','Шалфей'],['#FFF9C4','Ваниль'],['#263238','Графит'],['#25243A','Ночь']]]];
-let photoPaletteOpen=false,photoValue=100,photoHueValue=0,photoSatValue=0;
+let photoPaletteOpen=false,photoValue=100,photoHueValue=0,photoSatValue=0,photoColorFrame=0,imgPaintFrame=0;
 const colorHsv=hex=>{const n=String(hex||'#FFFFFF').replace('#',''),r=parseInt(n.slice(0,2),16)/255,g=parseInt(n.slice(2,4),16)/255,b=parseInt(n.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0,s=0;if(d){s=mx?d/mx:0;h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(h<0)h+=360}return{h:Math.round(h),s:Math.round(s*100),v:Math.max(18,Math.round(mx*100))}};
 const photoHex=(h,s,v=photoValue)=>{const c=v/100*s/100,x=c*(1-Math.abs((h/60)%2-1)),m=v/100-c,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return '#'+[r,g,b].map(q=>Math.round((q+m)*255).toString(16).padStart(2,'0')).join('').toUpperCase()};
 const photoControls=()=>{const hasColor=/^#[0-9a-f]{6}$/i.test(IM.bg),seed=hasColor?IM.bg:photoHex(180,50,100),{h,s,v}=hasColor?colorHsv(seed):{h:180,s:50,v:100};photoValue=v;photoHueValue=h;photoSatValue=s;const current=seed;return `<div class="photo-inline-panel ${photoPaletteOpen?'is-open':''}" id="photoInlinePanel" aria-hidden="${!photoPaletteOpen}"><div class="photo-inline-ranges"><label><span>Оттенок</span><input id="photoHue" class="photo-inline-range photo-hue-range" type="range" min="0" max="360" value="${h}" aria-label="Оттенок" style="--thumb:${photoHex(h,100,v)}"></label><label><span>Насыщенность</span><input id="photoSat" class="photo-inline-range photo-sat-range" type="range" min="0" max="100" value="${s}" aria-label="Насыщенность" style="--thumb:${current};--sat-gradient:linear-gradient(90deg,${photoHex(h,0,v)},${photoHex(h,100,v)})"></label></div></div>`};
@@ -4314,7 +4316,7 @@ const bgRowFn=()=>`<div class="md-color">${BG_OPTS.map(([c,n])=>`<button type="b
 const figRowFn=()=>`<div class="fig-row">${FIGS.map(([k,lbl])=>`<button type="button" class="fig-opt ${IM.fig==k?'on':''}" data-a="ifig" data-id="${k}" title="${lbl}" aria-label="${lbl}"><span class="fig-dot ${k}"></span>${lbl}</button>`).join('')}</div>`;
 const imgControls=()=>!isUrlPhoto(IM.u)?'':`<div class="md-rng"><label>Масштаб <b id="vz">${fm(IM.z)}×</b></label><input class="rng md-slider" type="range" data-in="iz" min=".5" max="4" step=".05" value="${IM.z}" style="--v:${((IM.z-.5)/3.5*100).toFixed(1)}%"></div><div class="md-rng"><label>Положение по горизонтали</label><input class="rng md-slider" type="range" data-in="ix" data-centered="true" min="-50" max="50" step="1" value="${IM.x}" style="--v:${IM.x+50}%;--fill-start:${Math.min(50,IM.x+50)}%;--fill-end:${Math.max(50,IM.x+50)}%"></div><div class="md-rng"><label>Положение по вертикали</label><input class="rng md-slider" type="range" data-in="iy" data-centered="true" min="-50" max="50" step="1" value="${IM.y}" style="--v:${IM.y+50}%;--fill-start:${Math.min(50,IM.y+50)}%;--fill-end:${Math.max(50,IM.y+50)}%"></div>`;
 function refreshBgPalette(syncSliders=false){const row=$('.md-color'),panel=$('#photoInlinePanel'),btn=$('.bg-custom'),dot=$('.bg-current-color');if(!panel||!row)return;panel.classList.toggle('is-open',photoPaletteOpen);panel.setAttribute('aria-hidden',String(!photoPaletteOpen));btn?.setAttribute('aria-expanded',String(photoPaletteOpen));if(dot)dot.style.background=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:photoHex(180,50,100);row.querySelectorAll('.bg-sw').forEach(b=>{const on=b.dataset.id===IM.bg;b.classList.toggle('on',on);b.innerHTML=on?ic('check',16,2.2):''});const hue=$('#photoHue'),sat=$('#photoSat');if(syncSliders&&/^#[0-9a-f]{6}$/i.test(IM.bg)){const parsed=colorHsv(IM.bg);photoHueValue=parsed.h;photoSatValue=parsed.s;photoValue=parsed.v;if(hue&&sat){hue.value=photoHueValue;sat.value=photoSatValue}}else if(hue&&sat){photoHueValue=+hue.value;photoSatValue=+sat.value}if(hue&&sat){const color=/^#[0-9a-f]{6}$/i.test(IM.bg)?IM.bg:'#FFFFFF';hue.style.setProperty('--thumb',photoHex(photoHueValue,100,photoValue));sat.style.setProperty('--thumb',color);sat.style.setProperty('--sat-gradient',`linear-gradient(90deg,${photoHex(photoHueValue,0,photoValue)},${photoHex(photoHueValue,100,photoValue)})`)}}
-function updatePhotoColor(){const hue=$('#photoHue'),sat=$('#photoSat');if(!hue||!sat)return;const h=photoHueValue=+hue.value,s=photoSatValue=+sat.value,color=photoHex(h,s);hue.style.setProperty('--thumb',photoHex(h,100,photoValue));sat.style.setProperty('--thumb',color);sat.style.setProperty('--sat-gradient',`linear-gradient(90deg,${photoHex(h,0,photoValue)},${photoHex(h,100,photoValue)})`);IM.bg=color;dlg._dirty=true;refreshBgPalette();prev()}
+function updatePhotoColor(){const hue=$('#photoHue'),sat=$('#photoSat');if(!hue||!sat)return;photoHueValue=+hue.value;photoSatValue=+sat.value;IM.bg=photoHex(photoHueValue,photoSatValue);dlg._dirty=true;if(photoColorFrame)return;photoColorFrame=requestAnimationFrame(()=>{photoColorFrame=0;const color=IM.bg,h=photoHueValue,s=photoSatValue;hue.style.setProperty('--thumb',photoHex(h,100,photoValue));sat.style.setProperty('--thumb',color);sat.style.setProperty('--sat-gradient',`linear-gradient(90deg,${photoHex(h,0,photoValue)},${photoHex(h,100,photoValue)})`);const dot=$('.bg-current-color');if(dot)dot.style.background=color;const fig=$('#prev_fig'),slot=$('#prev_card .pv-ic-slot');if(fig)fig.style.background=color;if(slot)slot.style.background=color;const row=$('.md-color');row?.querySelectorAll('.bg-sw').forEach(b=>{const on=b.dataset.id===color;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.innerHTML=on?ic('check',16,2.2):''}})})}
 const ied=()=>`<div class="md-pick"><div class="pv-cap">Фон за фигурой</div>${bgRowFn()}</div>`;
 let previewEpoch=0;
 function prev(){
@@ -5354,6 +5356,7 @@ function paintImg(){
   const css=imgSt(IM);
   ['#prev_fig img','#prev_card .pv-ic-slot img'].forEach(sel=>{const im=$(sel);if(im)im.style.cssText=css});
 }
+function schedulePaintImg(){if(imgPaintFrame)return;imgPaintFrame=requestAnimationFrame(()=>{imgPaintFrame=0;paintImg()})}
 /* переключение вкладок редактора (M3 tabs) */
 function switchTab(i){i=String(i);const prevTab=String(dlg.dataset.tab||'0');if(i===prevTab)return;dlg.dataset.tab=i;$$('.md-tabs [role=tab]',dlg).forEach(b=>b.setAttribute('aria-selected',b.dataset.id==i?'true':'false'));$$('.md-ctrl',dlg).forEach(c=>{const show=c.dataset.tab===i;c.hidden=!show;if(show&&c.animate)c.animate([{opacity:0,transform:`translateX(${+i>+prevTab?18:-18}px) scale(.985)`},{opacity:1,transform:'translateX(0) scale(1)'}],{duration:360,easing:'cubic-bezier(.18,.85,.25,1)'})});if(i==='2')prev()}
 function themeBlend(apply){
@@ -6084,9 +6087,9 @@ document.addEventListener('input',e=>{
     if(k=='iz'){IM.z=Math.max(.5,Math.min(4,IM.z));e.target.value=IM.z;e.target.style.setProperty('--v',((IM.z-.5)/3.5*100).toFixed(1)+'%');const vz=$('#vz');if(vz)vz.textContent=fm(IM.z)+'×'}
     if(k=='ix'){IM.x=Math.max(-50,Math.min(50,IM.x));e.target.style.setProperty('--v',(IM.x+50)+'%')}
     if(k=='iy'){IM.y=Math.max(-50,Math.min(50,IM.y));e.target.style.setProperty('--v',(IM.y+50)+'%')}
-    dlg._dirty=true;paintImg();
+    dlg._dirty=true;schedulePaintImg();
   }
-  if(k=='rad'){S.rad=Math.max(6,Math.min(40,+e.target.value||26));theme();e.target.style.setProperty('--v',((S.rad-6)/34*100).toFixed(1)+'%');const rv=$('#radv');if(rv)rv.textContent=S.rad+' px';save()}
+  if(k=='rad'){S.rad=Math.max(6,Math.min(40,+e.target.value||26));document.documentElement.style.setProperty('--r',S.rad+'px');e.target.style.setProperty('--v',((S.rad-6)/34*100).toFixed(1)+'%');const rv=$('#radv');if(rv)rv.textContent=S.rad+' px';save()}
   if(e.target.id==='fg'){dlg._dirty=true;TASTE_SEL=0;tasteRender()}
   if(k=='ing'){$('#ingp').innerHTML=ingT(splitIng(e.target.value).map(s=>(P({ing:s})[0])))}
 });

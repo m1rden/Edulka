@@ -2323,7 +2323,7 @@ input[type=range]:not(.photo-inline-range){
 input[type=range]:not(.photo-inline-range)::-webkit-slider-runnable-track{
   height:var(--range-track-h);border:0;border-radius:999px;
   background:linear-gradient(90deg,color-mix(in srgb,var(--p) 18%,var(--sc)) 0%,color-mix(in srgb,var(--p) 18%,var(--sc)) var(--fill-start,0%),var(--p) var(--fill-start,0%),var(--p) var(--fill-end,var(--v,50%)),color-mix(in srgb,var(--p) 18%,var(--sc)) var(--fill-end,var(--v,50%)),color-mix(in srgb,var(--p) 18%,var(--sc)) 100%);
-  transition:background .18s var(--e);
+  /* Progress follows the native thumb directly; animating this gradient causes drag lag. */
 }
 input[type=range]:not(.photo-inline-range)::-webkit-slider-thumb{
   width:8px;height:var(--range-thumb-h);margin-top:calc((var(--range-track-h) - var(--range-thumb-h))/2);
@@ -2339,9 +2339,10 @@ input[type=range]:not(.photo-inline-range)::-moz-range-thumb{
   background:var(--p);box-shadow:0 1px 4px #0002;transition:width .25s var(--es),box-shadow .2s var(--e),background .2s var(--e);
 }
 input[type=range]:not(.photo-inline-range):hover::-webkit-slider-thumb{width:12px}
-input[type=range]:not(.photo-inline-range):active::-webkit-slider-thumb{width:6px;box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 14%,transparent)}
+input[type=range]:not(.photo-inline-range):active::-webkit-slider-thumb{transition:none;width:6px;box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 14%,transparent)}
 input[type=range]:not(.photo-inline-range):focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 18%,transparent)}
 input[type=range]:not(.photo-inline-range):hover::-moz-range-thumb{width:12px}
+input[type=range]:not(.photo-inline-range):active::-moz-range-thumb{transition:none}
 input[type=range]:not(.photo-inline-range):active::-moz-range-thumb,input[type=range]:not(.photo-inline-range):focus-visible::-moz-range-thumb{box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 16%,transparent)}
 input[type=range]:not(.photo-inline-range):focus-visible{outline:none}
 input[type=range]:not(.photo-inline-range):disabled{opacity:.48;cursor:not-allowed}
@@ -2360,6 +2361,7 @@ input[type=range].md-slider:not(.photo-inline-range){height:48px}
   box-shadow:0 1px 4px #0004;transition:width .25s var(--es),box-shadow .2s var(--e);
 }
 .photo-inline-range:hover::-webkit-slider-thumb{width:12px}
+.photo-inline-range:active::-webkit-slider-thumb{transition:none;width:8px}
 .photo-inline-range:active::-webkit-slider-thumb,.photo-inline-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 7px color-mix(in srgb,var(--p) 16%,transparent)}
 .photo-inline-range:focus-visible{outline:none}
 @media(prefers-reduced-motion:reduce){input[type=range]::-webkit-slider-thumb,input[type=range]::-moz-range-thumb,input[type=range]::-webkit-slider-runnable-track{transition:none!important}}
