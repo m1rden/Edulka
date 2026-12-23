@@ -2470,6 +2470,20 @@ dialog .li .ci2{border-radius:50%!important;-webkit-mask:none!important;mask:non
 dialog .li .ci2::after{inset:7px;border-radius:50%;-webkit-mask:none;mask:none;opacity:.08}
 dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 
+/* Floating pill toast: icon lands first, card unfolds, then collapses before lifting away. */
+#toast{transition:transform .4s var(--es),opacity .24s var(--e),width .38s cubic-bezier(.2,.8,.2,1),height .38s cubic-bezier(.2,.8,.2,1),border-radius .38s var(--es),padding .32s var(--e)}
+#toast.toast-measuring{visibility:hidden!important;transition:none!important}
+#toast.toast-compact{box-sizing:border-box!important;width:54px!important;min-width:54px!important;max-width:54px!important;height:54px!important;padding:8px!important;gap:0!important;justify-content:center!important;border-radius:50%!important;overflow:hidden}
+#toast.toast-compact .tt,#toast.toast-compact .ta{flex:0 0 0!important;width:0!important;max-width:0!important;max-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;opacity:0!important;visibility:hidden!important}
+#toast.toast-compact .ti{transform:scale(.94);transition:transform .24s var(--es)}
+#toast.toast-expanded{box-sizing:border-box!important;width:var(--toast-full-width)!important;min-width:var(--toast-full-width)!important;height:var(--toast-full-height)!important;max-width:min(92vw,430px)!important;padding:12px 18px!important;gap:12px!important;justify-content:flex-start!important;border-radius:22px!important}
+#toast.toast-expanded .tt{flex:1 1 auto;width:auto;max-width:none;max-height:none;overflow:visible;opacity:1;visibility:visible;transition:opacity .18s .08s}
+#toast.toast-expanded .ta{flex:0 0 auto;width:auto;max-width:none;max-height:none;opacity:1;visibility:visible;transition:opacity .16s .1s}
+#toast.toast-expanded .ti{animation:toastIconPop .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes toastIconPop{0%{transform:scale(.86)}58%{transform:scale(1.12)}100%{transform:scale(1)}}
+#toast.toast-leaving{opacity:0!important;transform:translateX(-50%) translateY(-22px) scale(.88)!important;transition:transform .28s var(--e),opacity .22s var(--e)!important}
+@media(prefers-reduced-motion:reduce){#toast{transition:none!important}#toast.toast-expanded .ti{animation:none!important}}
+
 </style>
 </head><body>
 
@@ -3608,11 +3622,33 @@ function theme(){
 }
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.tmode==='auto')themeSwap(()=>theme())})}catch(e){}
 
-/* ---------- тосты ---------- */
-const T=(m,lab,act)=>{const t=$('#toast');if(!t)return;const bad=/^(Ошибка|Не |Неверн|Укажите|Введите|В категории|Системные|Код не)/.test(m),i=bad?'warn':/корзин/i.test(m)?'cart':/заказ/i.test(m)?'mail':/уведомл|таймер/i.test(m)?'bell':/синхрон|объединен/i.test(m)?'sync':/скопир/i.test(m)?'copy':/продукт|холодильник|добавлено:/i.test(m)?'fridge':'check';const waiting=/(?:…|\.\.\.)\s*$/.test(String(m));t.innerHTML=`<span class="ti">${ic(i,20)}</span><span class="tt ${waiting?'text-shimmer is-loading':''}" ${waiting?'aria-busy="true"':''}>${waiting?m3LoadingIndicator('sm'):''}${esc(m)}</span>`+(lab?`<button class="ta" data-a="${act}">${lab}</button>`:'');t.classList.toggle('bad',bad);t.classList.toggle('act',!!lab);t.classList.add('on');
+/* ---------- floating-pill тосты: сброс на компактную пилюлю, раскрытие и обратное схлопывание ---------- */
+function dismissToast(t){
+  clearTimeout(T.expand);clearTimeout(T.close);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){t.classList.remove('on');T.close=setTimeout(()=>{if(t.hidePopover){try{if(t.matches(':popover-open'))t.hidePopover()}catch(e){}}},40);return}
+  t.classList.remove('toast-expanded');t.classList.add('toast-compact');
+  T.expand=setTimeout(()=>{t.classList.add('toast-leaving');t.classList.remove('on')},280);
+  T.close=setTimeout(()=>{if(t.hidePopover){try{if(t.matches(':popover-open'))t.hidePopover()}catch(e){}}t.classList.remove('toast-compact','toast-expanded','toast-leaving');t.style.removeProperty('--toast-full-width');t.style.removeProperty('--toast-full-height')},620);
+}
+const T=(m,lab,act)=>{
+  const t=$('#toast');if(!t)return;
+  clearTimeout(T.i);clearTimeout(T.expand);clearTimeout(T.close);
+  const bad=/^(Ошибка|Не |Неверн|Укажите|Введите|В категории|Системные|Код не)/.test(m),i=bad?'warn':/корзин/i.test(m)?'cart':/заказ/i.test(m)?'mail':/уведомл|таймер/i.test(m)?'bell':/синхрон|объединен/i.test(m)?'sync':/скопир/i.test(m)?'copy':/продукт|холодильник|добавлено:/i.test(m)?'fridge':'check';
+  const waiting=/(?:…|\.\.\.)\s*$/.test(String(m)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  t.classList.remove('on','toast-expanded','toast-compact','toast-leaving','toast-measuring');
+  t.style.visibility='hidden';
+  t.innerHTML=`<span class="ti">${ic(i,20)}</span><span class="tt ${waiting?'text-shimmer is-loading':''}" ${waiting?'aria-busy="true"':''}>${waiting?m3LoadingIndicator('sm'):''}${esc(m)}</span>`+(lab?`<button class="ta" data-a="${act}">${lab}</button>`:'');
+  t.classList.toggle('bad',bad);t.classList.toggle('act',!!lab);
   if(t.showPopover){try{if(!t.matches(':popover-open'))t.showPopover()}catch(e){}}
-  clearTimeout(T.i);T.i=setTimeout(()=>{t.classList.remove('on');if(t.hidePopover){try{if(t.matches(':popover-open'))t.hidePopover()}catch(e){}}},lab?5000:2600)};
-
+  if(reduced){t.style.visibility='';t.classList.add('on');T.i=setTimeout(()=>dismissToast(t),lab?5000:2600);return}
+  t.classList.add('toast-measuring');
+  const fullW=t.offsetWidth||Math.min(window.innerWidth*.92,430),fullH=t.offsetHeight||58;
+  t.style.setProperty('--toast-full-width',`${fullW}px`);t.style.setProperty('--toast-full-height',`${fullH}px`);
+  t.classList.remove('toast-measuring');t.classList.add('toast-compact');t.style.visibility='';void t.offsetWidth;
+  requestAnimationFrame(()=>t.classList.add('on'));
+  T.expand=setTimeout(()=>{t.classList.remove('toast-compact');t.classList.add('toast-expanded')},360);
+  T.i=setTimeout(()=>dismissToast(t),(lab?5000:2600)+360);
+};
 /* ---------- уведомления (единый канал «Едулька») ---------- */
 function notes(){
   const L=[],add=o=>L.push(o);
