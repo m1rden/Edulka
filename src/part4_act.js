@@ -1703,6 +1703,7 @@ const A={
     hap(4)},fLocSelect:(id,t)=>{const v=$('#pl');if(v)v.value=id;t.parentElement.classList.toggle('fz',id==='fz');t.parentElement.classList.toggle('fr',id==='fr');t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t))},sumd:id=>showSum(id),fadd:()=>fform(),fopen:id=>fform(id),
   fsave:id=>{const g=x=>$('#'+x).value,n=cap(g('pn'));if(!n)return T('Введите название');const q=Number(g('pq'));if(!Number.isFinite(q)||q<=0)return T('Количество должно быть больше нуля');const old=id?FR().find(x=>x.id==id):null,o={n:foodName(n),q,u:g('pu'),x:g('px'),mn:old?.mn||0,loc:g('pl'),...imO(),ts:now()};if(id){Object.assign(old,o);old.mx=Math.max(old.mx||0,q,1)}else S.fridge.push({id:'f'+uid(),mx:Math.max(q,1),...o});fl=o.loc;save();dlg._dirty=false;dlg.close();render()},
   fdel:id=>deleteFridgeProduct(id),
+  ftrash:(id,t)=>{t?.blur();deleteFridgeProduct(id)},
   pickdate:()=>{const x=$('#px').value,d=new Date(x+'T00:00');PD={y:d.getFullYear(),m:d.getMonth(),sel:x};cal()},
   cm:id=>{PD.m+=+id;if(PD.m<0){PD.m=11;PD.y--}if(PD.m>11){PD.m=0;PD.y++}cal()},cpick:id=>{PD.sel=id;cal()},
   cq:id=>{PD.sel=iso(+id);const d=new Date(PD.sel+'T00:00');PD.y=d.getFullYear();PD.m=d.getMonth();cal()},

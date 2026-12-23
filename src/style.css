@@ -2396,3 +2396,9 @@ input[type=range].md-slider:not(.photo-inline-range){height:48px}
 button:not(.tg):focus-visible{outline:2px solid color-mix(in srgb,var(--p) 72%,var(--os));outline-offset:2px}
 button:disabled{cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.tg::before,.tg::after,.tg-thumb,.tg-icon,.btn,.btn2,.btn3{transition:none!important}}
+/* One-tap disposal for expired fridge items. */
+.f-expired-trash{flex:none;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 11px;border:1px solid color-mix(in srgb,var(--er) 35%,transparent);border-radius:999px;background:color-mix(in srgb,var(--er) 9%,var(--sc));color:var(--er);font:700 11px/1 var(--f);white-space:nowrap;cursor:pointer;transition:background-color .18s var(--e),transform .18s var(--es),border-color .18s var(--e)}
+.f-expired-trash svg{display:block;flex:none}
+.f-expired-trash:hover{background:color-mix(in srgb,var(--er) 16%,var(--sc));border-color:color-mix(in srgb,var(--er) 55%,transparent)}
+.f-expired-trash:active{transform:scale(.95)}
+.f-expired-trash:focus-visible{outline:2px solid var(--er);outline-offset:2px}
