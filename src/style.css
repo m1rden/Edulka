@@ -2371,14 +2371,14 @@ input[type=range].md-slider:not(.photo-inline-range){height:48px}
 .tg::before{content:"";position:absolute;z-index:0;left:0;top:8px;width:52px;height:32px;border:2px solid var(--ol);border-radius:999px;background:var(--sch);transition:background-color .28s var(--e),border-color .28s var(--e)}
 .tg.on{border:0;background:transparent}
 .tg.on::before{border-color:var(--p);background:var(--p)}
-.tg::after{content:"";position:absolute;z-index:0;left:-4px;top:4px;width:40px;height:40px;border-radius:50%;background:var(--os);opacity:0;transform:scale(.5);pointer-events:none;transition:opacity .2s var(--e),transform .25s var(--es),left .28s var(--es)}
+.tg::after{content:"";position:absolute;z-index:0;left:-4px;top:5px;width:40px;height:40px;border-radius:50%;background:var(--os);opacity:0;transform:scale(.5);pointer-events:none;transition:opacity .2s var(--e),transform .25s var(--es),left .28s var(--es)}
 .tg.on::after{left:16px;background:var(--p)}
 .tg:hover::after,.tg:focus-visible::after{opacity:.07;transform:scale(1)}
 .tg:active::after{opacity:.14;transform:scale(1)}
-.tg-thumb{position:absolute;z-index:1;left:4px;top:12px;width:24px;height:24px;display:grid;place-items:center;border-radius:999px;background:var(--ol);color:var(--s);box-shadow:0 1px 3px #0002;transition:left .36s cubic-bezier(.175,.885,.32,1.275),top .36s cubic-bezier(.175,.885,.32,1.275),width .36s cubic-bezier(.175,.885,.32,1.275),height .36s cubic-bezier(.175,.885,.32,1.275),background-color .25s var(--e),color .25s var(--e),box-shadow .25s var(--e)}
-.tg.on .tg-thumb{left:24px;top:12px;width:24px;height:24px;background:var(--op);color:var(--p)}
-.tg:active .tg-thumb{left:2px;top:10px;width:28px;height:28px}
-.tg.on:active .tg-thumb{left:22px;top:10px;width:28px;height:28px}
+.tg-thumb{position:absolute;z-index:1;left:4px;top:13px;width:24px;height:24px;display:grid;place-items:center;border-radius:999px;background:var(--ol);color:var(--s);box-shadow:0 1px 3px #0002;transition:left .36s cubic-bezier(.175,.885,.32,1.275),top .36s cubic-bezier(.175,.885,.32,1.275),width .36s cubic-bezier(.175,.885,.32,1.275),height .36s cubic-bezier(.175,.885,.32,1.275),background-color .25s var(--e),color .25s var(--e),box-shadow .25s var(--e)}
+.tg.on .tg-thumb{left:24px;top:13px;width:24px;height:24px;background:var(--op);color:var(--p)}
+.tg:active .tg-thumb{left:2px;top:11px;width:28px;height:28px}
+.tg.on:active .tg-thumb{left:22px;top:11px;width:28px;height:28px}
 .tg-icon{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;transition:opacity .2s var(--e),transform .28s cubic-bezier(.175,.885,.32,1.275)}
 .tg-icon svg{display:block;flex:none}
 .tg-icon-on{opacity:0;transform:scale(.5) rotate(-45deg)}
@@ -2408,3 +2408,12 @@ button:disabled{cursor:not-allowed}
 @keyframes trashNudge{0%,100%{transform:rotate(0)}35%{transform:rotate(2deg)}70%{transform:rotate(-1.5deg)}}
 @media(prefers-reduced-motion:reduce){.trash-lid{transition:none}.f-expired-trash:hover .trash-body,.f-expired-trash:focus-visible .trash-body{animation:none}}
 .fl .fq{flex:none;margin-left:6px}
+/* Lift the switch thumb slightly; keep its center aligned to the icons. */
+/* Animated Play/Stop affordance in the Supabase Realtime control. */
+.sb-status-actions .sb-action-play:not(:disabled):hover .sb-action-icon svg,
+.sb-status-actions .sb-action-play:not(:disabled):focus-visible .sb-action-icon svg{animation:sbRealtimePlay .72s cubic-bezier(.2,.8,.2,1) both!important}
+.sb-status-actions .sb-action-stop:not(:disabled):hover .sb-action-icon svg,
+.sb-status-actions .sb-action-stop:not(:disabled):focus-visible .sb-action-icon svg{animation:sbRealtimeStop .72s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes sbRealtimePlay{0%{opacity:.55;transform:translateX(-3px) rotate(-12deg) scale(.72)}60%{opacity:1;transform:translateX(1px) rotate(5deg) scale(1.16)}100%{transform:none;opacity:1}}
+@keyframes sbRealtimeStop{0%{opacity:.55;transform:rotate(18deg) scale(.72)}60%{opacity:1;transform:rotate(-5deg) scale(1.14)}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.sb-status-actions .sb-action-play:not(:disabled):hover .sb-action-icon svg,.sb-status-actions .sb-action-play:not(:disabled):focus-visible .sb-action-icon svg,.sb-status-actions .sb-action-stop:not(:disabled):hover .sb-action-icon svg,.sb-status-actions .sb-action-stop:not(:disabled):focus-visible .sb-action-icon svg{animation:none!important}}
