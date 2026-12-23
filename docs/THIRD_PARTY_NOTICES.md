@@ -2,7 +2,7 @@
 
 ## AnimateIcons Huge icons
 
-The inline Play and Stop SVG paths and their motion keyframes in the Supabase Realtime controls, and the Notification SVG paths and motion keyframes in the header, are adapted from `@animateicons/vanilla` 0.2.1, using the Huge icon set. Only these three icons are included; the runtime library is not bundled.
+The inline Play and Stop SVG paths and their motion keyframes in the Supabase Realtime controls, the Notification SVG paths and motion keyframes in the header, and the LockKeyhole SVG paths and motion keyframes in the cook PIN login are adapted from `@animateicons/vanilla` 0.2.1, using the Huge icon set. Only these four icons are included; the runtime library is not bundled.
 
 Sources: https://github.com/Avijit07x/animateicons and https://github.com/hugeicons/hugeicons
 
