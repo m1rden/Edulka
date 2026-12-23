@@ -302,8 +302,9 @@ const navGlyph=i=>`<svg class="nav-glyph" viewBox="0 0 24 24" width="23" height=
 $('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}<em class="bd" hidden></em></i><span class="nav-label">${t}</span></span></button>`).join('')+'<span class="nav-pill" aria-hidden="true"></span>';
 /* фигура в шапке: своя форма и иконка для каждой страницы */
 const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:'cal'},{k:'m4',i:'user'}];
-let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false;
-$('#bell').innerHTML=ic('bell')+'<em class="bd" id="bb" hidden></em>';
+let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false,lastBellHot=0;
+function animateBell(){const b=$('#bell');if(!b)return;b.classList.remove('bell-animate');void b.offsetWidth;b.classList.add('bell-animate');clearTimeout(b._notificationAnimationTimer);b._notificationAnimationTimer=setTimeout(()=>b.classList.remove('bell-animate'),2400)}
+$('#bell').innerHTML='<svg class="animateicon-notification" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="notification-body" d="M19.2311 18H4.76887C3.79195 18 3 17.208 3 16.2311C3 15.762 3.18636 15.3121 3.51809 14.9803L4.12132 14.3771C4.68393 13.8145 5 13.0514 5 12.2558V9.5C5 5.63401 8.13401 2.5 12 2.5C15.866 2.5 19 5.634 19 9.5V12.2558C19 13.0514 19.3161 13.8145 19.8787 14.3771L20.4819 14.9803C20.8136 15.3121 21 15.762 21 16.2311C21 17.208 20.208 18 19.2311 18Z"/><path class="notification-clapper" d="M15.5 18C15.5 19.933 13.933 21.5 12 21.5C10.067 21.5 8.5 19.933 8.5 18"/></svg><em class="bd" id="bb" hidden></em>';
 
 /* MaterialShapes-style polar paths: Cookie · stable m0 Clover · Pentagon · Flower · Sunny */
 const BSH=[[9,.06],[4,.18],[5,.09],[8,.2],[12,.12]],BN=120,
@@ -333,6 +334,7 @@ function chrome(){
   const nick=$('#rl'),oldNick=nick?.textContent||'';if(nick){nick.innerHTML=`<span class="role-dot"></span>`+esc(profileName(adm()?'admin':'guest'));if(oldNick&&oldNick!==nick.textContent)pulseNickname(nick)}
   const hh=$('header');if(hh)document.documentElement.style.setProperty('--hh',hh.offsetHeight+'px');
   const hot=hotN(),bb=$('#bb');bb.textContent=hot;bb.hidden=!hot;
+  if(hot>lastBellHot)animateBell();lastBellHot=hot;
   $('#bell').classList.toggle('ring',!!hot);
   const fw=$('#fabw'),wantFab=tab==0&&adm(),cur=fw.querySelector('.fab');
   if(wantFab&&!cur)fw.innerHTML=`<button class="fab rp" data-a="newdish">${ic('add')}<span>Блюдо</span></button>`;

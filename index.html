@@ -45,8 +45,11 @@ header h1{margin:0;font:800 21px/1.1 var(--fd);letter-spacing:-.4px}
 .ib{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:var(--sc);color:var(--os);display:grid;place-items:center;transition:transform .25s var(--es),background .25s}
 .ib:hover{background:var(--sch)}.ib:active{transform:scale(.88)}
 #bell{overflow:visible}
-#bell.ring svg{animation:ring 1.2s .4s 2 var(--e)}
-@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}35%{transform:rotate(-15deg)}55%{transform:rotate(10deg)}75%{transform:rotate(-6deg)}}
+#bell .animateicon-notification .notification-body,#bell .animateicon-notification .notification-clapper{transform-box:view-box;transform-origin:12px 2.5px}
+#bell.bell-animate .notification-body,#bell:hover .notification-body,#bell:focus-visible .notification-body{animation:animateiconsNotification 1.1s ease-in-out 2 both}
+#bell.bell-animate .notification-clapper,#bell:hover .notification-clapper,#bell:focus-visible .notification-clapper{animation:animateiconsNotificationClapper 1.1s .07s ease-in-out 2 both}
+@keyframes animateiconsNotification{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10.2deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+@keyframes animateiconsNotificationClapper{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-3.5deg)}80%{transform:rotate(1.8deg)}}
 .role{display:inline-flex;align-items:center;gap:8px;background:var(--sc);color:var(--os);border-radius:99px;padding:9px 16px 9px 13px;font:600 13px/1 var(--fm);border:1px solid color-mix(in srgb,var(--ol) 30%,transparent);transition:transform .25s var(--es),background .25s}
 .role:active{transform:scale(.93)}
 .role-dot{width:8px;height:8px;border-radius:50%;background:#8cd947;box-shadow:0 0 8px #8cd947aa}
@@ -3924,8 +3927,9 @@ const navGlyph=i=>`<svg class="nav-glyph" viewBox="0 0 24 24" width="23" height=
 $('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}<em class="bd" hidden></em></i><span class="nav-label">${t}</span></span></button>`).join('')+'<span class="nav-pill" aria-hidden="true"></span>';
 /* фигура в шапке: своя форма и иконка для каждой страницы */
 const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:'cal'},{k:'m4',i:'user'}];
-let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false;
-$('#bell').innerHTML=ic('bell')+'<em class="bd" id="bb" hidden></em>';
+let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false,lastBellHot=0;
+function animateBell(){const b=$('#bell');if(!b)return;b.classList.remove('bell-animate');void b.offsetWidth;b.classList.add('bell-animate');clearTimeout(b._notificationAnimationTimer);b._notificationAnimationTimer=setTimeout(()=>b.classList.remove('bell-animate'),2400)}
+$('#bell').innerHTML='<svg class="animateicon-notification" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="notification-body" d="M19.2311 18H4.76887C3.79195 18 3 17.208 3 16.2311C3 15.762 3.18636 15.3121 3.51809 14.9803L4.12132 14.3771C4.68393 13.8145 5 13.0514 5 12.2558V9.5C5 5.63401 8.13401 2.5 12 2.5C15.866 2.5 19 5.634 19 9.5V12.2558C19 13.0514 19.3161 13.8145 19.8787 14.3771L20.4819 14.9803C20.8136 15.3121 21 15.762 21 16.2311C21 17.208 20.208 18 19.2311 18Z"/><path class="notification-clapper" d="M15.5 18C15.5 19.933 13.933 21.5 12 21.5C10.067 21.5 8.5 19.933 8.5 18"/></svg><em class="bd" id="bb" hidden></em>';
 
 /* MaterialShapes-style polar paths: Cookie · stable m0 Clover · Pentagon · Flower · Sunny */
 const BSH=[[9,.06],[4,.18],[5,.09],[8,.2],[12,.12]],BN=120,
@@ -3955,6 +3959,7 @@ function chrome(){
   const nick=$('#rl'),oldNick=nick?.textContent||'';if(nick){nick.innerHTML=`<span class="role-dot"></span>`+esc(profileName(adm()?'admin':'guest'));if(oldNick&&oldNick!==nick.textContent)pulseNickname(nick)}
   const hh=$('header');if(hh)document.documentElement.style.setProperty('--hh',hh.offsetHeight+'px');
   const hot=hotN(),bb=$('#bb');bb.textContent=hot;bb.hidden=!hot;
+  if(hot>lastBellHot)animateBell();lastBellHot=hot;
   $('#bell').classList.toggle('ring',!!hot);
   const fw=$('#fabw'),wantFab=tab==0&&adm(),cur=fw.querySelector('.fab');
   if(wantFab&&!cur)fw.innerHTML=`<button class="fab rp" data-a="newdish">${ic('add')}<span>Блюдо</span></button>`;
