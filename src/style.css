@@ -2677,6 +2677,10 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 @media(max-width:390px){.guide-screen{gap:12px}.guide-hero{min-height:150px}.guide-flow-node{width:50px}.guide-flow-node>i{width:46px;height:46px}.guide-flow-node-large>i{width:54px;height:54px}.guide-flow-link{margin-inline:0}.guide-flow-node small{font-size:9px}.guide-done-hero{min-height:155px}.guide-scan-panel{min-height:225px}.guide-check-item{padding:10px}.guide-field input{height:45px}}
 @media(prefers-reduced-motion:reduce){.guide-screen:not(.guide-solo-screen) *, .guide-screen:not(.guide-solo-screen)::before,.guide-screen:not(.guide-solo-screen)::after,.guide-screen:not(.guide-solo-screen) *::before,.guide-screen:not(.guide-solo-screen) *::after{animation:none!important;transition:none!important}.intro-page-enter.guide-screen:not(.guide-solo-screen)>*{opacity:1;filter:none;transform:none}.guide-fake-qr::after{display:none}}
 
+/* Match large guide backdrop frames to the rounded-rectangle M4 contour used by dish thumbnails. The first welcome hero stays untouched. */
+.guide-hero,.guide-done-hero,.guide-solo-hero,.guide-qr-hero,.guide-scan-panel{border-radius:0;-webkit-mask:var(--m4) center/100% 100% no-repeat;mask:var(--m4) center/100% 100% no-repeat}
+@supports not (mask:var(--m4) center/100% 100% no-repeat){.guide-hero,.guide-done-hero,.guide-solo-hero,.guide-qr-hero,.guide-scan-panel{border-radius:28px}}
+
 /* RoleScreen translated from animated-material-you-onboarding.zip. */
 .intro-role-page{font-family:var(--f);--role-primary:var(--guide-primary,var(--p));--role-on-primary:var(--guide-on-primary,var(--op));--role-container:color-mix(in srgb,var(--role-primary) 17%,var(--sc));--role-on-container:var(--osv);--role-surface:color-mix(in srgb,var(--s) 92%,var(--role-primary) 8%);--role-muted:var(--osv);--role-text:var(--os);--role-outline:color-mix(in srgb,var(--role-primary) 25%,var(--ol))}
 .intro-role-page .intro-copy{padding:9px 4px 18px}
