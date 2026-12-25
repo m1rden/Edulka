@@ -28,9 +28,7 @@ function makeGuideQr(seed=7){
 }
 function replaySoloDoneEntrance(page){
   clearTimeout(soloDoneEntranceTimer);soloDoneEntranceTimer=0;
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   page?.classList.remove('guide-solo-blob-enter','guide-solo-fx-enter');
-  if(reduced)return;
   const parts=[...(page?.querySelectorAll('.guide-solo-hero .guide-burst i')||[])];
   parts.forEach((part,index)=>part.style.setProperty('--solo-burst-delay',`${.12+(index%4)*.045}s`));
   void page?.offsetWidth;
