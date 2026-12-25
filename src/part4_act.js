@@ -1,15 +1,16 @@
 /* ================= Диалоги ================= */
-const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='guest',introRevealTimer=0,introOriginTab=0,introHistory=[],guideLoginTimer=0;
+const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='',introRevealTimer=0,introOriginTab=0,introHistory=[],guideLoginTimer=0;
 const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();
 function paintWelcomeRoleChoices(){
-  introDlg?.querySelectorAll('.intro-role-choice').forEach(button=>{const selected=button.dataset.id===introRoleChoice;button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected?0:-1});
+  const choices=[...(introDlg?.querySelectorAll('.intro-role-choice')||[])],firstChoice=choices[0];
+  choices.forEach(button=>{const selected=button.dataset.id===introRoleChoice;button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected||(!introRoleChoice&&button===firstChoice)?0:-1});
   const solo=introDlg?.querySelector('.guide-solo-choice');if(solo)solo.setAttribute('aria-pressed',String(introRoleChoice==='solo'));
 }
 function setWelcomeRole(id){if(!['guest','admin','solo'].includes(id))return;introRoleChoice=id;paintWelcomeRoleChoices();updateGuideNav()}
 function freezeWelcomeIntro(){clearTimeout(introRevealTimer);introRevealTimer=0;introDlg?.querySelector('.intro-card')?.classList.add('intro-sequence-complete')}
 introDlg?.addEventListener('keydown',e=>{
   if(!e.target.closest('.intro-role-options')||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
-  e.preventDefault();const next=introRoleChoice==='guest'?'admin':'guest';setWelcomeRole(next);introDlg.querySelector(`.intro-role-choice[data-id="${next}"]`)?.focus();
+  e.preventDefault();const next=introRoleChoice==='admin'?'guest':'admin';setWelcomeRole(next);introDlg.querySelector(`.intro-role-choice[data-id="${next}"]`)?.focus();
 });
 function decorateGuideIcons(page){
   const iconNames={book:'menu',dice:'refresh',eye:'info',eyeoff:'info'};
@@ -40,6 +41,7 @@ function setWelcomeStep(step,animate=true,replayText=true){
   if(introStep===3)paintWelcomeRoleChoices();
   const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);decorateGuideIcons(page);syncGuideFields();
   if(animate&&page&&introStep>1){void page.offsetWidth;page.classList.add('intro-page-enter')}
+  else if(animate&&page&&introStep===1&&previous>1){void page.offsetWidth;page.classList.add('intro-page-return')}
   if(animate&&introStep===1&&replayText)revealIntroText();
   updateGuideNav();
   const focusTarget=introStep===1?$('#intro-title'):page?.querySelector('h1');
@@ -115,7 +117,7 @@ function openWelcome(){
   introDlg.querySelectorAll('.guide-check-item').forEach(item=>item.classList.remove('done'));const count=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(count)count.textContent='0';if(bar)bar.style.width='0%';
   const status=introDlg.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok');status.innerHTML=`${ic('cloud',18)}<span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button>`}
   const found=introDlg.querySelector('.guide-found'),scan=introDlg.querySelector('.guide-scan-panel'),again=introDlg.querySelector('[data-a="guideScanAgain"]');if(found)found.hidden=true;if(again)again.hidden=true;scan?.classList.remove('found');
-  introRoleChoice=S.role==='admin'?'admin':'guest';syncGuideFields();guideScanMode('scan');setWelcomeStep(1,false);
+  introRoleChoice='';syncGuideFields();guideScanMode('scan');setWelcomeStep(1,false);
   try{lockPage();introDlg.showModal();revealIntroText();requestAnimationFrame(()=>$('#intro-title')?.focus({preventScroll:true}))}
   catch(e){unlockPage();console.warn('[Edulka] welcome dialog could not open:',e?.message||e)}
 }
