@@ -2691,7 +2691,8 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .intro-role-page .intro-role-ambient{position:absolute;top:-64px;right:-48px;z-index:0;width:192px;height:192px;border-radius:50%;background:rgba(0,96,193,.15);filter:blur(24px);opacity:0;pointer-events:none;transition:opacity .5s}
 .intro-role-page .intro-role-choice.selected .intro-role-ambient{opacity:1}
 @media(hover:hover) and (pointer:fine){.intro-role-page .intro-role-choice:not(.selected):hover .intro-role-ambient{opacity:.6}}
-.intro-role-page .intro-role-sweep{position:absolute;top:0;bottom:0;left:0;z-index:0;width:33.333%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);opacity:0;pointer-events:none;animation:zipRoleSweep 2.2s cubic-bezier(.2,0,0,1) var(--role-sweep-delay,.3s) both}
+.intro-role-page .intro-role-sweep{position:absolute;top:0;bottom:0;left:0;z-index:0;width:33.333%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);opacity:0;pointer-events:none;animation:none}
+.intro-role-page.intro-page-enter .intro-role-sweep{animation:zipRoleSweep .95s cubic-bezier(.2,0,0,1) calc(.45s + var(--role-index,0)*100ms) both}
 .intro-role-page .intro-role-sweep.is-running{animation:zipRoleSweep .95s cubic-bezier(.2,0,0,1) both}
 @keyframes zipRoleSweep{0%{transform:translateX(-140%) skewX(-16deg);opacity:0}20%{opacity:1}100%{transform:translateX(340%) skewX(-16deg);opacity:0}}
 .intro-role-page .intro-role-ripple{position:absolute;top:28px;right:28px;z-index:3;width:24px;height:24px;border:2px solid rgba(0,96,193,.5);border-radius:50%;pointer-events:none;animation:zipRoleRipple 650ms cubic-bezier(.2,0,0,1) forwards}
