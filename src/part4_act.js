@@ -1678,7 +1678,7 @@ const A={
   introSkipCancel:()=>closeWelcomeSkipConfirm(),
   introNext:()=>guideNext(),
   introBack:()=>guideBack(),
-  introRolePick:(id,button)=>{setWelcomeRole(id);if(button?.classList.contains('intro-role-choice')){button.querySelector('.intro-role-ripple')?.remove();const ripple=document.createElement('span');ripple.className='intro-role-ripple';ripple.setAttribute('aria-hidden','true');button.append(ripple);setTimeout(()=>ripple.remove(),700)}button?.focus({preventScroll:true})},
+  introRolePick:(id,button)=>{setWelcomeRole(id);button?.focus({preventScroll:true})},
   introFinish:()=>guideNext(),
   guideRoute:id=>goGuideStep(+id),
   guideComplete:()=>finishGuide(),
