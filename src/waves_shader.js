@@ -310,10 +310,6 @@ void main() {
   const position=gl.getAttribLocation(program,'a_position');gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
   const U={};
   for(const name of ['u_colors[0]','u_scene','u_shape','u_surface','u_finish','u_transform','u_space','u_cursor'])U[name]=gl.getUniformLocation(program,name);
-  gl.uniform3fv(U['u_colors[0]'],new Float32Array([
-    .086,.043,.043, .761,.251,.165, .957,.616,.216, 1,.910,.761,
-    0,0,0, 0,0,0, 0,0,0, 0,0,0
-  ]));
   gl.uniform4f(U.u_shape,1.26,.35,.28,0);
   gl.uniform4f(U.u_surface,1.82,1,0,1);
   gl.uniform4f(U.u_finish,0,0,0,.04);
@@ -321,6 +317,26 @@ void main() {
   gl.uniform4f(U.u_space,0,0,0,0);
   let mouseX=0,mouseY=0,presence=0,width=0,height=0,dpr=1,raf=0,elapsed=0,lastFrame=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const colorProbe=document.createElement('canvas');colorProbe.width=colorProbe.height=1;
+  const colorCtx=colorProbe.getContext('2d',{willReadFrequently:true});
+  function themeRgb(name,fallback){
+    if(!colorCtx)return fallback;
+    const raw=getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    try{colorCtx.fillStyle=raw||'#000';colorCtx.fillRect(0,0,1,1);const d=colorCtx.getImageData(0,0,1,1).data;return[d[0]/255,d[1]/255,d[2]/255]}catch(e){return fallback}
+  }
+  const mixRgb=(a,b,t)=>a.map((v,i)=>v*(1-t)+b[i]*t);
+  function refreshThemePalette(){
+    const surface=themeRgb('--s',[.08,.07,.11]),primary=themeRgb('--p',[.5,.3,.8]);
+    const container=themeRgb('--pc',[.82,.72,.94]),ink=themeRgb('--os',[.08,.07,.11]);
+    const luminance=surface[0]*.2126+surface[1]*.7152+surface[2]*.0722,dark=luminance<.32;
+    const palette=dark?
+      [surface,mixRgb(surface,primary,.38),mixRgb(surface,primary,.68),mixRgb(primary,[1,1,1],.14)]:
+      [mixRgb(ink,primary,.45),primary,mixRgb(primary,container,.48),container];
+    const packed=new Float32Array(24);
+    palette.forEach((c,i)=>packed.set(c,i*3));
+    gl.useProgram(program);gl.uniform3fv(U['u_colors[0]'],packed);
+    if(width&&height)draw();
+  }
   function resize(){
     const rect=hero.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);
     width=Math.max(1,Math.round(rect.width*dpr));height=Math.max(1,Math.round(rect.height*dpr));
@@ -334,6 +350,12 @@ void main() {
     gl.uniform4f(U.u_cursor,presence,4,1,.19);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
+  refreshThemePalette();
+  let paletteRefreshRaf=0;
+  new MutationObserver(()=>{
+    if(paletteRefreshRaf)return;
+    paletteRefreshRaf=requestAnimationFrame(()=>{paletteRefreshRaf=0;refreshThemePalette()});
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
   function frame(now){
     raf=0;
     if(document.hidden||!dialog.open)return;
