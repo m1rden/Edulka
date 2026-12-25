@@ -2741,6 +2741,22 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-solo-hero::before{top:-42px;left:-32px;background:var(--guide-solo-glow-a,color-mix(in srgb,var(--p) 24%,transparent))}
 .guide-solo-hero::after{right:-40px;bottom:-56px;background:var(--guide-solo-glow-b,color-mix(in srgb,var(--p) 32%,transparent));animation-delay:-3s}
 .guide-solo-hero-content{position:relative;z-index:1;display:grid;height:100%;place-items:center}
+
+/* Onboarding hero panels share the intro's asymmetric corner rhythm and a softly animated grain layer. */
+:root{--onboard-noise:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27128%27%20height%3D%27128%27%20viewBox%3D%270%200%20128%20128%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.78%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20type%3D%27saturate%27%20values%3D%270%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27table%27%20tableValues%3D%270%20.45%27%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%27128%27%20height%3D%27128%27%20filter%3D%27url%28%23n%29%27%20opacity%3D%27.32%27%2F%3E%3C%2Fsvg%3E")}
+.intro-hero,.guide-hero,.guide-done-hero,.guide-solo-hero,.guide-qr-hero,.guide-scan-panel{border-radius:var(--r) var(--r2) var(--r) var(--r2);background-image:var(--onboard-noise),var(--onboard-base);background-size:128px 128px,auto;background-position:0 0,50% 50%;background-blend-mode:soft-light,normal;animation:onboardNoiseDrift 16s linear infinite}
+.intro-hero{--onboard-base:radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--p) 43%,var(--s)) 0%,color-mix(in srgb,var(--p) 29%,var(--s)) 42%,color-mix(in srgb,var(--p) 15%,var(--s)) 100%)}
+.guide-hero{--onboard-base:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--p) 27%,var(--s)),color-mix(in srgb,var(--p) 8%,var(--sc)))}
+.guide-hero-blue{--onboard-base:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--p) 24%,var(--s)),color-mix(in srgb,var(--p) 7%,var(--sc)))}
+.guide-hero-green,.guide-done-hero.guide-hero-green{--onboard-base:radial-gradient(ellipse at 50% 50%,#c6f1d3,color-mix(in srgb,#62bb83 17%,var(--s)))}
+.guide-hero-amber{--onboard-base:radial-gradient(ellipse at 50% 50%,#ffe5b8,color-mix(in srgb,#f3aa42 18%,var(--s)))}
+.guide-solo-hero{--onboard-base:linear-gradient(135deg,var(--guide-solo-hero-start,color-mix(in srgb,var(--p) 18%,var(--s))) 0%,var(--guide-solo-hero-mid,color-mix(in srgb,var(--p) 10%,var(--sc))) 52%,var(--guide-solo-hero-end,color-mix(in srgb,var(--p) 5%,var(--s))) 100%)}
+.guide-qr-hero{--onboard-base:radial-gradient(ellipse at center,color-mix(in srgb,var(--p) 18%,var(--s)),var(--sc))}
+.guide-scan-panel{--onboard-base:linear-gradient(135deg,#0e2b4d,#1a4f86)}
+.intro-sequence-active .intro-hero{animation:introHeroEnter .7s cubic-bezier(.2,.75,.2,1) both,onboardNoiseDrift 16s linear infinite}
+.intro-sequence-complete .intro-hero{animation:onboardNoiseDrift 16s linear infinite!important}
+@keyframes onboardNoiseDrift{from{background-position:0 0,50% 50%}to{background-position:128px 128px,50% 50%}}
+@media(prefers-reduced-motion:reduce){.intro-hero,.guide-hero,.guide-done-hero,.guide-solo-hero,.guide-qr-hero,.guide-scan-panel,.intro-sequence-active .intro-hero,.intro-sequence-complete .intro-hero{animation:none!important}}
 .guide-solo-hero .guide-burst{z-index:0}.guide-solo-hero .guide-burst::before{content:none}.guide-solo-hero .guide-burst i{animation:none}
 .guide-solo-blob-pop{position:relative;z-index:1}
 .guide-solo-blob-enter .guide-solo-blob-pop{animation:guideSoloBlobIn .72s var(--ease-spring) both}
