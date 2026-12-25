@@ -2695,8 +2695,6 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .intro-role-page.intro-page-enter .intro-role-sweep{animation:zipRoleSweep .95s cubic-bezier(.2,0,0,1) calc(.45s + var(--role-index,0)*100ms) both}
 .intro-role-page .intro-role-sweep.is-running{animation:zipRoleSweep .95s cubic-bezier(.2,0,0,1) both}
 @keyframes zipRoleSweep{0%{transform:translateX(-140%) skewX(-16deg);opacity:0}20%{opacity:1}100%{transform:translateX(340%) skewX(-16deg);opacity:0}}
-.intro-role-page .intro-role-ripple{position:absolute;top:28px;right:28px;z-index:3;width:24px;height:24px;border:2px solid rgba(0,96,193,.5);border-radius:50%;pointer-events:none;animation:zipRoleRipple 650ms cubic-bezier(.2,0,0,1) forwards}
-@keyframes zipRoleRipple{0%{transform:scale(.65);opacity:.55}100%{transform:scale(1.75);opacity:0}}
 .intro-role-page .intro-role-main{position:relative;z-index:1;display:flex;align-items:flex-start;gap:16px}
 .intro-role-page .intro-role-icon{display:grid;width:64px;height:64px;flex:none;align-self:flex-start;place-items:center;border-radius:38% 62% 55% 45% / 45% 40% 60% 55%;background:#cfe5fe;color:#0060c1;transition:transform .5s cubic-bezier(.2,.8,.2,1),background .5s,color .4s,box-shadow .45s;animation:zipRoleBlob 9s ease-in-out infinite}
 @keyframes zipRoleBlob{0%,100%{border-radius:38% 62% 55% 45% / 45% 40% 60% 55%}33%{border-radius:58% 42% 40% 60% / 55% 58% 42% 45%}66%{border-radius:44% 56% 62% 38% / 40% 55% 45% 60%}}
