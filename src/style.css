@@ -2678,7 +2678,7 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 @media(prefers-reduced-motion:reduce){.guide-screen *, .guide-screen *::before,.guide-screen *::after{animation:none!important;transition:none!important}.intro-page-enter.guide-screen>*{opacity:1;filter:none;transform:none}.guide-fake-qr::after{display:none}}
 
 /* RoleScreen translated from animated-material-you-onboarding.zip. */
-.intro-role-page{--role-primary:#0060c1;--role-on-primary:#fff;--role-container:#cfe5fe;--role-on-container:#3b536f;--role-surface:#f6f9ff;--role-muted:#424a56}
+.intro-role-page{font-family:var(--f);--role-primary:#0060c1;--role-on-primary:#fff;--role-container:#cfe5fe;--role-on-container:#3b536f;--role-surface:#f6f9ff;--role-muted:#424a56}
 .intro-role-page .intro-copy{padding:9px 4px 18px}
 .intro-role-page .intro-copy h1{margin:0;color:#161c24;font:600 28px/34px var(--f);letter-spacing:-.01em}
 .intro-role-page .intro-copy>p:not(.intro-eyebrow){margin:10px 0 0;color:var(--role-muted);font:400 15px/24px var(--f)}
@@ -2718,9 +2718,9 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .intro-role-page.intro-page-enter .intro-role-choice{opacity:0;animation:zipRoleCardEnter .72s cubic-bezier(.05,.7,.1,1) calc(.12s + var(--role-index,0)*100ms) both}
 .intro-role-page.intro-page-enter .intro-role-main{animation:zipRoleContentEnter .72s cubic-bezier(.05,.7,.1,1) calc(.15s + var(--role-index,0)*100ms) both}
 .intro-role-page .intro-role-choice[data-id="admin"]{--role-index:0}.intro-role-page .intro-role-choice[data-id="guest"]{--role-index:1}
-@keyframes zipRoleCardEnter{from{opacity:0;transform:translateY(22px) scale(.985);filter:blur(6px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes zipRoleCardEnter{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
 @keyframes zipRoleContentEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.intro-role-page .guide-solo-choice{position:relative;display:flex;width:max-content;max-width:100%;min-height:38px;align-items:center;justify-content:center;margin:12px auto 0;padding:8px 16px;border:0;border-radius:999px;background:rgba(4,98,194,.08);color:rgb(4,98,194);font:500 13.5px/20px var(--f);text-align:center;cursor:pointer;transition:background .3s,color .3s,transform .3s,box-shadow .3s}
+.intro-role-page .guide-solo-choice{position:relative;display:flex;width:max-content;max-width:100%;min-height:38px;align-items:center;justify-content:center;margin:12px auto 0;padding:8px 16px;border:0;border-radius:999px;background:transparent;color:rgb(4,98,194);font:500 13.5px/20px var(--f);text-align:center;cursor:pointer;transition:background .3s,color .3s,transform .3s,box-shadow .3s}
 .intro-role-page .guide-solo-choice:hover{background:rgba(4,98,194,.14);color:rgb(4,98,194)}
 .intro-role-page .guide-solo-choice:active{transform:scale(.95)}
 .intro-role-page .guide-solo-choice[aria-pressed="true"]{background:rgba(4,98,194,.14);color:rgb(4,98,194);box-shadow:0 6px 18px -10px rgba(0,96,193,.55)}
