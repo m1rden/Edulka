@@ -31,6 +31,7 @@ function setWelcomeStep(step,animate=true,replayText=true){
   if(previous===1&&introStep>1)freezeWelcomeIntro();
   const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress span'),skip=introDlg?.querySelector('.intro-skip'),back=introDlg?.querySelector('.intro-back'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
   pages?.forEach(page=>{page.hidden=+page.dataset.introPage!==introStep;page.classList.remove('intro-page-enter')});
+  if(previous!==introStep){const scroll=introDlg?.querySelector('.intro-scroll');if(scroll)scroll.scrollTop=0}
   if(progress)progress.style.width=introStep===1?'33.333%':introStep===2?'66.667%':'100%';
   if(skip)skip.hidden=introStep!==1;
   if(back)back.hidden=introStep===1;

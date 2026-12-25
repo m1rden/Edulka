@@ -2746,9 +2746,9 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-solo-copy{margin-top:24px;padding:0}
 .guide-solo-copy h1{margin:0;color:var(--os);font:600 28px/34px var(--f);font-family:var(--f)!important;letter-spacing:-.01em}
 .guide-solo-copy p{margin:10px 0 0;color:var(--osv);font:400 15px/24px var(--f)}
-.guide-solo-tips{display:grid;gap:14px;margin-top:20px;padding:16px;border-radius:22px;background:var(--sc)}
+.guide-solo-tips{display:grid;gap:14px;margin-top:20px;padding:16px;border-radius:22px;background:#edf4fc}
 .guide-solo-row{display:flex;align-items:flex-start;gap:14px}
-.guide-solo-tip-icon{display:grid;width:40px;height:40px;flex:none;place-items:center;border-radius:16px;background:var(--pc);color:var(--p)}
+.guide-solo-tip-icon{display:grid;width:40px;height:40px;flex:none;place-items:center;border-radius:16px;background:#cfe5fe;color:var(--p)}
 .guide-solo-tip-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .guide-solo-row-copy{min-width:0;padding-top:2px}
 .guide-solo-row-copy b{display:block;color:var(--os);font:600 15px/20px var(--f)}
