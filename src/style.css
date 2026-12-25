@@ -2773,7 +2773,7 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 }
 
 /* Guide actions use the selected M3 theme; the default blue theme matches the supplied hex values. */
-.intro-dialog .intro-start{background:var(--guide-primary,var(--p));color:var(--op)}
+.intro-dialog .intro-start{background:var(--guide-primary,var(--p));color:var(--guide-on-primary,var(--op))}
 .intro-dialog .intro-start:not(:disabled):hover{background:color-mix(in srgb,var(--guide-primary,var(--p)) 88%,var(--os))}
-.intro-dialog .intro-back{background:var(--guide-back-bg,color-mix(in srgb,var(--sc) 88%,var(--p) 12%));color:var(--os)}
+.intro-dialog .intro-back{background:var(--guide-back-bg,color-mix(in srgb,var(--sc) 88%,var(--p) 12%));color:var(--guide-back-fg,var(--os))}
 .intro-dialog .intro-back:hover{background:color-mix(in srgb,var(--guide-back-bg,color-mix(in srgb,var(--sc) 88%,var(--p) 12%)) 88%,var(--p) 12%)}

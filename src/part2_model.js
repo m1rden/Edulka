@@ -272,9 +272,12 @@ const setAccHue=h=>{const m=effMode();if(m==='yapkg'||!THEME_ACC[m])S.hue=h;else
 function theme(){
   const mm=effMode(),v=PAL(accHue(mm),mm),r=document.documentElement.style;
   for(const k in v)r.setProperty('--'+k,v[k]);
-  const defaultBlue=mm==='yapkg'&&accHue(mm)===262;
-  r.setProperty('--guide-primary',defaultBlue?'#0060c1':v.p);
-  r.setProperty('--guide-back-bg',defaultBlue?'#e7eff8':`color-mix(in srgb,${v.sc} 88%,${v.p} 12%)`);
+  const blueTheme=mm==='indigo'||(mm==='yapkg'&&accHue(mm)===225);
+  const lightBlueTheme=mm==='yapkg'&&accHue(mm)===225;
+  r.setProperty('--guide-primary',blueTheme?'#0060c1':v.p);
+  r.setProperty('--guide-on-primary',blueTheme?'#fff':v.op);
+  r.setProperty('--guide-back-bg',lightBlueTheme?'#e7eff8':`color-mix(in srgb,${v.sc} 88%,${v.p} 12%)`);
+  r.setProperty('--guide-back-fg',lightBlueTheme?'#19324b':v.os);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',v.s);
   const dark=effMode()==='indigo'||effMode()==='violet',status=capPlugin('StatusBar');
   if(status){try{const c=document.createElement('canvas').getContext('2d');c.fillStyle=v.s;const color=c.fillStyle;status.setOverlaysWebView({overlay:false});status.setBackgroundColor({color});status.setStyle({style:dark?'DARK':'LIGHT'})}catch(e){}}
