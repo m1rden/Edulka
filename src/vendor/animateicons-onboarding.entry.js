@@ -46,6 +46,7 @@ if(backButton){
 const soloDoneCheckTarget=document.querySelector('[data-guide-solo-check]');
 const soloDoneCheck=mountAnimatedIcon(soloDoneCheckTarget,Check,{size:53,duration:1,color:'#ffffff'});
 window.playSoloDoneCheck=()=>soloDoneCheck?.startAnimation();
+window.stopSoloDoneCheck=()=>soloDoneCheck?.stopAnimation();
 
 function mountRepeatIcons(){
   document.querySelectorAll('.intro-replay-icon').forEach(target=>{
@@ -75,7 +76,7 @@ for(const [selector,shape] of [
   const target=document.querySelector(selector);
   if(target){
     const largeStepIcon=['basket','send','steps'].some(name=>selector.includes(`intro-icon="${name}"`));
-    const icon=mountAnimatedIcon(target,shape,{size:largeStepIcon?20:16,duration:1,color:largeStepIcon?'#ffffff':getComputedStyle(target).color});
+    const icon=mountAnimatedIcon(target,shape,{size:largeStepIcon?20:16,duration:1,color:largeStepIcon?'#ffffff':'currentColor'});
     if(icon)icons.push(icon);
   }
 }
