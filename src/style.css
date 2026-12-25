@@ -2741,8 +2741,9 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-solo-hero-content{position:relative;z-index:1;display:grid;height:100%;place-items:center}
 .guide-solo-hero .guide-burst{z-index:0}.guide-solo-hero .guide-burst::before{content:none}
 .guide-solo-blob-pop{position:relative;z-index:1;animation:guidePop .55s var(--ease-spring) .2s both}
-.guide-solo-blob{display:grid;width:96px;height:96px;place-items:center;border-radius:38% 62% 55% 45%/45% 40% 60% 55%;background:#fff;box-shadow:0 20px 40px -16px rgba(0,0,0,.35);animation:guideMorph 9s ease-in-out infinite}
-.guide-solo-house{display:block;font-size:48px;line-height:1;animation:guideFloat 5.5s ease-in-out infinite}
+.guide-solo-blob{display:grid;width:96px;height:96px;place-items:center;border-radius:38% 62% 55% 45%/45% 40% 60% 55%;background:linear-gradient(145deg,#4ade80 0%,#16a34a 58%,#08743c 100%);box-shadow:0 20px 40px -16px rgba(16,140,72,.45);animation:guideMorph 9s ease-in-out infinite}
+.guide-solo-check-icon{display:grid;width:53px;height:53px;place-items:center;color:#fff}
+.guide-solo-check-icon svg{display:block;width:53px;height:53px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
 .guide-solo-copy{margin-top:24px;padding:0}
 .guide-solo-copy h1{margin:0;color:var(--os);font:600 28px/34px var(--f);font-family:var(--f)!important;letter-spacing:-.01em}
 .guide-solo-copy p{margin:10px 0 0;color:var(--osv);font:400 15px/24px var(--f)}

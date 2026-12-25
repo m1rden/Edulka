@@ -5,7 +5,7 @@ import {
   Calendar01,
   BookOpen01,
 } from '@animateicons/vanilla/huge';
-import { Repeat, ShoppingBasket, MessageSquareShare, ListOrdered } from '@animateicons/vanilla/lucide';
+import { Repeat, ShoppingBasket, MessageSquareShare, ListOrdered, Check } from '@animateicons/vanilla/lucide';
 
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 const playIcon=icon=>{if(!motionQuery.matches)icon?.startAnimation()};
@@ -42,6 +42,10 @@ if(backButton){
   backButton.addEventListener('focus',()=>playIcon(icon));
   backButton.addEventListener('blur',()=>icon.stopAnimation());
 }
+
+const soloDoneCheckTarget=document.querySelector('[data-guide-solo-check]');
+const soloDoneCheck=mountAnimatedIcon(soloDoneCheckTarget,Check,{size:53,duration:1,color:'#ffffff'});
+window.playSoloDoneCheck=()=>playIcon(soloDoneCheck);
 
 function mountRepeatIcons(){
   document.querySelectorAll('.intro-replay-icon').forEach(target=>{

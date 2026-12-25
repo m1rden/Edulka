@@ -46,7 +46,7 @@ function setWelcomeStep(step,animate=true,replayText=true){
   if(animate&&introStep===1&&replayText)revealIntroText();
   updateGuideNav();
   const focusTarget=introStep===1?$('#intro-title'):page?.querySelector('h1');
-  if(animate)requestAnimationFrame(()=>{if(previous!==introStep){const scroll=introDlg?.querySelector('.intro-scroll');if(scroll)scroll.scrollTop=0}focusTarget?.focus({preventScroll:true});if(introStep===2)window.playIntroGuideIcons?.()});
+  if(animate)requestAnimationFrame(()=>{if(previous!==introStep){const scroll=introDlg?.querySelector('.intro-scroll');if(scroll)scroll.scrollTop=0}focusTarget?.focus({preventScroll:true});if(introStep===2)window.playIntroGuideIcons?.();if(introStep===16)window.playSoloDoneCheck?.()});
 }
 function guideRouteForCurrent(){
   const routes={1:2,2:3,4:5,5:6,6:7,7:8,8:9,9:10,12:13,13:14,14:15};
