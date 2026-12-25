@@ -14,7 +14,9 @@ const fonts=[
  fontFace('JetBrains Mono','jbmono-cyr.woff2','400 700',CYR),fontFace('JetBrains Mono','jbmono-lat.woff2','400 700',LAT)
 ].join('\n');
 const css=S('src/style.css');
-const js=['src/qr.js','src/wavy.js','src/part1_core.js','src/part1_shapes.js','src/part2_model.js','src/part3_ui.js','src/part4_act.js','src/recipe_import_bridge.js'].map(S).join('\n');
+const guidePages=S('src/onboarding-pages.html');
+const animateOnboarding=S('src/vendor/animateicons-onboarding.js');
+const js=['src/vendor/supabase-js-2.120.1.js','src/wavy.js','src/part1_core.js','src/part1_shapes.js','src/part2_model.js','src/part3_ui.js','src/part4_act.js','src/supabase_pilot.js','src/recipe_import_bridge.js'].map(S).join('\n');
 const html=`<!DOCTYPE html>
 <html lang="ru"><head>
 <meta charset="utf-8">
@@ -23,11 +25,13 @@ const html=`<!DOCTYPE html>
 <meta name="description" content="Едулька — домашнее меню, холодильник, корзина и заказы для Данечки и Анечки.">
 <meta name="theme-color" content="#FDFBFF">
 <meta name="color-scheme" content="light dark">
+<script>(function(){try{const key=window.__EDULKA_CHANNEL__==='beta'||location.pathname.split('/').includes('beta')?'edulka-beta':'edulka',saved=localStorage.getItem(key)||localStorage.getItem('dom3')||'{}',prefs=JSON.parse(saved),mode=prefs.tmode||prefs.tm||(prefs.dark?'indigo':'violet'),prefersDark=matchMedia('(prefers-color-scheme: dark)').matches,km=mode==='auto'?(prefersDark?'indigo':'yapkg'):mode,dark=km==='indigo'||km==='violet',root=document.documentElement,hue=Number(km==='yapkg'?prefs.hue:(prefs.hueBy&&prefs.hueBy[km]!=null?prefs.hueBy[km]:({cream:32,indigo:228,violet:252}[km]||prefs.hue)))||262,surface=dark?(km==='violet'?'hsl(282 44% 10%)':'hsl(222 30% 7%)'):km==='cream'?'#FBF8F1':'hsl('+hue+' 30% 98%)',ink=dark?(km==='violet'?'hsl(282 12% 90%)':'hsl(222 12% 90%)'):km==='cream'?'#28241D':'hsl('+hue+' 16% 10%)';root.style.colorScheme=dark?'dark':'light';root.style.setProperty('--s',surface);root.style.setProperty('--os',ink);document.querySelector('meta[name=theme-color]').content=surface}catch(e){document.documentElement.style.colorScheme='light';document.documentElement.style.setProperty('--s','#FDFBFF');document.documentElement.style.setProperty('--os','#28241D')}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Едулька">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/iconoir-icons/iconoir@main/css/iconoir.css">
 <meta name="app-version" content="${APP_VER}">
 <style>
 ${fonts}
@@ -45,19 +49,57 @@ ${css}
   </div>
   <div class="hr">
     <button class="ib rp" id="bell" data-a="bell" aria-label="Уведомления"></button>
-    <button class="role rp" id="rl" data-a="tab" data-id="4"></button>
+    <button class="role rp" id="rl" data-a="quickRole" aria-label="Быстро переключить пользователя"></button>
   </div>
 </header>
 
 <main id="v"></main>
 <div id="fabw"></div>
 <nav class="nav" id="nav" aria-label="Разделы"></nav>
+<dialog id="introDlg" class="intro-dialog" aria-labelledby="intro-title" aria-describedby="intro-description">
+  <section class="intro-card">
+    <header class="intro-head">
+      <div class="intro-brand"><span class="intro-mark" aria-hidden="true"><i class="iconoir-peace-hand intro-hand"></i></span><span>Знакомство</span></div>
+      <button type="button" class="intro-close" data-a="introSkip" aria-label="Закрыть знакомство">×</button>
+    </header>
+    <div class="intro-progress" aria-hidden="true"><span></span></div>
+    <div class="intro-scroll">
+      <section class="intro-page" data-intro-page="1">
+        <div class="intro-hero" aria-hidden="true">
+          <span class="onboard-film-grain" aria-hidden="true"></span>
+          <span class="intro-ripple intro-ripple-a"></span><span class="intro-ripple intro-ripple-b"></span><span class="intro-ripple intro-ripple-c"></span>
+          <img class="intro-pot" src="food.png" alt="">
+          <span class="intro-feature intro-dishes"><i>🍝</i>Блюда</span>
+          <span class="intro-feature intro-cart"><i>🛒</i>Корзина</span>
+          <span class="intro-feature intro-timer"><i>⏱️</i>Таймер</span>
+          <span class="intro-feature intro-fridge"><i>🧊</i>Холодильник</span>
+          <span class="intro-feature intro-plan"><i>📅</i>План</span>
+        </div>
+        <div class="intro-copy">
+          <p class="intro-eyebrow">Добро пожаловать</p>
+          <h1 id="intro-title" tabindex="-1">Домашнее меню<br>для двоих.</h1>
+          <p id="intro-description">За пару шагов настроим приложение под вашу кухню — или вы сразу перейдёте к меню.</p>
+          <div class="intro-note"><span class="intro-note-icon" aria-hidden="true">!</span><p>Это знакомство можно будет снова пройти позднее во вкладке «Аккаунт».</p></div>
+        </div>
+      </section>
+${guidePages}
+    </div>
+    <footer class="intro-footer">
+      <button type="button" class="intro-skip" data-a="introSkip">Пропустить</button>
+      <button type="button" class="intro-back" data-a="introBack" aria-label="Назад" hidden><span class="intro-back-icon" aria-hidden="true"></span></button>
+      <button type="button" class="intro-start" data-a="introNext"><span class="intro-start-label">Начать</span> <span class="intro-start-icon" aria-hidden="true"></span></button>
+    </footer>
+  </section>
+</dialog>
 <dialog id="dlg" aria-label="Окно"></dialog>
 <dialog id="dlg2" class="mid" aria-label="Небольшое окно"></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
 <script>
 ${js}
+</script>
+<script>
+${animateOnboarding}
 </script>
 </body></html>`;
 fs.writeFileSync(path.join(R,'index.html'),html);

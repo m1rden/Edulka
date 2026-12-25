@@ -19,6 +19,10 @@ function shp(N,a){const v=1+a;let d='';for(let i=0;i<=140;i++){const t=i/140*2*M
 [[4,.18],[8,.11],[6,.13],[12,.065]].forEach((s,i)=>document.documentElement.style.setProperty('--m'+i,shp(...s)));
 /* m4 — скруглённый квадрат (superellipse) для фигур-контейнеров */
 document.documentElement.style.setProperty('--m4',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='3' y='3' width='94' height='94' rx='30'/></svg>`)}")`);
+const wv=(n,a,r,mode)=>{let d='';for(let i=0;i<=180;i++){const t=i/180*2*Math.PI,k=r*(1+a*Math.cos(n*t));d+=(i?'L':'M')+(k*Math.cos(t)).toFixed(3)+','+(k*Math.sin(t)).toFixed(3)}d+='Z';
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='-1.25 -1.25 2.5 2.5'><path d='${d}'${mode==='fill'?'':` fill='none' stroke='#000' stroke-width='${mode}'`}/></svg>`;
+  return`url("data:image/svg+xml,${encodeURIComponent(svg)}")`};
+{const rs=document.documentElement.style;rs.setProperty('--mc-fill',wv(6,.075,.8,'fill'));rs.setProperty('--mc-r1',wv(6,.075,.93,.04));rs.setProperty('--mc-r2',wv(6,.075,1.06,.022))}
 
 const R=[
 ['Мясная котлета','Котлеты',35,290,'сытное,нежное','фарш говяжий 400 г,лук 1 шт,яйца 1 шт,хлеб белый 50 г,соль','Лук измельчить, смешать с фаршем, яйцом и размоченным хлебом|Сформировать котлеты|Обжарить по 5 минут с каждой стороны, довести под крышкой 10 минут'],
@@ -36,7 +40,7 @@ const R=[
 ['Картофель жареный','Гарниры',30,280,'хрустящее,солёное','картофель 600 г,лук 1 шт,масло подсолнечное 50 мл,соль','Нарезать картофель брусочками|Жарить на сильном огне 15 минут|Добавить лук и соль, довести до корочки'],
 ['Картофель запечённый','Гарниры',45,210,'пряное,сытное','картофель 700 г,масло оливковое 30 мл,чеснок 3 зубч.,паприка 1 ч.л.','Нарезать дольками, смешать с маслом и специями|Запекать 35 минут при 200°C'],
 ['Картофельное пюре','Гарниры',30,240,'нежное,сытное','картофель 700 г,молоко 100 мл,масло сливочное 40 г,соль','Отварить картофель до мягкости|Размять, добавить горячее молоко и масло'],
-['Гречка','Гарниры',20,190,'сытное,лёгкое','гречка 200 г,вода 400 мл,масло сливочное 20 г,соль','Промыть крупу, залить водой|Варить 15 минут под крышкой|Добавить масло и дать настояться'],
+['Гречка','Гарниры',20,190,'сытное,лёгкое','гречневая крупа 200 г,вода 400 мл,масло сливочное 20 г,соль','Промыть крупу, залить водой|Варить 15 минут под крышкой|Добавить масло и дать настояться'],
 ['Рис','Гарниры',25,210,'нежное,лёгкое','рис 200 г,вода 400 мл,соль','Промыть рис до прозрачной воды|Варить 15 минут под крышкой|Оставить на 5 минут'],
 ['Фирменный суп','Супы',60,180,'сытное,пряное','куриное филе 400 г,картофель 300 г,морковь 1 шт,лук 1 шт,вода 1500 мл,лавровый лист 1 шт','Сварить бульон 25 минут|Добавить овощи и варить 20 минут|Подать с зеленью и сметаной'],
 ['Суп-пюре','Супы',40,160,'нежное,лёгкое','тыква 500 г,лук 1 шт,сливки 150 мл,бульон 600 мл,масло сливочное 20 г','Обжарить лук и тыкву|Залить бульоном и варить 20 минут|Пробить блендером со сливками'],
@@ -55,3 +59,20 @@ const R=[
 ['Чай с лимоном','Напитки',5,25,'кислое,лёгкое','чай чёрный 5 г,лимон 1 шт,вода 500 мл,мёд 15 г','Заварить чай|Добавить лимон и мёд'],
 ['Какао','Напитки',10,190,'сладкое,нежное','молоко 400 мл,какао 20 г,сахар 20 г','Растереть какао с сахаром|Влить горячее молоко, взбить']];
 
+
+const m3LoadingIndicator=(size='sm',variant='uncontained')=>`<span class="m3-loader m3-loader-${['sm','md','lg'].includes(size)?size:'sm'} ${variant==='contained'?'m3-loader-contained':''}" aria-hidden="true"><i></i></span>`;
+
+/* Material 3 Expressive loading morph: seven same-sized, phase-aligned polygons. */
+const M3_LOAD_COUNT=64;
+const M3_LOAD_SHAPES=[
+  t=>1,
+  t=>1/Math.pow(Math.pow(Math.abs(Math.cos(t)),4)+Math.pow(Math.abs(Math.sin(t)),4),.25),
+  t=>1+.13*Math.cos(3*t),
+  t=>1+.16*Math.cos(4*t),
+  t=>1+.14*Math.cos(5*t),
+  t=>1+.12*Math.cos(6*t),
+  t=>1/(Math.abs(Math.cos(t))+Math.abs(Math.sin(t)))
+];
+const M3_LOAD_POLYGONS=M3_LOAD_SHAPES.map(radius=>`polygon(${Array.from({length:M3_LOAD_COUNT},(_,i)=>{const t=i/M3_LOAD_COUNT*Math.PI*2,r=radius(t),x=50+43*r*Math.cos(t),y=50+43*r*Math.sin(t);return`${x.toFixed(2)}% ${y.toFixed(2)}%`}).join(',')})`);
+const M3_LOAD_KEYFRAMES=M3_LOAD_POLYGONS.map((shape,i)=>`${(i/M3_LOAD_POLYGONS.length*100).toFixed(4)}%{clip-path:${shape}}`).join('')+`100%{clip-path:${M3_LOAD_POLYGONS[0]}}`;
+const M3_LOAD_STYLE=document.createElement('style');M3_LOAD_STYLE.textContent=`@keyframes m3LoadingMorph{${M3_LOAD_KEYFRAMES}}`;document.head.appendChild(M3_LOAD_STYLE);

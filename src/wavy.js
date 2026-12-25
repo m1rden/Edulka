@@ -367,6 +367,129 @@
     if(O.bar)return cwBar(progress,O);
     return ringSVG(O,Math.max(0,Math.min(1,+progress||0)),0);
   }
+  /*
+   * M3 Expressive indeterminate linear indicator, ported from the official AndroidX implementation:
+   * androidx.compose.material3.internal.LinearWavyProgressModifiers.kt and
+   * androidx.compose.material3.ProgressIndicator.kt (AOSP, Apache-2.0).
+   * https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/internal/LinearWavyProgressModifiers.kt
+   * Geometry is the same alternating quadratic path; the two active segments use the same
+   * 1750ms keyframe timings/easing and the wave phase advances one 20px wavelength per second.
+   */
+  function m3BezierY(x,x1=.3,y1=0,x2=.8,y2=.15){
+    const curve=(t,a,b)=>3*(1-t)*(1-t)*t*a+3*(1-t)*t*t*b+t*t*t;
+    const slope=(t,a,b)=>3*(1-t)*(1-t)*a+6*(1-t)*t*(b-a)+3*t*t*(1-b);
+    let t=x;
+    for(let i=0;i<6;i++){const dx=curve(t,x1,x2)-x,ds=slope(t,x1,x2);if(Math.abs(dx)<1e-6||Math.abs(ds)<1e-6)break;t=Math.max(0,Math.min(1,t-dx/ds))}
+    let lo=0,hi=1;for(let i=0;i<12;i++){const v=curve(t,x1,x2);if(Math.abs(v-x)<1e-7)break;if(v<x)lo=t;else hi=t;t=(lo+hi)/2}
+    return curve(t,y1,y2);
+  }
+  function m3Keyframe(time,delay,duration){if(time<=delay)return 0;if(time>=delay+duration)return 1;return m3BezierY((time-delay)/duration)}
+  function attachM3IndeterminateLinear(el){
+    if(el._m3Wavy)return;
+    const NS='http://www.w3.org/2000/svg',height=Math.max(1,+el.dataset.h||10),stroke=Math.max(1,+el.dataset.sw||4),trackStroke=stroke,gap=4,wavelength=Math.max(1,+el.dataset.wl||20),cycle=1750;
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('preserveAspectRatio','none');svg.style.cssText=`display:block;width:100%;height:${height}px;overflow:hidden`;
+    const makePath=(className,color,width)=>{const p=document.createElementNS(NS,'path');p.setAttribute('class',className);p.setAttribute('fill','none');p.setAttribute('stroke',color);p.setAttribute('stroke-width',String(width));p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');svg.appendChild(p);return p};
+    const track=makePath('m3w-track','var(--pc)',trackStroke),lineA=makePath('m3w-active','var(--p)',stroke),lineB=makePath('m3w-active','var(--p)',stroke),measure=makePath('m3w-measure','none',0);
+    measure.setAttribute('visibility','hidden');el.replaceChildren(svg);el.style.display='block';el.style.width='100%';el.style.height=height+'px';
+    let pathWidth=0,pathLength=0,pathScale=1,lastWidth=0,raf=0;
+    const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+    function rebuild(){
+      const width=el.getBoundingClientRect().width;if(width<1)return;
+      if(Math.abs(width-lastWidth)<.25)return;
+      lastWidth=width;const half=wavelength/2,mid=height/2;let ax=half,cx=half/2,cy=height-stroke,d=`M 0 ${mid}`,lastX=0;
+      while(ax<=width+wavelength*2){d+=` Q ${cx} ${cy+mid} ${ax} ${mid}`;lastX=ax;ax+=half;cx+=half;cy=-cy}
+      measure.setAttribute('d',d);lineA.setAttribute('d',d);lineB.setAttribute('d',d);
+      svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+      try{pathLength=measure.getTotalLength();pathWidth=measure.getBBox().width||lastX}catch{pathLength=0;pathWidth=lastX}
+      pathScale=pathLength/Math.max(1e-6,pathWidth);
+    }
+    function updateSegment(path,startX,endX,waveShift){
+      const from=(startX+waveShift)*pathScale,to=(endX+waveShift)*pathScale,len=Math.max(0,to-from),rest=Math.max(.001,pathLength-len);
+      path.setAttribute('stroke-dasharray',`${len} ${rest}`);path.setAttribute('stroke-dashoffset',`${-from}`);
+      path.setAttribute('transform',`translate(${-waveShift} 0) scale(1 1)`);
+    }
+    function frame(now){
+      if(!el.isConnected){if(observer)observer.disconnect();return}
+      rebuild();if(pathLength>0&&pathWidth>0){
+        const width=lastWidth,elapsed=Math.max(0,now-start),time=elapsed%cycle,waveShift=(elapsed%1000)/1000*wavelength,capWidth=height>width?0:Math.max(stroke/2,trackStroke/2),mid=height/2;
+        const tails=[m3Keyframe(time,250,1000),m3Keyframe(time,900,850)],heads=[m3Keyframe(time,0,1000),m3Keyframe(time,650,850)];
+        const fractions=[[tails[0],heads[0]],[tails[1],heads[1]]];
+        let gapNow=gap,nextEnd=width-capWidth,trackD=`M ${nextEnd} ${mid}`;
+        for(let i=0;i<fractions.length;i++){
+          const [tail,head]=fractions[i],barTail=tail*width,barHead=head*width;
+          if(i===0){gapNow=barHead<capWidth?0:Math.min(barHead-capWidth,gap);}
+          const adjustedHead=clamp(barHead,capWidth,width-capWidth),adjustedTail=clamp(barTail,capWidth,width-capWidth),visible=barHead>=capWidth,spacing=visible?gapNow+capWidth*2:gapNow;
+          if(head>tail){
+            const path=i===0?lineA:lineB;
+            updateSegment(path,adjustedTail,adjustedHead,waveShift);
+            path.style.display='';
+          }else (i===0?lineA:lineB).style.display='none';
+          if(nextEnd>adjustedHead+spacing)trackD+=` L ${Math.max(capWidth,adjustedHead+spacing)} ${mid}`;
+          if(barHead>barTail){nextEnd=Math.max(capWidth,adjustedTail-spacing);trackD+=` M ${nextEnd} ${mid}`}
+        }
+        if(nextEnd>capWidth)trackD+=` L ${capWidth} ${mid}`;
+        track.setAttribute('d',trackD);
+      }
+      raf=requestAnimationFrame(frame);
+    }
+    const start=performance.now(),reduce=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch{return false}})();
+    let observer=null;
+    if(typeof ResizeObserver==='function'){observer=new ResizeObserver(rebuild);observer.observe(el)}
+    el._m3Wavy={stop(){cancelAnimationFrame(raf);observer?.disconnect()}};
+    rebuild();
+    if(reduce){
+      // Keep a calm static segment when the OS requests reduced motion.
+      const width=lastWidth,cap=height>width?0:stroke/2;updateSegment(lineA,width*.12,width*.46,0);lineB.style.display='none';track.setAttribute('d',`M ${width-cap} ${height/2} L ${width*.52} ${height/2} M ${width*.06} ${height/2} L ${cap} ${height/2}`);
+    }else raf=requestAnimationFrame(frame);
+  }
+  /* Determinate AndroidX linear path: keep the true quadratic wave and animate its
+     PathMeasure segment with SVG stroke dashes (no per-frame getPointAtLength calls). */
+  const M3WAVE_PHASE=new Map(),M3WAVE_PROGRESS=new Map();
+  function attachM3DeterminateLinear(el){
+    if(el._m3Determinate)return;
+    const NS='http://www.w3.org/2000/svg',height=Math.max(10,+el.dataset.h||14),stroke=Math.max(3,+el.dataset.sw||8),trackStroke=stroke,wavelength=Math.max(8,+el.dataset.wl||22),waveSpeed=wavelength*.68,gap=4,amplitude=.72,endInset=Math.max(0,+el.dataset.endInset||0);
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('aria-hidden','true');svg.setAttribute('preserveAspectRatio','none');svg.style.cssText=`display:block;width:100%;height:${height}px;overflow:hidden`;
+    const makePath=(color,width)=>{const p=document.createElementNS(NS,'path');p.setAttribute('fill','none');p.setAttribute('stroke',color);p.setAttribute('stroke-width',String(width));p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');svg.appendChild(p);return p};
+    const track=makePath('var(--sch)',trackStroke),active=makePath('var(--p)',stroke),measure=makePath('none',0);measure.setAttribute('visibility','hidden');measure.setAttribute('stroke-width','0');
+    el.replaceChildren(svg);el.style.display='block';el.style.width='100%';el.style.height=height+'px';
+    const targetInitial=Math.max(0,Math.min(1,+el.dataset.progress||0)),skipEntry=el.dataset.noEntry==='1';
+    const waveKey=el.dataset.waveKey||'',phase0=waveKey?(M3WAVE_PHASE.get(waveKey)||0):0,previousProgress=waveKey?M3WAVE_PROGRESS.get(waveKey):undefined;let width=0,pathLength=0,pathWidth=0,pathScale=1,raf=0,observer=null,p=Number.isFinite(previousProgress)?previousProgress:(skipEntry?targetInitial:0),target=targetInitial,fromP=p,changeAt=performance.now(),start=performance.now();
+    const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+    function rebuild(){
+      const w=el.getBoundingClientRect().width;if(w<1)return;
+      if(Math.abs(w-width)<.25&&pathLength>0)return;
+      width=w;svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+      const mid=height/2,half=wavelength/2;let anchor=half,control=half/2,controlY=(height-stroke)*amplitude,d=`M 0 ${mid}`,lastX=0;
+      while(anchor<=width+wavelength*2){d+=` Q ${control} ${mid+controlY} ${anchor} ${mid}`;lastX=anchor;anchor+=half;control+=half;controlY=-controlY}
+      measure.setAttribute('d',d);active.setAttribute('d',d);
+      try{pathLength=measure.getTotalLength();pathWidth=measure.getBBox().width||lastX}catch{pathLength=0;pathWidth=lastX}
+      pathScale=pathLength/Math.max(1e-6,pathWidth);
+    }
+    function segment(from,to,shift){
+      const a=clamp((from+shift)*pathScale,0,pathLength),b=clamp((to+shift)*pathScale,a,pathLength),len=b-a;
+      if(len<.15){active.style.display='none';return}
+      active.style.display='';active.setAttribute('stroke-dasharray',`${len} ${Math.max(.001,pathLength-len)}`);active.setAttribute('stroke-dashoffset',String(-a));active.setAttribute('transform',`translate(${-shift} 0)`);
+    }
+    function frame(now){
+      if(!el.isConnected){cancelAnimationFrame(raf);observer?.disconnect();return}
+      if(!width)rebuild();if(!width){if(!reduced)raf=requestAnimationFrame(frame);return}
+      const t=reduced?1:clamp((now-changeAt)/620,0,1),eased=1-Math.pow(1-t,3);p=fromP+(target-fromP)*eased;
+      const cap=height>width?0:Math.max(stroke/2,trackStroke/2),head=p*Math.max(0,width-endInset),tail=0,adjHead=clamp(head,cap,width-cap),adjTail=clamp(tail,cap,width-cap);
+      const trackGap=head<cap?0:Math.min(head-cap,gap),visible=head>=cap,spacing=visible?trackGap+cap*2:trackGap;
+      let next=width-cap,trackD=`M ${next} ${height/2}`;
+      if(next>adjHead+spacing)trackD+=` L ${Math.max(cap,adjHead+spacing)} ${height/2}`;
+      if(head>tail){next=Math.max(cap,adjTail-spacing);trackD+=` M ${next} ${height/2}`}
+      if(next>cap)trackD+=` L ${cap} ${height/2}`;
+      track.setAttribute('d',trackD);
+      const phase=(phase0+(now-start)/1000*waveSpeed)%wavelength;if(waveKey){M3WAVE_PHASE.set(waveKey,phase);M3WAVE_PROGRESS.set(waveKey,p);if(M3WAVE_PHASE.size>120)M3WAVE_PHASE.delete(M3WAVE_PHASE.keys().next().value);if(M3WAVE_PROGRESS.size>120)M3WAVE_PROGRESS.delete(M3WAVE_PROGRESS.keys().next().value)}segment(adjTail,adjHead,phase);
+      if(!reduced)raf=requestAnimationFrame(frame);
+    }
+    const reduced=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch{return false}})();
+    if(typeof ResizeObserver==='function'){observer=new ResizeObserver(()=>{rebuild();if(reduced)frame(performance.now())});observer.observe(el)}
+    el._m3Determinate={set(value){fromP=p;target=clamp(+value||0,0,1);changeAt=performance.now();if(!reduced&&!raf)raf=requestAnimationFrame(frame);else if(reduced)frame(performance.now())},stop(){cancelAnimationFrame(raf);raf=0;observer?.disconnect()}};
+    rebuild();frame(start);
+    if(!reduced&&!raf)raf=requestAnimationFrame(frame);
+  }
   function wavyInit(root){
     if(!root||!root.querySelectorAll)return;
     root.querySelectorAll('.cpw[data-progress]').forEach(w=>{
@@ -381,7 +504,9 @@
         animated:!settle,settle:settle,fullTrack:w.dataset.track==='full'});
       if(w._cw&&w._cw.set)w._cw.set(p);
     });
-    root.querySelectorAll('.wbp-live[data-progress]').forEach(w=>{
+    root.querySelectorAll('.wbp-live[data-mode="indeterminate"]').forEach(attachM3IndeterminateLinear);
+    root.querySelectorAll('.wbp-live[data-mode="determinate"]').forEach(attachM3DeterminateLinear);
+    root.querySelectorAll('.wbp-live[data-progress]:not([data-mode="indeterminate"]):not([data-mode="determinate"])').forEach(w=>{
       if(w._cw)return;
       w.style.width='';w.style.height='';
       const wd=Math.max(120,w.clientWidth||220);

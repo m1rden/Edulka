@@ -1,7 +1,10 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.5.6';
+const APP_VER='v7.5.97';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IS_NATIVE=!!window.Capacitor?.isNativePlatform?.();
+const capPlugin=name=>{if(!IS_NATIVE)return null;const c=window.Capacitor,p=c?.Plugins?.[name]||c?.[name];if(p)return p;if(typeof c?.nativePromise==='function')return new Proxy({},{get:(_,method)=>opts=>c.nativePromise(name,String(method),opts||{})});return null};
+console.info(`[Edulka] startup transport: ${IS_NATIVE?'CapacitorHttp/native':'browser fetch'}`);
 const p2=n=>String(n).padStart(2,'0'),uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3),now=()=>Date.now();
 const cap=s=>{const t=String(s??'').trim();return t?t[0].toUpperCase()+t.slice(1):''};
 const iso=d=>{const t=new Date(Date.now()+d*864e5);return`${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}`};
@@ -25,6 +28,10 @@ const IP={
  "drop":'<path d="M12 3l5 7.5a5 5 0 1 1 -10 0z" />',
 
  "home":'<path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />',
+ "wrench":'<path d="M14.8 6.2a5.1 5.1 0 0 0-6.6 6.6l-5.1 5.1a1.8 1.8 0 0 0 2.5 2.5l5.1-5.1a5.1 5.1 0 0 0 6.6-6.6l-3.1 3.1-2.6-2.6z" />',
+ "reconcile":'<path d="M20 7h-5l2-2" /><path d="M4 17h5l-2 2" /><path d="M19 7a8 8 0 0 0-14-2" /><path d="M5 17a8 8 0 0 0 14 2" /><path d="M9 10h6m-6 4h6" />',
+ "stopc":'<rect x="5" y="5" width="14" height="14" rx="3" />',
+ "playc":'<path d="M8 5.8a1.4 1.4 0 0 1 2.1-1.2l9 5.2a2.5 2.5 0 0 1 0 4.4l-9 5.2A1.4 1.4 0 0 1 8 18.2z" />',
  "cart":'<path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M15 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M17 17h-11v-14h-2" /><path d="M6 5l14 1l-1 7h-13" />',
  "user":'<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />',
  "menu":'<path d="M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3" />',
@@ -211,4 +218,10 @@ const IP={
  "fire2":'<path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235" />',
 };
 
-const ic=(n,s=22,sw=1.8)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[n]||IP.circle||''}</svg>`;
+const IC_NOTIFICATION='<path class="notification-body" d="M19.2311 18H4.76887C3.79195 18 3 17.208 3 16.2311C3 15.762 3.18636 15.3121 3.51809 14.9803L4.12132 14.3771C4.68393 13.8145 5 13.0514 5 12.2558V9.5C5 5.63401 8.13401 2.5 12 2.5C15.866 2.5 19 5.634 19 9.5V12.2558C19 13.0514 19.3161 13.8145 19.8787 14.3771L20.4819 14.9803C20.8136 15.3121 21 15.762 21 16.2311C21 17.208 20.208 18 19.2311 18Z"/><path class="notification-clapper" d="M15.5 18C15.5 19.933 13.933 21.5 12 21.5C10.067 21.5 8.5 19.933 8.5 18"/>';
+const IC_CART='<g class="cart-motion"><path d="M10.5 20.25C10.5 20.6642 10.1642 21 9.75 21C9.33579 21 9 20.6642 9 20.25C9 19.8358 9.33579 19.5 9.75 19.5C10.1642 19.5 10.5 19.8358 10.5 20.25Z"/><path d="M19 20.25C19 20.6642 18.6642 21 18.25 21C17.8358 21 17.5 20.6642 17.5 20.25C17.5 19.8358 17.8358 19.5 18.25 19.5C18.6642 19.5 19 19.8358 19 20.25Z"/><path d="M2 3H2.20664C3.53124 3 4.19354 3 4.6255 3.40221C5.05746 3.80441 5.10464 4.46503 5.19902 5.78626L5.45035 9.30496C5.5924 11.2936 5.66342 12.2879 5.96476 13.0961C6.62531 14.8677 8.08229 16.2244 9.89648 16.757C10.7241 17 11.7267 17 13.7317 17C15.8373 17 16.89 17 17.7417 16.7416C19.6593 16.1599 21.1599 14.6593 21.7416 12.7417C22 11.89 22 10.8433 22 8.75C22 8.05222 22 7.70333 21.9139 7.41943C21.72 6.78023 21.2198 6.28002 20.5806 6.08612C20.2967 6 19.9478 6 19.25 6H5.5"/><path class="cart-lines" d="M16 10V13M11 10V13"/></g>';
+const ic=(n,s=22,sw=1.8)=>{const a=`viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;if(n==='bell')return`<svg class="animateicon-notification" ${a}>${IC_NOTIFICATION}</svg>`;if(n==='cart')return`<svg class="animateicon-cart" ${a}>${IC_CART}</svg>`;return`<svg ${a}>${IP[n]||IP.circle||''}</svg>`};
+function replayCommerceIcon(svg){if(!svg||matchMedia('(prefers-reduced-motion: reduce)').matches)return;svg.classList.remove('is-animating');void svg.getBoundingClientRect();svg.classList.add('is-animating');clearTimeout(svg._commerceMotionTimer);svg._commerceMotionTimer=setTimeout(()=>svg.classList.remove('is-animating'),2400)}
+const commerceIconSelector='.animateicon-notification,.animateicon-cart,.animateicon-cart-nav',commerceIconHosts='button,a,[role="button"],h1,h2,h3,.li,.empty,.sl,.brand,#toast';
+document.addEventListener('pointerover',e=>{const host=e.target.closest?.(commerceIconHosts);if(!host||e.relatedTarget instanceof Node&&host.contains(e.relatedTarget))return;host.querySelectorAll(commerceIconSelector).forEach(replayCommerceIcon)},{passive:true});
+document.addEventListener('focusin',e=>{const host=e.target.closest?.('button,a,[role="button"]');if(host)host.querySelectorAll(commerceIconSelector).forEach(replayCommerceIcon)});
