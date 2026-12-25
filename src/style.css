@@ -2484,7 +2484,12 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 .intro-scroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
 .intro-scroll::-webkit-scrollbar{display:none}
 .intro-hero{position:relative;isolation:isolate;height:clamp(198px,31dvh,252px);overflow:hidden;border-radius:var(--r) var(--r2) var(--r) var(--r2);background:radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--p) 43%,var(--s)) 0%,color-mix(in srgb,var(--p) 29%,var(--s)) 42%,color-mix(in srgb,var(--p) 15%,var(--s)) 100%)}
-.intro-waves{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none}
+.intro-blur-visual{display:inline}
+.intro-blur-word{display:inline-block;white-space:nowrap}
+.intro-blur-char{display:inline-block;opacity:0;filter:blur(12px);transform:translateY(10px)}
+.intro-blur-active .intro-blur-char{animation:introBlurReveal .6s cubic-bezier(.2,.7,.2,1) var(--intro-reveal-delay,0s) both}
+.intro-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@keyframes introBlurReveal{to{opacity:1;filter:blur(0);transform:translateY(0)}}
 .intro-pot{position:absolute;z-index:2;top:50%;left:50%;width:auto;height:84%;max-width:58%;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 10px 11px rgba(13,64,111,.12));animation:introPotFloat 5.2s ease-in-out infinite}
 .intro-ripple{position:absolute;z-index:0;top:50%;left:50%;width:70px;height:70px;border:1px solid color-mix(in srgb,var(--p) 34%,var(--osv));border-radius:50%;transform:translate(-50%,-50%);animation:introRipple 4.6s ease-out infinite}
 .intro-ripple-b{animation-delay:1.5s}.intro-ripple-c{animation-delay:3s}
@@ -2526,4 +2531,4 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 @keyframes introPotFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
 @media(max-width:390px){.intro-dialog{padding:8px}.intro-card{height:min(96dvh,880px);padding-right:16px;padding-left:16px;border-radius:27px}.intro-hero{height:clamp(190px,29dvh,235px)}.intro-feature{min-height:31px;padding:5px 9px;font-size:11px}.intro-copy{padding-top:19px}.intro-copy h1{font-size:29px}}
 @media(max-height:700px){.intro-card{height:calc(100dvh - 16px);padding-top:9px;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}.intro-card>.intro-head{min-height:40px}.intro-progress{margin:7px 0 9px}.intro-hero{height:min(27dvh,190px)}.intro-copy{padding-top:15px}.intro-copy>p:not(.intro-eyebrow){margin-top:8px}.intro-note{margin-top:8px;padding:9px 11px}}
-@media(prefers-reduced-motion:reduce){.intro-card,.intro-pot,.intro-ripple,.intro-feature,.intro-progress span::after{animation:none!important}.intro-close,.intro-start{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.intro-card,.intro-pot,.intro-ripple,.intro-feature,.intro-progress span::after{animation:none!important}.intro-blur-active .intro-blur-char{opacity:1;filter:none;transform:none;animation:none!important}.intro-close,.intro-start{transition:none!important}}

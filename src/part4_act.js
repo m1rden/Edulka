@@ -1,13 +1,39 @@
 /* ================= Диалоги ================= */
 const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null;
+function revealIntroText(){
+  const targets=[$('#intro-title'),$('#intro-description')].filter(Boolean);
+  targets.forEach((el,targetIndex)=>{
+    if(!el.dataset.blurRevealReady){
+      const original=[...el.childNodes],screenText=[];let charIndex=0;
+      const sr=document.createElement('span');sr.className='intro-visually-hidden';
+      const visual=document.createElement('span');visual.className='intro-blur-visual';visual.setAttribute('aria-hidden','true');
+      const copy=(node,parent)=>{
+        if(node.nodeType===Node.TEXT_NODE){
+          const chunks=node.textContent.match(/\s+|[^\s]+/g)||[];
+          chunks.forEach(chunk=>{
+            if(/^\s+$/.test(chunk)){parent.append(document.createTextNode(chunk));screenText.push(chunk);return}
+            const word=document.createElement('span');word.className='intro-blur-word';
+            [...chunk].forEach(char=>{const part=document.createElement('span');part.className='intro-blur-char';part.textContent=char;part.style.setProperty('--intro-reveal-delay',`${(targetIndex*.24+charIndex++*.02).toFixed(3)}s`);word.append(part)});
+            parent.append(word);screenText.push(chunk);
+          });
+        }else if(node.nodeType===Node.ELEMENT_NODE){
+          const clone=node.cloneNode(false);parent.append(clone);if(node.tagName==='BR'){screenText.push(' ');return}node.childNodes.forEach(child=>copy(child,clone));
+        }
+      };
+      original.forEach(node=>copy(node,visual));sr.textContent=screenText.join('').replace(/\s+/g,' ').trim();el.replaceChildren(sr,visual);el.dataset.blurRevealReady='1';
+    }
+    el.classList.remove('intro-blur-active');void el.offsetWidth;
+    requestAnimationFrame(()=>el.classList.add('intro-blur-active'));
+  });
+}
 function openWelcome(){
   if(!introDlg||introDlg.open)return;
   introReturnFocus=document.activeElement;
-  try{lockPage();introDlg.showModal();window.introWaves?.start();requestAnimationFrame(()=>$('#intro-title')?.focus({preventScroll:true}))}
+  try{lockPage();introDlg.showModal();revealIntroText();requestAnimationFrame(()=>$('#intro-title')?.focus({preventScroll:true}))}
   catch(e){unlockPage();console.warn('[Edulka] welcome dialog could not open:',e?.message||e)}
 }
 function markWelcomeSeen(){try{localStorage.setItem(WELCOME_SEEN_KEY,'1')}catch(e){}}
-function closeWelcome(){if(!introDlg?.open)return;markWelcomeSeen();window.introWaves?.stop();introDlg.close();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))}
+function closeWelcome(){if(!introDlg?.open)return;markWelcomeSeen();introDlg.close();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))}
 function openWelcomeSkipConfirm(){if(!introDlg?.open||dlg2?.open)return;dlg2.dataset.k='intro-skip-confirm';dlg2.setAttribute('aria-labelledby','intro-skip-title');dlg2.setAttribute('aria-describedby','intro-skip-description');dlg2.innerHTML=`<section class="intro-skip-confirm"><div class="intro-confirm-icon" aria-hidden="true"><i class="iconoir-book"></i></div><h2 id="intro-skip-title">Пропустить знакомство?</h2><p id="intro-skip-description">Можно будет открыть позже в настройках.</p><div class="intro-confirm-actions"><button type="button" class="intro-confirm-skip" data-a="introSkipConfirm">Пропустить</button><button type="button" class="intro-confirm-continue" data-a="introSkipCancel">Продолжить</button></div></section>`;openD(dlg2)}
 function closeWelcomeSkipConfirm(){dlg2?.close();if(dlg2){delete dlg2.dataset.k;dlg2.removeAttribute('aria-labelledby');dlg2.removeAttribute('aria-describedby');dlg2.setAttribute('aria-label','Небольшое окно')}}
 function finishWelcomeSkip(){closeWelcomeSkipConfirm();closeWelcome();tab=0;render(1,0);scrollTo({top:0})}
