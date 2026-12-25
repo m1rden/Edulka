@@ -162,10 +162,11 @@ main{padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px));max-width:10
 
 
 /* Floating Action Button with Enter & Exit Animations */
-.fab{position:fixed!important;right:18px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:6;height:54px;min-width:54px;width:max-content;max-width:220px;border-radius:999px;border:0;background:var(--p);color:var(--op);padding:0 22px 0 18px;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;font:700 14px/1 var(--f);box-shadow:0 6px 20px color-mix(in srgb,var(--p) 40%,transparent);animation:fabIn .45s var(--es) both;transition:width .38s cubic-bezier(.2,.72,.22,1),padding .34s cubic-bezier(.2,.72,.22,1),gap .34s cubic-bezier(.2,.72,.22,1),border-radius .34s cubic-bezier(.2,.72,.22,1),transform .25s var(--es),opacity .25s}
-.fab .fab-label{display:block;min-width:0;max-width:130px;flex:0 1 auto;overflow:hidden;white-space:nowrap;opacity:1;transform:translateX(0);transition:max-width .34s cubic-bezier(.2,.72,.22,1),opacity .18s ease,transform .28s cubic-bezier(.2,.72,.22,1)}
-.fab.is-collapsed{padding-inline:0;gap:0;border-radius:50%}
-.fab.is-collapsed .fab-label{max-width:0;opacity:0;transform:translateX(5px)}
+.fab{--fab-morph:cubic-bezier(.22,1,.36,1);position:fixed!important;right:18px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:6;height:54px;min-width:54px;width:max-content;max-width:220px;border-radius:999px;border:0;background:var(--p);color:var(--op);padding:0 22px 0 18px;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;font:700 14px/1 var(--f);box-shadow:0 6px 20px color-mix(in srgb,var(--p) 40%,transparent);animation:fabIn .45s var(--es) both;transition:width .44s var(--fab-morph) var(--fab-width-delay,0s),padding .4s var(--fab-morph),gap .4s var(--fab-morph),border-radius .44s var(--fab-morph),box-shadow .3s ease,transform .25s var(--es),opacity .25s}
+.fab .fab-label{display:block;min-width:0;max-width:130px;flex:0 1 auto;overflow:hidden;white-space:nowrap;opacity:1;transform:translateX(0);transition:max-width .34s var(--fab-morph),opacity .12s ease,transform .24s var(--fab-morph)}
+.fab.is-collapsed{--fab-width-delay:.08s;padding-inline:0;gap:0;border-radius:50%;box-shadow:0 5px 17px color-mix(in srgb,var(--p) 34%,transparent)}
+.fab.is-collapsed .fab-label{max-width:0;opacity:0;transform:translateX(4px);transition-delay:.08s,0s,0s}
+@media(prefers-reduced-motion:reduce){.fab,.fab .fab-label{transition-duration:.01ms!important;transition-delay:0s!important}}
 .fab.out{animation:fabOut .22s var(--e) forwards}
 @keyframes fabIn{from{transform:scale(0) rotate(-35deg);opacity:0}}
 @keyframes fabOut{to{transform:scale(0) rotate(25deg);opacity:0}}
