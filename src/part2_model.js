@@ -92,6 +92,8 @@ async function migratePhotos(){ /* перенос data:URL из любых ме�
 }
 
 const KEY=APP_CHANNEL==='beta'?'edulka-beta':'edulka';
+const WELCOME_SEEN_KEY=APP_CHANNEL==='beta'?'edulka-beta-welcome-seen':'edulka-welcome-seen';
+const SHOW_WELCOME_ON_FIRST_RUN=(()=>{try{return !localStorage.getItem(KEY)&&!localStorage.getItem(WELCOME_SEEN_KEY)}catch(e){return false}})();
 let S;try{const saved=localStorage.getItem(KEY)||(APP_CHANNEL==='beta'?'':localStorage.getItem('dom3')||localStorage.getItem('dom2')||localStorage.getItem('dom1'));S=mig(JSON.parse(saved||'null'))}catch(e){S=DEF()}
 S=S||DEF();
 const categoryLabel=v=>{if(v&&typeof v==='object')v=v.name??v.label??v.title??v.value??v.id??'';return String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ')};

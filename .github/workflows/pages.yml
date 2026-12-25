@@ -57,6 +57,8 @@ jobs:
             cp "beta-src/$f" "site/beta/$f"
             cp "beta-src/$f" "bundle/$f"
           done
+          cp beta-src/welcome-pot.webp site/beta/welcome-pot.webp
+          cp beta-src/welcome-pot.webp bundle/welcome-pot.webp
           cp beta-src/app-back.js site/beta/app-back.js
           cp beta-src/app-back.js bundle/app-back.js
           node -e 'const fs=require("fs");const f="bundle/index.html";let h=fs.readFileSync(f,"utf8");h=h.replace("</head>",`<script>window.__EDULKA_CHANNEL__="beta";</script></head>`);fs.writeFileSync(f,h);'

@@ -53,6 +53,35 @@ ${css}
 <main id="v"></main>
 <div id="fabw"></div>
 <nav class="nav" id="nav" aria-label="Разделы"></nav>
+<dialog id="introDlg" class="intro-dialog" aria-labelledby="intro-title" aria-describedby="intro-description">
+  <section class="intro-card">
+    <header class="intro-head">
+      <div class="intro-brand"><span class="intro-mark" aria-hidden="true">🍲</span><span>Знакомство</span></div>
+      <button type="button" class="intro-close" data-a="introSkip" aria-label="Закрыть знакомство">×</button>
+    </header>
+    <div class="intro-progress" aria-hidden="true"><span></span></div>
+    <div class="intro-scroll">
+      <div class="intro-hero" aria-hidden="true">
+        <img class="intro-pot" src="welcome-pot.webp" alt="">
+        <span class="intro-feature intro-dishes"><i>🍝</i>Блюда</span>
+        <span class="intro-feature intro-cart"><i>🛒</i>Корзина</span>
+        <span class="intro-feature intro-timer"><i>⏱️</i>Таймер</span>
+        <span class="intro-feature intro-fridge"><i>🧊</i>Холодильник</span>
+        <span class="intro-feature intro-plan"><i>📅</i>План</span>
+      </div>
+      <div class="intro-copy">
+        <p class="intro-eyebrow">Добро пожаловать</p>
+        <h1 id="intro-title" tabindex="-1">Домашнее меню для двоих.</h1>
+        <p id="intro-description">За пару шагов настроим приложение под вашу кухню — или вы сразу перейдёте к меню.</p>
+        <p class="intro-note">Это знакомство можно будет снова пройти позднее во вкладке «Аккаунт».</p>
+      </div>
+    </div>
+    <footer class="intro-footer">
+      <button type="button" class="intro-skip" data-a="introSkip">Пропустить</button>
+      <button type="button" class="intro-start" data-a="introStart">Начать <span aria-hidden="true">→</span></button>
+    </footer>
+  </section>
+</dialog>
 <dialog id="dlg" aria-label="Окно"></dialog>
 <dialog id="dlg2" class="mid" aria-label="Небольшое окно"></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>

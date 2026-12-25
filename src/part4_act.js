@@ -1,5 +1,14 @@
 /* ================= Диалоги ================= */
-const dlg=$('#dlg'),dlg2=$('#dlg2');let xArm=0,bodyWidthBeforeModal=null;
+const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null;
+function openWelcome(){
+  if(!introDlg||introDlg.open)return;
+  introReturnFocus=document.activeElement;
+  try{lockPage();introDlg.showModal();requestAnimationFrame(()=>$('#intro-title')?.focus({preventScroll:true}))}
+  catch(e){unlockPage();console.warn('[Edulka] welcome dialog could not open:',e?.message||e)}
+}
+function markWelcomeSeen(){try{localStorage.setItem(WELCOME_SEEN_KEY,'1')}catch(e){}}
+function closeWelcome(){if(!introDlg?.open)return;markWelcomeSeen();introDlg.close();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))}
+introDlg?.addEventListener('close',()=>{markWelcomeSeen();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))});
 function lockPage(){
   const root=document.documentElement;if(root.classList.contains('lock'))return;
   const scrollbar=Math.max(0,innerWidth-root.clientWidth);
@@ -9,7 +18,7 @@ function lockPage(){
   root.classList.add('lock');
 }
 function unlockPage(){
-  if([dlg,dlg2].some(x=>x.open))return;
+  if([dlg,dlg2,introDlg].some(x=>x?.open))return;
   document.documentElement.classList.remove('lock');
   document.documentElement.style.removeProperty('--modal-scrollbar-gap');
   if(bodyWidthBeforeModal!==null){document.body.style.width=bodyWidthBeforeModal;bodyWidthBeforeModal=null}
@@ -1504,6 +1513,9 @@ async function otaDownload(){
   }
 }
 const A={
+  introReplay:()=>openWelcome(),
+  introSkip:()=>{closeWelcome();tab=0;render(1,0);scrollTo({top:0})},
+  introStart:()=>{closeWelcome();tab=4;render(1,1);scrollTo({top:0});requestAnimationFrame(()=>$('#v .role-switch button')?.focus({preventScroll:true}))},
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
   foodPick:(name,t)=>foodAutoPick(name,t),
   digestToggle:(id,t)=>{S.digest=S.digest||{plan:true,shop:true,expiry:true,enabled:false,time:'08:00'};S.digest[id]=!S.digest[id];t.classList.toggle('on',S.digest[id]);t.setAttribute('aria-checked',String(S.digest[id]));save(1)},
@@ -2180,13 +2192,13 @@ function finishDialogDrag(cancel=false){
 }
 document.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch')return;
-  const d=e.target.closest('dialog[open]');if(d)beginDialogDrag(d,e.target,e.clientY,e.pointerId);
+  const d=e.target.closest('dialog[open]');if(d&&d!==introDlg)beginDialogDrag(d,e.target,e.clientY,e.pointerId);
 },{passive:true});
 document.addEventListener('pointermove',e=>moveDialogDrag(e.clientY,e,e.pointerId),{passive:false});
 document.addEventListener('pointerup',e=>{if(dg&&(dg.id==null||e.pointerId===dg.id))finishDialogDrag()});
 document.addEventListener('pointercancel',e=>{if(dg&&(dg.id==null||e.pointerId===dg.id))finishDialogDrag(true)});
 document.addEventListener('touchstart',e=>{
-  const t=e.changedTouches[0],d=e.target.closest('dialog[open]');if(t&&d)beginDialogDrag(d,e.target,t.clientY,t.identifier,true);
+  const t=e.changedTouches[0],d=e.target.closest('dialog[open]');if(t&&d&&d!==introDlg)beginDialogDrag(d,e.target,t.clientY,t.identifier,true);
 },{passive:true});
 document.addEventListener('touchmove',e=>{if(dg&&dg.id!=null){const t=[...e.touches].find(x=>x.identifier===dg.id);if(t)moveDialogDrag(t.clientY,e,dg.id)}},{passive:false});
 document.addEventListener('touchend',e=>{if(dg&&e.changedTouches[0]?.identifier===dg.id)finishDialogDrag()},{passive:true});
@@ -2205,6 +2217,7 @@ Promise.resolve().then(async function init(){
   tmrLoad();
   cleanPlan();
   render(1);
+  if(SHOW_WELCOME_ON_FIRST_RUN)requestAnimationFrame(openWelcome);
   if(tmrActive()){ensureTicker();tmrBar()}
   schedSys(true);scheduleTimerNotification();
   await PH.open();
@@ -2214,7 +2227,7 @@ Promise.resolve().then(async function init(){
   if(S.auto&&syncConfigured())sync();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{/* после шрифтов пересчитать --hh */try{chrome()}catch(e){}});
   /* Уведомления при старте не показываем; они доступны вручную через колокольчик. */
-  if(updater)setTimeout(()=>{if(!document.hidden&&!dlg.open&&!dlg2.open)otaCheck()},1800);
+  if(updater)setTimeout(()=>{if(!document.hidden&&!dlg.open&&!dlg2.open&&!introDlg.open)otaCheck()},1800);
 });
 setInterval(()=>{document.querySelectorAll('[data-eta]').forEach(e=>{const total=+e.dataset.total*60000,left=Math.max(0,total-(Date.now()-+e.dataset.start));if(!left){e.textContent='вот-вот готово';return}const m=Math.ceil(left/60000);e.textContent='~'+m+' '+pl(m,'минута','минуты','минут')})},1000);
 setInterval(()=>{S.auto&&syncConfigured()&&!document.hidden&&sync();if(S.tmr&&S.tmr.end>0&&!TI){ensureTicker()}},60000);
