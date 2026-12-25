@@ -2731,3 +2731,23 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .intro-card:has(.intro-role-page:not([hidden])) .intro-start:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 14px 26px -8px rgba(0,96,193,.65)}
 @keyframes zipRoleReady{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
 .intro-card:has(.intro-role-page:not([hidden])) .intro-back:hover .intro-back-icon{translate:-3px 0}
+
+/* Final solo-complete screen: spacing and full-width action match the supplied reference. */
+.intro-card:has(.intro-page[data-intro-page="16"]:not([hidden])){width:min(640px,100%);padding-right:5px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-left:5px}
+.intro-card:has(.intro-page[data-intro-page="16"]:not([hidden])) .intro-footer{width:100%;justify-content:flex-start;gap:12px;padding-top:10px}
+.intro-card:has(.intro-page[data-intro-page="16"]:not([hidden])) .intro-back{width:48px;height:48px;flex:0 0 48px}
+.intro-card:has(.intro-page[data-intro-page="16"]:not([hidden])) .intro-start{min-width:0;min-height:48px;flex:1;padding-inline:16px;font-size:15px}
+.intro-page[data-intro-page="16"] .guide-tips{gap:16px;padding:16px;border-radius:24px;background:color-mix(in srgb,var(--p) 5%,var(--sc))}
+.intro-page[data-intro-page="16"] .guide-tips>div{align-items:center;gap:14px}
+.intro-page[data-intro-page="16"] .guide-tips>div>.guide-tip-icon{width:40px;height:40px;border-radius:15px}
+.intro-page[data-intro-page="16"] .guide-tips>div>.guide-tip-icon svg{width:20px;height:20px}
+.intro-page[data-intro-page="16"] .guide-tips p{gap:2px}
+.intro-page[data-intro-page="16"] .guide-tips b{font:700 15px/20px var(--f)}
+.intro-page[data-intro-page="16"] .guide-tips small{font:500 14px/20px var(--f)}
+@media(max-width:390px){
+  .intro-card:has(.intro-page[data-intro-page="16"]:not([hidden])){padding-right:5px;padding-left:5px}
+  .intro-page[data-intro-page="16"] .guide-tips{gap:14px;padding:14px;border-radius:22px}
+  .intro-page[data-intro-page="16"] .guide-tips>div{gap:12px}
+  .intro-page[data-intro-page="16"] .guide-tips b{font-size:14px}
+  .intro-page[data-intro-page="16"] .guide-tips small{font-size:13px;line-height:19px}
+}
