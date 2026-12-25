@@ -2744,9 +2744,9 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-solo-hero .guide-burst{z-index:0}.guide-solo-hero .guide-burst::before{content:none}.guide-solo-hero .guide-burst i{animation:none}
 .guide-solo-blob-pop{position:relative;z-index:1}
 .guide-solo-blob-enter .guide-solo-blob-pop{animation:guideSoloBlobIn .72s var(--ease-spring) both}
-.guide-solo-blob-enter .guide-solo-check-icon{animation:guideSoloIconIn .62s var(--ease-spring) both}
-.guide-solo-fx-enter .guide-solo-check-icon svg path{stroke-dasharray:32;stroke-dashoffset:32;animation:guideSoloCheckDraw .62s var(--ease-emphasized) .12s both}
-.guide-solo-fx-enter .guide-solo-hero .guide-burst i{animation:guideBurst 1.35s var(--ease-emphasized-decel) var(--solo-burst-delay,0s) both}
+.guide-solo-check-enter .guide-solo-check-icon{animation:guideSoloIconIn .62s var(--ease-spring) both}
+.guide-solo-check-enter .guide-solo-check-icon svg path{stroke-dasharray:32;stroke-dashoffset:32;animation:guideSoloCheckDraw 1s var(--ease-emphasized) both}
+.guide-solo-fx-enter .guide-solo-hero .guide-burst i{animation:guideBurst 2.4s var(--ease-emphasized-decel) var(--solo-burst-delay,0s) both}
 @keyframes guideSoloBlobIn{0%{transform:scale(.18);opacity:0}58%{transform:scale(1.14);opacity:1}78%{transform:scale(.94);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes guideSoloIconIn{0%{transform:scale(.25);opacity:0}68%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes guideSoloCheckDraw{to{stroke-dashoffset:0}}
