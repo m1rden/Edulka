@@ -291,6 +291,15 @@ const V=[
 const TT=['Меню','Корзина','Холодильник','План','Аккаунт'];
 const pendingOrderCount=()=>OR().filter(o=>!o.d&&(o.st||'new')==='new').length;
 const cartBadgeCount=()=>adm()?pendingOrderCount():cnt();
+let fabScrollY=window.scrollY||0,fabScrollFrame=0,fabScrollTravel=0;
+function updateFabOnScroll(){
+  fabScrollFrame=0;
+  const y=window.scrollY||0,delta=y-fabScrollY,fab=$('#fabw .fab');
+  if(y<40){fabScrollTravel=0;fab?.classList.remove('is-collapsed')}
+  else if(delta){fabScrollTravel=(delta>0?Math.max(0,fabScrollTravel):Math.min(0,fabScrollTravel))+delta;if(fabScrollTravel>10){fab?.classList.add('is-collapsed');fabScrollTravel=0}else if(fabScrollTravel<-10){fab?.classList.remove('is-collapsed');fabScrollTravel=0}}
+  fabScrollY=y;
+}
+window.addEventListener('scroll',()=>{if(!fabScrollFrame)fabScrollFrame=requestAnimationFrame(updateFabOnScroll)},{passive:true});
 const badgeNumber=n=>Math.max(0,Math.trunc(Number(n)||0));
 const badgeText=n=>n>999?'999+':String(n);
 const badgeCountPhrase=(n,one,few,many)=>`${n>999?'более 999':n} ${pl(n,one,few,many)}`;
@@ -349,7 +358,7 @@ function chrome(){
   if(hot>lastBellHot)animateBell();lastBellHot=hot;
   $('#bell').classList.toggle('ring',!!hot);
   const fw=$('#fabw'),wantFab=tab==0&&adm(),cur=fw.querySelector('.fab');
-  if(wantFab&&!cur)fw.innerHTML=`<button class="fab rp" data-a="newdish">${ic('add')}<span>Блюдо</span></button>`;
+  if(wantFab&&!cur){fw.innerHTML=`<button class="fab rp" data-a="newdish" aria-label="Новое блюдо">${ic('add')}<span class="fab-label">Блюдо</span></button>`;requestAnimationFrame(()=>{const f=$('#fabw .fab'),y=window.scrollY||0;if(f)f.classList.toggle('is-collapsed',y>40);fabScrollY=y;fabScrollTravel=0})}
   else if(!wantFab&&cur&&!cur.classList.contains('out')){cur.classList.add('out');setTimeout(()=>{if(tab!=0||!adm())fw.innerHTML=''},220)}
   $$('#nav button').forEach((b,i)=>{b.classList.toggle('on',i==tab);const e=b.querySelector('.bd'),n=i==1?cartBadgeCount():i==2?hot:0;syncBadge(e,n,TT[i],value=>navBadgeLabel(i,value))});
   const nav=$('#nav');

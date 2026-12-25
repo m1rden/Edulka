@@ -162,7 +162,10 @@ main{padding:6px 16px calc(116px + env(safe-area-inset-bottom,0px));max-width:10
 
 
 /* Floating Action Button with Enter & Exit Animations */
-.fab{position:fixed!important;right:18px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:6;height:54px;border-radius:99px;border:0;background:var(--p);color:var(--op);padding:0 22px 0 18px;display:flex;align-items:center;gap:10px;font:700 14px/1 var(--f);box-shadow:0 6px 20px color-mix(in srgb,var(--p) 40%,transparent);animation:fabIn .45s var(--es) both;transition:transform .25s var(--es),opacity .25s}
+.fab{position:fixed!important;right:18px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:6;height:54px;min-width:54px;width:max-content;max-width:220px;border-radius:99px;border:0;background:var(--p);color:var(--op);padding:0 22px 0 18px;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;font:700 14px/1 var(--f);box-shadow:0 6px 20px color-mix(in srgb,var(--p) 40%,transparent);animation:fabIn .45s var(--es) both;transition:max-width .28s var(--e),padding .28s var(--e),gap .28s var(--e),transform .25s var(--es),opacity .25s}
+.fab .fab-label{display:block;min-width:0;max-width:130px;flex:0 1 auto;overflow:hidden;white-space:nowrap;opacity:1;transition:max-width .24s var(--e),opacity .14s ease}
+.fab.is-collapsed{max-width:54px;padding-inline:0;gap:0}
+.fab.is-collapsed .fab-label{max-width:0;opacity:0}
 .fab.out{animation:fabOut .22s var(--e) forwards}
 @keyframes fabIn{from{transform:scale(0) rotate(-35deg);opacity:0}}
 @keyframes fabOut{to{transform:scale(0) rotate(25deg);opacity:0}}
@@ -3982,6 +3985,15 @@ const V=[
 const TT=['Меню','Корзина','Холодильник','План','Аккаунт'];
 const pendingOrderCount=()=>OR().filter(o=>!o.d&&(o.st||'new')==='new').length;
 const cartBadgeCount=()=>adm()?pendingOrderCount():cnt();
+let fabScrollY=window.scrollY||0,fabScrollFrame=0,fabScrollTravel=0;
+function updateFabOnScroll(){
+  fabScrollFrame=0;
+  const y=window.scrollY||0,delta=y-fabScrollY,fab=$('#fabw .fab');
+  if(y<40){fabScrollTravel=0;fab?.classList.remove('is-collapsed')}
+  else if(delta){fabScrollTravel=(delta>0?Math.max(0,fabScrollTravel):Math.min(0,fabScrollTravel))+delta;if(fabScrollTravel>10){fab?.classList.add('is-collapsed');fabScrollTravel=0}else if(fabScrollTravel<-10){fab?.classList.remove('is-collapsed');fabScrollTravel=0}}
+  fabScrollY=y;
+}
+window.addEventListener('scroll',()=>{if(!fabScrollFrame)fabScrollFrame=requestAnimationFrame(updateFabOnScroll)},{passive:true});
 const badgeNumber=n=>Math.max(0,Math.trunc(Number(n)||0));
 const badgeText=n=>n>999?'999+':String(n);
 const badgeCountPhrase=(n,one,few,many)=>`${n>999?'более 999':n} ${pl(n,one,few,many)}`;
@@ -4040,7 +4052,7 @@ function chrome(){
   if(hot>lastBellHot)animateBell();lastBellHot=hot;
   $('#bell').classList.toggle('ring',!!hot);
   const fw=$('#fabw'),wantFab=tab==0&&adm(),cur=fw.querySelector('.fab');
-  if(wantFab&&!cur)fw.innerHTML=`<button class="fab rp" data-a="newdish">${ic('add')}<span>Блюдо</span></button>`;
+  if(wantFab&&!cur){fw.innerHTML=`<button class="fab rp" data-a="newdish" aria-label="Новое блюдо">${ic('add')}<span class="fab-label">Блюдо</span></button>`;requestAnimationFrame(()=>{const f=$('#fabw .fab'),y=window.scrollY||0;if(f)f.classList.toggle('is-collapsed',y>40);fabScrollY=y;fabScrollTravel=0})}
   else if(!wantFab&&cur&&!cur.classList.contains('out')){cur.classList.add('out');setTimeout(()=>{if(tab!=0||!adm())fw.innerHTML=''},220)}
   $$('#nav button').forEach((b,i)=>{b.classList.toggle('on',i==tab);const e=b.querySelector('.bd'),n=i==1?cartBadgeCount():i==2?hot:0;syncBadge(e,n,TT[i],value=>navBadgeLabel(i,value))});
   const nav=$('#nav');
