@@ -80,9 +80,21 @@ ${css}
           <div class="intro-note"><span class="intro-note-icon" aria-hidden="true">!</span><p>Это знакомство можно будет снова пройти позднее во вкладке «Аккаунт».</p></div>
         </div>
       </section>
-      <section class="intro-page intro-role-page" data-intro-page="2" hidden aria-labelledby="intro-role-title" aria-describedby="intro-role-description">
+      <section class="intro-page intro-how-page" data-intro-page="2" hidden aria-labelledby="intro-how-title" aria-describedby="intro-how-description">
+        <div class="intro-how">
+          <h1 id="intro-how-title" tabindex="-1">Как это работает</h1>
+          <p class="intro-how-lead" id="intro-how-description">Сначала повар добавляет блюда в меню. Затем — всего три шага до ужина.</p>
+          <ol class="intro-steps">
+            <li class="intro-step-card"><span class="intro-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18l-2 10H5L3 10Z"/><path d="m8 10 4-6 4 6M9 14v3m6-3v3"/></svg><b>1</b></span><span class="intro-step-copy"><strong>Выбираете блюда</strong><small>Листаете меню и добавляете порции — калории и время считаются сами.</small></span></li>
+            <li class="intro-step-card"><span class="intro-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg><b>2</b></span><span class="intro-step-copy"><strong>Отправляете заказ</strong><small>Заказ сразу приходит повару — прямо в приложении.</small></span></li>
+            <li class="intro-step-card"><span class="intro-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg><b>3</b></span><span class="intro-step-copy"><strong>Готовите по шагам</strong><small>Пошаговый рецепт, нужные продукты и таймер, который не остановится.</small></span></li>
+          </ol>
+          <div class="intro-extras"><span class="intro-extra-icons" aria-hidden="true"><i>❄</i><i>▦</i><i>▣</i></span><span>В придачу: <b>холодильник, план на неделю</b> и свои рецепты.</span></div>
+        </div>
+      </section>
+      <section class="intro-page intro-role-page" data-intro-page="3" hidden aria-labelledby="intro-role-title" aria-describedby="intro-role-description">
         <div class="intro-copy">
-          <p class="intro-eyebrow">Шаг 2 · ваш формат</p>
+          <p class="intro-eyebrow">Шаг 3 · ваш формат</p>
           <h1 id="intro-role-title" tabindex="-1">Кто будет готовить?</h1>
           <p id="intro-role-description">Выберите режим, который подходит вам. Его можно поменять в профиле в любой момент.</p>
           <div class="intro-role-options" role="radiogroup" aria-label="Выберите роль">
@@ -100,7 +112,7 @@ ${css}
     </div>
     <footer class="intro-footer">
       <button type="button" class="intro-skip" data-a="introSkip">Пропустить</button>
-      <button type="button" class="intro-back" data-a="introBack" hidden>Назад</button>
+      <button type="button" class="intro-back" data-a="introBack" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg></button>
       <button type="button" class="intro-start" data-a="introNext"><span class="intro-start-label">Начать</span> <span class="intro-start-icon" aria-hidden="true"></span></button>
     </footer>
   </section>

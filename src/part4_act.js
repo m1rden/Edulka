@@ -1,25 +1,28 @@
 /* ================= Диалоги ================= */
-const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='guest';
+const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='guest',introRevealTimer=0;
 function paintWelcomeRoleChoices(){introDlg?.querySelectorAll('.intro-role-choice').forEach(button=>{const selected=button.dataset.id===introRoleChoice;button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected?0:-1})}
 function setWelcomeRole(id){if(!['guest','admin'].includes(id))return;introRoleChoice=id;paintWelcomeRoleChoices()}
+function freezeWelcomeIntro(){clearTimeout(introRevealTimer);introRevealTimer=0;introDlg?.querySelector('.intro-card')?.classList.add('intro-sequence-complete')}
 introDlg?.addEventListener('keydown',e=>{
   if(!e.target.closest('.intro-role-options')||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
   e.preventDefault();const next=introRoleChoice==='guest'?'admin':'guest';setWelcomeRole(next);introDlg.querySelector(`.intro-role-choice[data-id="${next}"]`)?.focus();
 });
-function setWelcomeStep(step,animate=true){
-  introStep=step===2?2:1;
-  const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress span'),back=introDlg?.querySelector('.intro-back'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
+function setWelcomeStep(step,animate=true,replayText=true){
+  const previous=introStep;introStep=Math.max(1,Math.min(3,Math.round(+step)||1));
+  if(previous===1&&introStep>1)freezeWelcomeIntro();
+  const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress span'),skip=introDlg?.querySelector('.intro-skip'),back=introDlg?.querySelector('.intro-back'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
   pages?.forEach(page=>{page.hidden=+page.dataset.introPage!==introStep;page.classList.remove('intro-page-enter')});
-  if(progress)progress.style.width=introStep===1?'33.333%':'66.666%';
+  if(progress)progress.style.width=introStep===3?'100%':`${(introStep/3*100).toFixed(3)}%`;
+  if(skip)skip.hidden=introStep!==1;
   if(back)back.hidden=introStep===1;
-  if(next){next.dataset.a=introStep===1?'introNext':'introFinish';if(label)label.textContent=introStep===1?'Начать':'Продолжить'}
-  introDlg?.setAttribute('aria-labelledby',introStep===1?'intro-title':'intro-role-title');
-  introDlg?.setAttribute('aria-describedby',introStep===1?'intro-description':'intro-role-description');
-  if(introStep===2)paintWelcomeRoleChoices();
+  if(next){next.dataset.a=introStep===3?'introFinish':'introNext';if(label)label.textContent=['','Начать','Далее','Продолжить'][introStep]}
+  const titleId=['','intro-title','intro-how-title','intro-role-title'][introStep],descriptionId=['','intro-description','intro-how-description','intro-role-description'][introStep];
+  introDlg?.setAttribute('aria-labelledby',titleId);introDlg?.setAttribute('aria-describedby',descriptionId);
+  if(introStep===3)paintWelcomeRoleChoices();
   const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);
-  if(animate&&page){void page.offsetWidth;page.classList.add('intro-page-enter')}
-  if(animate&&introStep===1)revealIntroText();
-  const focusTarget=introStep===1?$('#intro-title'):introDlg?.querySelector('.intro-role-choice[aria-checked="true"]');
+  if(animate&&page&&introStep>1){void page.offsetWidth;page.classList.add('intro-page-enter')}
+  if(animate&&introStep===1&&replayText)revealIntroText();
+  const focusTarget=introStep===1?$('#intro-title'):introStep===2?$('#intro-how-title'):introDlg?.querySelector('.intro-role-choice[aria-checked="true"]');
   if(animate)requestAnimationFrame(()=>focusTarget?.focus({preventScroll:true}));
 }
 function revealIntroText(){
@@ -29,6 +32,7 @@ function revealIntroText(){
   const stagger=.02,duration=.6,heroEnd=.7,eyebrowEnd=heroEnd+.34,titleStart=eyebrowEnd,titleEnd=titleStart+Math.max(0,charCounts[0]-1)*stagger+duration,descriptionStart=titleEnd+.05,descriptionEnd=descriptionStart+Math.max(0,charCounts[1]-1)*stagger+duration;
   const card=introDlg.querySelector('.intro-card'),note=$('.intro-note'),footer=$('.intro-footer');
   if(!targets.length||!card)return;
+  clearTimeout(introRevealTimer);introRevealTimer=0;card.classList.remove('intro-sequence-complete');
   targets.forEach((el,targetIndex)=>{
     if(!el.dataset.blurRevealReady){
       const original=[...el.childNodes],screenText=[];let charIndex=0;
@@ -55,6 +59,7 @@ function revealIntroText(){
   footer?.style.setProperty('--intro-footer-delay',`${(descriptionEnd+.42).toFixed(3)}s`);
   card.classList.remove('intro-sequence-active');void card.offsetWidth;
   requestAnimationFrame(()=>{card.classList.add('intro-sequence-active');targets.forEach(el=>el.classList.add('intro-blur-active'))});
+  introRevealTimer=setTimeout(freezeWelcomeIntro,Math.ceil((descriptionEnd+.55)*1000));
 }
 function openWelcome(){
   if(!introDlg||introDlg.open)return;
@@ -63,7 +68,7 @@ function openWelcome(){
   catch(e){unlockPage();console.warn('[Edulka] welcome dialog could not open:',e?.message||e)}
 }
 function markWelcomeSeen(){try{localStorage.setItem(WELCOME_SEEN_KEY,'1')}catch(e){}}
-function closeWelcome(){if(!introDlg?.open)return;markWelcomeSeen();introDlg.close();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))}
+function closeWelcome(){if(!introDlg?.open)return;markWelcomeSeen();freezeWelcomeIntro();introDlg.close();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))}
 function openWelcomeSkipConfirm(){if(!introDlg?.open||dlg2?.open)return;dlg2.dataset.k='intro-skip-confirm';dlg2.setAttribute('aria-labelledby','intro-skip-title');dlg2.setAttribute('aria-describedby','intro-skip-description');dlg2.innerHTML=`<section class="intro-skip-confirm"><div class="intro-confirm-icon" aria-hidden="true"><i class="iconoir-book"></i></div><h2 id="intro-skip-title">Пропустить знакомство?</h2><p id="intro-skip-description">Можно будет открыть позже в настройках.</p><div class="intro-confirm-actions"><button type="button" class="intro-confirm-skip" data-a="introSkipConfirm">Пропустить</button><button type="button" class="intro-confirm-continue" data-a="introSkipCancel">Продолжить</button></div></section>`;openD(dlg2)}
 dlg2?.addEventListener('close',()=>{if(dlg2.dataset.k==='intro-skip-confirm'){delete dlg2.dataset.k;dlg2.removeAttribute('aria-labelledby');dlg2.removeAttribute('aria-describedby');dlg2.setAttribute('aria-label','Небольшое окно')}});
 function closeWelcomeSkipConfirm(afterClose){if(!dlg2?.open){afterClose?.();return}if(afterClose)dlg2.addEventListener('close',afterClose,{once:true});dlg2.close()}
@@ -1581,8 +1586,8 @@ const A={
   introSkip:()=>openWelcomeSkipConfirm(),
   introSkipConfirm:()=>finishWelcomeSkip(),
   introSkipCancel:()=>closeWelcomeSkipConfirm(),
-  introNext:()=>setWelcomeStep(2),
-  introBack:()=>setWelcomeStep(1),
+  introNext:()=>setWelcomeStep(introStep+1),
+  introBack:()=>setWelcomeStep(introStep-1,true,false),
   introRolePick:(id,button)=>{setWelcomeRole(id);button?.focus({preventScroll:true})},
   introFinish:()=>{S.role=introRoleChoice;saveNow();closeWelcome();tab=4;render(1,1);scrollTo({top:0});requestAnimationFrame(()=>$('#v .role-switch button[aria-pressed="true"]')?.focus({preventScroll:true}))},
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
