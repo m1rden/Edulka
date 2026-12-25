@@ -1,5 +1,5 @@
 /* ================= Диалоги ================= */
-const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='',introRevealTimer=0,introOriginTab=0,introHistory=[],guideLoginTimer=0;
+const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='',introRevealTimer=0,introOriginTab=0,introHistory=[],guideLoginTimer=0,soloDoneEntranceTimer=0;
 const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();
 function paintWelcomeRoleChoices(){
   const choices=[...(introDlg?.querySelectorAll('.intro-role-choice')||[])],firstChoice=choices[0];
@@ -27,12 +27,20 @@ function makeGuideQr(seed=7){
   return `<svg viewBox="0 0 ${N} ${N}" aria-hidden="true" style="position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px)">${box(0,0)}${box(N-7,0)}${box(0,N-7)}${Array.from({length:N*N},(_,i)=>{const x=i%N,y=Math.floor(i/N);return !finder(x,y)&&((x*17+y*31+seed)%5<2)?`<rect x="${x+.08}" y="${y+.08}" width=".84" height=".84" rx=".18" fill="#0b2a52" style="transform-origin:${x+.5}px ${y+.5}px;animation:guideQrModule .5s ${(.25+(x+y)*.02).toFixed(2)}s var(--ease-emphasized-decel) both"/>`:''}).join('')}</svg>`;
 }
 function replaySoloDoneEntrance(page){
+  clearTimeout(soloDoneEntranceTimer);soloDoneEntranceTimer=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  page?.classList.remove('guide-solo-replay');
+  page?.classList.remove('guide-solo-blob-enter','guide-solo-fx-enter');
+  if(reduced)return;
   const parts=[...(page?.querySelectorAll('.guide-solo-hero .guide-burst i')||[])];
-  parts.forEach((part,index)=>part.style.setProperty('--solo-burst-delay',`${.18+(index%4)*.055}s`));
-  if(!reduced){void page?.offsetWidth;page?.classList.add('guide-solo-replay')}
-  window.playSoloDoneCheck?.();
+  parts.forEach((part,index)=>part.style.setProperty('--solo-burst-delay',`${.12+(index%4)*.045}s`));
+  void page?.offsetWidth;
+  page?.classList.add('guide-solo-blob-enter');
+  soloDoneEntranceTimer=setTimeout(()=>{
+    soloDoneEntranceTimer=0;
+    if(introStep!==16||page?.hidden)return;
+    page.classList.add('guide-solo-fx-enter');
+    window.playSoloDoneCheck?.();
+  },760);
 }
 function setWelcomeStep(step,animate=true,replayText=true){
   const previous=introStep;introStep=Math.max(1,Math.min(16,Math.round(+step)||1));
