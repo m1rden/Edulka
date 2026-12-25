@@ -992,9 +992,12 @@ function merge(raw,source='local'){
     S.plan[d]=mergePlanDay(S.plan[d],incoming);
   });
   if(r.rad)S.rad=Math.max(6,Math.min(40,Math.round(+r.rad)||26));
-  if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
-  if(r.hue!=null)S.hue=+r.hue;
-  if(r.hueBy&&typeof r.hueBy==='object'&&!Array.isArray(r.hueBy)){S.hueBy=S.hueBy||{};for(const m of ['cream','indigo','violet'])if(Number.isFinite(+r.hueBy[m]))S.hueBy[m]=Math.max(0,Math.min(359,+r.hueBy[m]))}
+  /* Visual theme is device-local: stale snapshots from another device must never reset it. */
+  if(source==='local'){
+    if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
+    if(r.hue!=null)S.hue=+r.hue;
+    if(r.hueBy&&typeof r.hueBy==='object'&&!Array.isArray(r.hueBy)){S.hueBy=S.hueBy||{};for(const m of ['cream','indigo','violet'])if(Number.isFinite(+r.hueBy[m]))S.hueBy[m]=Math.max(0,Math.min(359,+r.hueBy[m]))}
+  }
   S.orders.forEach(o=>{
     if(o.d||!o.by)return;
     if(adm()){if(!before.has(o.id))pushNow('Едулька · новый заказ',`${o.by}: ${ordItems(o).slice(0,120)}`)}
@@ -1152,9 +1155,9 @@ async function syncYandex(man){
     const deviceDir=root+'/devices',manifestDir=root+'/photo-manifests',photoDir=root+'/photos';
     await ensureDir(S.yt,root);await ensureDir(S.yt,deviceDir);await ensureDir(S.yt,manifestDir);await ensureDir(S.yt,photoDir);lock.renew();
     const ownPath=deviceDir+'/'+id+'.json';let own,legacyPhotoPath=legacy;
-    try{own=await diskGet(S.yt,ownPath);merge(await own.json())}catch(e){if(e.code!==404)throw e;const candidates=[legacy,legacy.startsWith('app:/')?'disk:/'+legacy.slice(5):'app:/'+legacy.slice(6)].filter((p,i,a)=>a.indexOf(p)===i);let denied=null,found=false;for(const oldPath of candidates){try{const old=await diskGet(S.yt,oldPath);merge(await old.json());legacyPhotoPath=oldPath;found=true;break}catch(oldErr){if(oldErr.code===403){denied=oldErr;continue}if(oldErr.code!==404)throw oldErr}}if(!found&&denied)throw denied}
+    try{own=await diskGet(S.yt,ownPath);merge(await own.json(),'cloud')}catch(e){if(e.code!==404)throw e;const candidates=[legacy,legacy.startsWith('app:/')?'disk:/'+legacy.slice(5):'app:/'+legacy.slice(6)].filter((p,i,a)=>a.indexOf(p)===i);let denied=null,found=false;for(const oldPath of candidates){try{const old=await diskGet(S.yt,oldPath);merge(await old.json(),'cloud');legacyPhotoPath=oldPath;found=true;break}catch(oldErr){if(oldErr.code===403){denied=oldErr;continue}if(oldErr.code!==404)throw oldErr}}if(!found&&denied)throw denied}
     const peers=(await diskList(S.yt,deviceDir)).filter(x=>x.type==='file'&&x.name!==id+'.json'&&/^[a-f0-9-]+\.json$/i.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name));
-    for(const f of peers){lock.renew();const snapshot=await diskGet(S.yt,deviceDir+'/'+f.name);merge(await snapshot.json())}
+    for(const f of peers){lock.renew();const snapshot=await diskGet(S.yt,deviceDir+'/'+f.name);merge(await snapshot.json(),'cloud')}
     lock.renew();await diskPut(S.yt,ownPath,JSON.stringify(pack()),'application/json');
     const photos=await syncPhotos(S.yt,root,id,await diskList(S.yt,manifestDir),legacyPhotoPath);return photos;
   }
@@ -1248,7 +1251,7 @@ async function gdSnapshot(){
 }
 async function gdApplySnapshot(data){
   if(data?._photos&&typeof data._photos==='object')for(const[k,v]of Object.entries(data._photos)){if(typeof v==='string'&&v.startsWith('data:')){await PH.set(k,v);IMGC[k]=v}}
-  merge(data);
+  merge(data,'cloud');
 }
 async function syncGoogleDrive(man){
   if(!S.gcid){S.gErr='Укажите OAuth Client ID Google Drive';if(tab===4)render();man&&T(S.gErr);return false}
