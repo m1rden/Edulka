@@ -71,7 +71,7 @@ for(const [selector,shape] of [
   const target=document.querySelector(selector);
   if(target){
     const largeStepIcon=['basket','send','steps'].some(name=>selector.includes(`intro-icon="${name}"`));
-    const icon=mountAnimatedIcon(target,shape,{size:largeStepIcon?35:16,duration:1,color:largeStepIcon?'#ffffff':getComputedStyle(target).color});
+    const icon=mountAnimatedIcon(target,shape,{size:largeStepIcon?20:16,duration:1,color:largeStepIcon?'#ffffff':getComputedStyle(target).color});
     if(icon)icons.push(icon);
   }
 }
