@@ -2740,7 +2740,8 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-solo-hero::after{right:-40px;bottom:-56px;background:rgba(185,215,255,.8);animation-delay:-3s}
 .guide-solo-hero-content{position:relative;z-index:1;display:grid;height:100%;place-items:center}
 .guide-solo-hero .guide-burst{z-index:0}.guide-solo-hero .guide-burst::before{content:none}
-.guide-solo-blob-pop{position:relative;z-index:1;animation:guidePop .55s var(--ease-spring) .2s both}
+.guide-solo-blob-pop{position:relative;z-index:1}
+.intro-page-enter.guide-solo-screen .guide-solo-blob-pop{animation:guidePop .55s var(--ease-spring) .2s both}
 .guide-solo-blob{display:grid;width:96px;height:96px;place-items:center;border-radius:38% 62% 55% 45%/45% 40% 60% 55%;background:linear-gradient(145deg,#4ade80 0%,#16a34a 58%,#08743c 100%);box-shadow:0 20px 40px -16px rgba(16,140,72,.45);animation:guideMorph 9s ease-in-out infinite}
 .guide-solo-check-icon{display:grid;width:53px;height:53px;place-items:center;color:#fff}
 .guide-solo-check-icon svg{display:block;width:53px;height:53px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}

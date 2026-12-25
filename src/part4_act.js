@@ -26,6 +26,14 @@ function makeGuideQr(seed=7){
   const box=(x,y)=>`<g transform="translate(${x} ${y})" style="transform-origin:${x+3.5}px ${y+3.5}px;animation:guideQrModule .6s .1s var(--ease-spring) both"><rect width="7" height="7" rx="1.5" fill="#0b2a52"/><rect x="1" y="1" width="5" height="5" rx="1" fill="white"/><rect x="2" y="2" width="3" height="3" rx=".5" fill="#0b2a52"/></g>`;
   return `<svg viewBox="0 0 ${N} ${N}" aria-hidden="true" style="position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px)">${box(0,0)}${box(N-7,0)}${box(0,N-7)}${Array.from({length:N*N},(_,i)=>{const x=i%N,y=Math.floor(i/N);return !finder(x,y)&&((x*17+y*31+seed)%5<2)?`<rect x="${x+.08}" y="${y+.08}" width=".84" height=".84" rx=".18" fill="#0b2a52" style="transform-origin:${x+.5}px ${y+.5}px;animation:guideQrModule .5s ${(.25+(x+y)*.02).toFixed(2)}s var(--ease-emphasized-decel) both"/>`:''}).join('')}</svg>`;
 }
+function replaySoloDoneBurst(page){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const parts=[...(page?.querySelectorAll('.guide-solo-hero .guide-burst i')||[])];
+  if(!parts.length)return;
+  parts.forEach(part=>part.style.animation='none');
+  void page.offsetWidth;
+  parts.forEach((part,index)=>{part.style.animation=`guideBurst 1.3s var(--ease-emphasized-decel) ${.25+(index%4)*.04}s both`});
+}
 function setWelcomeStep(step,animate=true,replayText=true){
   const previous=introStep;introStep=Math.max(1,Math.min(16,Math.round(+step)||1));
   if(previous===1&&introStep>1)freezeWelcomeIntro();
@@ -41,7 +49,7 @@ function setWelcomeStep(step,animate=true,replayText=true){
   if(titleId)introDlg?.setAttribute('aria-labelledby',titleId);if(descriptionId)introDlg?.setAttribute('aria-describedby',descriptionId);else introDlg?.removeAttribute('aria-describedby');
   if(introStep===3)paintWelcomeRoleChoices();
   const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);decorateGuideIcons(page);syncGuideFields();
-  if(animate&&page&&introStep>1){void page.offsetWidth;page.classList.add('intro-page-enter')}
+  if(animate&&page&&introStep>1){void page.offsetWidth;page.classList.add('intro-page-enter');if(introStep===16)replaySoloDoneBurst(page)}
   else if(animate&&page&&introStep===1&&previous>1){void page.offsetWidth;page.classList.add('intro-page-return')}
   if(animate&&introStep===1&&replayText)revealIntroText();
   updateGuideNav();
