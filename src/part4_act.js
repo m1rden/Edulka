@@ -759,14 +759,14 @@ function stepIngs(d,stepTxt,recipes){
 function showCook(){
   dlg._tmrReturnCook=false;
   const c=CK,id=c.ids[c.i];if(!id||!dish(id)){dlg.close&&dlg.close();return}
-  const d=dish(id),L=stp(d),n=((c.orderId&&OR().find(x=>x.id==c.orderId)?.c[id])||S.cart[id]||1),tot=c.ids.reduce((a,x)=>a+stp(dish(x)).length,0),dn=c.ids.reduce((a,x,j)=>a+(j<c.i?stp(dish(x)).length:j==c.i?Math.min(stp(dish(x)).length,c.s+1):0),0),m=(L[c.s]||'').match(/(\d+)(?:[–-]\d+)?\s*мин/),last=c.i==c.ids.length-1&&c.s==L.length-1;
+  const d=dish(id),L=stp(d),n=((c.orderId&&OR().find(x=>x.id==c.orderId)?.c[id])||S.cart[id]||1),tot=c.ids.reduce((a,x)=>a+stp(dish(x)).length,0),dn=c.ids.reduce((a,x,j)=>a+(j<c.i?stp(dish(x)).length:j==c.i?Math.min(stp(dish(x)).length,c.s+1):0),0),progress=tot?dn/tot:0,waveKey=c.orderId?`cook:${c.orderId}:steps`:`cook:personal:${c.startedAt||'active'}:steps`,m=(L[c.s]||'').match(/(\d+)(?:[–-]\d+)?\s*мин/),last=c.i==c.ids.length-1&&c.s==L.length-1;
   if(c.orderId){const o=OR().find(x=>x.id==c.orderId);if(o&&o.st==='cook'){const progress={dish:d.n,dishId:id,step:c.s+1,total:L.length,text:L[c.s]||''};if(JSON.stringify(o.cookStep)!==JSON.stringify(progress)){o.cookStep=progress;o.ts=now();save();if(tab===1)render()}}}
   const act=tmrActive();
   const stepTxt=(L[c.s]||'').toLowerCase();
   const ing=stepIngs(d,stepTxt,n);
   const showTmr=!!m||act;
   dlg.dataset.k='cook';
-  dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips" data-fade-scroll>${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}" aria-label="Пройдено ${dn} из ${tot} шагов готовки"><u style="width:${tot?dn/tot*100:0}%"></u></div>
+  dlg.innerHTML=`<div class="dc"><div class="hd"></div><div class="chips" data-fade-scroll>${c.ids.map((x,j)=>`<button class="chip rp ${j==c.i?'on':''}" data-a="cj" data-id="${j}">${j<c.i?ic('check',16):''}${esc(dish(x)?.n||'?')}</button>`).join('')}</div><div class="cook-progress-wave wbp-live" data-wave-key="${waveKey}" data-mode="determinate" data-progress="${progress.toFixed(4)}" data-h="14" data-sw="6" data-wl="22" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${dn}" aria-label="Пройдено ${dn} из ${tot} шагов готовки"></div>
   <div class="meta" style="margin:0">${esc(d.n)} · ${n} ${pl(n,'блюдо','блюда','блюд')}</div><div class="stepc cook-step-card"><div class="step-number"><span class="step-tag">ШАГ</span><b>${c.s+1}<small>из ${L.length}</small></b></div><div class="step-copy"><strong>${esc(L[c.s]||'')}</strong></div><div class="cook-step-art" aria-hidden="true"><i class="cook-step-ring ring-a"></i><i class="cook-step-ring ring-b"></i>${pic(d,icOf(d),'big',mOf(d))}</div></div>
   ${ing.length?`<div class="cook-ing ci-${Math.min(3,ing.length)}">${ing.map(i=>`<div class="ci-tile"><b>${i.q} ${esc(i.u)}</b><span>${esc(cap(i.n))}</span></div>`).join('')}</div>`:''}
   ${showTmr?`<div class="cook-timer" id="cookTimer">
@@ -780,7 +780,7 @@ function showCook(){
   </div>`:''}
   <details class="dt" style="background:var(--s);border-radius:18px;padding:4px 14px;margin:12px 0"><summary style="padding:10px 0;font-weight:700;cursor:pointer">Продукты на ${n} ${pl(n,'блюдо','блюда','блюд')}</summary>${ingT(P(d),n)}</details>
   <div class="cook-nav"><button class="btn2 rp cook-back" data-a="cp" ${c.i==0&&c.s==0?'disabled':''}>${ic('l',20)}<span>Назад</span></button><button class="btn rp cook-next" data-a="cn"><span>${last?(c.orderId?'Отдать заказ':'Всё готово'):c.s==L.length-1?'Следующее блюдо':'Далее'}</span>${ic('r',20)}</button></div></div>`;
-  openD(dlg);hydrateImgs(dlg);updateFadeEdges(dlg);
+  openD(dlg);hydrateImgs(dlg);wavyInit&&wavyInit(dlg);updateFadeEdges(dlg);
   if(act){ensureTicker();tmrBar()}
   if(tab===1&&!c.orderId)render();
 }

@@ -2149,6 +2149,7 @@ input,textarea,[contenteditable="true"]{caret-color:var(--p)}
 /* Client order: the expressive moving snake is clipped to step-based completion. */
 .ord-track{height:14px;border-radius:99px;background:transparent;overflow:visible}
 .ord-progress .wbp-live[data-mode="determinate"]{display:block;width:100%;height:14px;overflow:hidden;contain:layout paint}
+.cook-progress-wave{display:block;width:100%;height:14px;margin:12px 0;border-radius:999px;overflow:hidden;contain:layout paint;--sch:color-mix(in srgb,var(--p) 24%,var(--s))}
 #cneed{display:flow-root}
 
 /* Apply rounded-square figure to dish thumbnails too, not just editor previews. */
