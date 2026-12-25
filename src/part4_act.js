@@ -3,11 +3,11 @@ const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidth
 function openWelcome(){
   if(!introDlg||introDlg.open)return;
   introReturnFocus=document.activeElement;
-  try{lockPage();introDlg.showModal();requestAnimationFrame(()=>$('#intro-title')?.focus({preventScroll:true}))}
+  try{lockPage();introDlg.showModal();window.introWaves?.start();requestAnimationFrame(()=>$('#intro-title')?.focus({preventScroll:true}))}
   catch(e){unlockPage();console.warn('[Edulka] welcome dialog could not open:',e?.message||e)}
 }
 function markWelcomeSeen(){try{localStorage.setItem(WELCOME_SEEN_KEY,'1')}catch(e){}}
-function closeWelcome(){if(!introDlg?.open)return;markWelcomeSeen();introDlg.close();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))}
+function closeWelcome(){if(!introDlg?.open)return;markWelcomeSeen();window.introWaves?.stop();introDlg.close();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))}
 function openWelcomeSkipConfirm(){if(!introDlg?.open||dlg2?.open)return;dlg2.dataset.k='intro-skip-confirm';dlg2.setAttribute('aria-labelledby','intro-skip-title');dlg2.setAttribute('aria-describedby','intro-skip-description');dlg2.innerHTML=`<section class="intro-skip-confirm"><div class="intro-confirm-icon" aria-hidden="true"><i class="iconoir-book"></i></div><h2 id="intro-skip-title">Пропустить знакомство?</h2><p id="intro-skip-description">Можно будет открыть позже в настройках.</p><div class="intro-confirm-actions"><button type="button" class="intro-confirm-skip" data-a="introSkipConfirm">Пропустить</button><button type="button" class="intro-confirm-continue" data-a="introSkipCancel">Продолжить</button></div></section>`;openD(dlg2)}
 function closeWelcomeSkipConfirm(){dlg2?.close();if(dlg2){delete dlg2.dataset.k;dlg2.removeAttribute('aria-labelledby');dlg2.removeAttribute('aria-describedby');dlg2.setAttribute('aria-label','Небольшое окно')}}
 function finishWelcomeSkip(){closeWelcomeSkipConfirm();closeWelcome();tab=0;render(1,0);scrollTo({top:0})}
