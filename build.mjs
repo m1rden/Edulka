@@ -65,7 +65,6 @@ ${css}
     <div class="intro-scroll">
       <div class="intro-hero" aria-hidden="true">
         <span class="intro-ripple intro-ripple-a"></span><span class="intro-ripple intro-ripple-b"></span><span class="intro-ripple intro-ripple-c"></span>
-        <span class="intro-drop"><svg viewBox="0 0 24 28"><path d="M12 2C9.4 6.5 4.4 11.1 4.4 16.3a7.6 7.6 0 0 0 15.2 0C19.6 11.1 14.6 6.5 12 2Z"/></svg></span>
         <img class="intro-pot" src="food.png" alt="">
         <span class="intro-feature intro-dishes"><i>🍝</i>Блюда</span>
         <span class="intro-feature intro-cart"><i>🛒</i>Корзина</span>
@@ -78,7 +77,6 @@ ${css}
         <h1 id="intro-title" tabindex="-1">Домашнее меню<br>для двоих.</h1>
         <p id="intro-description">За пару шагов настроим приложение под вашу кухню — или вы сразу перейдёте к меню.</p>
         <div class="intro-note"><span class="intro-note-icon" aria-hidden="true">!</span><p>Это знакомство можно будет снова пройти позднее во вкладке «Аккаунт».</p></div>
-        <div class="intro-next-step"><span class="intro-next-number" aria-hidden="true">01</span><span><b>Сначала выберем роль</b><small>Затем добавим любимые блюда и соберём план ужинов.</small></span></div>
       </div>
     </div>
     <footer class="intro-footer">

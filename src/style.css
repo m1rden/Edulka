@@ -2484,13 +2484,10 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 .intro-scroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
 .intro-scroll::-webkit-scrollbar{display:none}
 .intro-hero{position:relative;isolation:isolate;height:clamp(198px,31dvh,252px);overflow:hidden;border-radius:var(--r) var(--r2) var(--r) var(--r2);background:radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--p) 43%,var(--s)) 0%,color-mix(in srgb,var(--p) 29%,var(--s)) 42%,color-mix(in srgb,var(--p) 15%,var(--s)) 100%)}
-.intro-drop{position:absolute;z-index:1;top:15%;left:66%;width:22px;height:27px;color:color-mix(in srgb,var(--p) 82%,white);filter:drop-shadow(0 5px 9px color-mix(in srgb,var(--p) 30%,transparent));animation:introDropBob 3.1s ease-in-out infinite}
-.intro-drop svg{display:block;width:100%;height:100%;overflow:visible}.intro-drop path{fill:currentColor}
-@keyframes introDropBob{0%,100%{transform:translateY(2px) rotate(-5deg) scale(.94);opacity:.7}50%{transform:translateY(-8px) rotate(7deg) scale(1.06);opacity:1}}
 .intro-pot{position:absolute;z-index:2;top:50%;left:50%;width:auto;height:84%;max-width:58%;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 10px 11px rgba(13,64,111,.12));animation:introPotFloat 5.2s ease-in-out infinite}
-.intro-ripple{position:absolute;z-index:0;top:50%;left:50%;width:70px;height:70px;border:1px solid color-mix(in srgb,var(--p) 28%,transparent);border-radius:50%;transform:translate(-50%,-50%);animation:introRipple 4.6s ease-out infinite}
+.intro-ripple{position:absolute;z-index:0;top:50%;left:50%;width:70px;height:70px;border:1.5px solid color-mix(in srgb,var(--p) 48%,var(--osv));border-radius:50%;transform:translate(-50%,-50%);animation:introRipple 4.6s ease-out infinite}
 .intro-ripple-b{animation-delay:1.5s}.intro-ripple-c{animation-delay:3s}
-@keyframes introRipple{0%{width:58px;height:58px;opacity:.48}100%{width:min(70vw,300px);height:min(70vw,300px);opacity:0}}
+@keyframes introRipple{0%{width:58px;height:58px;opacity:.68}100%{width:min(70vw,300px);height:min(70vw,300px);opacity:0}}
 .intro-feature{position:absolute;z-index:3;display:flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border:1px solid color-mix(in srgb,var(--p) 10%,white);border-radius:999px;background:color-mix(in srgb,var(--s) 88%,transparent);box-shadow:0 7px 18px rgba(26,86,139,.13);color:var(--os);font:650 12px/1 var(--f);white-space:nowrap;backdrop-filter:blur(8px);animation:introBadgeDrift 5.4s ease-in-out infinite;--badge-tilt:-4deg}
 .intro-feature i{font-style:normal;font-size:15px;line-height:1}
 .intro-dishes{top:13%;left:6%;--badge-tilt:-5deg;animation-delay:-.8s}.intro-cart{top:20%;right:5%;--badge-tilt:4deg;animation-delay:-2.1s}.intro-timer{bottom:17%;left:3%;--badge-tilt:3deg;animation-delay:-3s}.intro-fridge{right:5%;bottom:14%;--badge-tilt:-4deg;animation-delay:-1.5s}.intro-plan{bottom:3%;left:50%;--badge-tilt:3deg;transform:translateX(-50%);animation-delay:-2.7s}
@@ -2502,9 +2499,6 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 .intro-note{display:flex;align-items:flex-start;gap:10px;margin-top:13px;padding:11px 13px;border:1px solid color-mix(in srgb,var(--p) 13%,transparent);border-radius:15px;background:color-mix(in srgb,var(--p) 7%,var(--s));color:var(--osv)}
 .intro-note-icon{display:grid;flex:none;width:20px;height:20px;place-items:center;border-radius:50%;background:var(--p);color:var(--op);font:800 13px/1 var(--f)}
 .intro-note p{margin:0;color:inherit;font:500 12px/1.5 var(--f)}
-.intro-next-step{display:flex;align-items:center;gap:11px;margin-top:12px;padding:11px 13px;border:1px solid color-mix(in srgb,var(--p) 12%,transparent);border-radius:var(--r) var(--r2) var(--r) var(--r2);background:color-mix(in srgb,var(--p) 7%,var(--s))}
-.intro-next-number{display:grid;flex:none;width:32px;height:32px;place-items:center;border-radius:50%;background:var(--pc);color:var(--p);font:800 11px/1 var(--f)}
-.intro-next-step b,.intro-next-step small{display:block}.intro-next-step b{color:var(--os);font:750 12px/1.25 var(--f)}.intro-next-step small{margin-top:3px;color:var(--osv);font:500 11px/1.35 var(--f)}
 .intro-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;padding-top:12px}
 .intro-skip,.intro-start{min-height:48px;border:0;border-radius:999px;font:700 14px/1 var(--f);cursor:pointer}
 .intro-skip{padding:0 18px;background:transparent;color:var(--p)}
@@ -2530,5 +2524,5 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 @keyframes introCardIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes introPotFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
 @media(max-width:390px){.intro-dialog{padding:8px}.intro-card{height:min(96dvh,880px);padding-right:16px;padding-left:16px;border-radius:27px}.intro-hero{height:clamp(190px,29dvh,235px)}.intro-feature{min-height:31px;padding:5px 9px;font-size:11px}.intro-copy{padding-top:19px}.intro-copy h1{font-size:29px}}
-@media(max-height:700px){.intro-card{height:calc(100dvh - 16px);padding-top:9px;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}.intro-card>.intro-head{min-height:40px}.intro-progress{margin:7px 0 9px}.intro-hero{height:min(27dvh,190px)}.intro-copy{padding-top:15px}.intro-copy>p:not(.intro-eyebrow){margin-top:8px}.intro-note{margin-top:8px;padding:9px 11px}.intro-next-step{margin-top:8px;padding:9px 11px}}
-@media(prefers-reduced-motion:reduce){.intro-card,.intro-pot,.intro-ripple,.intro-drop,.intro-feature,.intro-progress span::after{animation:none!important}.intro-close,.intro-start{transition:none!important}}
+@media(max-height:700px){.intro-card{height:calc(100dvh - 16px);padding-top:9px;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}.intro-card>.intro-head{min-height:40px}.intro-progress{margin:7px 0 9px}.intro-hero{height:min(27dvh,190px)}.intro-copy{padding-top:15px}.intro-copy>p:not(.intro-eyebrow){margin-top:8px}.intro-note{margin-top:8px;padding:9px 11px}}
+@media(prefers-reduced-motion:reduce){.intro-card,.intro-pot,.intro-ripple,.intro-feature,.intro-progress span::after{animation:none!important}.intro-close,.intro-start{transition:none!important}}
