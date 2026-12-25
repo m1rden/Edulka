@@ -2489,12 +2489,17 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 .intro-how{padding:10px 0 20px}
 .intro-how h1{margin:0;color:var(--os);font:800 clamp(26px,5.8vw,31px)/1.18 var(--fd);letter-spacing:-.035em}
 .intro-how-lead{margin:13px 0 22px;color:var(--osv);font:500 14px/1.55 var(--f)}
-.intro-steps{position:relative;display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.intro-steps{position:relative;display:grid;gap:14px;margin:0;padding:0;list-style:none;isolation:isolate}
 .intro-steps::before{position:absolute;top:34px;bottom:34px;left:35px;width:2px;border-radius:99px;background:linear-gradient(to bottom,color-mix(in srgb,var(--p) 48%,var(--pc)),color-mix(in srgb,var(--p) 13%,var(--sc)));content:""}
 .intro-page-enter .intro-steps::before{transform:scaleY(0);transform-origin:top;animation:introGuideLineIn .8s cubic-bezier(.2,0,0,1) .12s both}
 @keyframes introGuideLineIn{to{transform:scaleY(1)}}
-.intro-step-card{position:relative;display:flex;min-height:90px;align-items:center;gap:15px;padding:15px 16px;border-radius:23px;background:color-mix(in srgb,var(--p) 4.5%,var(--sc));transition:transform .28s cubic-bezier(.2,0,0,1),background .28s,box-shadow .28s}
-.intro-step-card:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--pc) 40%,var(--sc));box-shadow:0 9px 20px color-mix(in srgb,var(--p) 10%,transparent)}
+.intro-step-card{position:relative;display:flex;min-height:90px;align-items:center;gap:15px;padding:15px 16px;border:1px solid color-mix(in srgb,var(--ol) 14%,transparent);border-radius:23px;background:color-mix(in srgb,var(--p) 4.5%,var(--sc));transition:transform .3s cubic-bezier(.2,.8,.2,1),background .24s,border-color .24s;will-change:transform}
+.intro-how-page .intro-step-icon-art{display:grid;width:24px;height:24px;flex:none;place-items:center;line-height:0}
+.intro-how-page .intro-step-icon-art svg{display:block;width:20px;height:20px;margin:0;flex:none;align-self:center;justify-self:center}
+.intro-step-card:hover{z-index:2;transform:translateY(-5px) scale(1.012);border-color:color-mix(in srgb,var(--intro-guide-accent) 52%,var(--ol));background:color-mix(in srgb,var(--intro-guide-accent) 8%,var(--sc))}
+.intro-steps:has(.intro-step-card:hover) .intro-step-card:not(:hover){transform:translateY(3px) scale(.995)}
+.intro-step-card:focus-visible{z-index:2;outline:2px solid color-mix(in srgb,var(--intro-guide-accent) 65%,transparent);outline-offset:2px}
+@media(hover:hover){.intro-step-card{cursor:default}}
 .intro-page-enter .intro-step-card{opacity:0;animation:introGuideCardIn .42s cubic-bezier(.2,.8,.2,1) var(--intro-card-delay,0s) both}
 .intro-page-enter .intro-step-card:nth-child(1){--intro-card-delay:.06s}.intro-page-enter .intro-step-card:nth-child(2){--intro-card-delay:.17s}.intro-page-enter .intro-step-card:nth-child(3){--intro-card-delay:.28s}
 .intro-page-enter .intro-extras{opacity:0;animation:introGuideCardIn .42s cubic-bezier(.2,.8,.2,1) .4s both}
@@ -2512,11 +2517,11 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 .intro-extra-icons i:first-child{margin-left:0}
 .intro-extra-icons i svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .intro-extra-snow{animation:introSnowPulse 3s ease-in-out infinite}
-.intro-how-page{--intro-guide-accent:color-mix(in srgb,var(--p) 82%,white)}
-.intro-how-page .intro-steps::before{background:linear-gradient(to bottom,color-mix(in srgb,var(--intro-guide-accent) 54%,var(--pc)),color-mix(in srgb,var(--intro-guide-accent) 16%,var(--sc)))}
-.intro-how-page .intro-step-icon{background:var(--intro-guide-accent);box-shadow:0 5px 12px color-mix(in srgb,var(--intro-guide-accent) 30%,transparent)}
+.intro-how-page{--intro-guide-accent:hsl(from var(--p) calc(h - 12) 100% 38%)}
+.intro-how-page .intro-steps::before{background:linear-gradient(to bottom,color-mix(in srgb,var(--intro-guide-accent) 66%,var(--pc)),color-mix(in srgb,var(--intro-guide-accent) 28%,var(--sc)))}
+.intro-how-page .intro-step-icon{background:var(--intro-guide-accent);box-shadow:none}
 .intro-how-page .intro-step-icon b{color:var(--intro-guide-accent)}
-.intro-how-page .intro-extras{border-color:color-mix(in srgb,var(--intro-guide-accent) 42%,var(--ol));background:color-mix(in srgb,var(--intro-guide-accent) 9%,var(--s))}
+.intro-how-page .intro-extras{border-color:color-mix(in srgb,var(--intro-guide-accent) 38%,var(--ol));background:color-mix(in srgb,var(--intro-guide-accent) 7%,var(--s))}
 .intro-how-page .intro-extra-icons i{color:var(--intro-guide-accent)}
 .intro-how-page .intro-extra-snow{font-size:16px}
 @keyframes introSnowPulse{50%{transform:rotate(24deg) scale(1.08)}}
@@ -2577,10 +2582,10 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 .intro-skip,.intro-back,.intro-start{min-height:48px;border:0;border-radius:999px;font:700 14px/1 var(--f);cursor:pointer}
 .intro-skip{padding:0 18px;background:transparent;color:var(--p)}
 .intro-skip:hover{background:color-mix(in srgb,var(--p) 8%,transparent)}
-.intro-back{display:grid;width:48px;height:48px;flex:0 0 48px;place-items:center;padding:0;background:var(--p);color:#fff;box-shadow:0 5px 13px color-mix(in srgb,var(--p) 30%,transparent);transition:background .2s,transform .2s,box-shadow .2s}
-.intro-back:hover{background:color-mix(in srgb,var(--p) 88%,var(--os));box-shadow:0 7px 17px color-mix(in srgb,var(--p) 34%,transparent)}.intro-back:active{transform:scale(.94)}
-.intro-back-icon{display:block;width:22px;height:22px;color:#fff}
-.intro-back-icon svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.intro-back{display:grid;width:48px;height:48px;flex:0 0 48px;place-items:center;padding:0;background:color-mix(in srgb,var(--sc) 82%,var(--osv));color:var(--os);box-shadow:none;transition:background .2s,transform .2s,color .2s}
+.intro-back:hover{background:color-mix(in srgb,var(--sch) 82%,var(--osv));color:var(--os)}.intro-back:active{transform:scale(.94)}
+.intro-back-icon{display:grid;width:22px;height:22px;place-items:center;color:currentColor;line-height:0}
+.intro-back-icon svg{display:block;width:21px;height:21px;margin:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .intro-skip[hidden],.intro-back[hidden],.intro-start[hidden]{display:none}
 .intro-replay-icon{display:grid;width:24px;height:24px;flex:none;place-items:center;color:#fff}.intro-replay-icon svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .intro-start{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:126px;padding:0 21px;background:var(--p);color:var(--op);box-shadow:0 5px 12px color-mix(in srgb,var(--p) 25%,transparent);transition:transform .2s,box-shadow .2s,background .2s}

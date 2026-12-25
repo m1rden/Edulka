@@ -34,7 +34,7 @@ if(nextButton&&nextTarget){
 
 const backButton=document.querySelector('.intro-back');
 if(backButton){
-  const icon=createIcon(ChevronLeft,{size:21,duration:1,color:'#ffffff'});
+  const icon=createIcon(ChevronLeft,{size:21,duration:1,color:'currentColor'});
   const target=backButton.querySelector('.intro-back-icon');
   target?.replaceChildren(icon);
   backButton.addEventListener('pointerenter',()=>playIcon(icon));
