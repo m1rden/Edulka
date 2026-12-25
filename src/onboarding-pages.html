@@ -11,32 +11,16 @@
         </div>
       </section>
       <section class="intro-page intro-role-page" data-intro-page="3" hidden aria-labelledby="intro-role-title" aria-describedby="intro-role-description">
-  <div class="intro-copy">
-    <h1 id="intro-role-title" tabindex="-1">Кто пользуется приложением?</h1>
-    <p id="intro-role-description">Выберите — подскажем только то, что нужно именно вам.</p>
-    <div class="intro-role-options guide-role-options" role="radiogroup" aria-label="Выберите роль">
-      <button type="button" class="intro-role-choice" role="radio" aria-checked="false" data-a="introRolePick" data-id="admin">
-        <span class="intro-role-content">
-          <span class="intro-role-icon" data-guide-icon="chef-hat" data-size="30" aria-hidden="true"></span>
-          <b>Я готовлю</b>
-          <small>Создаю меню и настраиваю хранилище.</small>
-          <span class="intro-role-tags"><i>Меню и рецепты</i><i>Хранилище</i><i>Приём заказов</i></span>
-        </span>
-        <span class="intro-role-check" aria-hidden="true"><i>✓</i></span>
-      </button>
-      <button type="button" class="intro-role-choice" role="radio" aria-checked="false" data-a="introRolePick" data-id="guest">
-        <span class="intro-role-content">
-          <span class="intro-role-icon" data-guide-icon="tools-kitchen-3" data-size="30" aria-hidden="true"></span>
-          <b>Я выбираю блюда</b>
-          <small>Смотрю меню и отправляю повару заказ.</small>
-          <span class="intro-role-tags"><i>Меню</i><i>Корзина</i><i>Заказ повару</i></span>
-        </span>
-        <span class="intro-role-check" aria-hidden="true"><i>✓</i></span>
-      </button>
-    </div>
-    <button type="button" class="guide-solo-choice" data-a="introRolePick" data-id="solo" aria-pressed="false">Пользуюсь один — без синхронизации</button>
-  </div>
-</section>
+        <div class="intro-copy">
+          <h1 id="intro-role-title" tabindex="-1">Кто пользуется приложением?</h1>
+          <p id="intro-role-description">Выберите режим — подскажем только то, что нужно именно вам.</p>
+          <div class="intro-role-options guide-role-options" role="radiogroup" aria-label="Выберите роль">
+            <button type="button" class="intro-role-choice" role="radio" aria-checked="false" data-a="introRolePick" data-id="admin"><span class="intro-role-content"><span class="intro-role-icon" data-guide-icon="chef-hat" data-size="30"></span><b>Я готовлю</b><small>Создаю меню и настраиваю хранилище.</small><span class="intro-role-tags"><i>Меню и рецепты</i><i>Хранилище</i><i>Приём заказов</i></span></span><span class="intro-role-check"><i>✓</i></span></button>
+            <button type="button" class="intro-role-choice" role="radio" aria-checked="false" data-a="introRolePick" data-id="guest"><span class="intro-role-content"><span class="intro-role-icon" data-guide-icon="tools-kitchen-3" data-size="30"></span><b>Я выбираю блюда</b><small>Смотрю меню и отправляю повару заказ.</small><span class="intro-role-tags"><i>Меню</i><i>Корзина</i><i>Заказ повару</i></span></span><span class="intro-role-check"><i>✓</i></span></button>
+          </div>
+          <button type="button" class="guide-solo-choice" data-a="introRolePick" data-id="solo" aria-pressed="false">Пользуюсь один — без синхронизации</button>
+        </div>
+      </section>
       <section class="intro-page guide-screen" data-intro-page="4" hidden aria-labelledby="guide-cook-intro-title">
         <div class="guide-hero guide-hero-blue"><div class="guide-flow-node"><i data-guide-icon="pot"></i><small>Вы</small></div><span class="guide-flow-link"><i></i><i></i></span><div class="guide-flow-node guide-flow-node-large"><i data-guide-icon="cloud"></i><small>Хранилище</small></div><span class="guide-flow-link guide-flow-reverse"><i></i><i></i></span><div class="guide-flow-node"><i data-guide-icon="user"></i><small>Клиент</small></div></div>
         <div class="guide-section-copy"><h1 id="guide-cook-intro-title" tabindex="-1">Сначала — хранилище</h1><p>Это общая облачная кладовая: в ней лежат меню и заказы. Благодаря ей клиент видит ваши блюда, а вы — его заказы.</p></div>
@@ -136,3 +120,35 @@ alter table orders enable row level security;</code></pre></div>
         <div class="guide-section-copy"><h1 id="guide-solo-done-title" tabindex="-1">Всё на этом устройстве</h1><p>Меню и настройки хранятся в браузере. Синхронизацию с поваром или клиентом можно включить позже.</p></div>
         <div class="guide-tips"><div><span data-guide-icon="cloud"></span><p><b>Работает офлайн</b><small>После первого открытия интернет не нужен.</small></p></div><div><span data-guide-icon="book"></span><p><b>Знакомство — в Настройках</b><small>Вернуться к нему можно в любой момент.</small></p></div></div>
       </section>
+
+<script id="role-fx-script">
+(()=>{
+  const page=document.querySelector('#introDlg [data-intro-page="3"]');
+  if(!page)return;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)');
+  const sub=page.querySelector('#intro-role-description');
+  if(sub)sub.textContent='Выберите — подскажем только то, что нужно именно вам.';
+  page.querySelectorAll('.intro-role-choice').forEach(card=>{
+    card.insertAdjacentHTML('afterbegin','<span class="rx-glow" aria-hidden="true"></span><span class="rx-sheen" aria-hidden="true"></span>');
+    const flat=()=>{card.style.removeProperty('--rx');card.style.removeProperty('--ry')};
+    card.addEventListener('pointermove',e=>{
+      if(e.pointerType!=='mouse'||calm.matches)return;
+      const b=card.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+      card.style.setProperty('--mx',`${x*100}%`);card.style.setProperty('--my',`${y*100}%`);
+      card.style.setProperty('--rx',`${(.5-y)*5}deg`);card.style.setProperty('--ry',`${(x-.5)*5}deg`);
+    });
+    card.addEventListener('pointerleave',flat);
+    card.addEventListener('click',e=>{
+      if(calm.matches)return;
+      const b=card.getBoundingClientRect();
+      const x=e.detail?e.clientX-b.left:b.width/2,y=e.detail?e.clientY-b.top:b.height/2;
+      const size=Math.hypot(b.width,b.height)*2,wave=document.createElement('span');
+      wave.className='rx-ripple';wave.setAttribute('aria-hidden','true');
+      wave.style.cssText=`width:${size}px;height:${size}px;left:${x-size/2}px;top:${y-size/2}px`;
+      card.prepend(wave);wave.addEventListener('animationend',()=>wave.remove());
+      card.classList.remove('rx-picked');void card.offsetWidth;card.classList.add('rx-picked');
+      clearTimeout(card.rxTimer);card.rxTimer=setTimeout(()=>card.classList.remove('rx-picked'),750);
+    });
+  });
+})();
+</script>
