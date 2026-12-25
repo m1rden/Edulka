@@ -234,10 +234,8 @@ dialog.mid{margin:auto;border-radius:28px;max-width:370px}
 @keyframes fadeOut{to{opacity:0}}
 @media(min-width:600px){dialog{margin:auto;border-radius:30px}}
 .dc{padding:12px 22px calc(26px + env(safe-area-inset-bottom,0px))}
-.hd{width:100%;height:48px;margin:-8px 0 4px;position:relative;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.hd::after{content:"";position:absolute;left:50%;top:21.5px;width:44px;height:5px;border-radius:3px;background:var(--ol);transform:translateX(-50%);pointer-events:none}
-.hd-action{position:absolute;left:50%;top:50%;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;transform:translate(-50%,-50%);touch-action:none;cursor:grab}
-.hd-action:active{transform:translate(-50%,-50%) scale(.94)}
+.hd{width:100%;height:44px;margin:-8px 0 4px;position:relative;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.hd::after{content:"";position:absolute;left:50%;top:19px;width:44px;height:5px;border-radius:3px;background:var(--ol);transform:translateX(-50%)}
 dialog h2{margin:0;font:800 22px/1.2 var(--fd);letter-spacing:-.4px}
 .calc{display:flex;justify-content:space-between;align-items:center;background:var(--sch);border-radius:20px;padding:10px 14px;margin:14px 0 4px;gap:10px}
 ol.steps{padding-left:20px;margin:0}.steps li{margin-bottom:9px}
@@ -1203,7 +1201,6 @@ details.dt > .hint,details.dt > label,details.dt > input,details.dt > div,detail
 /* Final refinements: no transform on ripple hosts, quiet keyboard focus, full-card image dissolve */
 .plus:active,.st button:active{transform:none!important}
 :focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.in:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:none!important;box-shadow:none!important}
-.hd-action:focus-visible{outline:2px solid var(--p)!important;outline-offset:3px;box-shadow:0 0 0 5px color-mix(in srgb,var(--p) 18%,transparent)!important}
 .md-slider:focus-visible::-webkit-slider-thumb{box-shadow:none!important}
 .pic.big img{-webkit-mask-image:radial-gradient(ellipse 80% 78% at 50% 48%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 80% 78% at 50% 48%,#000 55%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
 
@@ -1560,8 +1557,9 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(172px + env(safe-are
 .nav .nav-label{display:block;max-width:none;overflow:visible;white-space:nowrap;text-overflow:clip;font-size:clamp(9px,2.7vw,11.5px);font-weight:700;letter-spacing:-.1px;line-height:1.15}
 
 /* бейдж — на иконке */
-.nav button>.bd{position:absolute;top:4px;inset-inline-start:auto;inset-inline-end:5px;z-index:2;max-width:calc(100% - 10px);overflow:hidden;text-overflow:clip;white-space:nowrap}
-.nav button>.bd[hidden]{display:none}
+.nav .nav-clip>.bd{position:absolute;top:4px;left:auto;right:auto;inset-inline-start:calc(50% + 4px);inset-inline-end:auto;z-index:2;max-width:calc(100% - 10px);overflow:hidden;text-overflow:clip;white-space:nowrap}
+.nav .nav-clip>.bd.bd-wide{inset-inline-start:min(calc(50% + 4px),calc(100% - 34px));max-width:34px}
+.nav .nav-clip>.bd[hidden]{display:none}
 .nav .bump .nav-glyph{animation:bump .5s var(--es)}
 @keyframes bump{40%{transform:scale(1.45) rotate(-12deg)}}
 .nav .rip{border-radius:50%;max-width:none;max-height:none;background:var(--p);opacity:.1}
@@ -2501,8 +2499,8 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 <main id="v"></main>
 <div id="fabw"></div>
 <nav class="nav" id="nav" aria-label="Разделы"></nav>
-<dialog id="dlg" aria-label="Диалог Едульки"></dialog>
-<dialog id="dlg2" class="mid" aria-label="Дополнительный диалог Едульки"></dialog>
+<dialog id="dlg" aria-label="Окно"></dialog>
+<dialog id="dlg2" class="mid" aria-label="Небольшое окно"></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
 <script>
@@ -3993,7 +3991,7 @@ const navBadgeLabel=(i,n)=>i===1
 function syncBadge(el,value,baseLabel,countLabel){
   if(!el)return;
   const n=badgeNumber(value),owner=el.closest('button');
-  el.textContent=n?badgeText(n):'';el.hidden=!n;
+  el.textContent=n?badgeText(n):'';el.hidden=!n;el.classList.toggle('bd-wide',n>99);
   if(owner)owner.setAttribute('aria-label',n?`${baseLabel}, ${countLabel(n)}`:baseLabel);
 }
 const NAV_SOLID=[
@@ -4004,7 +4002,7 @@ const NAV_SOLID=[
   '<circle cx="12" cy="8" r="4.2"/><path d="M3 21a9 9 0 0 1 18 0z"/>'
 ];
 const navGlyph=i=>`<svg class="nav-glyph ${i===1?'animateicon-cart-nav':''}" viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true">${NAV_SOLID[i]}</svg>`;
-$('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}</i><span class="nav-label">${t}</span></span><em class="bd" aria-hidden="true" hidden></em></button>`).join('')+'<span class="nav-pill" aria-hidden="true"></span>';
+$('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}</i><span class="nav-label">${t}</span><em class="bd" aria-hidden="true" hidden></em></span></button>`).join('')+'<span class="nav-pill" aria-hidden="true"></span>';
 /* фигура в шапке: своя форма и иконка для каждой страницы */
 const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:'cal'},{k:'m4',i:'user'}];
 let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false,lastBellHot=0;
@@ -4211,16 +4209,9 @@ function unlockPage(){
   if(bodyWidthBeforeModal!==null){document.body.style.width=bodyWidthBeforeModal;bodyWidthBeforeModal=null}
 }
 /* модалки: удерживаем ширину страницы, чтобы скрытие полосы прокрутки не сдвигало фон */
-function prepareDialogA11y(d){
-  const heading=d.querySelector('.dc h1,.dc h2,.dc h3,[role="heading"]');
-  if(heading){if(!heading.id)heading.id=`${d.id||'dialog'}-title`;d.setAttribute('aria-labelledby',heading.id);d.removeAttribute('aria-label')}
-  else{d.removeAttribute('aria-labelledby');d.setAttribute('aria-label','Диалог Едульки')}
-  const grip=d.querySelector('.hd');
-  if(grip&&!grip.querySelector('.hd-action')){const handle=document.createElement('button');handle.type='button';handle.className='hd-action';handle.dataset.a='dialogHandle';handle.setAttribute('aria-label','Закрыть окно');handle.setAttribute('aria-keyshortcuts','ArrowDown');handle.title='Закрыть окно · нажмите стрелку вниз';grip.appendChild(handle)}
-}
 function openD(d){
   if(d.classList.contains('closing')){clearTimeout(d._ct);d.classList.remove('closing')}
-  if(!d.open){prepareDialogA11y(d);d.scrollTop=0;d.querySelector('.dc')?.scrollTo?.(0,0);if(document.activeElement)document.activeElement.blur();lockPage();try{d.showModal()}catch(e){unlockPage();throw e}hap(6)}
+  if(!d.open){d.scrollTop=0;d.querySelector('.dc')?.scrollTo?.(0,0);if(document.activeElement)document.activeElement.blur();lockPage();try{d.showModal()}catch(e){unlockPage();throw e}hap(6)}
 }
 function dismissDialog(d){
   if(d===dlg&&d.dataset.k==='tmr'&&d._tmrReturnCook){d._tmrReturnCook=false;showCook();return}
@@ -5746,7 +5737,6 @@ const A={
 
   tab:id=>{dlg.open&&dlg.close();dlg2.open&&dlg2.close();const dx=+id>tab?1:+id<tab?-1:0;tab=+id;hap(6);render(1,dx);scrollTo({top:0});if(tab===3&&S.sbPilot&&SB.user)setTimeout(()=>SB.syncPlanOnly().catch(e=>{SB.fail(e,false);T(`План не обновлён из Supabase: ${String(e?.message||e).slice(0,170)}`)}),0)},
   close:()=>{if((dlg.dataset.k=='form'||dlg.dataset.k=='fform')&&dlg._dirty){askDirty(dlg);return}dlg.close()},
-  dialogHandle:(_,t)=>{const d=t.closest('dialog[open]');if(!d||Date.now()<(d._suppressHandleClickUntil||0))return;if(d===dlg)A.close();else if(d===dlg2)A.cclose()},
   cclose:()=>{if(dlg2.dataset.k==='external-recipe'&&dlg2._externalRecipe)window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:dlg2._externalRecipe.id,imported:false},location.origin);dlg2.close()},
   otaLater:()=>{if(otaPromptVersion)try{localStorage.setItem(OTA_DISMISSED_KEY,otaPromptVersion)}catch{}dlg2.close()},
   otaDownload:()=>otaDownload(),
@@ -6173,11 +6163,6 @@ document.addEventListener('click',e=>{
   const fn=A[t.dataset.a];if(!fn)return;
   e.stopPropagation();fn(t.dataset.id,t);
 });
-document.addEventListener('keydown',e=>{
-  if(e.key!=='ArrowDown')return;
-  const handle=e.target.closest('.hd-action');if(!handle)return;
-  e.preventDefault();handle.click();
-});
 /* клавиатура: Enter в списке покупок, пин-коде, поле поиска */
 document.addEventListener('keydown',e=>{
   if(e.target.id==='fg'){
@@ -6361,7 +6346,7 @@ document.addEventListener('pointerup',()=>{
 });
 /* На ПК drag-to-dismiss разрешён только за ручку, чтобы выделение текста не тянуло окно; на сенсорных экранах свайп по поверхности сохранён. */
 let dg=null;
-const dragBlocked=t=>!!t.closest('button:not(.hd-action),a,input,textarea,select,[contenteditable="true"],[data-fade-scroll],.pick-options,.food-suggest,.plan-picker-list');
+const dragBlocked=t=>!!t.closest('button,a,input,textarea,select,[contenteditable="true"],[data-fade-scroll],.pick-options,.food-suggest,.plan-picker-list');
 function beginDialogDrag(d,target,y,id=null,allowBody=false){
   if(!d||['external-recipe','recipe-import'].includes(d.dataset.k)||d.scrollTop>1||dragBlocked(target)||(!allowBody&&!target.closest('.hd')))return false;
   dg={d,target,y,dy:0,id};d.style.transition='none';d.style.willChange='transform';
@@ -6376,7 +6361,6 @@ function moveDialogDrag(y,e,id=null){
 }
 function finishDialogDrag(cancel=false){
   if(!dg)return;const{d,dy}=dg;dg=null;
-  if(dy>5)d._suppressHandleClickUntil=Date.now()+600;
   if(!cancel&&dy>58){
     const returnCook=d===dlg&&d.dataset.k==='tmr'&&d._tmrReturnCook;
     d.style.transition='transform .2s cubic-bezier(.2,.8,.2,1),opacity .18s ease';

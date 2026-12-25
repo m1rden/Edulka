@@ -300,7 +300,7 @@ const navBadgeLabel=(i,n)=>i===1
 function syncBadge(el,value,baseLabel,countLabel){
   if(!el)return;
   const n=badgeNumber(value),owner=el.closest('button');
-  el.textContent=n?badgeText(n):'';el.hidden=!n;
+  el.textContent=n?badgeText(n):'';el.hidden=!n;el.classList.toggle('bd-wide',n>99);
   if(owner)owner.setAttribute('aria-label',n?`${baseLabel}, ${countLabel(n)}`:baseLabel);
 }
 const NAV_SOLID=[
@@ -311,7 +311,7 @@ const NAV_SOLID=[
   '<circle cx="12" cy="8" r="4.2"/><path d="M3 21a9 9 0 0 1 18 0z"/>'
 ];
 const navGlyph=i=>`<svg class="nav-glyph ${i===1?'animateicon-cart-nav':''}" viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true">${NAV_SOLID[i]}</svg>`;
-$('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}</i><span class="nav-label">${t}</span></span><em class="bd" aria-hidden="true" hidden></em></button>`).join('')+'<span class="nav-pill" aria-hidden="true"></span>';
+$('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}</i><span class="nav-label">${t}</span><em class="bd" aria-hidden="true" hidden></em></span></button>`).join('')+'<span class="nav-pill" aria-hidden="true"></span>';
 /* фигура в шапке: своя форма и иконка для каждой страницы */
 const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:'cal'},{k:'m4',i:'user'}];
 let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false,lastBellHot=0;

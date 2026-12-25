@@ -212,10 +212,8 @@ dialog.mid{margin:auto;border-radius:28px;max-width:370px}
 @keyframes fadeOut{to{opacity:0}}
 @media(min-width:600px){dialog{margin:auto;border-radius:30px}}
 .dc{padding:12px 22px calc(26px + env(safe-area-inset-bottom,0px))}
-.hd{width:100%;height:48px;margin:-8px 0 4px;position:relative;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.hd::after{content:"";position:absolute;left:50%;top:21.5px;width:44px;height:5px;border-radius:3px;background:var(--ol);transform:translateX(-50%);pointer-events:none}
-.hd-action{position:absolute;left:50%;top:50%;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;transform:translate(-50%,-50%);touch-action:none;cursor:grab}
-.hd-action:active{transform:translate(-50%,-50%) scale(.94)}
+.hd{width:100%;height:44px;margin:-8px 0 4px;position:relative;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.hd::after{content:"";position:absolute;left:50%;top:19px;width:44px;height:5px;border-radius:3px;background:var(--ol);transform:translateX(-50%)}
 dialog h2{margin:0;font:800 22px/1.2 var(--fd);letter-spacing:-.4px}
 .calc{display:flex;justify-content:space-between;align-items:center;background:var(--sch);border-radius:20px;padding:10px 14px;margin:14px 0 4px;gap:10px}
 ol.steps{padding-left:20px;margin:0}.steps li{margin-bottom:9px}
@@ -1181,7 +1179,6 @@ details.dt > .hint,details.dt > label,details.dt > input,details.dt > div,detail
 /* Final refinements: no transform on ripple hosts, quiet keyboard focus, full-card image dissolve */
 .plus:active,.st button:active{transform:none!important}
 :focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.in:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:none!important;box-shadow:none!important}
-.hd-action:focus-visible{outline:2px solid var(--p)!important;outline-offset:3px;box-shadow:0 0 0 5px color-mix(in srgb,var(--p) 18%,transparent)!important}
 .md-slider:focus-visible::-webkit-slider-thumb{box-shadow:none!important}
 .pic.big img{-webkit-mask-image:radial-gradient(ellipse 80% 78% at 50% 48%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 80% 78% at 50% 48%,#000 55%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
 
@@ -1538,8 +1535,9 @@ body:has(#tmrbar:not([hidden])) #toast[popover]{bottom:calc(172px + env(safe-are
 .nav .nav-label{display:block;max-width:none;overflow:visible;white-space:nowrap;text-overflow:clip;font-size:clamp(9px,2.7vw,11.5px);font-weight:700;letter-spacing:-.1px;line-height:1.15}
 
 /* бейдж — на иконке */
-.nav button>.bd{position:absolute;top:4px;inset-inline-start:auto;inset-inline-end:5px;z-index:2;max-width:calc(100% - 10px);overflow:hidden;text-overflow:clip;white-space:nowrap}
-.nav button>.bd[hidden]{display:none}
+.nav .nav-clip>.bd{position:absolute;top:4px;left:auto;right:auto;inset-inline-start:calc(50% + 4px);inset-inline-end:auto;z-index:2;max-width:calc(100% - 10px);overflow:hidden;text-overflow:clip;white-space:nowrap}
+.nav .nav-clip>.bd.bd-wide{inset-inline-start:min(calc(50% + 4px),calc(100% - 34px));max-width:34px}
+.nav .nav-clip>.bd[hidden]{display:none}
 .nav .bump .nav-glyph{animation:bump .5s var(--es)}
 @keyframes bump{40%{transform:scale(1.45) rotate(-12deg)}}
 .nav .rip{border-radius:50%;max-width:none;max-height:none;background:var(--p);opacity:.1}

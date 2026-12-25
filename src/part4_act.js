@@ -15,25 +15,9 @@ function unlockPage(){
   if(bodyWidthBeforeModal!==null){document.body.style.width=bodyWidthBeforeModal;bodyWidthBeforeModal=null}
 }
 /* модалки: удерживаем ширину страницы, чтобы скрытие полосы прокрутки не сдвигало фон */
-function prepareDialogA11y(d){
-  const heading=d.querySelector('.dc h1,.dc h2,.dc h3,[role="heading"]');
-  if(heading){
-    if(!heading.id)heading.id=`${d.id||'dialog'}-title`;
-    d.setAttribute('aria-labelledby',heading.id);d.removeAttribute('aria-label');
-  }else{
-    d.removeAttribute('aria-labelledby');d.setAttribute('aria-label','Диалог Едульки');
-  }
-  const grip=d.querySelector('.hd');
-  if(grip&&!grip.querySelector('.hd-action')){
-    const handle=document.createElement('button');
-    handle.type='button';handle.className='hd-action';handle.dataset.a='dialogHandle';
-    handle.setAttribute('aria-label','Закрыть окно');handle.setAttribute('aria-keyshortcuts','ArrowDown');
-    handle.title='Закрыть окно · нажмите стрелку вниз';grip.appendChild(handle);
-  }
-}
 function openD(d){
   if(d.classList.contains('closing')){clearTimeout(d._ct);d.classList.remove('closing')}
-  if(!d.open){prepareDialogA11y(d);d.scrollTop=0;d.querySelector('.dc')?.scrollTo?.(0,0);if(document.activeElement)document.activeElement.blur();lockPage();try{d.showModal()}catch(e){unlockPage();throw e}hap(6)}
+  if(!d.open){d.scrollTop=0;d.querySelector('.dc')?.scrollTo?.(0,0);if(document.activeElement)document.activeElement.blur();lockPage();try{d.showModal()}catch(e){unlockPage();throw e}hap(6)}
 }
 function dismissDialog(d){
   if(d===dlg&&d.dataset.k==='tmr'&&d._tmrReturnCook){d._tmrReturnCook=false;showCook();return}
@@ -1559,7 +1543,6 @@ const A={
 
   tab:id=>{dlg.open&&dlg.close();dlg2.open&&dlg2.close();const dx=+id>tab?1:+id<tab?-1:0;tab=+id;hap(6);render(1,dx);scrollTo({top:0});if(tab===3&&S.sbPilot&&SB.user)setTimeout(()=>SB.syncPlanOnly().catch(e=>{SB.fail(e,false);T(`План не обновлён из Supabase: ${String(e?.message||e).slice(0,170)}`)}),0)},
   close:()=>{if((dlg.dataset.k=='form'||dlg.dataset.k=='fform')&&dlg._dirty){askDirty(dlg);return}dlg.close()},
-  dialogHandle:(_,t)=>{const d=t.closest('dialog[open]');if(!d||Date.now()<(d._suppressHandleClickUntil||0))return;if(d===dlg)A.close();else if(d===dlg2)A.cclose()},
   cclose:()=>{if(dlg2.dataset.k==='external-recipe'&&dlg2._externalRecipe)window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:dlg2._externalRecipe.id,imported:false},location.origin);dlg2.close()},
 
   otaLater:()=>{if(otaPromptVersion)try{localStorage.setItem(OTA_DISMISSED_KEY,otaPromptVersion)}catch{}dlg2.close()},
@@ -1987,11 +1970,6 @@ document.addEventListener('click',e=>{
   const fn=A[t.dataset.a];if(!fn)return;
   e.stopPropagation();fn(t.dataset.id,t);
 });
-document.addEventListener('keydown',e=>{
-  if(e.key!=='ArrowDown')return;
-  const handle=e.target.closest('.hd-action');if(!handle)return;
-  e.preventDefault();handle.click();
-});
 /* клавиатура: Enter в списке покупок, пин-коде, поле поиска */
 document.addEventListener('keydown',e=>{
   if(e.target.id==='fg'){
@@ -2175,7 +2153,7 @@ document.addEventListener('pointerup',()=>{
 });
 /* На ПК drag-to-dismiss разрешён только за ручку, чтобы выделение текста не тянуло окно; на сенсорных экранах свайп по поверхности сохранён. */
 let dg=null;
-const dragBlocked=t=>!!t.closest('button:not(.hd-action),a,input,textarea,select,[contenteditable="true"],[data-fade-scroll],.pick-options,.food-suggest,.plan-picker-list');
+const dragBlocked=t=>!!t.closest('button,a,input,textarea,select,[contenteditable="true"],[data-fade-scroll],.pick-options,.food-suggest,.plan-picker-list');
 function beginDialogDrag(d,target,y,id=null,allowBody=false){
   if(!d||['external-recipe','recipe-import'].includes(d.dataset.k)||d.scrollTop>1||dragBlocked(target)||(!allowBody&&!target.closest('.hd')))return false;
   dg={d,target,y,dy:0,id};d.style.transition='none';d.style.willChange='transform';
@@ -2190,7 +2168,6 @@ function moveDialogDrag(y,e,id=null){
 }
 function finishDialogDrag(cancel=false){
   if(!dg)return;const{d,dy}=dg;dg=null;
-  if(dy>5)d._suppressHandleClickUntil=Date.now()+600;
   if(!cancel&&dy>58){
     const returnCook=d===dlg&&d.dataset.k==='tmr'&&d._tmrReturnCook;
     d.style.transition='transform .2s cubic-bezier(.2,.8,.2,1),opacity .18s ease';
