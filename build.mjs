@@ -66,6 +66,7 @@ ${css}
     <div class="intro-scroll">
       <section class="intro-page" data-intro-page="1">
         <div class="intro-hero" aria-hidden="true">
+          <span class="onboard-film-grain" aria-hidden="true"></span>
           <span class="intro-ripple intro-ripple-a"></span><span class="intro-ripple intro-ripple-b"></span><span class="intro-ripple intro-ripple-c"></span>
           <img class="intro-pot" src="food.png" alt="">
           <span class="intro-feature intro-dishes"><i>🍝</i>Блюда</span>

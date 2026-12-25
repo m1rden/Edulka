@@ -59,6 +59,8 @@ jobs:
           done
           cp beta-src/food.png site/beta/food.png
           cp beta-src/food.png bundle/food.png
+          cp beta-src/noise.png site/beta/noise.png
+          cp beta-src/noise.png bundle/noise.png
           cp beta-src/app-back.js site/beta/app-back.js
           cp beta-src/app-back.js bundle/app-back.js
           node -e 'const fs=require("fs");const f="bundle/index.html";let h=fs.readFileSync(f,"utf8");h=h.replace("</head>",`<script>window.__EDULKA_CHANNEL__="beta";</script></head>`);fs.writeFileSync(f,h);'

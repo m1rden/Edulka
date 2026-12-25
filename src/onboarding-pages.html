@@ -40,7 +40,7 @@
   </div>
 </section>
       <section class="intro-page guide-screen" data-intro-page="4" hidden aria-labelledby="guide-cook-intro-title">
-        <div class="guide-hero guide-hero-blue"><div class="guide-flow-node"><i data-guide-icon="pot"></i><small>Вы</small></div><span class="guide-flow-link"><i></i><i></i></span><div class="guide-flow-node guide-flow-node-large"><i data-guide-icon="cloud"></i><small>Хранилище</small></div><span class="guide-flow-link guide-flow-reverse"><i></i><i></i></span><div class="guide-flow-node"><i data-guide-icon="user"></i><small>Клиент</small></div></div>
+        <div class="guide-hero guide-hero-blue"><span class="onboard-film-grain" aria-hidden="true"></span><div class="guide-flow-node"><i data-guide-icon="pot"></i><small>Вы</small></div><span class="guide-flow-link"><i></i><i></i></span><div class="guide-flow-node guide-flow-node-large"><i data-guide-icon="cloud"></i><small>Хранилище</small></div><span class="guide-flow-link guide-flow-reverse"><i></i><i></i></span><div class="guide-flow-node"><i data-guide-icon="user"></i><small>Клиент</small></div></div>
         <div class="guide-section-copy"><h1 id="guide-cook-intro-title" tabindex="-1">Сначала — хранилище</h1><p>Это общая облачная кладовая: в ней лежат меню и заказы. Благодаря ей клиент видит ваши блюда, а вы — его заказы.</p></div>
         <div class="guide-chips"><span>◷　~5 минут</span><span>♧　Бесплатно</span><span>✦　Один раз</span></div>
         <div class="guide-info-card"><span class="guide-info-icon" data-guide-icon="pin"></span><div><b>Данные остаются вашими</b><p>Хранилище создаётся в вашем аккаунте — доступ есть только у вас и клиента.</p></div></div>
@@ -93,23 +93,23 @@ alter table orders enable row level security;</code></pre></div>
       </section>
       <section class="intro-page guide-screen" data-intro-page="9" hidden aria-labelledby="guide-qr-title">
         <div class="guide-section-copy"><h1 id="guide-qr-title" tabindex="-1">Покажите QR клиенту</h1><p>Клиент отсканирует его один раз — и приложение само подключится к вашему хранилищу.</p></div>
-        <div class="guide-qr-hero"><div class="guide-fake-qr" data-guide-qr aria-label="Демонстрационный QR-код"></div></div>
+        <div class="guide-qr-hero"><span class="onboard-film-grain" aria-hidden="true"></span><div class="guide-fake-qr" data-guide-qr aria-label="Демонстрационный QR-код"></div></div>
         <div class="guide-actions-row"><button type="button" data-a="guideToast">Поделиться</button><button type="button" data-a="guideToast">Сохранить QR</button></div>
         <div class="guide-info-panel"><b>Что передать клиенту</b><div><span data-guide-icon="qr"></span>QR-код <strong>✓</strong></div><div><span data-guide-icon="user"></span>Логин <b data-guide-login>—</b></div><div><span data-guide-icon="pin"></span>Пароль <span class="guide-reveal"><b data-guide-password>••••••</b><button data-a="guideRevealPassword" type="button">Показать</button></span></div><p>В QR — только Project URL и публичный ключ. Пароль в нём не хранится.</p></div>
       </section>
       <section class="intro-page guide-screen" data-intro-page="10" hidden aria-labelledby="guide-cook-done-title">
-        <div class="guide-done-hero guide-hero-green"><span class="guide-done-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="guide-burst" aria-hidden="true"></div></div>
+        <div class="guide-done-hero guide-hero-green"><span class="onboard-film-grain" aria-hidden="true"></span><span class="guide-done-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="guide-burst" aria-hidden="true"></div></div>
         <div class="guide-section-copy"><h1 id="guide-cook-done-title" tabindex="-1">Хранилище готово!</h1><p>Теперь всё, что вы добавите в меню, увидит клиент — а заказы будут приходить к вам.</p></div>
         <div class="guide-tips"><div><span data-guide-icon="plus"></span><p><b>Добавьте первые блюда</b><small>Клиент увидит их сразу после обновления.</small></p></div><div><span data-guide-icon="bell"></span><p><b>Включите уведомления</b><small>Telegram подскажет о новом заказе — в Настройках.</small></p></div><div><span data-guide-icon="home"></span><p><b>Добавьте на главный экран</b><small>Через меню браузера — как обычное приложение.</small></p></div></div>
       </section>
       <section class="intro-page guide-screen" data-intro-page="11" hidden aria-labelledby="guide-client-check-title">
-        <div class="guide-hero guide-hero-amber"><span class="guide-hero-orb"><i data-guide-icon="cloud"></i><b>?</b></span></div>
+        <div class="guide-hero guide-hero-amber"><span class="onboard-film-grain" aria-hidden="true"></span><span class="guide-hero-orb"><i data-guide-icon="cloud"></i><b>?</b></span></div>
         <div class="guide-section-copy"><h1 id="guide-client-check-title" tabindex="-1">Повар уже создал хранилище?</h1><p>Чтобы заказ дошёл, приложению нужно знать, куда его отправлять. Повар создаёт хранилище один раз и показывает вам QR-код.</p></div>
         <div class="guide-warning"><span data-guide-icon="cloud"></span><p><b>Хранилище</b> — общая облачная папка с меню и заказами. Без него приложение работает, но заказ повару отправить нельзя.</p></div>
         <div class="guide-choice-actions"><button type="button" class="guide-primary-button" data-a="guideRoute" data-id="13"><span data-guide-icon="qr"></span>Да, QR-код у меня</button><button type="button" class="guide-secondary-button" data-a="guideRoute" data-id="12">Пока нет</button></div>
       </section>
       <section class="intro-page guide-screen" data-intro-page="12" hidden aria-labelledby="guide-client-wait-title">
-        <div class="guide-hero guide-hero-blue guide-wait-hero"><span data-guide-icon="basket"></span><i class="guide-wait-travel" data-guide-icon="share"></i><span data-guide-icon="pot"></span></div>
+        <div class="guide-hero guide-hero-blue guide-wait-hero"><span class="onboard-film-grain" aria-hidden="true"></span><span data-guide-icon="basket"></span><i class="guide-wait-travel" data-guide-icon="share"></i><span data-guide-icon="pot"></span></div>
         <div class="guide-section-copy"><h1 id="guide-client-wait-title" tabindex="-1">Тогда попросите повара</h1><p>Отправьте повару инструкцию — он создаст хранилище и покажет вам QR-код.</p></div>
         <button type="button" class="guide-primary-button" data-a="guideToast"><span data-guide-icon="share"></span>Отправить инструкцию повару</button>
         <button type="button" class="guide-text-button" data-a="guideRoute" data-id="16">Пока пользоваться без заказов</button>
@@ -117,7 +117,7 @@ alter table orders enable row level security;</code></pre></div>
       <section class="intro-page guide-screen" data-intro-page="13" hidden aria-labelledby="guide-scan-title">
         <div class="guide-section-copy"><h1 id="guide-scan-title" tabindex="-1">Подключите хранилище</h1><p data-guide-scan-description>Наведите камеру на QR-код, который показал повар.</p></div>
         <div class="guide-segmented"><button type="button" class="on" data-a="guideScanMode" data-id="scan">Сканировать</button><button type="button" data-a="guideScanMode" data-id="manual">Вручную</button></div>
-        <div class="guide-scan-panel" data-guide-scan-panel><div class="guide-scan-grid"></div><div class="guide-scan-qr" data-guide-qr-small></div><div class="guide-scan-frame"><i></i><i></i><i></i><i></i><span></span></div><p>Демо: нажмите, чтобы «отсканировать»</p></div>
+        <div class="guide-scan-panel" data-guide-scan-panel><span class="onboard-film-grain" aria-hidden="true"></span><div class="guide-scan-grid"></div><div class="guide-scan-qr" data-guide-qr-small></div><div class="guide-scan-frame"><i></i><i></i><i></i><i></i><span></span></div><p>Демо: нажмите, чтобы «отсканировать»</p></div>
         <div class="guide-found" hidden><span>✓</span><div><b>Хранилище найдено</b><small data-guide-found-host>example.supabase.co</small></div></div>
         <div class="guide-manual-fields" hidden><label class="guide-field"><span>Project URL</span><input data-guide-field="manualUrl" placeholder="https://xxxx.supabase.co"></label><label class="guide-field"><span>Публичный ключ</span><input data-guide-field="manualKey" placeholder="sb_publishable_…"></label><button class="guide-text-button" data-a="guideFillExample" type="button">Подставить пример</button></div>
         <div class="guide-actions-row"><button type="button" data-a="guideSimScan"><span data-guide-icon="photo"></span>Из галереи</button><button type="button" data-a="guideScanAgain" hidden>Заново</button></div>
@@ -129,13 +129,13 @@ alter table orders enable row level security;</code></pre></div>
         <div class="guide-info-row"><span data-guide-icon="info"></span><p><b>Нет логина?</b><br>Попросите повара — он создаёт доступ для клиента при настройке хранилища.</p></div>
       </section>
       <section class="intro-page guide-screen" data-intro-page="15" hidden aria-labelledby="guide-client-done-title">
-        <div class="guide-done-hero guide-hero-green"><span class="guide-done-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="guide-burst" aria-hidden="true"></div></div>
+        <div class="guide-done-hero guide-hero-green"><span class="onboard-film-grain" aria-hidden="true"></span><span class="guide-done-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="guide-burst" aria-hidden="true"></div></div>
         <div class="guide-section-copy"><h1 id="guide-client-done-title" tabindex="-1">Вы подключены!</h1><p>Меню повара уже здесь. Выбирайте блюда и отправляйте заказ.</p></div>
         <div class="guide-tips"><div><span data-guide-icon="basket"></span><p><b>Соберите корзину</b><small>Порции, калории и время готовки — на виду.</small></p></div><div><span data-guide-icon="share"></span><p><b>Отправьте заказ</b><small>Повар получит его мгновенно.</small></p></div><div><span data-guide-icon="refresh"></span><p><b>Меню обновляется само</b><small>Новые блюда появляются без перезапуска.</small></p></div></div>
       </section>
       <section class="intro-page guide-screen guide-solo-screen" data-intro-page="16" hidden aria-labelledby="guide-solo-done-title" aria-describedby="guide-solo-done-description">
         <div class="guide-solo-st" style="--solo-i:0">
-          <div class="guide-solo-hero">
+          <div class="guide-solo-hero"><span class="onboard-film-grain" aria-hidden="true"></span>
             <div class="guide-solo-hero-content">
               <div class="guide-burst" aria-hidden="true"></div>
               <div class="guide-solo-blob-pop" aria-hidden="true"><div class="guide-solo-blob"><span class="guide-solo-check-icon" data-guide-solo-check><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div></div>
