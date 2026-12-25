@@ -291,6 +291,18 @@ const V=[
 const TT=['Меню','Корзина','Холодильник','План','Аккаунт'];
 const pendingOrderCount=()=>OR().filter(o=>!o.d&&(o.st||'new')==='new').length;
 const cartBadgeCount=()=>adm()?pendingOrderCount():cnt();
+const badgeNumber=n=>Math.max(0,Math.trunc(Number(n)||0));
+const badgeText=n=>n>999?'999+':String(n);
+const badgeCountPhrase=(n,one,few,many)=>`${n>999?'более 999':n} ${pl(n,one,few,many)}`;
+const navBadgeLabel=(i,n)=>i===1
+  ?(adm()?badgeCountPhrase(n,'новый заказ','новых заказа','новых заказов'):badgeCountPhrase(n,'блюдо','блюда','блюд'))
+  :badgeCountPhrase(n,'новое уведомление','новых уведомления','новых уведомлений');
+function syncBadge(el,value,baseLabel,countLabel){
+  if(!el)return;
+  const n=badgeNumber(value),owner=el.closest('button');
+  el.textContent=n?badgeText(n):'';el.hidden=!n;
+  if(owner)owner.setAttribute('aria-label',n?`${baseLabel}, ${countLabel(n)}`:baseLabel);
+}
 const NAV_SOLID=[
   '<path d="M5 3h2v5h2V3h2v6a3 3 0 0 1-3 3v9H6v-9a3 3 0 0 1-3-3V3h2v5h2z"/><path d="M17 3c-2.2 2.2-2.5 5.1-2.5 8.2v1.3H17v8.5h3V3z"/>',
   '<path d="M4 5h17l-1.8 11.5H6.2z"/><path d="M3 3H1v2h2l2.2 13.5h14v-2H6.9z"/><circle cx="8" cy="21" r="1.8"/><circle cx="17" cy="21" r="1.8"/>',
@@ -299,12 +311,12 @@ const NAV_SOLID=[
   '<circle cx="12" cy="8" r="4.2"/><path d="M3 21a9 9 0 0 1 18 0z"/>'
 ];
 const navGlyph=i=>`<svg class="nav-glyph ${i===1?'animateicon-cart-nav':''}" viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true">${NAV_SOLID[i]}</svg>`;
-$('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}<em class="bd" hidden></em></i><span class="nav-label">${t}</span></span></button>`).join('')+'<span class="nav-pill" aria-hidden="true"></span>';
+$('#nav').innerHTML=TT.map((t,i)=>`<button class="rp" data-a="tab" data-id="${i}" aria-label="${t}"><span class="nav-clip"><i>${navGlyph(i)}</i><span class="nav-label">${t}</span></span><em class="bd" aria-hidden="true" hidden></em></button>`).join('')+'<span class="nav-pill" aria-hidden="true"></span>';
 /* фигура в шапке: своя форма и иконка для каждой страницы */
 const BRANDC=[{k:'m2',i:'list'},{k:'m0',i:'cart'},{k:'m1',i:'fridge'},{k:'m3',i:'cal'},{k:'m4',i:'user'}];
 let headerShapeTab=-1,navPositionReady=false,navInitScheduled=false,lastBellHot=0;
 function animateBell(){const b=$('#bell');if(!b)return;b.classList.remove('bell-animate');void b.offsetWidth;b.classList.add('bell-animate');clearTimeout(b._notificationAnimationTimer);b._notificationAnimationTimer=setTimeout(()=>b.classList.remove('bell-animate'),2400)}
-$('#bell').innerHTML=ic('bell',24,2)+'<em class="bd" id="bb" hidden></em>';
+$('#bell').innerHTML=ic('bell',24,2)+'<em class="bd" id="bb" aria-hidden="true" hidden></em>';
 
 /* MaterialShapes-style polar paths: Cookie · stable m0 Clover · Pentagon · Flower · Sunny */
 const BSH=[[9,.06],[4,.18],[5,.09],[8,.2],[12,.12]],BN=120,
@@ -333,13 +345,13 @@ function chrome(){
 
   const nick=$('#rl'),oldNick=nick?.textContent||'';if(nick){nick.innerHTML=`<span class="role-dot"></span>`+esc(profileName(adm()?'admin':'guest'));if(oldNick&&oldNick!==nick.textContent)pulseNickname(nick)}
   const hh=$('header');if(hh)document.documentElement.style.setProperty('--hh',hh.offsetHeight+'px');
-  const hot=hotN(),bb=$('#bb');bb.textContent=hot;bb.hidden=!hot;
+  const hot=hotN(),bb=$('#bb');syncBadge(bb,hot,'Уведомления',n=>badgeCountPhrase(n,'новое уведомление','новых уведомления','новых уведомлений'));
   if(hot>lastBellHot)animateBell();lastBellHot=hot;
   $('#bell').classList.toggle('ring',!!hot);
   const fw=$('#fabw'),wantFab=tab==0&&adm(),cur=fw.querySelector('.fab');
   if(wantFab&&!cur)fw.innerHTML=`<button class="fab rp" data-a="newdish">${ic('add')}<span>Блюдо</span></button>`;
   else if(!wantFab&&cur&&!cur.classList.contains('out')){cur.classList.add('out');setTimeout(()=>{if(tab!=0||!adm())fw.innerHTML=''},220)}
-  $$('#nav button').forEach((b,i)=>{b.classList.toggle('on',i==tab);const e=b.querySelector('.bd'),n=i==1?cartBadgeCount():i==2?hot:0;e.textContent=n;e.hidden=!n});
+  $$('#nav button').forEach((b,i)=>{b.classList.toggle('on',i==tab);const e=b.querySelector('.bd'),n=i==1?cartBadgeCount():i==2?hot:0;syncBadge(e,n,TT[i],value=>navBadgeLabel(i,value))});
   const nav=$('#nav');
   if(nav){
     nav.style.setProperty('--i',tab);
@@ -401,7 +413,7 @@ function patch(id,first,up){
     $$(`[data-cid="${id}"]`).forEach(w=>{const st=w.querySelector('.st');clearTimeout(w._t);if(n){if(st){st.getAnimations?.().forEach(a=>a.cancel());st.classList.remove('out');roll(st.querySelector('.rb'),n,up)}else{w.innerHTML=ctl(d,0);const incoming=w.querySelector('.st');incoming?.animate?.([{opacity:0,transform:'scale(.62) translateY(8px)'},{opacity:1,transform:'scale(1) translateY(0)'}],{duration:290,easing:'cubic-bezier(.2,.85,.25,1)'})}}else if(st){st.getAnimations?.().forEach(a=>a.cancel());const collapse=st.animate?.([{opacity:1,transform:'scale(1)',clipPath:'inset(0 0 0 0 round 24px)'},{opacity:0,transform:'scale(.72) translateY(-7px)',clipPath:'inset(35% 0 35% 0 round 24px)'}],{duration:220,easing:'cubic-bezier(.4,0,.8,.3)'});if(collapse)collapse.onfinish=()=>{if(w.isConnected&&!S.cart[id]){w.innerHTML=ctl(d,0,1);const plus=w.querySelector('.plus');plus?.animate?.([{opacity:0,transform:'scale(.55) rotate(-35deg)'},{opacity:1,transform:'scale(1) rotate(0)'}],{duration:260,easing:'cubic-bezier(.2,.85,.25,1)'})}};else w._t=setTimeout(()=>{if(w.isConnected&&!S.cart[id])w.innerHTML=ctl(d,0,1)},220)}});
     /* счётчик в навигации: сразу показываем правильное число, без промежуточного «пустого» кадра */
     const navC=$('#nav button[data-id="1"] .bd');
-    if(navC){const n=cartBadgeCount();if(navC.textContent!=String(n)){navC.textContent=n;navC.hidden=!n}}
+    if(navC)syncBadge(navC,cartBadgeCount(),TT[1],n=>navBadgeLabel(1,n));
     const seal=$('.yap-seal-txt b');if(seal)seal.textContent=DL().length;
   }else if(tab==1){
     if(!n){

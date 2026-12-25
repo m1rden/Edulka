@@ -53,8 +53,8 @@ ${css}
 <main id="v"></main>
 <div id="fabw"></div>
 <nav class="nav" id="nav" aria-label="Разделы"></nav>
-<dialog id="dlg" aria-label="Окно"></dialog>
-<dialog id="dlg2" class="mid" aria-label="Небольшое окно"></dialog>
+<dialog id="dlg" aria-label="Диалог Едульки"></dialog>
+<dialog id="dlg2" class="mid" aria-label="Дополнительный диалог Едульки"></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
 <script>
