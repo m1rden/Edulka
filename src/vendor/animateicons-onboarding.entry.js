@@ -45,7 +45,7 @@ if(backButton){
 
 const soloDoneCheckTarget=document.querySelector('[data-guide-solo-check]');
 const soloDoneCheck=mountAnimatedIcon(soloDoneCheckTarget,Check,{size:53,duration:1,color:'#ffffff'});
-window.playSoloDoneCheck=()=>playIcon(soloDoneCheck);
+window.playSoloDoneCheck=()=>soloDoneCheck?.startAnimation();
 
 function mountRepeatIcons(){
   document.querySelectorAll('.intro-replay-icon').forEach(target=>{

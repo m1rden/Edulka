@@ -2519,7 +2519,7 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 .intro-extra-icons i:first-child{margin-left:0}
 .intro-extra-icons i svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .intro-extra-snow{animation:introSnowPulse 3s ease-in-out infinite}
-.intro-how-page{--intro-guide-accent:hsl(from var(--p) calc(h - 12) 100% 38%)}
+.intro-how-page{--intro-guide-accent:var(--guide-primary,var(--p))}
 .intro-how-page .intro-steps::before{background:linear-gradient(to bottom,color-mix(in srgb,var(--intro-guide-accent) 66%,var(--pc)),color-mix(in srgb,var(--intro-guide-accent) 28%,var(--sc)))}
 .intro-how-page .intro-step-icon{background:var(--intro-guide-accent);box-shadow:none}
 .intro-how-page .intro-step-icon b{color:var(--intro-guide-accent)}
@@ -2736,10 +2736,10 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 
 /* SoloDone ported from animated-material-you-onboarding.zip. */
 .guide-solo-screen{gap:0;padding:8px 0 16px}
-.guide-solo-hero{position:relative;flex:none;height:200px;min-height:200px;overflow:hidden;border-radius:28px;background:linear-gradient(135deg,#c8e0ff 0%,#dcecff 52%,#eef6ff 100%);isolation:isolate}
+.guide-solo-hero{position:relative;flex:none;height:200px;min-height:200px;overflow:hidden;border-radius:28px;background:linear-gradient(135deg,var(--guide-solo-hero-start,color-mix(in srgb,var(--p) 18%,var(--s))) 0%,var(--guide-solo-hero-mid,color-mix(in srgb,var(--p) 10%,var(--sc))) 52%,var(--guide-solo-hero-end,color-mix(in srgb,var(--p) 5%,var(--s))) 100%);isolation:isolate}
 .guide-solo-hero::before,.guide-solo-hero::after{position:absolute;z-index:0;width:176px;height:176px;border-radius:50%;filter:blur(40px);content:"";animation:guideDrift 9s ease-in-out infinite alternate}
-.guide-solo-hero::before{top:-42px;left:-32px;background:rgba(127,182,255,.6)}
-.guide-solo-hero::after{right:-40px;bottom:-56px;background:rgba(185,215,255,.8);animation-delay:-3s}
+.guide-solo-hero::before{top:-42px;left:-32px;background:var(--guide-solo-glow-a,color-mix(in srgb,var(--p) 24%,transparent))}
+.guide-solo-hero::after{right:-40px;bottom:-56px;background:var(--guide-solo-glow-b,color-mix(in srgb,var(--p) 32%,transparent));animation-delay:-3s}
 .guide-solo-hero-content{position:relative;z-index:1;display:grid;height:100%;place-items:center}
 .guide-solo-hero .guide-burst{z-index:0}.guide-solo-hero .guide-burst::before{content:none}.guide-solo-hero .guide-burst i{animation:none}
 .guide-solo-blob-pop{position:relative;z-index:1}
@@ -2756,9 +2756,9 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-solo-copy{margin-top:24px;padding:0}
 .guide-solo-copy h1{margin:0;color:var(--os);font:600 28px/34px var(--f);font-family:var(--f)!important;letter-spacing:-.01em}
 .guide-solo-copy p{margin:10px 0 0;color:var(--osv);font:400 15px/24px var(--f)}
-.guide-solo-tips{display:grid;gap:14px;margin-top:20px;padding:16px;border-radius:22px;background:#edf4fc}
+.guide-solo-tips{display:grid;gap:14px;margin-top:20px;padding:16px;border-radius:22px;background:var(--guide-solo-panel,color-mix(in srgb,var(--p) 7%,var(--sc)))}
 .guide-solo-row{display:flex;align-items:flex-start;gap:14px}
-.guide-solo-tip-icon{display:grid;width:40px;height:40px;flex:none;place-items:center;border-radius:16px;background:#cfe5fe;color:var(--p)}
+.guide-solo-tip-icon{display:grid;width:40px;height:40px;flex:none;place-items:center;border-radius:16px;background:var(--guide-solo-tile,color-mix(in srgb,var(--p) 15%,var(--sc)));color:var(--guide-primary,var(--p))}
 .guide-solo-tip-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .guide-solo-row-copy{min-width:0;padding-top:2px}
 .guide-solo-row-copy b{display:block;color:var(--os);font:600 15px/20px var(--f)}
@@ -2767,8 +2767,8 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .intro-page-enter.guide-solo-screen .guide-solo-st{opacity:1;visibility:visible;animation:guideSoloRise .75s var(--ease-emphasized-decel) both;animation-delay:calc(var(--solo-i,0)*70ms + 140ms)}
 @keyframes guideSoloRise{from{transform:translateY(22px);filter:blur(6px)}to{transform:none;filter:blur(0)}}
 .intro-card:has(.guide-solo-screen:not([hidden])) .intro-footer{gap:12px;padding-top:12px}
-.intro-card:has(.guide-solo-screen:not([hidden])) .intro-start{min-width:0;flex:1;justify-content:center;gap:8px;padding-inline:24px;font:500 15px/1 var(--f);letter-spacing:.01em;box-shadow:0 1px 2px rgba(11,95,196,.3),0 6px 16px -6px rgba(11,95,196,.55)}
-.intro-card:has(.guide-solo-screen:not([hidden])) .intro-start:hover{box-shadow:0 2px 4px rgba(11,95,196,.3),0 12px 24px -8px rgba(11,95,196,.6)}
+.intro-card:has(.guide-solo-screen:not([hidden])) .intro-start{min-width:0;flex:1;justify-content:center;gap:8px;padding-inline:24px;font:500 15px/1 var(--f);letter-spacing:.01em;box-shadow:0 1px 2px color-mix(in srgb,var(--guide-primary,var(--p)) 30%,transparent),0 6px 16px -6px color-mix(in srgb,var(--guide-primary,var(--p)) 55%,transparent)}
+.intro-card:has(.guide-solo-screen:not([hidden])) .intro-start:hover{box-shadow:0 2px 4px color-mix(in srgb,var(--guide-primary,var(--p)) 30%,transparent),0 12px 24px -8px color-mix(in srgb,var(--guide-primary,var(--p)) 60%,transparent)}
 @media(max-width:390px){
   .guide-solo-screen{padding:6px 0 12px}
   .guide-solo-hero{height:180px;min-height:180px}

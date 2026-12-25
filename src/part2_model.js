@@ -278,6 +278,13 @@ function theme(){
   r.setProperty('--guide-on-primary',blueTheme?'#fff':v.op);
   r.setProperty('--guide-back-bg',lightBlueTheme?'#e7eff8':`color-mix(in srgb,${v.sc} 88%,${v.p} 12%)`);
   r.setProperty('--guide-back-fg',lightBlueTheme?'#19324b':v.os);
+  r.setProperty('--guide-solo-hero-start',lightBlueTheme?'#c8e0ff':`color-mix(in srgb,${v.p} 19%,${v.s})`);
+  r.setProperty('--guide-solo-hero-mid',lightBlueTheme?'#dcecff':`color-mix(in srgb,${v.p} 11%,${v.sc})`);
+  r.setProperty('--guide-solo-hero-end',lightBlueTheme?'#eef6ff':`color-mix(in srgb,${v.p} 5%,${v.s})`);
+  r.setProperty('--guide-solo-glow-a',lightBlueTheme?'rgba(127,182,255,.6)':`color-mix(in srgb,${v.p} 26%,transparent)`);
+  r.setProperty('--guide-solo-glow-b',lightBlueTheme?'rgba(185,215,255,.8)':`color-mix(in srgb,${v.p} 32%,transparent)`);
+  r.setProperty('--guide-solo-panel',lightBlueTheme?'#edf4fc':`color-mix(in srgb,${v.p} 7%,${v.sc})`);
+  r.setProperty('--guide-solo-tile',lightBlueTheme?'#cfe5fe':`color-mix(in srgb,${v.p} 15%,${v.sc})`);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',v.s);
   const dark=effMode()==='indigo'||effMode()==='violet',status=capPlugin('StatusBar');
   if(status){try{const c=document.createElement('canvas').getContext('2d');c.fillStyle=v.s;const color=c.fillStyle;status.setOverlaysWebView({overlay:false});status.setBackgroundColor({color});status.setStyle({style:dark?'DARK':'LIGHT'})}catch(e){}}
