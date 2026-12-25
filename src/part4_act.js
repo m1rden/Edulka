@@ -1,29 +1,123 @@
 /* ================= Диалоги ================= */
-const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='guest',introRevealTimer=0;
-function paintWelcomeRoleChoices(){introDlg?.querySelectorAll('.intro-role-choice').forEach(button=>{const selected=button.dataset.id===introRoleChoice;button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected?0:-1})}
-function setWelcomeRole(id){if(!['guest','admin'].includes(id))return;introRoleChoice=id;paintWelcomeRoleChoices()}
+const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='guest',introRevealTimer=0,introOriginTab=0,introHistory=[],guideLoginTimer=0;
+const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();
+function paintWelcomeRoleChoices(){
+  introDlg?.querySelectorAll('.intro-role-choice').forEach(button=>{const selected=button.dataset.id===introRoleChoice;button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected?0:-1});
+  const solo=introDlg?.querySelector('.guide-solo-choice');if(solo)solo.setAttribute('aria-pressed',String(introRoleChoice==='solo'));
+}
+function setWelcomeRole(id){if(!['guest','admin','solo'].includes(id))return;introRoleChoice=id;paintWelcomeRoleChoices();updateGuideNav()}
 function freezeWelcomeIntro(){clearTimeout(introRevealTimer);introRevealTimer=0;introDlg?.querySelector('.intro-card')?.classList.add('intro-sequence-complete')}
 introDlg?.addEventListener('keydown',e=>{
   if(!e.target.closest('.intro-role-options')||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
   e.preventDefault();const next=introRoleChoice==='guest'?'admin':'guest';setWelcomeRole(next);introDlg.querySelector(`.intro-role-choice[data-id="${next}"]`)?.focus();
 });
+function decorateGuideIcons(page){
+  const iconNames={book:'menu',dice:'refresh',eye:'info',eyeoff:'info'};
+  page?.querySelectorAll('[data-guide-icon]').forEach(node=>{if(node.dataset.iconReady)return;node.dataset.iconReady='1';node.innerHTML=ic(iconNames[node.dataset.guideIcon]||node.dataset.guideIcon||'info',+(node.dataset.size||20),1.8)});
+  page?.querySelectorAll('[data-guide-qr]').forEach(node=>{if(node.dataset.qrReady)return;node.dataset.qrReady='1';node.innerHTML=makeGuideQr(7)});
+  page?.querySelectorAll('[data-guide-qr-small]').forEach(node=>{if(node.dataset.qrReady)return;node.dataset.qrReady='1';node.innerHTML=makeGuideQr(3)});
+  page?.querySelectorAll('.guide-burst').forEach(node=>{if(node.dataset.burstReady)return;node.dataset.burstReady='1';for(let i=0;i<16;i++){const angle=(i/16)*Math.PI*2+(i%2)*.2,distance=70+(i*37)%50,part=document.createElement('i');part.style.setProperty('--tx',`${Math.cos(angle)*distance}px`);part.style.setProperty('--ty',`${Math.sin(angle)*distance}px`);part.style.setProperty('--rot',`${(i*53)%360}deg`);part.style.setProperty('--burst-size',`${6+(i*7)%7}px`);part.style.setProperty('--burst-color',['var(--p)','#7fb6ff','#ffc766','#78d896','var(--pc)'][i%5]);part.style.animationDelay=`${.25+(i%4)*.04}s`;node.append(part)}});
+}
+function makeGuideQr(seed=7){
+  const N=25;let state=seed*9301+49297;const rnd=()=>{state=(state*9301+49297)%233280;return state/233280};
+  const finder=(x,y)=>x<8&&y<8||x>N-9&&y<8||x<8&&y>N-9;
+  let cells='';for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!finder(x,y)&&rnd()>.52)cells+=`<i style="grid-column:${x+1};grid-row:${y+1}"></i>`;
+  const box=(x,y)=>`<g transform="translate(${x} ${y})" style="transform-origin:${x+3.5}px ${y+3.5}px;animation:guideQrModule .6s .1s var(--ease-spring) both"><rect width="7" height="7" rx="1.5" fill="#0b2a52"/><rect x="1" y="1" width="5" height="5" rx="1" fill="white"/><rect x="2" y="2" width="3" height="3" rx=".5" fill="#0b2a52"/></g>`;
+  return `<svg viewBox="0 0 ${N} ${N}" aria-hidden="true" style="position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px)">${box(0,0)}${box(N-7,0)}${box(0,N-7)}${Array.from({length:N*N},(_,i)=>{const x=i%N,y=Math.floor(i/N);return !finder(x,y)&&((x*17+y*31+seed)%5<2)?`<rect x="${x+.08}" y="${y+.08}" width=".84" height=".84" rx=".18" fill="#0b2a52" style="transform-origin:${x+.5}px ${y+.5}px;animation:guideQrModule .5s ${(.25+(x+y)*.02).toFixed(2)}s var(--ease-emphasized-decel) both"/>`:''}).join('')}</svg>`;
+}
 function setWelcomeStep(step,animate=true,replayText=true){
-  const previous=introStep;introStep=Math.max(1,Math.min(3,Math.round(+step)||1));
+  const previous=introStep;introStep=Math.max(1,Math.min(16,Math.round(+step)||1));
   if(previous===1&&introStep>1)freezeWelcomeIntro();
   const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress span'),skip=introDlg?.querySelector('.intro-skip'),back=introDlg?.querySelector('.intro-back'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
   pages?.forEach(page=>{page.hidden=+page.dataset.introPage!==introStep;page.classList.remove('intro-page-enter')});
-  if(progress)progress.style.width=introStep===3?'100%':`${(introStep/3*100).toFixed(3)}%`;
+  if(progress)progress.style.width=introStep===1?'33.333%':introStep===2?'66.667%':'100%';
   if(skip)skip.hidden=introStep!==1;
   if(back)back.hidden=introStep===1;
-  if(next){next.dataset.a=introStep===3?'introFinish':'introNext';if(label)label.textContent=['','Начать','Далее','Продолжить'][introStep]}
-  const titleId=['','intro-title','intro-how-title','intro-role-title'][introStep],descriptionId=['','intro-description','intro-how-description','intro-role-description'][introStep];
-  introDlg?.setAttribute('aria-labelledby',titleId);introDlg?.setAttribute('aria-describedby',descriptionId);
+  if(next){next.hidden=introStep===11;next.dataset.a=[10,15,16].includes(introStep)?'guideComplete':'introNext';if(label)label.textContent=({1:'Начать',2:'Далее',3:'Продолжить',4:'Показать как',5:'Далее',6:'Далее',7:'Далее',8:'Далее',9:'Готово',10:'Открыть меню',11:'',12:'У меня уже есть QR',13:'Далее',14:'Войти',15:'К меню',16:'К меню'})[introStep]||'Далее'}
+  const titleId=({1:'intro-title',2:'intro-how-title',3:'intro-role-title',4:'guide-cook-intro-title',5:'guide-project-title',6:'guide-sql-title',7:'guide-keys-title',8:'guide-account-title',9:'guide-qr-title',10:'guide-cook-done-title',11:'guide-client-check-title',12:'guide-client-wait-title',13:'guide-scan-title',14:'guide-login-title',15:'guide-client-done-title',16:'guide-solo-done-title'})[introStep];
+  const descriptionId=introStep===1?'intro-description':introStep===2?'intro-how-description':introStep===3?'intro-role-description':null;
+  if(titleId)introDlg?.setAttribute('aria-labelledby',titleId);if(descriptionId)introDlg?.setAttribute('aria-describedby',descriptionId);else introDlg?.removeAttribute('aria-describedby');
   if(introStep===3)paintWelcomeRoleChoices();
-  const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);
+  const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);decorateGuideIcons(page);syncGuideFields();
   if(animate&&page&&introStep>1){void page.offsetWidth;page.classList.add('intro-page-enter')}
   if(animate&&introStep===1&&replayText)revealIntroText();
-  const focusTarget=introStep===1?$('#intro-title'):introStep===2?$('#intro-how-title'):introDlg?.querySelector('.intro-role-choice[aria-checked="true"]');
+  updateGuideNav();
+  const focusTarget=introStep===1?$('#intro-title'):page?.querySelector('h1');
   if(animate)requestAnimationFrame(()=>{focusTarget?.focus({preventScroll:true});if(introStep===2)window.playIntroGuideIcons?.()});
+}
+function guideRouteForCurrent(){
+  const routes={1:2,2:3,4:5,5:6,6:7,7:8,8:9,9:10,12:13,13:14,14:15};
+  if(introStep===3)return introRoleChoice==='admin'?4:introRoleChoice==='solo'?16:11;
+  return routes[introStep]||null;
+}
+function goGuideStep(step){if(!step)return;introHistory.push(introStep);setWelcomeStep(step,true,false)}
+function guideBack(){const previous=introHistory.pop();setWelcomeStep(previous||Math.max(1,introStep-1),true,false)}
+function updateGuideNav(){
+  const next=introDlg?.querySelector('.intro-start');if(!next)return;let disabled=false;
+  if(introStep===3)disabled=!introRoleChoice;
+  if(introStep===7)disabled=!guideData.verified;
+  if(introStep===8)disabled=!guideData.login.trim()||guideData.pass.length<6;
+  if(introStep===13)disabled=guideData.manual?!(guideData.url.trim().length>6&&guideData.key.trim().length>6):!guideData.scanned;
+  if(introStep===14)disabled=!guideData.clientLogin.trim()||!guideData.clientPass;
+  next.disabled=disabled;
+  if(introStep===11)next.hidden=true;
+}
+function guideSetInput(name,value){
+  const keyMap={url:'url',key:'key',login:'login',pass:'pass',manualUrl:'manualUrl',manualKey:'manualKey',clientLogin:'clientLogin',clientPass:'clientPass'};
+  if(!keyMap[name])return;
+  guideData[name]=value;
+  if(name==='manualUrl')guideData.url=value;if(name==='manualKey')guideData.key=value;
+  if(name==='url'||name==='key'){guideData.verified=false;const status=introDlg?.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok');status.innerHTML=`${ic('cloud',18)}<span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button>`}}
+  updateGuideStrength();updateGuideNav();
+}
+function updateGuideStrength(){
+  const pass=guideData.pass||'',strength=Math.min(4,Math.floor(pass.length/3)),label=introDlg?.querySelector('.guide-strength-label');
+  introDlg?.querySelectorAll('.guide-strength span').forEach((bar,i)=>{bar.classList.toggle('on',i<strength&&strength>=2);bar.classList.toggle('weak',i<strength&&strength<2)});
+  if(label)label.textContent=pass?['Слишком короткий','Слабый','Нормальный','Хороший','Отличный'][strength]:'Минимум 6 символов';
+}
+function syncGuideFields(){
+  introDlg?.querySelectorAll('[data-guide-field]').forEach(input=>{const name=input.dataset.guideField,value=guideData[name]??(name==='manualUrl'?guideData.url:name==='manualKey'?guideData.key:undefined);if(value!=null)input.value=value});
+  const login=introDlg?.querySelector('[data-guide-login]'),password=introDlg?.querySelector('[data-guide-password]'),host=(guideData.url||'https://example.supabase.co').replace('https://','').replace('http://','');if(login)login.textContent=guideData.login||'—';if(password)password.textContent='•'.repeat(Math.max(6,guideData.pass.length));introDlg?.querySelectorAll('[data-guide-host]').forEach(node=>node.textContent=host);
+  updateGuideStrength();updateGuideNav();
+}
+function guideNext(){
+  if(introStep===10||introStep===15||introStep===16)return finishGuide();
+  if(introStep===14){const button=introDlg?.querySelector('.intro-start'),label=button?.querySelector('.intro-start-label');if(button?.disabled)return;button.disabled=true;if(label)label.textContent='Входим…';clearTimeout(guideLoginTimer);guideLoginTimer=setTimeout(()=>{guideLoginTimer=0;goGuideStep(15)},1300);return}
+  const next=guideRouteForCurrent();if(next)goGuideStep(next);
+}
+function finishGuide(){
+  S.role=introRoleChoice==='admin'?'admin':'guest';saveNow();closeWelcome();tab=0;render(1,1);scrollTo({top:0});
+}
+function guideVerify(){
+  const url=introDlg?.querySelector('[data-guide-field="url"]'),key=introDlg?.querySelector('[data-guide-field="key"]'),status=introDlg?.querySelector('[data-guide-verify-state]');
+  if(!url?.value.trim()||!key?.value.trim()){if(status){status.classList.remove('ok');status.innerHTML=`${ic('warn',18)}<span>Введите URL и публичный ключ</span><button type="button" data-a="guideVerify">Проверить</button>`}return}
+  const button=status?.querySelector('button');if(button){button.disabled=true;button.textContent='…'}
+  if(status)status.innerHTML=`${ic('refresh',18)}<span>Проверяем соединение…</span>`;
+  setTimeout(()=>{guideData.verified=true;if(status){status.classList.add('ok');status.innerHTML=`${ic('check',18)}<span><b>Хранилище отвечает</b> · демо-проверка</span>`}updateGuideNav()},850);
+}
+function fillGuideExample(){
+  const url=introDlg?.querySelector('[data-guide-field="url"], [data-guide-field="manualUrl"]'),key=introDlg?.querySelector('[data-guide-field="key"], [data-guide-field="manualKey"]');
+  if(url){url.value='https://example.supabase.co';guideData.url=url.value}
+  if(key){key.value='sb_publishable_example_only';guideData.key=key.value}
+  if(introStep===13)guideData.manual=true;guideData.verified=false;updateGuideNav();
+}
+function guideScanMode(mode){
+  guideData.manual=mode==='manual';introDlg?.querySelectorAll('.guide-segmented button').forEach(button=>button.classList.toggle('on',button.dataset.id===mode));
+  const panel=introDlg?.querySelector('.guide-scan-panel'),manual=introDlg?.querySelector('.guide-manual-fields'),description=introDlg?.querySelector('[data-guide-scan-description]');
+  if(panel)panel.hidden=guideData.manual;if(manual)manual.hidden=!guideData.manual;
+  if(description)description.textContent=guideData.manual?'Введите данные из настроек повара.':'Наведите камеру на QR-код, который показал повар.';
+  updateGuideNav();
+}
+function guideMarkScanned(){guideData.scanned=true;const panel=introDlg?.querySelector('.guide-scan-panel'),found=introDlg?.querySelector('.guide-found'),again=introDlg?.querySelector('[data-a="guideScanAgain"]');panel?.classList.add('found');if(found)found.hidden=false;if(again)again.hidden=false;updateGuideNav()}
+function openWelcome(){
+  if(!introDlg||introDlg.open)return;
+  introReturnFocus=document.activeElement;introOriginTab=tab;introHistory=[];guideChecks.clear();guideData.verified=false;guideData.scanned=false;guideData.manual=false;
+  introDlg.querySelectorAll('.guide-check-item').forEach(item=>item.classList.remove('done'));const count=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(count)count.textContent='0';if(bar)bar.style.width='0%';
+  const status=introDlg.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok');status.innerHTML=`${ic('cloud',18)}<span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button>`}
+  const found=introDlg.querySelector('.guide-found'),scan=introDlg.querySelector('.guide-scan-panel'),again=introDlg.querySelector('[data-a="guideScanAgain"]');if(found)found.hidden=true;if(again)again.hidden=true;scan?.classList.remove('found');
+  introRoleChoice=S.role==='admin'?'admin':'guest';syncGuideFields();guideScanMode('scan');setWelcomeStep(1,false);
+  try{lockPage();introDlg.showModal();revealIntroText();requestAnimationFrame(()=>$('#intro-title')?.focus({preventScroll:true}))}
+  catch(e){unlockPage();console.warn('[Edulka] welcome dialog could not open:',e?.message||e)}
 }
 function revealIntroText(){
 
@@ -61,18 +155,12 @@ function revealIntroText(){
   requestAnimationFrame(()=>{card.classList.add('intro-sequence-active');targets.forEach(el=>el.classList.add('intro-blur-active'))});
   introRevealTimer=setTimeout(freezeWelcomeIntro,Math.ceil((descriptionEnd+.55)*1000));
 }
-function openWelcome(){
-  if(!introDlg||introDlg.open)return;
-  introReturnFocus=document.activeElement;introRoleChoice=S.role==='admin'?'admin':'guest';setWelcomeStep(1,false);
-  try{lockPage();introDlg.showModal();revealIntroText();requestAnimationFrame(()=>$('#intro-title')?.focus({preventScroll:true}))}
-  catch(e){unlockPage();console.warn('[Edulka] welcome dialog could not open:',e?.message||e)}
-}
 function markWelcomeSeen(){try{localStorage.setItem(WELCOME_SEEN_KEY,'1')}catch(e){}}
-function closeWelcome(){if(!introDlg?.open)return;markWelcomeSeen();freezeWelcomeIntro();introDlg.close();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))}
+function closeWelcome(){if(!introDlg?.open)return;clearTimeout(guideLoginTimer);guideLoginTimer=0;markWelcomeSeen();freezeWelcomeIntro();introDlg.close();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))}
 function openWelcomeSkipConfirm(){if(!introDlg?.open||dlg2?.open)return;dlg2.dataset.k='intro-skip-confirm';dlg2.setAttribute('aria-labelledby','intro-skip-title');dlg2.setAttribute('aria-describedby','intro-skip-description');dlg2.innerHTML=`<section class="intro-skip-confirm"><div class="intro-confirm-icon" aria-hidden="true"><i class="iconoir-book"></i></div><h2 id="intro-skip-title">Пропустить знакомство?</h2><p id="intro-skip-description">Можно будет открыть позже в настройках.</p><div class="intro-confirm-actions"><button type="button" class="intro-confirm-skip" data-a="introSkipConfirm">Пропустить</button><button type="button" class="intro-confirm-continue" data-a="introSkipCancel">Продолжить</button></div></section>`;openD(dlg2)}
 dlg2?.addEventListener('close',()=>{if(dlg2.dataset.k==='intro-skip-confirm'){delete dlg2.dataset.k;dlg2.removeAttribute('aria-labelledby');dlg2.removeAttribute('aria-describedby');dlg2.setAttribute('aria-label','Небольшое окно')}});
 function closeWelcomeSkipConfirm(afterClose){if(!dlg2?.open){afterClose?.();return}if(afterClose)dlg2.addEventListener('close',afterClose,{once:true});dlg2.close()}
-function finishWelcomeSkip(){closeWelcomeSkipConfirm(()=>{closeWelcome();tab=0;render(1,0);scrollTo({top:0})})}
+function finishWelcomeSkip(){closeWelcomeSkipConfirm(()=>{closeWelcome();if(tab!==introOriginTab){tab=introOriginTab;render(1,0);scrollTo({top:0})}})}
 introDlg?.addEventListener('cancel',e=>{e.preventDefault();openWelcomeSkipConfirm()});
 introDlg?.addEventListener('close',()=>{markWelcomeSeen();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))});
 function lockPage(){
@@ -1586,10 +1674,24 @@ const A={
   introSkip:()=>openWelcomeSkipConfirm(),
   introSkipConfirm:()=>finishWelcomeSkip(),
   introSkipCancel:()=>closeWelcomeSkipConfirm(),
-  introNext:()=>setWelcomeStep(introStep+1),
-  introBack:()=>setWelcomeStep(introStep-1,true,false),
+  introNext:()=>guideNext(),
+  introBack:()=>guideBack(),
   introRolePick:(id,button)=>{setWelcomeRole(id);button?.focus({preventScroll:true})},
-  introFinish:()=>{S.role=introRoleChoice;saveNow();closeWelcome();tab=4;render(1,1);scrollTo({top:0});requestAnimationFrame(()=>$('#v .role-switch button[aria-pressed="true"]')?.focus({preventScroll:true}))},
+  introFinish:()=>guideNext(),
+  guideRoute:id=>goGuideStep(+id),
+  guideComplete:()=>finishGuide(),
+  guideCheck:(id,button)=>{const key=String(id);guideChecks.has(key)?guideChecks.delete(key):guideChecks.add(key);button.classList.toggle('done',guideChecks.has(key));const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%'},
+  guideCopySql:async()=>{const code=introDlg.querySelector('.guide-code-card code')?.textContent||'';try{await navigator.clipboard.writeText(code);T('Скрипт скопирован')}catch(e){const field=document.createElement('textarea');field.value=code;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();try{document.execCommand('copy');T('Скрипт скопирован')}catch(_){}field.remove()}},
+  guideFillExample:()=>fillGuideExample(),
+  guideVerify:()=>guideVerify(),
+  guideGeneratePass:()=>{const chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';guideData.pass=Array.from({length:10},()=>chars[Math.floor(Math.random()*chars.length)]).join('');syncGuideFields()},
+  guideTogglePass:(_,button)=>{const input=introDlg.querySelector('[data-guide-field="pass"]');if(!input)return;input.type=input.type==='password'?'text':'password';button.setAttribute('aria-label',input.type==='password'?'Показать пароль':'Скрыть пароль');button.innerHTML=ic(input.type==='password'?'info':'info',18)},
+  guideToggleClientPass:(_,button)=>{const input=introDlg.querySelector('[data-guide-field="clientPass"]');if(!input)return;input.type=input.type==='password'?'text':'password';button.setAttribute('aria-label',input.type==='password'?'Показать пароль':'Скрыть пароль')},
+  guideRevealPassword:(_,button)=>{const password=introDlg.querySelector('[data-guide-password]');if(!password)return;const show=button.textContent.trim()==='Показать';password.textContent=show?(guideData.pass||'—'):'•'.repeat(Math.max(6,guideData.pass.length));button.textContent=show?'Скрыть':'Показать'},
+  guideToast:(_,button)=>T(button.textContent.includes('QR')?'Демонстрационный QR готов':'Инструкция готова к отправке'),
+  guideScanMode:id=>guideScanMode(id),
+  guideSimScan:()=>guideMarkScanned(),
+  guideScanAgain:()=>{guideData.scanned=false;introDlg.querySelector('.guide-scan-panel')?.classList.remove('found');const found=introDlg.querySelector('.guide-found'),again=introDlg.querySelector('[data-a="guideScanAgain"]');if(found)found.hidden=true;if(again)again.hidden=true;updateGuideNav()},
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
   foodPick:(name,t)=>foodAutoPick(name,t),
   digestToggle:(id,t)=>{S.digest=S.digest||{plan:true,shop:true,expiry:true,enabled:false,time:'08:00'};S.digest[id]=!S.digest[id];t.classList.toggle('on',S.digest[id]);t.setAttribute('aria-checked',String(S.digest[id]));save(1)},
@@ -1806,7 +1908,7 @@ const A={
   nshow:()=>{const r=dlg.open?dlg.getBoundingClientRect():null,restore=notes().filter(n=>S.dis[n.k]).map(n=>n.k);S.dis={};save(1);chrome();if(dlg.open)showBell(true,r,restore);else render()},
 
   /* профиль */
-  role:id=>{const field=$('#profile_name');if(field){const name=field.value.trim();if(S.role==='admin')S.cookName=name;else S.guest=name;save()}if(id=='admin'&&S.role!='admin'){showPinModal('login');return}applyRole(id)},
+  role:id=>{const field=$('#profile_name');if(field)saveProfileName(field);if(id=='admin'&&S.role!='admin'){showPinModal('login');return}applyRole(id)},
   quickRole:()=>{if(adm()){applyRole('guest');T('Режим клиента включён')}else showPinModal('login')},
   pin:()=>showPinModal('change'),
   pin_ok:()=>{if(Date.now()<(dlg2._pinRejectUntil||0))return;const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){dlg2._pinRejectUntil=0;dlg2.close();applyRole('admin');T('Режим повара включён')}else{dlg2._pinRejectUntil=Date.now()+500;const i=$('#pin_inp'),m=$('#pinError');if(m){m.textContent='Неверный PIN-код';m.hidden=false;requestAnimationFrame(()=>{if(!m.hidden&&m.textContent)m.classList.add('show')})}if(i){i.value='';i.classList.remove('pin-invalid');void i.offsetWidth;i.classList.add('pin-invalid');i.focus()}}},
@@ -2117,15 +2219,24 @@ function updateRangeVisual(el){
   el.style.setProperty('--fill-start',el.dataset.centered==='true'?Math.min(50,pct)+'%':'0%');
   el.style.setProperty('--fill-end',el.dataset.centered==='true'?Math.max(50,pct)+'%':pct+'%');
 }
+function saveProfileName(input){
+  if(!input)return;
+  const role=input.dataset.profileRole||(S.role==='admin'?'admin':'guest'),value=input.value.trim();
+  if(role==='admin')S.cookName=value;else S.guest=value;
+  saveNow();
+  const rl=$('#rl');if(rl){rl.innerHTML=`<span class="role-dot"></span>`+esc(profileName());pulseNickname(rl)}
+}
 /* поиск с дебаунсом — чтобы не тормозило на ПК */
 let qT=0;
 document.addEventListener('beforeinput',e=>{
   if(e.target.id==='pin_inp'&&e.inputType?.startsWith('insert')&&e.data&&/\D/.test(e.data))e.preventDefault();
 });
+document.addEventListener('change',e=>{if(e.target?.id==='profile_name')saveProfileName(e.target);const key=e.target?.dataset?.guideField;if(key)guideSetInput(key,e.target.value)},true);
 document.addEventListener('input',e=>{
   if(e.target instanceof HTMLInputElement&&e.target.type==='range')updateRangeVisual(e.target);
   const sbDraft={sbUrl:'url',sbKey:'key',sbEmail:'email',sbPassword:'password'}[e.target.id];if(sbDraft&&typeof SB!=='undefined')SB.form[sbDraft]=e.target.value;
-  if(e.target.id==='profile_name'){const v=e.target.value.trim();if(S.role==='admin')S.cookName=v;else S.guest=v;save();const rl=$('#rl');if(rl){rl.innerHTML=`<span class="role-dot"></span>`+esc(profileName());pulseNickname(rl)}e.target.classList.remove('name-field-updated');void e.target.offsetWidth;e.target.classList.add('name-field-updated');setTimeout(()=>e.target.classList.remove('name-field-updated'),360)}
+  if(e.target.id==='profile_name'){saveProfileName(e.target);e.target.classList.remove('name-field-updated');void e.target.offsetWidth;e.target.classList.add('name-field-updated');setTimeout(()=>e.target.classList.remove('name-field-updated'),360)}
+  const guideField=e.target?.dataset?.guideField;if(guideField)guideSetInput(guideField,e.target.value);
   if(e.target.id==='pin_inp'&&dlg2.dataset.k==='pin'){
     const i=e.target,clean=i.value.replace(/\D/g,'').slice(0,8);
     if(i.value!==clean)i.value=clean;

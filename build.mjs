@@ -14,6 +14,7 @@ const fonts=[
  fontFace('JetBrains Mono','jbmono-cyr.woff2','400 700',CYR),fontFace('JetBrains Mono','jbmono-lat.woff2','400 700',LAT)
 ].join('\n');
 const css=S('src/style.css');
+const guidePages=S('src/onboarding-pages.html');
 const animateOnboarding=S('src/vendor/animateicons-onboarding.js');
 const js=['src/vendor/supabase-js-2.120.1.js','src/wavy.js','src/part1_core.js','src/part1_shapes.js','src/part2_model.js','src/part3_ui.js','src/part4_act.js','src/supabase_pilot.js','src/recipe_import_bridge.js'].map(S).join('\n');
 const html=`<!DOCTYPE html>
@@ -80,35 +81,7 @@ ${css}
           <div class="intro-note"><span class="intro-note-icon" aria-hidden="true">!</span><p>Это знакомство можно будет снова пройти позднее во вкладке «Аккаунт».</p></div>
         </div>
       </section>
-      <section class="intro-page intro-how-page" data-intro-page="2" hidden aria-labelledby="intro-how-title" aria-describedby="intro-how-description">
-        <div class="intro-how">
-          <h1 id="intro-how-title" tabindex="-1">Как это работает</h1>
-          <p class="intro-how-lead" id="intro-how-description">Сначала повар добавляет блюда в меню. Затем — всего три шага до ужина.</p>
-          <ol class="intro-steps">
-            <li class="intro-step-card"><span class="intro-step-icon" aria-hidden="true"><span class="intro-step-icon-art" data-intro-icon="basket"></span><b>1</b></span><span class="intro-step-copy"><strong>Выбираете блюда</strong><small>Листаете меню и добавляете порции — калории и время считаются сами.</small></span></li>
-            <li class="intro-step-card"><span class="intro-step-icon" aria-hidden="true"><span class="intro-step-icon-art" data-intro-icon="send"></span><b>2</b></span><span class="intro-step-copy"><strong>Отправляете заказ</strong><small>Заказ сразу приходит повару — прямо в приложении.</small></span></li>
-            <li class="intro-step-card"><span class="intro-step-icon" aria-hidden="true"><span class="intro-step-icon-art" data-intro-icon="timer"></span><b>3</b></span><span class="intro-step-copy"><strong>Готовите по шагам</strong><small>Пошаговый рецепт, нужные продукты и таймер, который не остановится.</small></span></li>
-          </ol>
-          <div class="intro-extras"><span class="intro-extra-icons" aria-hidden="true"><i class="intro-extra-snow">❄</i><i><span data-intro-icon="calendar"></span></i><i><span data-intro-icon="book"></span></i></span><span>В придачу: <b>холодильник, план на неделю</b> и свои рецепты.</span></div>
-        </div>
-      </section>
-      <section class="intro-page intro-role-page" data-intro-page="3" hidden aria-labelledby="intro-role-title" aria-describedby="intro-role-description">
-        <div class="intro-copy">
-          <p class="intro-eyebrow">Шаг 3 · ваш формат</p>
-          <h1 id="intro-role-title" tabindex="-1">Кто будет готовить?</h1>
-          <p id="intro-role-description">Выберите режим, который подходит вам. Его можно поменять в профиле в любой момент.</p>
-          <div class="intro-role-options" role="radiogroup" aria-label="Выберите роль">
-            <button type="button" class="intro-role-choice" role="radio" aria-checked="false" data-a="introRolePick" data-id="guest">
-              <span class="intro-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5 9h-13L4 10Z"/><path d="M7 7c0-1.2 1-2 2-2m3 2c0-1.2 1-2 2-2m3 2c0-1.2 1-2 2-2"/><path d="M3 10h18"/></svg></span>
-              <b>Клиент</b><small>Выбирать блюда, смотреть состав и отправлять заказ.</small><span class="intro-role-check" aria-hidden="true">✓</span>
-            </button>
-            <button type="button" class="intro-role-choice" role="radio" aria-checked="false" data-a="introRolePick" data-id="admin">
-              <span class="intro-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13h16l-1.4 7H5.4L4 13Z"/><path d="M7 13V9a5 5 0 0 1 10 0v4M9 9h6"/><path d="M3 13h18"/></svg></span>
-              <b>Повар</b><small>Добавлять рецепты, собирать меню и принимать заказы.</small><span class="intro-role-check" aria-hidden="true">✓</span>
-            </button>
-          </div>
-        </div>
-      </section>
+${guidePages}
     </div>
     <footer class="intro-footer">
       <button type="button" class="intro-skip" data-a="introSkip">Пропустить</button>

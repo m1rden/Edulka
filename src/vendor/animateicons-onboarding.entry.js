@@ -8,6 +8,7 @@ import {
   Calendar01,
   BookOpen01,
 } from '@animateicons/vanilla/huge';
+import { Repeat } from '@animateicons/vanilla/lucide';
 
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 const playIcon=icon=>{if(!motionQuery.matches)icon?.startAnimation()};
@@ -36,7 +37,7 @@ if(nextButton&&nextTarget){
 
 const backButton=document.querySelector('.intro-back');
 if(backButton){
-  const icon=createIcon(ChevronLeft,{size:46,duration:1,color:'#ffffff'});
+  const icon=createIcon(ChevronLeft,{size:21,duration:1,color:'#ffffff'});
   const target=backButton.querySelector('.intro-back-icon');
   target?.replaceChildren(icon);
   backButton.addEventListener('pointerenter',()=>playIcon(icon));
@@ -44,6 +45,23 @@ if(backButton){
   backButton.addEventListener('focus',()=>playIcon(icon));
   backButton.addEventListener('blur',()=>icon.stopAnimation());
 }
+
+function mountRepeatIcons(){
+  document.querySelectorAll('.intro-replay-icon').forEach(target=>{
+    if(target.dataset.mounted)return;
+    const button=target.closest('[data-a="introReplay"]');
+    if(!button)return;
+    target.dataset.mounted='true';
+    const icon=createIcon(Repeat,{size:24,duration:1,color:'#ffffff'});
+    target.replaceChildren(icon);
+    button.addEventListener('pointerenter',()=>playIcon(icon));
+    button.addEventListener('pointerleave',()=>icon.stopAnimation());
+    button.addEventListener('focus',()=>playIcon(icon));
+    button.addEventListener('blur',()=>icon.stopAnimation());
+  });
+}
+mountRepeatIcons();
+new MutationObserver(mountRepeatIcons).observe(document.body,{childList:true,subtree:true});
 
 const icons=[];
 for(const [selector,shape] of [
