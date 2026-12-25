@@ -1,6 +1,29 @@
 /* ================= Диалоги ================= */
-const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null;
+const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='guest';
+function paintWelcomeRoleChoices(){introDlg?.querySelectorAll('.intro-role-choice').forEach(button=>{const selected=button.dataset.id===introRoleChoice;button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected?0:-1})}
+function setWelcomeRole(id){if(!['guest','admin'].includes(id))return;introRoleChoice=id;paintWelcomeRoleChoices()}
+introDlg?.addEventListener('keydown',e=>{
+  if(!e.target.closest('.intro-role-options')||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();const next=introRoleChoice==='guest'?'admin':'guest';setWelcomeRole(next);introDlg.querySelector(`.intro-role-choice[data-id="${next}"]`)?.focus();
+});
+function setWelcomeStep(step,animate=true){
+  introStep=step===2?2:1;
+  const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress span'),back=introDlg?.querySelector('.intro-back'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
+  pages?.forEach(page=>{page.hidden=+page.dataset.introPage!==introStep;page.classList.remove('intro-page-enter')});
+  if(progress)progress.style.width=introStep===1?'33.333%':'66.666%';
+  if(back)back.hidden=introStep===1;
+  if(next){next.dataset.a=introStep===1?'introNext':'introFinish';if(label)label.textContent=introStep===1?'Начать':'Продолжить'}
+  introDlg?.setAttribute('aria-labelledby',introStep===1?'intro-title':'intro-role-title');
+  introDlg?.setAttribute('aria-describedby',introStep===1?'intro-description':'intro-role-description');
+  if(introStep===2)paintWelcomeRoleChoices();
+  const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);
+  if(animate&&page){void page.offsetWidth;page.classList.add('intro-page-enter')}
+  if(animate&&introStep===1)revealIntroText();
+  const focusTarget=introStep===1?$('#intro-title'):introDlg?.querySelector('.intro-role-choice[aria-checked="true"]');
+  if(animate)requestAnimationFrame(()=>focusTarget?.focus({preventScroll:true}));
+}
 function revealIntroText(){
+
   const targets=[$('#intro-title'),$('#intro-description')].filter(Boolean),readText=node=>node.nodeType===Node.TEXT_NODE?node.textContent:node.nodeType===Node.ELEMENT_NODE?(node.tagName==='BR'?' ':Array.from(node.childNodes,readText).join('')):'';
   const charCounts=targets.map(el=>+(el.dataset.blurRevealCount||[...readText(el)].filter(c=>!/[\s]/.test(c)).length));
   const stagger=.02,duration=.6,heroEnd=.7,eyebrowEnd=heroEnd+.34,titleStart=eyebrowEnd,titleEnd=titleStart+Math.max(0,charCounts[0]-1)*stagger+duration,descriptionStart=titleEnd+.05,descriptionEnd=descriptionStart+Math.max(0,charCounts[1]-1)*stagger+duration;
@@ -35,7 +58,7 @@ function revealIntroText(){
 }
 function openWelcome(){
   if(!introDlg||introDlg.open)return;
-  introReturnFocus=document.activeElement;
+  introReturnFocus=document.activeElement;introRoleChoice=S.role==='admin'?'admin':'guest';setWelcomeStep(1,false);
   try{lockPage();introDlg.showModal();revealIntroText();requestAnimationFrame(()=>$('#intro-title')?.focus({preventScroll:true}))}
   catch(e){unlockPage();console.warn('[Edulka] welcome dialog could not open:',e?.message||e)}
 }
@@ -45,6 +68,7 @@ function openWelcomeSkipConfirm(){if(!introDlg?.open||dlg2?.open)return;dlg2.dat
 dlg2?.addEventListener('close',()=>{if(dlg2.dataset.k==='intro-skip-confirm'){delete dlg2.dataset.k;dlg2.removeAttribute('aria-labelledby');dlg2.removeAttribute('aria-describedby');dlg2.setAttribute('aria-label','Небольшое окно')}});
 function closeWelcomeSkipConfirm(afterClose){if(!dlg2?.open){afterClose?.();return}if(afterClose)dlg2.addEventListener('close',afterClose,{once:true});dlg2.close()}
 function finishWelcomeSkip(){closeWelcomeSkipConfirm(()=>{closeWelcome();tab=0;render(1,0);scrollTo({top:0})})}
+introDlg?.addEventListener('cancel',e=>{e.preventDefault();openWelcomeSkipConfirm()});
 introDlg?.addEventListener('close',()=>{markWelcomeSeen();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))});
 function lockPage(){
   const root=document.documentElement;if(root.classList.contains('lock'))return;
@@ -1557,7 +1581,10 @@ const A={
   introSkip:()=>openWelcomeSkipConfirm(),
   introSkipConfirm:()=>finishWelcomeSkip(),
   introSkipCancel:()=>closeWelcomeSkipConfirm(),
-  introStart:()=>{closeWelcome();tab=4;render(1,1);scrollTo({top:0});requestAnimationFrame(()=>$('#v .role-switch button')?.focus({preventScroll:true}))},
+  introNext:()=>setWelcomeStep(2),
+  introBack:()=>setWelcomeStep(1),
+  introRolePick:(id,button)=>{setWelcomeRole(id);button?.focus({preventScroll:true})},
+  introFinish:()=>{S.role=introRoleChoice;saveNow();closeWelcome();tab=4;render(1,1);scrollTo({top:0});requestAnimationFrame(()=>$('#v .role-switch button[aria-pressed="true"]')?.focus({preventScroll:true}))},
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
   foodPick:(name,t)=>foodAutoPick(name,t),
   digestToggle:(id,t)=>{S.digest=S.digest||{plan:true,shop:true,expiry:true,enabled:false,time:'08:00'};S.digest[id]=!S.digest[id];t.classList.toggle('on',S.digest[id]);t.setAttribute('aria-checked',String(S.digest[id]));save(1)},

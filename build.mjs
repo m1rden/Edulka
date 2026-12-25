@@ -63,25 +63,45 @@ ${css}
     </header>
     <div class="intro-progress" aria-hidden="true"><span></span></div>
     <div class="intro-scroll">
-      <div class="intro-hero" aria-hidden="true">
-        <span class="intro-ripple intro-ripple-a"></span><span class="intro-ripple intro-ripple-b"></span><span class="intro-ripple intro-ripple-c"></span>
-        <img class="intro-pot" src="food.png" alt="">
-        <span class="intro-feature intro-dishes"><i>🍝</i>Блюда</span>
-        <span class="intro-feature intro-cart"><i>🛒</i>Корзина</span>
-        <span class="intro-feature intro-timer"><i>⏱️</i>Таймер</span>
-        <span class="intro-feature intro-fridge"><i>🧊</i>Холодильник</span>
-        <span class="intro-feature intro-plan"><i>📅</i>План</span>
-      </div>
-      <div class="intro-copy">
-        <p class="intro-eyebrow">Добро пожаловать</p>
-        <h1 id="intro-title" tabindex="-1">Домашнее меню<br>для двоих.</h1>
-        <p id="intro-description">За пару шагов настроим приложение под вашу кухню — или вы сразу перейдёте к меню.</p>
-        <div class="intro-note"><span class="intro-note-icon" aria-hidden="true">!</span><p>Это знакомство можно будет снова пройти позднее во вкладке «Аккаунт».</p></div>
-      </div>
+      <section class="intro-page" data-intro-page="1">
+        <div class="intro-hero" aria-hidden="true">
+          <span class="intro-ripple intro-ripple-a"></span><span class="intro-ripple intro-ripple-b"></span><span class="intro-ripple intro-ripple-c"></span>
+          <img class="intro-pot" src="food.png" alt="">
+          <span class="intro-feature intro-dishes"><i>🍝</i>Блюда</span>
+          <span class="intro-feature intro-cart"><i>🛒</i>Корзина</span>
+          <span class="intro-feature intro-timer"><i>⏱️</i>Таймер</span>
+          <span class="intro-feature intro-fridge"><i>🧊</i>Холодильник</span>
+          <span class="intro-feature intro-plan"><i>📅</i>План</span>
+        </div>
+        <div class="intro-copy">
+          <p class="intro-eyebrow">Добро пожаловать</p>
+          <h1 id="intro-title" tabindex="-1">Домашнее меню<br>для двоих.</h1>
+          <p id="intro-description">За пару шагов настроим приложение под вашу кухню — или вы сразу перейдёте к меню.</p>
+          <div class="intro-note"><span class="intro-note-icon" aria-hidden="true">!</span><p>Это знакомство можно будет снова пройти позднее во вкладке «Аккаунт».</p></div>
+        </div>
+      </section>
+      <section class="intro-page intro-role-page" data-intro-page="2" hidden aria-labelledby="intro-role-title" aria-describedby="intro-role-description">
+        <div class="intro-copy">
+          <p class="intro-eyebrow">Шаг 2 · ваш формат</p>
+          <h1 id="intro-role-title" tabindex="-1">Кто будет готовить?</h1>
+          <p id="intro-role-description">Выберите режим, который подходит вам. Его можно поменять в профиле в любой момент.</p>
+          <div class="intro-role-options" role="radiogroup" aria-label="Выберите роль">
+            <button type="button" class="intro-role-choice" role="radio" aria-checked="false" data-a="introRolePick" data-id="guest">
+              <span class="intro-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5 9h-13L4 10Z"/><path d="M7 7c0-1.2 1-2 2-2m3 2c0-1.2 1-2 2-2m3 2c0-1.2 1-2 2-2"/><path d="M3 10h18"/></svg></span>
+              <b>Клиент</b><small>Выбирать блюда, смотреть состав и отправлять заказ.</small><span class="intro-role-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="intro-role-choice" role="radio" aria-checked="false" data-a="introRolePick" data-id="admin">
+              <span class="intro-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13h16l-1.4 7H5.4L4 13Z"/><path d="M7 13V9a5 5 0 0 1 10 0v4M9 9h6"/><path d="M3 13h18"/></svg></span>
+              <b>Повар</b><small>Добавлять рецепты, собирать меню и принимать заказы.</small><span class="intro-role-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
     <footer class="intro-footer">
       <button type="button" class="intro-skip" data-a="introSkip">Пропустить</button>
-      <button type="button" class="intro-start" data-a="introStart">Начать <span class="intro-start-icon" aria-hidden="true"></span></button>
+      <button type="button" class="intro-back" data-a="introBack" hidden>Назад</button>
+      <button type="button" class="intro-start" data-a="introNext"><span class="intro-start-label">Начать</span> <span class="intro-start-icon" aria-hidden="true"></span></button>
     </footer>
   </section>
 </dialog>
