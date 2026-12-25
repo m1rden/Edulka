@@ -2753,8 +2753,9 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-solo-row-copy{min-width:0;padding-top:2px}
 .guide-solo-row-copy b{display:block;color:var(--os);font:600 15px/20px var(--f)}
 .guide-solo-row-copy small{display:block;margin-top:2px;color:var(--osv);font:400 14px/20px var(--f)}
-.intro-page-enter .guide-solo-st{animation:guideSoloRise .75s var(--ease-emphasized-decel) both;animation-delay:calc(var(--solo-i,0)*70ms + 140ms)}
-@keyframes guideSoloRise{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+.guide-solo-screen .guide-solo-st{opacity:1;visibility:visible}
+.intro-page-enter.guide-solo-screen .guide-solo-st{opacity:1;visibility:visible;animation:guideSoloRise .75s var(--ease-emphasized-decel) both;animation-delay:calc(var(--solo-i,0)*70ms + 140ms)}
+@keyframes guideSoloRise{from{transform:translateY(22px);filter:blur(6px)}to{transform:none;filter:blur(0)}}
 .intro-card:has(.guide-solo-screen:not([hidden])) .intro-footer{gap:12px;padding-top:12px}
 .intro-card:has(.guide-solo-screen:not([hidden])) .intro-start{min-width:0;flex:1;justify-content:center;gap:8px;padding-inline:24px;font:500 15px/1 var(--f);letter-spacing:.01em;box-shadow:0 1px 2px rgba(11,95,196,.3),0 6px 16px -6px rgba(11,95,196,.55)}
 .intro-card:has(.guide-solo-screen:not([hidden])) .intro-start:hover{box-shadow:0 2px 4px rgba(11,95,196,.3),0 12px 24px -8px rgba(11,95,196,.6)}
@@ -2770,3 +2771,9 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
   .guide-solo-row-copy small{font-size:13px;line-height:19px}
   .intro-card:has(.guide-solo-screen:not([hidden])) .intro-start{padding-inline:18px}
 }
+
+/* Guide actions use the selected M3 theme; the default blue theme matches the supplied hex values. */
+.intro-dialog .intro-start{background:var(--guide-primary,var(--p));color:var(--op)}
+.intro-dialog .intro-start:not(:disabled):hover{background:color-mix(in srgb,var(--guide-primary,var(--p)) 88%,var(--os))}
+.intro-dialog .intro-back{background:var(--guide-back-bg,color-mix(in srgb,var(--sc) 88%,var(--p) 12%));color:var(--os)}
+.intro-dialog .intro-back:hover{background:color-mix(in srgb,var(--guide-back-bg,color-mix(in srgb,var(--sc) 88%,var(--p) 12%)) 88%,var(--p) 12%)}
