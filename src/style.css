@@ -2680,7 +2680,7 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 /* RoleScreen translated from animated-material-you-onboarding.zip. */
 .intro-role-page{font-family:var(--f);--role-primary:#0060c1;--role-on-primary:#fff;--role-container:#cfe5fe;--role-on-container:#3b536f;--role-surface:#f6f9ff;--role-muted:#424a56}
 .intro-role-page .intro-copy{padding:9px 4px 18px}
-.intro-role-page .intro-copy h1{margin:0;color:#161c24;font:700 28px/34px var(--f);letter-spacing:-.01em}
+.intro-role-page .intro-copy h1{margin:0;color:#161c24;font:700 28px/34px var(--fd);font-family:var(--fd)!important;letter-spacing:-.01em}
 .intro-role-page .intro-copy>p:not(.intro-eyebrow){margin:10px 0 0;color:var(--role-muted);font:400 15px/24px var(--f)}
 .intro-role-page .intro-role-options{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:20px;padding:5px 5px 10px}
 .intro-role-page .intro-role-choice{position:relative;display:block;width:100%;min-width:0;overflow:hidden;padding:20px;border:0;border-radius:28px;background:linear-gradient(135deg,#fff 0%,#f3f8ff 55%,#e7f1ff 100%);color:#161c24;text-align:left;cursor:pointer;isolation:isolate;box-shadow:0 0 0 1.5px rgba(0,96,193,.18),0 10px 28px -16px rgba(0,96,193,.45);transition:transform .5s cubic-bezier(.2,0,0,1),box-shadow .5s cubic-bezier(.2,0,0,1),background .5s cubic-bezier(.2,0,0,1)}
@@ -2703,7 +2703,7 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .intro-role-page .intro-role-choice.selected .intro-role-icon svg{transform:scale(1.1) rotate(-6deg)}
 @media(hover:hover) and (pointer:fine){.intro-role-page .intro-role-choice:not(.selected):hover .intro-role-icon{transform:scale(1.05);background:#c5ddff}.intro-role-page .intro-role-choice:not(.selected):hover .intro-role-icon svg{transform:scale(1.05)}}
 .intro-role-page .intro-role-copy{min-width:0;flex:1;padding-top:2px}
-.intro-role-page .intro-role-copy b{display:block;grid-column:auto;grid-row:auto;align-self:auto;margin:0;padding-right:0;color:#161c24;font:650 21px/24px var(--f);letter-spacing:-.01em}
+.intro-role-page .intro-role-copy b{display:block;grid-column:auto;grid-row:auto;align-self:auto;margin:0;padding-right:0;color:#161c24;font:600 21px/24px var(--fd);font-family:var(--fd)!important;letter-spacing:-.01em}
 .intro-role-page .intro-role-copy small{display:block;grid-column:auto;grid-row:auto;max-width:none;margin-top:6px;color:#424a56;font:500 14.5px/20px var(--f)}
 .intro-role-page .intro-role-check{position:absolute;top:19px;right:19px;z-index:2;display:grid;width:24px;height:24px;place-items:center;border:2px solid #c3cbd8;border-radius:50%;background:transparent;color:#fff;transition:all .38s cubic-bezier(.2,0,0,1)}
 .intro-role-page .intro-role-check i{font-style:normal;font-size:13px;font-weight:900;line-height:1;opacity:0;transform:scale(0);transition:transform .42s cubic-bezier(.34,1.56,.64,1),opacity .24s ease}
