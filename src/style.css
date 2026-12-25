@@ -2746,7 +2746,7 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .intro-hero,.guide-hero,.guide-done-hero,.guide-solo-hero,.guide-qr-hero,.guide-scan-panel{border-radius:var(--r) var(--r2) var(--r) var(--r2)}
 .guide-qr-hero{position:relative;overflow:hidden}
 .guide-qr-hero>.guide-fake-qr,.guide-scan-panel>.guide-scan-qr,.guide-scan-panel>.guide-scan-frame,.guide-scan-panel>p{z-index:1}
-.onboard-film-grain{position:absolute;z-index:0;top:-50%;left:-50%;width:200%;height:200%;background:url("./noise.png") repeat 0 0;animation:2200ms infinite onboardFilmGrain;pointer-events:none;opacity:.8;mix-blend-mode:soft-light}
+.onboard-film-grain{position:absolute;z-index:0;top:-50%;left:-50%;width:200%;height:200%;background:url("./noise.png") repeat 0 0;animation:2200ms steps(2,end) infinite onboardFilmGrain;pointer-events:none;opacity:.8;mix-blend-mode:soft-light}
 @keyframes onboardFilmGrain{0%,100%{background-position:0 0}10%{background-position:-5% -10%}20%{background-position:-15% 5%}30%{background-position:7% -25%}40%{background-position:20% 25%}50%{background-position:-25% 10%}60%{background-position:15% 5%}70%{background-position:0 15%}80%{background-position:25% 35%}90%{background-position:-10% 10%}}
 @media(prefers-reduced-motion:reduce){.onboard-film-grain{animation:none!important}}
 .guide-solo-hero .guide-burst{z-index:0}.guide-solo-hero .guide-burst::before{content:none}.guide-solo-hero .guide-burst i{animation:none}
