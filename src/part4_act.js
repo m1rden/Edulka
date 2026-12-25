@@ -1742,8 +1742,8 @@ const A={
   pin:()=>showPinModal('change'),
   pin_ok:()=>{if(Date.now()<(dlg2._pinRejectUntil||0))return;const p=($('#pin_inp')?.value||'').trim();if(p===S.pin){dlg2._pinRejectUntil=0;dlg2.close();applyRole('admin');T('Режим повара включён')}else{dlg2._pinRejectUntil=Date.now()+500;const i=$('#pin_inp'),m=$('#pinError');if(m){m.textContent='Неверный PIN-код';m.hidden=false;requestAnimationFrame(()=>{if(!m.hidden&&m.textContent)m.classList.add('show')})}if(i){i.value='';i.classList.remove('pin-invalid');void i.offsetWidth;i.classList.add('pin-invalid');i.focus()}}},
   pin_save:()=>{const p=($('#pin_inp')?.value||'').trim();if(/^\d{3,8}$/.test(p)){S.pin=p;save();dlg2.close();T('Пин-код повара изменён')}else T('Введите от 3 до 8 цифр')},
-  hue:(id,t)=>{themeBlend(()=>{setAccHue(+id);S.accSat=null;save(1);theme();render()})},
-  tmode:(id,t)=>{hap(8);const dark=m=>m==='indigo'||m==='violet',prev=effMode(),next=id==='auto'?(sysDark()?'indigo':'yapkg'):id,apply=()=>{S.tmode=id;save(1);theme();render()};if(prev===next){apply();return}if(dark(prev)!==dark(next))themeSwap(apply,t);else themeBlend(apply)},
+  hue:(id,t)=>{setAccHue(+id);S.accSat=null;saveNow();themeBlend(()=>{theme();render()})},
+  tmode:(id,t)=>{hap(8);const dark=m=>m==='indigo'||m==='violet',prev=effMode(),next=id==='auto'?(sysDark()?'indigo':'yapkg'):id;S.tmode=id;saveNow();const apply=()=>{theme();render()};if(prev===next){apply();return}if(dark(prev)!==dark(next))themeSwap(apply,t);else themeBlend(apply)},
   notif:async(_,t)=>{
     const LN=capPlugin('LocalNotifications');
     if(!S.notif){

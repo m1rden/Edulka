@@ -64,6 +64,7 @@ ${css}
     <div class="intro-progress" aria-hidden="true"><span></span></div>
     <div class="intro-scroll">
       <div class="intro-hero" aria-hidden="true">
+        <span class="intro-art-card"></span>
         <span class="intro-ripple intro-ripple-a"></span><span class="intro-ripple intro-ripple-b"></span><span class="intro-ripple intro-ripple-c"></span>
         <img class="intro-pot" src="food.png" alt="">
         <span class="intro-feature intro-dishes"><i>🍝</i>Блюда</span>
