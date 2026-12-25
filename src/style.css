@@ -2527,14 +2527,15 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 .intro-how-page .intro-extra-icons i{color:var(--intro-guide-accent)}
 .intro-how-page .intro-extra-snow{font-size:16px}
 @keyframes introSnowPulse{50%{transform:rotate(24deg) scale(1.08)}}
-.intro-role-page .intro-copy{padding-top:12px}
+.intro-role-page .intro-copy{padding:12px 4px 18px}
 .intro-role-page .intro-role-options{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px}
-.intro-role-choice{position:relative;display:flex;width:100%;min-width:0;min-height:148px;align-items:stretch;padding:14px 18px;border:1.5px solid color-mix(in srgb,var(--p) 25%,var(--ol));border-radius:27px;background:color-mix(in srgb,var(--p) 2%,var(--s));color:var(--os);text-align:left;cursor:pointer;overflow:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1),background .24s,border-color .24s,box-shadow .28s}
-.intro-role-choice:hover{z-index:2;transform:translateY(-5px) scale(1.02);border-color:color-mix(in srgb,var(--p) 62%,var(--ol));box-shadow:0 12px 24px color-mix(in srgb,var(--p) 25%,transparent)}
-.intro-role-choice.selected{border-color:var(--p);background:color-mix(in srgb,var(--pc) 26%,var(--s));box-shadow:0 0 0 1px color-mix(in srgb,var(--p) 14%,transparent)}
-.intro-role-choice.selected:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--p) 14%,transparent),0 12px 24px color-mix(in srgb,var(--p) 25%,transparent)}
+.intro-role-choice{position:relative;display:flex;width:100%;min-width:0;min-height:148px;align-items:stretch;padding:14px 18px;border:1.5px solid color-mix(in srgb,#0060c1 24%,#d9e7f8);border-radius:27px;background:color-mix(in srgb,#cfe5fe 12%,var(--s));color:var(--os);text-align:left;cursor:pointer;overflow:visible;transition:transform .4s cubic-bezier(.2,.7,.2,1),background .3s,border-color .3s,box-shadow .4s}
+.intro-role-choice:hover{z-index:2;transform:translateY(-3px) scale(1.012);border-color:color-mix(in srgb,#0060c1 38%,#a8cfff);box-shadow:0 10px 20px rgba(0,96,193,.15)}
+.intro-role-choice.selected{border-color:color-mix(in srgb,#0060c1 36%,#a8cfff);background:color-mix(in srgb,#cfe5fe 24%,var(--s));box-shadow:0 0 0 1px rgba(0,96,193,.08)}
+.intro-role-choice.selected:hover{box-shadow:0 0 0 1px rgba(0,96,193,.08),0 10px 20px rgba(0,96,193,.15)}
 .intro-role-choice:focus-visible{outline:3px solid color-mix(in srgb,var(--p) 55%,transparent);outline-offset:3px}
-.intro-role-icon{display:grid;width:64px;height:64px;flex:none;grid-column:1;grid-row:1 / span 2;align-self:center;place-items:center;border-radius:50%;background:var(--pc);color:var(--p)}
+.intro-role-icon{display:grid;width:64px;height:64px;flex:none;grid-column:1;grid-row:1 / span 2;align-self:center;place-items:center;border-radius:38% 62% 44% 56% / 50% 38% 62% 50%;background:#cfe5fe;color:#0060c1;transition:border-radius .35s cubic-bezier(.2,.7,.2,1),transform .35s}
+.intro-role-choice:hover .intro-role-icon{border-radius:56% 44% 60% 40% / 42% 60% 40% 58%;transform:rotate(-3deg) scale(1.035)}
 .intro-role-icon svg{display:block;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .intro-role-choice b{grid-column:2;grid-row:1;align-self:end;margin:0;padding-right:36px;color:var(--os);font:800 19px/1.22 var(--f)}
 .intro-role-choice small{grid-column:2;grid-row:2;max-width:none;color:var(--osv);font:500 14px/1.45 var(--f)}
@@ -2589,7 +2590,7 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 .intro-skip:hover{background:color-mix(in srgb,var(--p) 8%,transparent)}
 .intro-back{display:grid;width:48px;height:48px;flex:0 0 48px;place-items:center;padding:0;background:color-mix(in srgb,var(--sc) 82%,var(--osv));color:var(--os);box-shadow:none;transition:background .2s,transform .2s,color .2s}
 .intro-back:hover{background:color-mix(in srgb,var(--sch) 82%,var(--osv));color:var(--os)}.intro-back:active{transform:scale(.94)}
-.intro-back-icon{display:grid;width:22px;height:22px;place-items:center;color:currentColor;line-height:0}
+.intro-back-icon{display:grid;width:22px;height:22px;place-items:center;color:currentColor;line-height:0;transform:translateX(-1px)}
 .intro-back-icon svg{display:block;width:21px;height:21px;margin:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .intro-skip[hidden],.intro-back[hidden],.intro-start[hidden]{display:none}
 .intro-replay-icon{display:grid;width:24px;height:24px;flex:none;place-items:center;color:#fff}.intro-replay-icon svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
