@@ -2469,12 +2469,12 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 .intro-dialog[open]{display:grid;place-items:center;animation:none!important;contain:none!important}
 .intro-dialog[open]::backdrop{background:rgba(15,35,58,.38)!important;-webkit-backdrop-filter:blur(9px) saturate(.8)!important;backdrop-filter:blur(9px) saturate(.8)!important;animation:none!important}
 .intro-card{width:min(560px,100%);height:min(90dvh,860px);max-height:calc(100dvh - 16px);display:flex;flex-direction:column;overflow:hidden;border:1px solid color-mix(in srgb,var(--p) 14%,transparent);border-radius:32px;padding:14px 24px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,color-mix(in srgb,var(--p) 17%,var(--s)) 0%,color-mix(in srgb,var(--p) 5%,var(--s)) 31%,var(--s) 58%);box-shadow:0 28px 90px rgba(5,27,53,.3);animation:introCardIn .42s cubic-bezier(.2,.8,.2,1) both}
-.intro-head{display:flex;align-items:center;justify-content:space-between;min-height:48px;flex:none}
+.intro-card>.intro-head{position:relative;top:auto;z-index:2;display:flex;align-items:center;justify-content:space-between;min-height:48px;flex:none;margin:0;padding:0;border:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .intro-brand{display:flex;align-items:center;gap:9px;color:var(--os);font:700 13px/1 var(--f)}
 .intro-mark{display:grid;width:30px;height:30px;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--p) 13%,var(--s));color:var(--p)}
-.intro-hand{width:19px;height:19px}
-.intro-close{display:grid;width:40px;height:40px;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--osv);font:400 27px/1 var(--f);cursor:pointer;transition:background .18s,color .18s,transform .18s}
-.intro-close:hover{background:color-mix(in srgb,var(--os) 8%,transparent);color:var(--os)}
+.intro-hand{width:19px;height:19px;font-size:19px}
+.intro-close{display:grid;width:40px;height:40px;margin-right:-10px;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--osv);font:400 27px/1 var(--f);cursor:pointer;transition:background .18s,color .18s,transform .18s}
+.intro-close:hover,.intro-close:focus-visible{background:color-mix(in srgb,var(--os) 8%,transparent);color:var(--os)}
 .intro-close:active{transform:scale(.9)}
 .intro-close:focus-visible,.intro-skip:focus-visible,.intro-start:focus-visible{outline:3px solid color-mix(in srgb,var(--p) 65%,transparent);outline-offset:3px}
 .intro-progress{position:relative;height:5px;flex:none;margin:10px 0 12px;overflow:hidden;border-radius:99px;background:color-mix(in srgb,var(--p) 15%,var(--s))}
@@ -2507,6 +2507,19 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 .intro-start:hover{background:color-mix(in srgb,var(--p) 86%,var(--os));box-shadow:0 8px 18px color-mix(in srgb,var(--p) 30%,transparent)}
 .intro-start:active{transform:scale(.97)}
 .intro-start span{font-size:20px;font-weight:400;line-height:1}
+dialog.mid[data-k="intro-skip-confirm"]{width:calc(100vw - 24px);max-width:360px;max-height:none;overflow:visible;padding:24px 24px 20px;border:0;border-radius:30px;background:#fff;color:#1b222b;box-shadow:0 16px 48px rgba(0,0,0,.2)}
+dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.intro-skip-confirm{display:flex;flex-direction:column;align-items:center;text-align:center}
+.intro-confirm-icon{display:grid;width:56px;height:56px;margin:0 0 18px;place-items:center;border-radius:50%;background:#d9eaff;color:#0063c7;font-size:25px}
+.intro-skip-confirm h2{margin:0;color:#1b222b;font:800 22px/1.25 var(--fd);letter-spacing:-.35px}
+.intro-skip-confirm>p{margin:13px 0 24px;color:#515a66;font:500 15px/1.4 var(--f)}
+.intro-confirm-actions{display:flex;width:100%;align-items:center;justify-content:flex-end;gap:10px}
+.intro-confirm-skip,.intro-confirm-continue{min-height:48px;border:0;border-radius:999px;padding:0 18px;font:750 14px/1 var(--f);cursor:pointer;white-space:nowrap}
+.intro-confirm-skip{background:transparent;color:#0063c7}
+.intro-confirm-skip:hover{background:#edf5ff}
+.intro-confirm-continue{min-width:138px;background:#0063c7;color:#fff;box-shadow:0 5px 12px rgba(0,99,199,.24)}
+.intro-confirm-continue:hover{background:#0759ae}
+@media(max-width:360px){dialog.mid[data-k="intro-skip-confirm"]{padding:22px 18px 18px}.intro-confirm-actions{gap:4px}.intro-confirm-skip,.intro-confirm-continue{padding:0 13px}.intro-confirm-continue{min-width:126px}}
 @keyframes introCardIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes introPotFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
 @media(max-width:390px){.intro-dialog{padding:8px}.intro-card{height:min(96dvh,880px);padding-right:16px;padding-left:16px;border-radius:27px}.intro-hero{height:clamp(190px,29dvh,235px)}.intro-feature{min-height:31px;padding:5px 9px;font-size:11px}.intro-copy{padding-top:19px}.intro-copy h1{font-size:29px}}

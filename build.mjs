@@ -29,6 +29,7 @@ const html=`<!DOCTYPE html>
 <meta name="apple-mobile-web-app-title" content="Едулька">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/iconoir-icons/iconoir@main/css/iconoir.css">
 <meta name="app-version" content="${APP_VER}">
 <style>
 ${fonts}
@@ -56,7 +57,7 @@ ${css}
 <dialog id="introDlg" class="intro-dialog" aria-labelledby="intro-title" aria-describedby="intro-description">
   <section class="intro-card">
     <header class="intro-head">
-      <div class="intro-brand"><span class="intro-mark" aria-hidden="true"><svg class="intro-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 12V3.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 11.5V5a1.5 1.5 0 0 1 3 0v10"/><path d="M17 10.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.8-2.4L3.5 15a1.5 1.5 0 0 1 2.3-1.9L8 15"/></svg></span><span>Знакомство</span></div>
+      <div class="intro-brand"><span class="intro-mark" aria-hidden="true"><i class="iconoir-peace-hand intro-hand"></i></span><span>Знакомство</span></div>
       <button type="button" class="intro-close" data-a="introSkip" aria-label="Закрыть знакомство">×</button>
     </header>
     <div class="intro-progress" aria-hidden="true"><span></span></div>
