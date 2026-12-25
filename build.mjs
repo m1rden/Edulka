@@ -56,13 +56,14 @@ ${css}
 <dialog id="introDlg" class="intro-dialog" aria-labelledby="intro-title" aria-describedby="intro-description">
   <section class="intro-card">
     <header class="intro-head">
-      <div class="intro-brand"><span class="intro-mark" aria-hidden="true">🍲</span><span>Знакомство</span></div>
+      <div class="intro-brand"><span class="intro-mark" aria-hidden="true"><svg class="intro-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 12V3.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 11.5V5a1.5 1.5 0 0 1 3 0v10"/><path d="M17 10.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.8-2.4L3.5 15a1.5 1.5 0 0 1 2.3-1.9L8 15"/></svg></span><span>Знакомство</span></div>
       <button type="button" class="intro-close" data-a="introSkip" aria-label="Закрыть знакомство">×</button>
     </header>
     <div class="intro-progress" aria-hidden="true"><span></span></div>
     <div class="intro-scroll">
       <div class="intro-hero" aria-hidden="true">
-        <img class="intro-pot" src="welcome-pot.webp" alt="">
+        <span class="intro-ripple intro-ripple-a"></span><span class="intro-ripple intro-ripple-b"></span><span class="intro-ripple intro-ripple-c"></span>
+        <img class="intro-pot" src="food.png" alt="">
         <span class="intro-feature intro-dishes"><i>🍝</i>Блюда</span>
         <span class="intro-feature intro-cart"><i>🛒</i>Корзина</span>
         <span class="intro-feature intro-timer"><i>⏱️</i>Таймер</span>
@@ -71,9 +72,9 @@ ${css}
       </div>
       <div class="intro-copy">
         <p class="intro-eyebrow">Добро пожаловать</p>
-        <h1 id="intro-title" tabindex="-1">Домашнее меню для двоих.</h1>
+        <h1 id="intro-title" tabindex="-1">Домашнее меню<br>для двоих.</h1>
         <p id="intro-description">За пару шагов настроим приложение под вашу кухню — или вы сразу перейдёте к меню.</p>
-        <p class="intro-note">Это знакомство можно будет снова пройти позднее во вкладке «Аккаунт».</p>
+        <div class="intro-note"><span class="intro-note-icon" aria-hidden="true">!</span><p>Это знакомство можно будет снова пройти позднее во вкладке «Аккаунт».</p></div>
       </div>
     </div>
     <footer class="intro-footer">
