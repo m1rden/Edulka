@@ -2732,22 +2732,41 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 @keyframes zipRoleReady{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
 .intro-card:has(.intro-role-page:not([hidden])) .intro-back:hover .intro-back-icon{translate:-3px 0}
 
-/* Final solo-complete screen: spacing and full-width action match the supplied reference. */
-.intro-card:has(.intro-page[data-intro-page="16"]:not([hidden])){width:min(640px,100%);padding-right:5px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-left:5px}
-.intro-card:has(.intro-page[data-intro-page="16"]:not([hidden])) .intro-footer{width:100%;justify-content:flex-start;gap:12px;padding-top:10px}
-.intro-card:has(.intro-page[data-intro-page="16"]:not([hidden])) .intro-back{width:48px;height:48px;flex:0 0 48px}
-.intro-card:has(.intro-page[data-intro-page="16"]:not([hidden])) .intro-start{min-width:0;min-height:48px;flex:1;padding-inline:16px;font-size:15px}
-.intro-page[data-intro-page="16"] .guide-tips{gap:16px;padding:16px;border-radius:24px;background:color-mix(in srgb,var(--p) 5%,var(--sc))}
-.intro-page[data-intro-page="16"] .guide-tips>div{align-items:center;gap:14px}
-.intro-page[data-intro-page="16"] .guide-tips>div>.guide-tip-icon{width:40px;height:40px;border-radius:15px}
-.intro-page[data-intro-page="16"] .guide-tips>div>.guide-tip-icon svg{width:20px;height:20px}
-.intro-page[data-intro-page="16"] .guide-tips p{gap:2px}
-.intro-page[data-intro-page="16"] .guide-tips b{font:700 15px/20px var(--f)}
-.intro-page[data-intro-page="16"] .guide-tips small{font:500 14px/20px var(--f)}
+/* SoloDone ported from animated-material-you-onboarding.zip. */
+.guide-solo-screen{gap:0;padding:8px 0 16px}
+.guide-solo-hero{position:relative;flex:none;height:200px;min-height:200px;overflow:hidden;border-radius:28px;background:linear-gradient(135deg,#c8e0ff 0%,#dcecff 52%,#eef6ff 100%);isolation:isolate}
+.guide-solo-hero::before,.guide-solo-hero::after{position:absolute;z-index:0;width:176px;height:176px;border-radius:50%;filter:blur(40px);content:"";animation:guideDrift 9s ease-in-out infinite alternate}
+.guide-solo-hero::before{top:-42px;left:-32px;background:rgba(127,182,255,.6)}
+.guide-solo-hero::after{right:-40px;bottom:-56px;background:rgba(185,215,255,.8);animation-delay:-3s}
+.guide-solo-hero-content{position:relative;z-index:1;display:grid;height:100%;place-items:center}
+.guide-solo-hero .guide-burst{z-index:0}.guide-solo-hero .guide-burst::before{content:none}
+.guide-solo-blob-pop{position:relative;z-index:1;animation:guidePop .55s var(--ease-spring) .2s both}
+.guide-solo-blob{display:grid;width:96px;height:96px;place-items:center;border-radius:38% 62% 55% 45%/45% 40% 60% 55%;background:#fff;box-shadow:0 20px 40px -16px rgba(0,0,0,.35);animation:guideMorph 9s ease-in-out infinite}
+.guide-solo-house{display:block;font-size:48px;line-height:1;animation:guideFloat 5.5s ease-in-out infinite}
+.guide-solo-copy{margin-top:24px;padding:0}
+.guide-solo-copy h1{margin:0;color:var(--os);font:600 28px/34px var(--f);font-family:var(--f)!important;letter-spacing:-.01em}
+.guide-solo-copy p{margin:10px 0 0;color:var(--osv);font:400 15px/24px var(--f)}
+.guide-solo-tips{display:grid;gap:14px;margin-top:20px;padding:16px;border-radius:22px;background:var(--sc)}
+.guide-solo-row{display:flex;align-items:flex-start;gap:14px}
+.guide-solo-tip-icon{display:grid;width:40px;height:40px;flex:none;place-items:center;border-radius:16px;background:var(--pc);color:var(--p)}
+.guide-solo-tip-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.guide-solo-row-copy{min-width:0;padding-top:2px}
+.guide-solo-row-copy b{display:block;color:var(--os);font:600 15px/20px var(--f)}
+.guide-solo-row-copy small{display:block;margin-top:2px;color:var(--osv);font:400 14px/20px var(--f)}
+.intro-page-enter .guide-solo-st{animation:guideSoloRise .75s var(--ease-emphasized-decel) both;animation-delay:calc(var(--solo-i,0)*70ms + 140ms)}
+@keyframes guideSoloRise{from{opacity:0;transform:translateY(22px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+.intro-card:has(.guide-solo-screen:not([hidden])) .intro-footer{gap:12px;padding-top:12px}
+.intro-card:has(.guide-solo-screen:not([hidden])) .intro-start{min-width:0;flex:1;justify-content:center;gap:8px;padding-inline:24px;font:500 15px/1 var(--f);letter-spacing:.01em;box-shadow:0 1px 2px rgba(11,95,196,.3),0 6px 16px -6px rgba(11,95,196,.55)}
+.intro-card:has(.guide-solo-screen:not([hidden])) .intro-start:hover{box-shadow:0 2px 4px rgba(11,95,196,.3),0 12px 24px -8px rgba(11,95,196,.6)}
 @media(max-width:390px){
-  .intro-card:has(.intro-page[data-intro-page="16"]:not([hidden])){padding-right:5px;padding-left:5px}
-  .intro-page[data-intro-page="16"] .guide-tips{gap:14px;padding:14px;border-radius:22px}
-  .intro-page[data-intro-page="16"] .guide-tips>div{gap:12px}
-  .intro-page[data-intro-page="16"] .guide-tips b{font-size:14px}
-  .intro-page[data-intro-page="16"] .guide-tips small{font-size:13px;line-height:19px}
+  .guide-solo-screen{padding:6px 0 12px}
+  .guide-solo-hero{height:180px;min-height:180px}
+  .guide-solo-copy{margin-top:20px}
+  .guide-solo-copy h1{font-size:26px;line-height:32px}
+  .guide-solo-copy p{font-size:14px;line-height:22px}
+  .guide-solo-tips{gap:12px;margin-top:16px;padding:14px}
+  .guide-solo-row{gap:12px}
+  .guide-solo-row-copy b{font-size:14px}
+  .guide-solo-row-copy small{font-size:13px;line-height:19px}
+  .intro-card:has(.guide-solo-screen:not([hidden])) .intro-start{padding-inline:18px}
 }
