@@ -2468,19 +2468,18 @@ dialog .empty div{border-radius:50%;-webkit-mask:none;mask:none}
 .intro-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:8px;border:0;background:transparent;color:var(--os);overflow:hidden}
 .intro-dialog[open]{display:grid;place-items:center;animation:none!important;contain:none!important}
 .intro-dialog[open]::backdrop{background:rgba(15,35,58,.38)!important;-webkit-backdrop-filter:blur(9px) saturate(.8)!important;backdrop-filter:blur(9px) saturate(.8)!important;animation:none!important}
-.intro-card{width:min(560px,100%);height:min(90dvh,860px);max-height:calc(100dvh - 16px);display:flex;flex-direction:column;overflow:hidden;border:1px solid color-mix(in srgb,var(--p) 14%,transparent);border-radius:32px;padding:14px 24px calc(30px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,color-mix(in srgb,var(--p) 17%,var(--s)) 0%,color-mix(in srgb,var(--p) 5%,var(--s)) 31%,var(--s) 58%);box-shadow:0 28px 90px rgba(5,27,53,.3);animation:introCardIn .42s cubic-bezier(.2,.8,.2,1) both}
+.intro-card{width:min(560px,100%);height:min(90dvh,860px);max-height:calc(100dvh - 16px);display:flex;flex-direction:column;overflow:hidden;border:1px solid color-mix(in srgb,var(--p) 14%,transparent);border-radius:32px;padding:14px 24px calc(30px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 88% 5%,color-mix(in srgb,var(--p) 30%,transparent),transparent 42%),linear-gradient(145deg,color-mix(in srgb,var(--s) 84%,white) 0%,color-mix(in srgb,var(--s) 91%,var(--pc)) 52%,color-mix(in srgb,var(--s) 86%,white) 100%);box-shadow:0 28px 90px rgba(5,27,53,.3);animation:introCardIn .42s cubic-bezier(.2,.8,.2,1) both}
 .intro-card>.intro-head{position:relative;top:auto;z-index:2;display:flex;align-items:center;justify-content:space-between;min-height:48px;flex:none;margin:0;padding:0;border:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .intro-brand{display:flex;align-items:center;gap:9px;color:var(--os);font:700 13px/1 var(--f)}
-.intro-mark{display:grid;width:30px;height:30px;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--p) 13%,var(--s));color:var(--p)}
+.intro-mark{display:grid;width:30px;height:30px;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--p) 23%,var(--s));color:var(--p)}
 .intro-hand{width:19px;height:19px;font-size:19px}
 .intro-close{display:grid;width:40px;height:40px;margin-right:-10px;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--osv);font:400 27px/1 var(--f);cursor:pointer;transition:background .18s,color .18s,transform .18s}
 .intro-close:hover,.intro-close:focus-visible{background:color-mix(in srgb,var(--os) 8%,transparent);color:var(--os)}
 .intro-close:active{transform:scale(.9)}
 .intro-close:focus-visible,.intro-skip:focus-visible,.intro-start:focus-visible{outline:3px solid color-mix(in srgb,var(--p) 65%,transparent);outline-offset:3px}
-.intro-progress{position:relative;display:grid;width:min(260px,72%);height:5px;flex:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px auto 12px;overflow:hidden;border-radius:99px;background:transparent}
-.intro-progress span{position:relative;display:block;height:100%;overflow:hidden;border-radius:inherit;background:color-mix(in srgb,var(--p) 24%,var(--s))}
-.intro-progress span.is-active{background:var(--p)}
-.intro-progress span.is-active::after{position:absolute;inset:-4px auto -4px -45%;width:42%;content:"";background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-22deg);animation:introShimmer 2.2s ease-in-out infinite}
+.intro-progress{position:relative;width:min(260px,72%);height:5px;flex:none;margin:10px auto 12px;overflow:hidden;border-radius:99px;background:color-mix(in srgb,var(--p) 24%,var(--s))}
+.intro-progress span{position:relative;display:block;width:33.333%;height:100%;overflow:hidden;border-radius:inherit;background:var(--p)}
+.intro-progress span::after{position:absolute;inset:-4px auto -4px -45%;width:42%;content:"";background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-22deg);animation:introShimmer 2.2s ease-in-out infinite}
 @keyframes introShimmer{to{left:130%}}
 .intro-scroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
 .intro-scroll::-webkit-scrollbar{display:none}

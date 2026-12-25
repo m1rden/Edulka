@@ -61,7 +61,7 @@ ${css}
       <div class="intro-brand"><span class="intro-mark" aria-hidden="true"><i class="iconoir-peace-hand intro-hand"></i></span><span>Знакомство</span></div>
       <button type="button" class="intro-close" data-a="introSkip" aria-label="Закрыть знакомство">×</button>
     </header>
-    <div class="intro-progress" aria-hidden="true"><span class="is-active"></span><span></span><span></span></div>
+    <div class="intro-progress" aria-hidden="true"><span></span></div>
     <div class="intro-scroll">
       <div class="intro-hero" aria-hidden="true">
         <span class="intro-ripple intro-ripple-a"></span><span class="intro-ripple intro-ripple-b"></span><span class="intro-ripple intro-ripple-c"></span>
