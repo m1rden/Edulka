@@ -19,7 +19,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Hugeicons free core icon shapes included in the local bundle: ChevronLeft, ChevronRight, ShoppingBasket01, Send, Timer01, Calendar01, BookOpen01 — MIT License
+Hugeicons free core icon shapes included in the local bundle: ChevronLeft, ChevronRight, Calendar01, BookOpen01 — MIT License
 Copyright (c) 2025 Hugeicons
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -40,7 +40,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Lucide Repeat icon shape included in the local bundle — ISC License
+Lucide Repeat, ShoppingBasket, MessageSquareShare, and ListOrdered icon shapes included in the local bundle — ISC License
 Copyright (c) 2026 Lucide Icons and Contributors
 
 Permission to use, copy, modify, and/or distribute this software for any

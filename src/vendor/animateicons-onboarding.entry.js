@@ -2,13 +2,10 @@ import { createIcon } from '@animateicons/vanilla';
 import {
   ChevronLeft,
   ChevronRight,
-  ShoppingBasket01,
-  Send,
-  Timer01,
   Calendar01,
   BookOpen01,
 } from '@animateicons/vanilla/huge';
-import { Repeat } from '@animateicons/vanilla/lucide';
+import { Repeat, ShoppingBasket, MessageSquareShare, ListOrdered } from '@animateicons/vanilla/lucide';
 
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 const playIcon=icon=>{if(!motionQuery.matches)icon?.startAnimation()};
@@ -65,15 +62,16 @@ new MutationObserver(mountRepeatIcons).observe(document.body,{childList:true,sub
 
 const icons=[];
 for(const [selector,shape] of [
-  ['[data-intro-icon="basket"]',ShoppingBasket01],
-  ['[data-intro-icon="send"]',Send],
-  ['[data-intro-icon="timer"]',Timer01],
+  ['[data-intro-icon="basket"]',ShoppingBasket],
+  ['[data-intro-icon="send"]',MessageSquareShare],
+  ['[data-intro-icon="steps"]',ListOrdered],
   ['[data-intro-icon="calendar"]',Calendar01],
   ['[data-intro-icon="book"]',BookOpen01],
 ]){
   const target=document.querySelector(selector);
   if(target){
-    const icon=mountAnimatedIcon(target,shape,{size:selector.includes('intro-icon="basket')||selector.includes('intro-icon="send')||selector.includes('intro-icon="timer')?23:16,duration:1,color:getComputedStyle(target).color});
+    const largeStepIcon=['basket','send','steps'].some(name=>selector.includes(`intro-icon="${name}"`));
+    const icon=mountAnimatedIcon(target,shape,{size:largeStepIcon?35:16,duration:1,color:largeStepIcon?'#ffffff':getComputedStyle(target).color});
     if(icon)icons.push(icon);
   }
 }
