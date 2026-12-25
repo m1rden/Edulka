@@ -23,7 +23,7 @@ function setWelcomeStep(step,animate=true,replayText=true){
   if(animate&&page&&introStep>1){void page.offsetWidth;page.classList.add('intro-page-enter')}
   if(animate&&introStep===1&&replayText)revealIntroText();
   const focusTarget=introStep===1?$('#intro-title'):introStep===2?$('#intro-how-title'):introDlg?.querySelector('.intro-role-choice[aria-checked="true"]');
-  if(animate)requestAnimationFrame(()=>focusTarget?.focus({preventScroll:true}));
+  if(animate)requestAnimationFrame(()=>{focusTarget?.focus({preventScroll:true});if(introStep===2)window.playIntroGuideIcons?.()});
 }
 function revealIntroText(){
 

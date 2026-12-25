@@ -14,7 +14,7 @@ const fonts=[
  fontFace('JetBrains Mono','jbmono-cyr.woff2','400 700',CYR),fontFace('JetBrains Mono','jbmono-lat.woff2','400 700',LAT)
 ].join('\n');
 const css=S('src/style.css');
-const animateChevron=S('src/vendor/animateicons-chevron-right.js');
+const animateOnboarding=S('src/vendor/animateicons-onboarding.js');
 const js=['src/vendor/supabase-js-2.120.1.js','src/wavy.js','src/part1_core.js','src/part1_shapes.js','src/part2_model.js','src/part3_ui.js','src/part4_act.js','src/supabase_pilot.js','src/recipe_import_bridge.js'].map(S).join('\n');
 const html=`<!DOCTYPE html>
 <html lang="ru"><head>
@@ -85,11 +85,11 @@ ${css}
           <h1 id="intro-how-title" tabindex="-1">Как это работает</h1>
           <p class="intro-how-lead" id="intro-how-description">Сначала повар добавляет блюда в меню. Затем — всего три шага до ужина.</p>
           <ol class="intro-steps">
-            <li class="intro-step-card"><span class="intro-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18l-2 10H5L3 10Z"/><path d="m8 10 4-6 4 6M9 14v3m6-3v3"/></svg><b>1</b></span><span class="intro-step-copy"><strong>Выбираете блюда</strong><small>Листаете меню и добавляете порции — калории и время считаются сами.</small></span></li>
-            <li class="intro-step-card"><span class="intro-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg><b>2</b></span><span class="intro-step-copy"><strong>Отправляете заказ</strong><small>Заказ сразу приходит повару — прямо в приложении.</small></span></li>
-            <li class="intro-step-card"><span class="intro-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg><b>3</b></span><span class="intro-step-copy"><strong>Готовите по шагам</strong><small>Пошаговый рецепт, нужные продукты и таймер, который не остановится.</small></span></li>
+            <li class="intro-step-card"><span class="intro-step-icon" aria-hidden="true"><span class="intro-step-icon-art" data-intro-icon="basket"></span><b>1</b></span><span class="intro-step-copy"><strong>Выбираете блюда</strong><small>Листаете меню и добавляете порции — калории и время считаются сами.</small></span></li>
+            <li class="intro-step-card"><span class="intro-step-icon" aria-hidden="true"><span class="intro-step-icon-art" data-intro-icon="send"></span><b>2</b></span><span class="intro-step-copy"><strong>Отправляете заказ</strong><small>Заказ сразу приходит повару — прямо в приложении.</small></span></li>
+            <li class="intro-step-card"><span class="intro-step-icon" aria-hidden="true"><span class="intro-step-icon-art" data-intro-icon="timer"></span><b>3</b></span><span class="intro-step-copy"><strong>Готовите по шагам</strong><small>Пошаговый рецепт, нужные продукты и таймер, который не остановится.</small></span></li>
           </ol>
-          <div class="intro-extras"><span class="intro-extra-icons" aria-hidden="true"><i>❄</i><i>▦</i><i>▣</i></span><span>В придачу: <b>холодильник, план на неделю</b> и свои рецепты.</span></div>
+          <div class="intro-extras"><span class="intro-extra-icons" aria-hidden="true"><i class="intro-extra-snow">❄</i><i><span data-intro-icon="calendar"></span></i><i><span data-intro-icon="book"></span></i></span><span>В придачу: <b>холодильник, план на неделю</b> и свои рецепты.</span></div>
         </div>
       </section>
       <section class="intro-page intro-role-page" data-intro-page="3" hidden aria-labelledby="intro-role-title" aria-describedby="intro-role-description">
@@ -112,7 +112,7 @@ ${css}
     </div>
     <footer class="intro-footer">
       <button type="button" class="intro-skip" data-a="introSkip">Пропустить</button>
-      <button type="button" class="intro-back" data-a="introBack" aria-label="Назад" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg></button>
+      <button type="button" class="intro-back" data-a="introBack" aria-label="Назад" hidden><span class="intro-back-icon" aria-hidden="true"></span></button>
       <button type="button" class="intro-start" data-a="introNext"><span class="intro-start-label">Начать</span> <span class="intro-start-icon" aria-hidden="true"></span></button>
     </footer>
   </section>
@@ -125,7 +125,7 @@ ${css}
 ${js}
 </script>
 <script>
-${animateChevron}
+${animateOnboarding}
 </script>
 </body></html>`;
 fs.writeFileSync(path.join(R,'index.html'),html);
