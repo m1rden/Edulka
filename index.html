@@ -2912,7 +2912,10 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-screen[data-intro-page="5"] .guide-check-item.done{background:var(--guide-check-surface-done,color-mix(in srgb,var(--guide-primary,var(--p)) 18%,var(--sc)));border-color:color-mix(in srgb,var(--guide-primary,var(--p)) 34%,transparent)}
 .guide-screen[data-intro-page="5"] .guide-check-item.done>span:first-child{border-color:var(--guide-primary,var(--p));background:var(--guide-primary,var(--p));color:var(--guide-on-primary,var(--op));transform:scale(1.06)}
 .guide-screen[data-intro-page="5"] .guide-check-item:active{transform:scale(.985)}
-.guide-screen[data-intro-page="5"] .guide-outline-button{min-height:50px;margin-top:2px}
+.guide-screen[data-intro-page="5"] .guide-outline-button{min-height:50px;margin-top:2px;border-color:color-mix(in srgb,var(--guide-primary,var(--p)) 42%,transparent);color:var(--guide-primary,var(--p));font-size:13px;transition:background .22s,border-color .22s,transform .22s,box-shadow .22s}
+.guide-screen[data-intro-page="5"] .guide-outline-button svg{width:18px;height:18px;color:inherit}
+.guide-screen[data-intro-page="5"] .guide-outline-button:hover{border-color:color-mix(in srgb,var(--guide-primary,var(--p)) 62%,transparent);background:color-mix(in srgb,var(--guide-primary,var(--p)) 9%,var(--sc));box-shadow:0 5px 14px color-mix(in srgb,var(--guide-primary,var(--p)) 12%,transparent);transform:translateY(-1px)}
+.guide-screen[data-intro-page="5"] .guide-outline-button:focus-visible{outline:3px solid color-mix(in srgb,var(--guide-primary,var(--p)) 45%,transparent);outline-offset:3px}
 @media(max-width:390px){.guide-screen[data-intro-page="5"]{gap:20px}.guide-screen[data-intro-page="5"] .guide-checklist{gap:11px}.guide-screen[data-intro-page="5"] .guide-check-item{min-height:68px;padding:13px 14px;gap:12px}}
 
 /* SQL setup screen: larger readable copy, syntax-highlighted code, and theme-aware reference surfaces. */
