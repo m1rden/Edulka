@@ -186,11 +186,11 @@ async function guideVerify(){
   guideData.url=url;guideData.key=key;guideData.verified=false;setGuideVerifyStatus('pending','Проверяем соединение с Supabase…');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   try{
-    const response=await fetch(`${url}/rest/v1/`,{method:'GET',headers:{apikey:key,Authorization:`Bearer ${key}`},cache:'no-store',signal:controller.signal});
-    if(!response.ok)throw new Error(`HTTP ${response.status}`);
+    const response=await fetch(`${url}/rest/v1/`,{method:'GET',headers:{apikey:key,Accept:'application/openapi+json'},cache:'no-store',signal:controller.signal});
+    if(!response.ok){const failure=new Error(`HTTP ${response.status}`);failure.status=response.status;throw failure}
     guideData.verified=true;setGuideVerifyStatus('ok','Соединение с хранилищем установлено.');
   }catch(error){
-    const message=error?.name==='AbortError'?'Сервер не ответил вовремя. Проверьте соединение и URL.':'Не удалось подключиться. Проверьте URL и публичный ключ.';
+    const message=error?.name==='AbortError'?'Сервер не ответил вовремя. Проверьте соединение и URL.':error?.status===401||error?.status===403?'Supabase отклонил ключ. Проверьте, что это публичный publishable / anon ключ.':error?.status===404?'Проект не найден по этому URL. Проверьте адрес Supabase.':'Не удалось подключиться. Проверьте URL, ключ и соединение.';
     setGuideVerifyStatus('error',message);
   }finally{clearTimeout(timer);syncGuideFields()}
 }
