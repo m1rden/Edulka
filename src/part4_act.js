@@ -175,10 +175,6 @@ function guideKeyIsPublic(value){
   const parts=key.split('.');if(parts.length===3){try{const payload=JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));if(payload.role==='service_role')return false}catch{}}
   return true;
 }
-function guideKeyIsLegacyAnonJwt(value){
-  const parts=String(value||'').trim().split('.');if(parts.length!==3)return false;
-  try{return JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='anon'}catch{return false}
-}
 function setGuideVerifyStatus(kind,message){
   const status=introDlg?.querySelector('[data-guide-verify-state]');if(!status)return;
   status.classList.toggle('ok',kind==='ok');const icon=kind==='ok'?'check':kind==='error'?'warn':'refresh';
@@ -190,20 +186,12 @@ async function guideVerify(){
   guideData.url=url;guideData.key=key;guideData.verified=false;setGuideVerifyStatus('pending','Проверяем соединение с Supabase…');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   try{
-    const endpoint=`${url}/rest/v1/`,legacyAnon=guideKeyIsLegacyAnonJwt(key),projectHost=new URL(url).hostname.replace(/[^a-z0-9]/gi,'-');
-    let accessToken='';
-    try{
-      const probeClient=SB.client&&SB.url===url&&SB.key===key?SB.client:window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false,storageKey:`edulka-sb-${APP_CHANNEL}-${projectHost}`}});
-      const session=await probeClient.auth.getSession();accessToken=session?.data?.session?.access_token||'';
-    }catch{}
-    const request=bearer=>{const headers={apikey:key,Accept:'application/openapi+json'};if(bearer)headers.Authorization=`Bearer ${bearer}`;return fetch(endpoint,{method:'GET',headers,cache:'no-store',signal:controller.signal})};
-    let response=await request(accessToken||(legacyAnon?key:''));
-    /* If the saved user session has expired, retry the public API-key path once. */
-    if(!response.ok&&(response.status===401||response.status===403)&&(accessToken||!legacyAnon))response=await request(key);
+    /* Health endpoint checks the project API key itself; no Supabase user account/session is needed. */
+    const response=await fetch(`${url}/auth/v1/health`,{method:'GET',headers:{apikey:key,Accept:'application/json'},cache:'no-store',signal:controller.signal});
     if(!response.ok){const failure=new Error(`HTTP ${response.status}`);failure.status=response.status;throw failure}
-    guideData.verified=true;setGuideVerifyStatus('ok','Соединение с хранилищем установлено.');
+    guideData.verified=true;setGuideVerifyStatus('ok','Соединение с Supabase установлено.');
   }catch(error){
-    const message=error?.name==='AbortError'?'Сервер не ответил вовремя. Проверьте соединение и URL.':error?.status===401?'Supabase вернул 401: не принял сессию или API-ключ. Проверьте, что URL и ключ от одного проекта, или войдите снова.':error?.status===403?'Supabase вернул 403: проверьте доступ к API проекта.':error?.status===404?'Проект не найден по этому URL. Проверьте адрес Supabase.':'Не удалось подключиться. Проверьте URL, ключ и соединение.';
+    const message=error?.name==='AbortError'?'Сервер не ответил вовремя. Проверьте соединение и URL.':error?.status===401?'Supabase отклонил API-ключ. Для проверки аккаунт не нужен: убедитесь, что это publishable/anon ключ именно этого проекта.':error?.status===403?'Supabase запретил доступ к API проекта. Проверьте ключ и настройки API.':error?.status===404?'Проект не найден по этому URL. Проверьте адрес Supabase.':'Не удалось подключиться. Проверьте URL, ключ и соединение.';
     setGuideVerifyStatus('error',message);
   }finally{clearTimeout(timer);syncGuideFields()}
 }
