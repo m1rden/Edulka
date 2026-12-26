@@ -114,7 +114,7 @@ function setWelcomeStep(step,animate=true,replayText=true){
   const descriptionId=introStep===1?'intro-description':introStep===2?'intro-how-description':introStep===3?'intro-role-description':null;
   if(titleId)introDlg?.setAttribute('aria-labelledby',titleId);if(descriptionId)introDlg?.setAttribute('aria-describedby',descriptionId);else introDlg?.removeAttribute('aria-describedby');
   if(introStep===3)paintWelcomeRoleChoices();
-  const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);decorateGuideIcons(page);if(introStep===11)decorateGuideIcons(choiceActions);syncGuideFields();if(introStep===13&&previous!==13)guideScanMode(guideDefaultScanMode());
+  const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);decorateGuideIcons(page);if(introStep===6)page?.querySelectorAll('.guide-sql-line').forEach((line,index)=>line.style.setProperty('--guide-sql-delay',`${index*36}ms`));if(introStep===11)decorateGuideIcons(choiceActions);syncGuideFields();if(introStep===13&&previous!==13)guideScanMode(guideDefaultScanMode());
   if(animate&&page&&introStep>1){void page.offsetWidth;page.classList.add('intro-page-enter');if(introStep===16)replaySoloDoneEntrance(page)}
   else if(animate&&page&&introStep===1&&previous>1){void page.offsetWidth;page.classList.add('intro-page-return')}
   if(animate&&introStep===1&&replayText)revealIntroText();
