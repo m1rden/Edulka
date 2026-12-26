@@ -3031,7 +3031,7 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
         <div class="guide-info-card"><span class="guide-info-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span><div><b>Данные остаются вашими</b><p>Хранилище создаётся в вашем аккаунте — доступ есть только у вас и клиента.</p></div></div>
       </section>
       <section class="intro-page guide-screen" data-intro-page="5" hidden aria-labelledby="guide-project-title">
-        <div class="guide-section-copy"><h1 id="guide-project-title" tabindex="-1">Создайте проект</h1><p>Отмечайте шаги по мере выполнения.</p></div>
+        <div class="guide-section-copy"><h1 id="guide-project-title" tabindex="-1">Создайте проект</h1><p>Отметьте все четыре шага, чтобы перейти к настройке таблиц.</p></div>
         <div class="guide-progress-row"><div class="guide-check-progress"><span></span></div><b><span data-guide-check-count>0</span>/4</b></div>
         <div class="guide-checklist">
           <button type="button" class="guide-check-item" data-a="guideCheck" data-id="0" data-guide-check="0" aria-pressed="false"><span>1</span><span>Откройте <b>supabase.com</b> и войдите через e-mail или GitHub.</span></button>
@@ -5020,11 +5020,12 @@ function guideRouteForCurrent(){
   if(introStep===3)return introRoleChoice==='admin'?4:introRoleChoice==='solo'?16:11;
   return routes[introStep]||null;
 }
-function goGuideStep(step){if(!step)return;introHistory.push(introStep);setWelcomeStep(step,true,false)}
+function goGuideStep(step){if(!step)return;if(introStep===5&&+step===6&&guideChecks.size<4)return;introHistory.push(introStep);setWelcomeStep(step,true,false)}
 function guideBack(){const previous=introHistory.pop();setWelcomeStep(previous||Math.max(1,introStep-1),true,false)}
 function updateGuideNav(){
   const next=introDlg?.querySelector('.intro-start');if(!next)return;let disabled=false;
   if(introStep===3)disabled=!introRoleChoice;
+  if(introStep===5)disabled=guideChecks.size<4;
   if(introStep===7)disabled=!guideData.verified;
   if(introStep===8)disabled=!guideData.login.trim()||guideData.pass.length<6;
   if(introStep===13)disabled=guideData.manual?!(normalizeGuideUrl(guideData.url)&&guideKeyIsPublic(guideData.key)):!guideData.scanned;
@@ -5051,6 +5052,7 @@ function syncGuideFields(){
   updateGuideStrength();updateGuideNav();
 }
 function guideNext(){
+  if(introStep===5&&guideChecks.size<4)return;
   if(introStep===10||introStep===15||introStep===16)return finishGuide();
   if(introStep===14){const button=introDlg?.querySelector('.intro-start'),label=button?.querySelector('.intro-start-label');if(button?.disabled)return;button.disabled=true;if(label)label.textContent='Входим…';clearTimeout(guideLoginTimer);guideLoginTimer=setTimeout(()=>{guideLoginTimer=0;goGuideStep(15)},1300);return}
   const next=guideRouteForCurrent();if(next)goGuideStep(next);
@@ -6779,7 +6781,7 @@ const A={
   introFinish:()=>guideNext(),
   guideRoute:id=>goGuideStep(+id),
   guideComplete:()=>finishGuide(),
-  guideCheck:(id,button)=>{const key=String(id),checked=!guideChecks.has(key);checked?guideChecks.add(key):guideChecks.delete(key);button.classList.toggle('done',checked);button.setAttribute('aria-pressed',String(checked));const number=button.querySelector(':scope > span:first-child');if(number)number.textContent=checked?'✓':String(+id+1);const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%'},
+  guideCheck:(id,button)=>{const key=String(id),checked=!guideChecks.has(key);checked?guideChecks.add(key):guideChecks.delete(key);button.classList.toggle('done',checked);button.setAttribute('aria-pressed',String(checked));const number=button.querySelector(':scope > span:first-child');if(number)number.textContent=checked?'✓':String(+id+1);const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%';updateGuideNav()},
   guideCopySql:async()=>{const codeNode=introDlg.querySelector('.guide-code-card code'),code=codeNode?[...codeNode.querySelectorAll('.guide-sql-line')].map(line=>line.textContent).join('\n'):'';try{await navigator.clipboard.writeText(code);T('Скрипт скопирован')}catch(e){const field=document.createElement('textarea');field.value=code;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();try{document.execCommand('copy');T('Скрипт скопирован')}catch(_){}field.remove()}},
   guideVerify:()=>guideVerify(),
   guideGeneratePass:()=>{const chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';guideData.pass=Array.from({length:10},()=>chars[Math.floor(Math.random()*chars.length)]).join('');syncGuideFields()},

@@ -125,11 +125,12 @@ function guideRouteForCurrent(){
   if(introStep===3)return introRoleChoice==='admin'?4:introRoleChoice==='solo'?16:11;
   return routes[introStep]||null;
 }
-function goGuideStep(step){if(!step)return;introHistory.push(introStep);setWelcomeStep(step,true,false)}
+function goGuideStep(step){if(!step)return;if(introStep===5&&+step===6&&guideChecks.size<4)return;introHistory.push(introStep);setWelcomeStep(step,true,false)}
 function guideBack(){const previous=introHistory.pop();setWelcomeStep(previous||Math.max(1,introStep-1),true,false)}
 function updateGuideNav(){
   const next=introDlg?.querySelector('.intro-start');if(!next)return;let disabled=false;
   if(introStep===3)disabled=!introRoleChoice;
+  if(introStep===5)disabled=guideChecks.size<4;
   if(introStep===7)disabled=!guideData.verified;
   if(introStep===8)disabled=!guideData.login.trim()||guideData.pass.length<6;
   if(introStep===13)disabled=guideData.manual?!(normalizeGuideUrl(guideData.url)&&guideKeyIsPublic(guideData.key)):!guideData.scanned;
@@ -156,6 +157,7 @@ function syncGuideFields(){
   updateGuideStrength();updateGuideNav();
 }
 function guideNext(){
+  if(introStep===5&&guideChecks.size<4)return;
   if(introStep===10||introStep===15||introStep===16)return finishGuide();
   if(introStep===14){const button=introDlg?.querySelector('.intro-start'),label=button?.querySelector('.intro-start-label');if(button?.disabled)return;button.disabled=true;if(label)label.textContent='Входим…';clearTimeout(guideLoginTimer);guideLoginTimer=setTimeout(()=>{guideLoginTimer=0;goGuideStep(15)},1300);return}
   const next=guideRouteForCurrent();if(next)goGuideStep(next);
@@ -1884,7 +1886,7 @@ const A={
   introFinish:()=>guideNext(),
   guideRoute:id=>goGuideStep(+id),
   guideComplete:()=>finishGuide(),
-  guideCheck:(id,button)=>{const key=String(id),checked=!guideChecks.has(key);checked?guideChecks.add(key):guideChecks.delete(key);button.classList.toggle('done',checked);button.setAttribute('aria-pressed',String(checked));const number=button.querySelector(':scope > span:first-child');if(number)number.textContent=checked?'✓':String(+id+1);const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%'},
+  guideCheck:(id,button)=>{const key=String(id),checked=!guideChecks.has(key);checked?guideChecks.add(key):guideChecks.delete(key);button.classList.toggle('done',checked);button.setAttribute('aria-pressed',String(checked));const number=button.querySelector(':scope > span:first-child');if(number)number.textContent=checked?'✓':String(+id+1);const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%';updateGuideNav()},
   guideCopySql:async()=>{const codeNode=introDlg.querySelector('.guide-code-card code'),code=codeNode?[...codeNode.querySelectorAll('.guide-sql-line')].map(line=>line.textContent).join('\n'):'';try{await navigator.clipboard.writeText(code);T('Скрипт скопирован')}catch(e){const field=document.createElement('textarea');field.value=code;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();try{document.execCommand('copy');T('Скрипт скопирован')}catch(_){}field.remove()}},
   guideVerify:()=>guideVerify(),
   guideGeneratePass:()=>{const chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';guideData.pass=Array.from({length:10},()=>chars[Math.floor(Math.random()*chars.length)]).join('');syncGuideFields()},
