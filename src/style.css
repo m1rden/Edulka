@@ -2816,3 +2816,10 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .intro-card:has(.guide-screen[data-intro-page="11"]:not([hidden])){padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 @media(max-width:390px){.intro-footer.guide-choice-footer{grid-template-columns:46px minmax(0,1fr);column-gap:10px}}
 @media(prefers-reduced-motion:reduce){.guide-storage-hero .guide-hero-orb{animation:none!important}}
+
+/* In the selected onboarding route, show one distinct slot per actual guide step. */
+.intro-progress.is-stepped{display:grid;grid-template-columns:repeat(var(--progress-steps),minmax(0,1fr));gap:3px;overflow:visible;border-radius:0;background:transparent}
+.intro-progress.is-stepped>span{position:relative;display:block;width:auto;height:5px;overflow:hidden;border-radius:999px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 22%,var(--s))}
+.intro-progress.is-stepped>span::after{display:none}
+.intro-progress.is-stepped>span>i{display:block;width:0;height:100%;border-radius:inherit;background:var(--guide-primary,var(--p));transition:width .28s cubic-bezier(.2,.8,.2,1)}
+.intro-progress.is-stepped>span.done>i{width:100%}

@@ -6,7 +6,7 @@ function paintWelcomeRoleChoices(){
   choices.forEach(button=>{const selected=button.dataset.id===introRoleChoice;button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected||(!introRoleChoice&&button===firstChoice)?0:-1});
   const solo=introDlg?.querySelector('.guide-solo-choice');if(solo)solo.setAttribute('aria-pressed',String(introRoleChoice==='solo'));
 }
-function setWelcomeRole(id){if(!['guest','admin','solo'].includes(id))return;introRoleChoice=id;paintWelcomeRoleChoices();updateGuideNav()}
+function setWelcomeRole(id){if(!['guest','admin','solo'].includes(id))return;introRoleChoice=id;paintWelcomeRoleChoices();updateGuideNav();if(introStep===3)updateWelcomeProgress(3,introDlg?.querySelector('.intro-progress'))}
 function freezeWelcomeIntro(){clearTimeout(introRevealTimer);introRevealTimer=0;introDlg?.querySelector('.intro-card')?.classList.add('intro-sequence-complete')}
 introDlg?.addEventListener('keydown',e=>{
   if(!e.target.closest('.intro-role-options')||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
@@ -59,18 +59,33 @@ function replaySoloDoneEntrance(page){
     },650);
   },1080);
 }
-function welcomeStepProgress(step){
-  if(step<=3)return step/3;
-  const guideProgress={4:1/7,5:2/7,6:3/7,7:4/7,8:5/7,9:6/7,10:1,11:1/4,12:2/3,13:2/4,14:3/4,15:1,16:1};
-  return guideProgress[step]??1;
+function welcomeStepProgress(step){return Math.min(1,step/3)}
+function welcomeGuidePlan(step){
+  if(step===3&&introRoleChoice)return{total:introRoleChoice==='admin'?7:introRoleChoice==='solo'?1:4,done:0};
+  if(step>=4&&step<=10)return{total:7,done:step-3};
+  const plans={11:{total:4,done:1},12:{total:3,done:2},13:{total:4,done:2},14:{total:4,done:3},15:{total:4,done:4}};
+  if(step===16)return introHistory.at(-1)===12?{total:3,done:3}:{total:1,done:1};
+  return plans[step]||null;
+}
+function updateWelcomeProgress(step,bar){
+  if(!bar)return;
+  const plan=welcomeGuidePlan(step);
+  if(!plan){
+    bar.classList.remove('is-stepped');bar.style.removeProperty('--progress-steps');
+    if(bar.children.length!==1||bar.firstElementChild?.firstElementChild)bar.innerHTML='<span></span>';
+    bar.firstElementChild.style.width=(welcomeStepProgress(step)*100).toFixed(3)+'%';return;
+  }
+  bar.classList.add('is-stepped');bar.style.setProperty('--progress-steps',plan.total);
+  if(+bar.dataset.progressSteps!==plan.total||bar.children.length!==plan.total){bar.dataset.progressSteps=plan.total;bar.innerHTML=Array.from({length:plan.total},()=>'<span><i></i></span>').join('')}
+  [...bar.children].forEach((segment,index)=>segment.classList.toggle('done',index<plan.done));
 }
 function setWelcomeStep(step,animate=true,replayText=true){
   const previous=introStep;introStep=Math.max(1,Math.min(16,Math.round(+step)||1));
   if(previous===1&&introStep>1)freezeWelcomeIntro();
-  const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress span'),skip=introDlg?.querySelector('.intro-skip'),back=introDlg?.querySelector('.intro-back'),footer=introDlg?.querySelector('.intro-footer'),choiceActions=introDlg?.querySelector('.guide-choice-footer-actions'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
+  const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress'),skip=introDlg?.querySelector('.intro-skip'),back=introDlg?.querySelector('.intro-back'),footer=introDlg?.querySelector('.intro-footer'),choiceActions=introDlg?.querySelector('.guide-choice-footer-actions'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
   pages?.forEach(page=>{page.hidden=+page.dataset.introPage!==introStep;page.classList.remove('intro-page-enter')});
   if(previous!==introStep){const scroll=introDlg?.querySelector('.intro-scroll');if(scroll)scroll.scrollTop=0}
-  if(progress)progress.style.width=(welcomeStepProgress(introStep)*100).toFixed(3)+'%';
+  updateWelcomeProgress(introStep,progress);
   if(skip)skip.hidden=introStep!==1;
   if(back)back.hidden=introStep===1;
   if(choiceActions){choiceActions.hidden=introStep!==11;footer?.classList.toggle('guide-choice-footer',introStep===11)}
