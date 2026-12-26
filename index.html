@@ -5106,6 +5106,10 @@ function guideKeyIsPublic(value){
   const parts=key.split('.');if(parts.length===3){try{const payload=JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));if(payload.role==='service_role')return false}catch{}}
   return true;
 }
+function guideKeyIsLegacyAnonJwt(value){
+  const parts=String(value||'').trim().split('.');if(parts.length!==3)return false;
+  try{return JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='anon'}catch{return false}
+}
 function setGuideVerifyStatus(kind,message){
   const status=introDlg?.querySelector('[data-guide-verify-state]');if(!status)return;
   status.classList.toggle('ok',kind==='ok');const icon=kind==='ok'?'check':kind==='error'?'warn':'refresh';
@@ -5117,7 +5121,8 @@ async function guideVerify(){
   guideData.url=url;guideData.key=key;guideData.verified=false;setGuideVerifyStatus('pending','Проверяем соединение с Supabase…');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   try{
-    const response=await fetch(`${url}/rest/v1/`,{method:'GET',headers:{apikey:key,Accept:'application/openapi+json'},cache:'no-store',signal:controller.signal});
+    const headers={apikey:key,Accept:'application/openapi+json'};if(guideKeyIsLegacyAnonJwt(key))headers.Authorization=`Bearer ${key}`;
+    const response=await fetch(`${url}/rest/v1/`,{method:'GET',headers,cache:'no-store',signal:controller.signal});
     if(!response.ok){const failure=new Error(`HTTP ${response.status}`);failure.status=response.status;throw failure}
     guideData.verified=true;setGuideVerifyStatus('ok','Соединение с хранилищем установлено.');
   }catch(error){
