@@ -5121,14 +5121,20 @@ async function guideVerify(){
   guideData.url=url;guideData.key=key;guideData.verified=false;setGuideVerifyStatus('pending','Проверяем соединение с Supabase…');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   try{
-    const endpoint=`${url}/rest/v1/`,legacyAnon=guideKeyIsLegacyAnonJwt(key),request=withBearer=>{const headers={apikey:key,Accept:'application/openapi+json'};if(withBearer)headers.Authorization=`Bearer ${key}`;return fetch(endpoint,{method:'GET',headers,cache:'no-store',signal:controller.signal})};
-    let response=await request(legacyAnon);
-    /* A few Supabase gateway versions still expect the publishable key in both headers. Retry only after a key rejection. */
-    if(!response.ok&&!legacyAnon&&/^sb_publishable_/i.test(key)&&(response.status===401||response.status===403))response=await request(true);
+    const endpoint=`${url}/rest/v1/`,legacyAnon=guideKeyIsLegacyAnonJwt(key),projectHost=new URL(url).hostname.replace(/[^a-z0-9]/gi,'-');
+    let accessToken='';
+    try{
+      const probeClient=SB.client&&SB.url===url&&SB.key===key?SB.client:window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false,storageKey:`edulka-sb-${APP_CHANNEL}-${projectHost}`}});
+      const session=await probeClient.auth.getSession();accessToken=session?.data?.session?.access_token||'';
+    }catch{}
+    const request=bearer=>{const headers={apikey:key,Accept:'application/openapi+json'};if(bearer)headers.Authorization=`Bearer ${bearer}`;return fetch(endpoint,{method:'GET',headers,cache:'no-store',signal:controller.signal})};
+    let response=await request(accessToken||(legacyAnon?key:''));
+    /* If the saved user session has expired, retry the public API-key path once. */
+    if(!response.ok&&(response.status===401||response.status===403)&&(accessToken||!legacyAnon))response=await request(key);
     if(!response.ok){const failure=new Error(`HTTP ${response.status}`);failure.status=response.status;throw failure}
     guideData.verified=true;setGuideVerifyStatus('ok','Соединение с хранилищем установлено.');
   }catch(error){
-    const message=error?.name==='AbortError'?'Сервер не ответил вовремя. Проверьте соединение и URL.':error?.status===401||error?.status===403?'Supabase отклонил ключ. Проверьте, что это публичный publishable / anon ключ.':error?.status===404?'Проект не найден по этому URL. Проверьте адрес Supabase.':'Не удалось подключиться. Проверьте URL, ключ и соединение.';
+    const message=error?.name==='AbortError'?'Сервер не ответил вовремя. Проверьте соединение и URL.':error?.status===401?'Supabase вернул 401: не принял сессию или API-ключ. Проверьте, что URL и ключ от одного проекта, или войдите снова.':error?.status===403?'Supabase вернул 403: проверьте доступ к API проекта.':error?.status===404?'Проект не найден по этому URL. Проверьте адрес Supabase.':'Не удалось подключиться. Проверьте URL, ключ и соединение.';
     setGuideVerifyStatus('error',message);
   }finally{clearTimeout(timer);syncGuideFields()}
 }
