@@ -1,6 +1,6 @@
 /* ================= Диалоги ================= */
 const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='',introRevealTimer=0,introOriginTab=0,introHistory=[],guideLoginTimer=0,soloDoneEntranceTimer=0,soloDoneBlobAnimation=null;
-const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();let guideCameraStream=null,guideCameraRaf=0,guideCameraToken=0;
+const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();let guideCameraStream=null,guideCameraTimer=0,guideCameraToken=0;
 function paintWelcomeRoleChoices(){
   const choices=[...(introDlg?.querySelectorAll('.intro-role-choice')||[])],firstChoice=choices[0];
   choices.forEach(button=>{const selected=button.dataset.id===introRoleChoice;button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected||(!introRoleChoice&&button===firstChoice)?0:-1});
@@ -193,7 +193,7 @@ function guideIsMobileDevice(){return!!navigator.userAgentData?.mobile||/Android
 function guideDefaultScanMode(){return guideIsMobileDevice()?'scan':'manual'}
 function setGuideCameraStatus(message,retry=false){const status=introDlg?.querySelector('[data-guide-camera-status]'),button=introDlg?.querySelector('.guide-camera-retry');if(status)status.textContent=message;if(button)button.hidden=!retry}
 function stopGuideCamera(){
-  guideCameraToken++;if(guideCameraRaf)cancelAnimationFrame(guideCameraRaf);guideCameraRaf=0;
+  guideCameraToken++;if(guideCameraTimer)clearTimeout(guideCameraTimer);guideCameraTimer=0;
   const stream=guideCameraStream;guideCameraStream=null;stream?.getTracks().forEach(track=>track.stop());
   const video=introDlg?.querySelector('[data-guide-camera-video]');if(video){video.pause();video.srcObject=null;video.hidden=true}
 }
@@ -224,29 +224,59 @@ async function guideReadQrImage(file){
   }catch{setGuideCameraStatus('Не удалось прочитать изображение. Попробуйте выбрать другой снимок.')}
   finally{image?.close?.();if(objectUrl)URL.revokeObjectURL(objectUrl)}
 }
+async function requestGuideCameraStream(){
+  const constraints={audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:960},height:{ideal:540}}};
+  try{return await navigator.mediaDevices.getUserMedia(constraints)}
+  catch(error){if(!['OverconstrainedError','NotFoundError'].includes(error?.name))throw error;return navigator.mediaDevices.getUserMedia({audio:false,video:true})}
+}
+async function guideCameraPermissionState(){
+  try{return(await navigator.permissions?.query({name:'camera'}))?.state||'unknown'}catch{return'unknown'}
+}
+function guideCameraPolicyAllows(){
+  try{const policy=document.permissionsPolicy||document.featurePolicy;return!policy?.allowsFeature||policy.allowsFeature('camera')}catch{return true}
+}
+function guideCameraErrorMessage(error,permission='unknown'){
+  if(error?.name==='NotAllowedError'||error?.name==='SecurityError'){
+    if(!window.isSecureContext)return'Для камеры откройте защищённый адрес сайта HTTPS. Затем нажмите «Повторить запрос».';
+    if(permission==='denied')return'Доступ запрещён именно этому сайту. В Chrome нажмите значок настроек рядом с адресом → Разрешения → Камера → Разрешить, затем перезагрузите страницу.';
+    if(permission==='granted')return'Браузер сообщает, что доступ разрешён, но Android или встроенный WebView блокирует камеру. Разрешите камеру браузеру в настройках Android и откройте сайт напрямую в Chrome.';
+    return'Браузер не завершил запрос доступа. Нажмите «Повторить запрос» и выберите «Разрешить» во всплывающем окне камеры.';
+  }
+  if(error?.name==='NotFoundError'||error?.name==='DevicesNotFoundError')return'Браузер не обнаружил камеру. Проверьте системную камеру и попробуйте ещё раз.';
+  if(error?.name==='NotReadableError'||error?.name==='TrackStartError')return'Камера занята другим приложением. Закройте видеозвонок или приложение камеры и повторите попытку.';
+  if(error?.name==='OverconstrainedError')return'Не удалось выбрать камеру. Проверьте, что она доступна, и повторите попытку.';
+  return`Не удалось запустить камеру${error?.name?` (${error.name})`:''}. Проверьте разрешения браузера и повторите попытку.`;
+}
 async function startGuideCamera(){
   stopGuideCamera();const token=guideCameraToken,video=introDlg?.querySelector('[data-guide-camera-video]'),panel=introDlg?.querySelector('.guide-scan-panel');
   if(!video||!panel)return;panel.hidden=false;panel.classList.remove('found');video.hidden=false;setGuideCameraStatus('Запрашиваем доступ к камере…');
-  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){setGuideCameraStatus('Камера недоступна в этом браузере. Выберите ручной ввод.',true);return}
-  if(typeof window.jsQR!=='function'){setGuideCameraStatus('Не удалось загрузить сканер QR. Используйте ручной ввод.',true);return}
-  try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
-    if(token!==guideCameraToken){stream.getTracks().forEach(track=>track.stop());return}
-    guideCameraStream=stream;video.srcObject=stream;video.hidden=false;await video.play();setGuideCameraStatus('Наведите рамку на QR-код повара.');
-    const canvas=document.createElement('canvas'),context=canvas.getContext('2d',{willReadFrequently:true});let lastScan=0,lastInvalid='';
-    const scanFrame=timestamp=>{
-      if(token!==guideCameraToken||!guideCameraStream)return;
-      if(context&&video.readyState>=2&&video.videoWidth&&timestamp-lastScan>180){
-        lastScan=timestamp;const scale=Math.min(1,720/video.videoWidth);canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);context.drawImage(video,0,0,canvas.width,canvas.height);
-        const pixels=context.getImageData(0,0,canvas.width,canvas.height),result=window.jsQR?.(pixels.data,canvas.width,canvas.height,{inversionAttempts:'dontInvert'});
-        if(result?.data){if(guideAcceptQr(result.data))return;if(result.data!==lastInvalid){lastInvalid=result.data;setGuideCameraStatus('Это не QR-код подключения Едульки. Наведите камеру на QR-код повара.')}}
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){setGuideCameraStatus('Камера требует HTTPS и поддержки getUserMedia. Откройте защищённый адрес сайта или выберите ручной ввод.',true);return}
+  if(!guideCameraPolicyAllows()){setGuideCameraStatus('Встроенное окно браузера блокирует камеру. Откройте эту страницу отдельно в Chrome и повторите запрос.',true);return}
+  let detector=null;try{if(typeof window.BarcodeDetector==='function')detector=new window.BarcodeDetector({formats:['qr_code']})}catch{}
+  if(!detector&&typeof window.jsQR!=='function'){setGuideCameraStatus('Не загрузился сканер QR. Выберите изображение или введите данные вручную.',true);return}
+  let stream;
+  try{stream=await requestGuideCameraStream()}
+  catch(error){const permission=await guideCameraPermissionState();if(token!==guideCameraToken)return;setGuideCameraStatus(guideCameraErrorMessage(error,permission),true);return}
+  if(token!==guideCameraToken){stream.getTracks().forEach(track=>track.stop());return}
+  guideCameraStream=stream;video.srcObject=stream;video.hidden=false;
+  try{await video.play()}catch(error){stopGuideCamera();setGuideCameraStatus(error?.name==='NotAllowedError'?'Доступ к камере получен, но браузер не запустил видео. Нажмите «Повторить запрос».':'Камера подключена, но видеопоток не запустился. Повторите попытку.',true);return}
+  setGuideCameraStatus('Наведите рамку на QR-код повара.');
+  const canvas=document.createElement('canvas'),context=canvas.getContext('2d',{willReadFrequently:true});let lastInvalid='';
+  const schedule=()=>{if(token===guideCameraToken&&guideCameraStream)guideCameraTimer=setTimeout(scanFrame,detector?100:260)};
+  const scanFrame=async()=>{
+    if(token!==guideCameraToken||!guideCameraStream)return;
+    if(video.readyState>=2&&video.videoWidth){
+      let raw='';
+      if(detector){try{const codes=await detector.detect(video);raw=codes.find(code=>code.format==='qr_code')?.rawValue||codes[0]?.rawValue||''}catch{detector=null}}
+      if(!raw&&!detector&&context&&typeof window.jsQR==='function'){
+        const scale=Math.min(1,480/video.videoWidth);canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));context.drawImage(video,0,0,canvas.width,canvas.height);
+        const pixels=context.getImageData(0,0,canvas.width,canvas.height),result=window.jsQR(pixels.data,canvas.width,canvas.height,{inversionAttempts:'dontInvert'});raw=result?.data||'';
       }
-      guideCameraRaf=requestAnimationFrame(scanFrame);
-    };
-    guideCameraRaf=requestAnimationFrame(scanFrame);
-  }catch(error){
-    stopGuideCamera();const message=error?.name==='NotAllowedError'?'Разрешите доступ к камере в настройках браузера и попробуйте снова.':error?.name==='NotFoundError'?'Камера на устройстве не найдена.':'Не удалось запустить камеру. Проверьте разрешение и попробуйте ещё раз.';setGuideCameraStatus(message,true);
-  }
+      if(raw){if(guideAcceptQr(raw))return;if(raw!==lastInvalid){lastInvalid=raw;setGuideCameraStatus('Это не QR-код подключения Едульки. Наведите камеру на QR-код повара.')}}
+    }
+    schedule();
+  };
+  schedule();
 }
 function guideScanMode(mode){
   guideData.manual=mode==='manual';introDlg?.querySelectorAll('.guide-scan-segmented button').forEach(button=>{const selected=button.dataset.id===mode;button.classList.toggle('on',selected);button.setAttribute('aria-pressed',String(selected))});

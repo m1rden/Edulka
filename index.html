@@ -2689,7 +2689,7 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 @keyframes guideWaitTravel{0%,10%{left:0;opacity:0;transform:translateY(-50%) scale(.65)}22%,76%{opacity:1;transform:translateY(-50%) scale(1)}90%,100%{left:calc(100% - 7px);opacity:0;transform:translateY(-50%) scale(.65)}}
 @media(max-width:390px){.guide-wait-hero{padding-inline:18px}.guide-wait-flow{gap:10px}.guide-wait-tile{width:72px;height:72px;border-radius:24px}.guide-wait-tile svg{width:34px;height:34px}}
 .guide-segmented{display:grid;height:42px;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:var(--sc)}.guide-segmented button{border:0;border-radius:999px;background:transparent;color:var(--osv);font:700 11px/1 var(--f)}.guide-segmented button.on{background:var(--s);color:var(--p);box-shadow:0 2px 8px #123b6722}
-.guide-scan-segmented{position:relative;height:44px;align-items:stretch;padding:4px;background:var(--sc)}.guide-segment-thumb{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:var(--s);box-shadow:0 2px 8px color-mix(in srgb,var(--guide-primary,var(--p)) 24%,transparent);transform-origin:center;transition:transform .56s cubic-bezier(.2,.8,.2,1),border-radius .35s var(--ease-emphasized)}.guide-scan-segmented.manual .guide-segment-thumb{transform:translateX(100%);animation:guideSegmentFlowForward .56s cubic-bezier(.2,.8,.2,1) both}.guide-scan-segmented:not(.manual) .guide-segment-thumb{animation:guideSegmentFlowBack .56s cubic-bezier(.2,.8,.2,1) both}.guide-scan-segmented button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;transition:color .25s}.guide-scan-segmented button.on{background:transparent;color:var(--guide-primary,var(--p));box-shadow:none}.guide-scan-segmented button>span{display:inline-flex;width:17px;height:17px;align-items:center;justify-content:center}.guide-scan-segmented button svg{width:17px;height:17px}
+.guide-scan-segmented{position:relative;height:44px;align-items:stretch;padding:4px;background:var(--sc)}.guide-segment-thumb{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:var(--s);box-shadow:0 2px 8px color-mix(in srgb,var(--guide-primary,var(--p)) 24%,transparent);transform-origin:center;transition:border-radius .35s var(--ease-emphasized),box-shadow .3s var(--ease-emphasized)}.guide-scan-segmented.manual .guide-segment-thumb{transform:translateX(100%);animation:guideSegmentFlowForward .56s cubic-bezier(.2,.8,.2,1) both}.guide-scan-segmented:not(.manual) .guide-segment-thumb{animation:guideSegmentFlowBack .56s cubic-bezier(.2,.8,.2,1) both}.guide-scan-segmented button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;transition:color .25s}.guide-scan-segmented button.on{background:transparent;color:var(--guide-primary,var(--p));box-shadow:none}.guide-scan-segmented button>span{display:inline-flex;width:17px;height:17px;align-items:center;justify-content:center}.guide-scan-segmented button svg{width:17px;height:17px}
 .guide-scan-panel{position:relative;min-height:240px;max-height:330px;aspect-ratio:1/.92;overflow:hidden;border-radius:28px;background:linear-gradient(135deg,#0e2b4d,#123a66 52%,#1a4f86);isolation:isolate}.guide-scan-panel[hidden]{display:none}.guide-camera-video{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover}.guide-camera-video[hidden]{display:none}.guide-scan-grid{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.12;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:28px 28px}.guide-scan-frame{position:absolute;z-index:2;inset:14%;transition:inset .7s var(--ease-emphasized)}.guide-scan-frame i{position:absolute;width:36px;height:36px;border-color:#fff;border-style:solid;border-width:0;transition:color .5s,border-color .5s}.guide-scan-frame i:nth-child(1){top:0;left:0;border-top-width:4px;border-left-width:4px;border-radius:22px 0 0}.guide-scan-frame i:nth-child(2){top:0;right:0;border-top-width:4px;border-right-width:4px;border-radius:0 22px 0 0}.guide-scan-frame i:nth-child(3){right:0;bottom:0;border-right-width:4px;border-bottom-width:4px;border-radius:0 0 22px}.guide-scan-frame i:nth-child(4){bottom:0;left:0;border-bottom-width:4px;border-left-width:4px;border-radius:0 0 0 22px}.guide-scan-frame span{position:absolute;right:4px;left:4px;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#8ec5ff,transparent);box-shadow:0 0 16px 3px #8ec5ff99;animation:guideScan 2.6s ease-in-out infinite}.guide-scan-panel.found .guide-scan-frame{inset:20%}.guide-scan-panel.found .guide-scan-frame i{border-color:#7be3a0}.guide-scan-panel.found .guide-scan-frame span{display:none}.guide-scan-panel>p{position:absolute;z-index:3;top:9px;right:8px;left:8px;display:flex;width:max-content;max-width:calc(100% - 16px);align-items:center;gap:8px;margin:0 auto;padding:7px 12px;border:1px solid #ffffff26;border-radius:99px;background:#07182bd9;color:#fff;font:600 11px/1.4 var(--f);text-align:center;backdrop-filter:blur(12px)}.guide-scan-status-dot{position:relative;width:8px;height:8px;flex:none;border-radius:50%;background:#61e9aa;box-shadow:0 0 10px #61e9aaaa;animation:guideScanStatusPulse 1.45s ease-in-out infinite}.guide-scan-panel.found .guide-scan-status-dot{animation:none;background:#61e9aa}.guide-camera-retry{position:absolute;z-index:4;right:12px;bottom:12px;left:12px;min-height:42px;border:0;border-radius:99px;background:#ffffffed;color:#0e2b4d;font:750 13px/1 var(--f);box-shadow:0 5px 16px #0003}.guide-camera-retry[hidden]{display:none}.guide-found{position:absolute;z-index:4;right:16px;bottom:16px;left:16px;display:flex;align-items:center;gap:11px;padding:8px 18px 8px 8px;border-radius:99px;background:#fff;color:var(--os);box-shadow:0 8px 28px #06182a55;animation:guideRise .6s var(--ease-emphasized-decel) both}.guide-found[hidden]{display:none}.guide-found>span{display:grid;width:36px;height:36px;flex:none;place-items:center;border-radius:50%;background:#1d6b3b;color:white;font-size:20px;font-weight:800;animation:guidePop .55s var(--ease-spring) both,guideSuccessPulse 1.8s .6s ease-in-out infinite}.guide-found div{display:grid;gap:3px;min-width:0}.guide-found b{font:700 14px/1.2 var(--f)}.guide-found small{overflow:hidden;color:var(--osv);font:500 11px/1.2 var(--fm);text-overflow:ellipsis;white-space:nowrap}.guide-scan-actions{display:flex;min-height:42px;align-items:center;justify-content:center;gap:8px}.guide-scan-actions[hidden]{display:none}.guide-scan-gallery,.guide-scan-again{display:flex;min-height:42px;align-items:center;justify-content:center;gap:8px;padding:0 16px;border:0;border-radius:99px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 12%,var(--sc));color:var(--guide-primary,var(--p));font:700 13px/1 var(--f);transition:transform .3s var(--ease-emphasized),background .3s}.guide-scan-gallery:active,.guide-scan-again:active{transform:scale(.96)}.guide-scan-gallery svg,.guide-scan-again svg{width:17px;height:17px}.guide-scan-again[hidden]{display:none}.guide-qr-file{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}.guide-manual-fields{display:grid;gap:10px}.guide-manual-fields[hidden]{display:none}
 .guide-connected{display:flex;align-items:center;gap:8px;align-self:flex-start;max-width:100%;padding:7px 11px;border-radius:999px;background:#c6f1d3;color:#124b29;font:700 10px/1.2 var(--f)}.guide-connected svg{width:15px;height:15px;flex:none}.guide-connected span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.guide-login-icon{width:56px;height:56px;border-radius:18px}
 @keyframes guidePop{0%{transform:scale(.4);opacity:0}65%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
@@ -3035,7 +3035,7 @@ alter table orders enable row level security;</code></pre></div>
       <section class="intro-page guide-screen" data-intro-page="13" hidden aria-labelledby="guide-scan-title">
         <div class="guide-section-copy"><h1 id="guide-scan-title" tabindex="-1">Подключите хранилище</h1><p data-guide-scan-description>Наведите камеру на QR-код, который показал повар.</p></div>
         <div class="guide-segmented guide-scan-segmented" role="group" aria-label="Способ подключения"><span class="guide-segment-thumb" aria-hidden="true"></span><button type="button" class="on" aria-pressed="true" data-a="guideScanMode" data-id="scan"><span data-guide-icon="camera"></span>Сканировать</button><button type="button" aria-pressed="false" data-a="guideScanMode" data-id="manual"><span data-guide-icon="edit"></span>Вручную</button></div>
-        <div class="guide-scan-panel" data-guide-scan-panel><video class="guide-camera-video" data-guide-camera-video playsinline muted aria-label="Изображение с камеры"></video><div class="guide-scan-grid" aria-hidden="true"></div><div class="guide-scan-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div><p><i class="guide-scan-status-dot" aria-hidden="true"></i><span data-guide-camera-status role="status" aria-live="polite">Подключаем камеру…</span></p><button type="button" class="guide-camera-retry" data-a="guideCameraStart" hidden>Запустить камеру</button><div class="guide-found" hidden><span aria-hidden="true">✓</span><div><b>Хранилище найдено</b><small data-guide-found-host>—</small></div></div></div>
+        <div class="guide-scan-panel" data-guide-scan-panel><video class="guide-camera-video" data-guide-camera-video autoplay playsinline muted aria-label="Изображение с камеры"></video><div class="guide-scan-grid" aria-hidden="true"></div><div class="guide-scan-frame" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div><p><i class="guide-scan-status-dot" aria-hidden="true"></i><span data-guide-camera-status role="status" aria-live="polite">Подключаем камеру…</span></p><button type="button" class="guide-camera-retry" data-a="guideCameraStart" hidden>Повторить запрос доступа</button><div class="guide-found" hidden><span aria-hidden="true">✓</span><div><b>Хранилище найдено</b><small data-guide-found-host>—</small></div></div></div>
         <div class="guide-scan-actions"><button type="button" class="guide-scan-gallery" data-a="guideScanImage"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg></span>Из галереи</button><button type="button" class="guide-scan-again" data-a="guideScanAgain" hidden><span data-guide-icon="refresh"></span>Заново</button><input class="guide-qr-file" type="file" data-guide-qr-file accept="image/*" aria-label="Выберите изображение с QR-кодом" tabindex="-1"></div>
         <div class="guide-manual-fields" hidden><label class="guide-field"><span>Project URL</span><input data-guide-field="manualUrl" inputmode="url" autocomplete="url" placeholder="https://…"></label><label class="guide-field"><span>Публичный ключ</span><input data-guide-field="manualKey" autocomplete="off" placeholder="Публичный ключ Supabase"></label></div>
       </section>
@@ -4832,7 +4832,7 @@ function picker(dk){
 
 /* ================= Диалоги ================= */
 const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='',introRevealTimer=0,introOriginTab=0,introHistory=[],guideLoginTimer=0,soloDoneEntranceTimer=0,soloDoneBlobAnimation=null;
-const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();let guideCameraStream=null,guideCameraRaf=0,guideCameraToken=0;
+const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();let guideCameraStream=null,guideCameraTimer=0,guideCameraToken=0;
 function paintWelcomeRoleChoices(){
   const choices=[...(introDlg?.querySelectorAll('.intro-role-choice')||[])],firstChoice=choices[0];
   choices.forEach(button=>{const selected=button.dataset.id===introRoleChoice;button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected||(!introRoleChoice&&button===firstChoice)?0:-1});
@@ -5025,7 +5025,7 @@ function guideIsMobileDevice(){return!!navigator.userAgentData?.mobile||/Android
 function guideDefaultScanMode(){return guideIsMobileDevice()?'scan':'manual'}
 function setGuideCameraStatus(message,retry=false){const status=introDlg?.querySelector('[data-guide-camera-status]'),button=introDlg?.querySelector('.guide-camera-retry');if(status)status.textContent=message;if(button)button.hidden=!retry}
 function stopGuideCamera(){
-  guideCameraToken++;if(guideCameraRaf)cancelAnimationFrame(guideCameraRaf);guideCameraRaf=0;
+  guideCameraToken++;if(guideCameraTimer)clearTimeout(guideCameraTimer);guideCameraTimer=0;
   const stream=guideCameraStream;guideCameraStream=null;stream?.getTracks().forEach(track=>track.stop());
   const video=introDlg?.querySelector('[data-guide-camera-video]');if(video){video.pause();video.srcObject=null;video.hidden=true}
 }
@@ -5056,29 +5056,59 @@ async function guideReadQrImage(file){
   }catch{setGuideCameraStatus('Не удалось прочитать изображение. Попробуйте выбрать другой снимок.')}
   finally{image?.close?.();if(objectUrl)URL.revokeObjectURL(objectUrl)}
 }
+async function requestGuideCameraStream(){
+  const constraints={audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:960},height:{ideal:540}}};
+  try{return await navigator.mediaDevices.getUserMedia(constraints)}
+  catch(error){if(!['OverconstrainedError','NotFoundError'].includes(error?.name))throw error;return navigator.mediaDevices.getUserMedia({audio:false,video:true})}
+}
+async function guideCameraPermissionState(){
+  try{return(await navigator.permissions?.query({name:'camera'}))?.state||'unknown'}catch{return'unknown'}
+}
+function guideCameraPolicyAllows(){
+  try{const policy=document.permissionsPolicy||document.featurePolicy;return!policy?.allowsFeature||policy.allowsFeature('camera')}catch{return true}
+}
+function guideCameraErrorMessage(error,permission='unknown'){
+  if(error?.name==='NotAllowedError'||error?.name==='SecurityError'){
+    if(!window.isSecureContext)return'Для камеры откройте защищённый адрес сайта HTTPS. Затем нажмите «Повторить запрос».';
+    if(permission==='denied')return'Доступ запрещён именно этому сайту. В Chrome нажмите значок настроек рядом с адресом → Разрешения → Камера → Разрешить, затем перезагрузите страницу.';
+    if(permission==='granted')return'Браузер сообщает, что доступ разрешён, но Android или встроенный WebView блокирует камеру. Разрешите камеру браузеру в настройках Android и откройте сайт напрямую в Chrome.';
+    return'Браузер не завершил запрос доступа. Нажмите «Повторить запрос» и выберите «Разрешить» во всплывающем окне камеры.';
+  }
+  if(error?.name==='NotFoundError'||error?.name==='DevicesNotFoundError')return'Браузер не обнаружил камеру. Проверьте системную камеру и попробуйте ещё раз.';
+  if(error?.name==='NotReadableError'||error?.name==='TrackStartError')return'Камера занята другим приложением. Закройте видеозвонок или приложение камеры и повторите попытку.';
+  if(error?.name==='OverconstrainedError')return'Не удалось выбрать камеру. Проверьте, что она доступна, и повторите попытку.';
+  return`Не удалось запустить камеру${error?.name?` (${error.name})`:''}. Проверьте разрешения браузера и повторите попытку.`;
+}
 async function startGuideCamera(){
   stopGuideCamera();const token=guideCameraToken,video=introDlg?.querySelector('[data-guide-camera-video]'),panel=introDlg?.querySelector('.guide-scan-panel');
   if(!video||!panel)return;panel.hidden=false;panel.classList.remove('found');video.hidden=false;setGuideCameraStatus('Запрашиваем доступ к камере…');
-  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){setGuideCameraStatus('Камера недоступна в этом браузере. Выберите ручной ввод.',true);return}
-  if(typeof window.jsQR!=='function'){setGuideCameraStatus('Не удалось загрузить сканер QR. Используйте ручной ввод.',true);return}
-  try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
-    if(token!==guideCameraToken){stream.getTracks().forEach(track=>track.stop());return}
-    guideCameraStream=stream;video.srcObject=stream;video.hidden=false;await video.play();setGuideCameraStatus('Наведите рамку на QR-код повара.');
-    const canvas=document.createElement('canvas'),context=canvas.getContext('2d',{willReadFrequently:true});let lastScan=0,lastInvalid='';
-    const scanFrame=timestamp=>{
-      if(token!==guideCameraToken||!guideCameraStream)return;
-      if(context&&video.readyState>=2&&video.videoWidth&&timestamp-lastScan>180){
-        lastScan=timestamp;const scale=Math.min(1,720/video.videoWidth);canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);context.drawImage(video,0,0,canvas.width,canvas.height);
-        const pixels=context.getImageData(0,0,canvas.width,canvas.height),result=window.jsQR?.(pixels.data,canvas.width,canvas.height,{inversionAttempts:'dontInvert'});
-        if(result?.data){if(guideAcceptQr(result.data))return;if(result.data!==lastInvalid){lastInvalid=result.data;setGuideCameraStatus('Это не QR-код подключения Едульки. Наведите камеру на QR-код повара.')}}
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){setGuideCameraStatus('Камера требует HTTPS и поддержки getUserMedia. Откройте защищённый адрес сайта или выберите ручной ввод.',true);return}
+  if(!guideCameraPolicyAllows()){setGuideCameraStatus('Встроенное окно браузера блокирует камеру. Откройте эту страницу отдельно в Chrome и повторите запрос.',true);return}
+  let detector=null;try{if(typeof window.BarcodeDetector==='function')detector=new window.BarcodeDetector({formats:['qr_code']})}catch{}
+  if(!detector&&typeof window.jsQR!=='function'){setGuideCameraStatus('Не загрузился сканер QR. Выберите изображение или введите данные вручную.',true);return}
+  let stream;
+  try{stream=await requestGuideCameraStream()}
+  catch(error){const permission=await guideCameraPermissionState();if(token!==guideCameraToken)return;setGuideCameraStatus(guideCameraErrorMessage(error,permission),true);return}
+  if(token!==guideCameraToken){stream.getTracks().forEach(track=>track.stop());return}
+  guideCameraStream=stream;video.srcObject=stream;video.hidden=false;
+  try{await video.play()}catch(error){stopGuideCamera();setGuideCameraStatus(error?.name==='NotAllowedError'?'Доступ к камере получен, но браузер не запустил видео. Нажмите «Повторить запрос».':'Камера подключена, но видеопоток не запустился. Повторите попытку.',true);return}
+  setGuideCameraStatus('Наведите рамку на QR-код повара.');
+  const canvas=document.createElement('canvas'),context=canvas.getContext('2d',{willReadFrequently:true});let lastInvalid='';
+  const schedule=()=>{if(token===guideCameraToken&&guideCameraStream)guideCameraTimer=setTimeout(scanFrame,detector?100:260)};
+  const scanFrame=async()=>{
+    if(token!==guideCameraToken||!guideCameraStream)return;
+    if(video.readyState>=2&&video.videoWidth){
+      let raw='';
+      if(detector){try{const codes=await detector.detect(video);raw=codes.find(code=>code.format==='qr_code')?.rawValue||codes[0]?.rawValue||''}catch{detector=null}}
+      if(!raw&&!detector&&context&&typeof window.jsQR==='function'){
+        const scale=Math.min(1,480/video.videoWidth);canvas.width=Math.max(1,Math.round(video.videoWidth*scale));canvas.height=Math.max(1,Math.round(video.videoHeight*scale));context.drawImage(video,0,0,canvas.width,canvas.height);
+        const pixels=context.getImageData(0,0,canvas.width,canvas.height),result=window.jsQR(pixels.data,canvas.width,canvas.height,{inversionAttempts:'dontInvert'});raw=result?.data||'';
       }
-      guideCameraRaf=requestAnimationFrame(scanFrame);
-    };
-    guideCameraRaf=requestAnimationFrame(scanFrame);
-  }catch(error){
-    stopGuideCamera();const message=error?.name==='NotAllowedError'?'Разрешите доступ к камере в настройках браузера и попробуйте снова.':error?.name==='NotFoundError'?'Камера на устройстве не найдена.':'Не удалось запустить камеру. Проверьте разрешение и попробуйте ещё раз.';setGuideCameraStatus(message,true);
-  }
+      if(raw){if(guideAcceptQr(raw))return;if(raw!==lastInvalid){lastInvalid=raw;setGuideCameraStatus('Это не QR-код подключения Едульки. Наведите камеру на QR-код повара.')}}
+    }
+    schedule();
+  };
+  schedule();
 }
 function guideScanMode(mode){
   guideData.manual=mode==='manual';introDlg?.querySelectorAll('.guide-scan-segmented button').forEach(button=>{const selected=button.dataset.id===mode;button.classList.toggle('on',selected);button.setAttribute('aria-pressed',String(selected))});
