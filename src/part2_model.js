@@ -285,6 +285,8 @@ function theme(){
   r.setProperty('--guide-solo-glow-b',lightBlueTheme?'rgba(185,215,255,.8)':`color-mix(in srgb,${v.p} 32%,transparent)`);
   r.setProperty('--guide-solo-panel',lightBlueTheme?'#edf4fc':`color-mix(in srgb,${v.p} 7%,${v.sc})`);
   r.setProperty('--guide-solo-tile',lightBlueTheme?'#cfe5fe':`color-mix(in srgb,${v.p} 15%,${v.sc})`);
+  r.setProperty('--guide-storage-tint',lightBlueTheme?'#cfe5fe':`color-mix(in srgb,${v.p} 15%,${v.sc})`);
+  r.setProperty('--guide-storage-panel',lightBlueTheme?'#edf4fc':`color-mix(in srgb,${v.p} 7%,${v.sc})`);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',v.s);
   const dark=effMode()==='indigo'||effMode()==='violet',status=capPlugin('StatusBar');
   if(status){try{const c=document.createElement('canvas').getContext('2d');c.fillStyle=v.s;const color=c.fillStyle;status.setOverlaysWebView({overlay:false});status.setBackgroundColor({color});status.setStyle({style:dark?'DARK':'LIGHT'})}catch(e){}}
