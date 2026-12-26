@@ -2660,7 +2660,7 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-wait-hero::before,.guide-wait-hero::after{display:none}
 .guide-wait-flow{position:relative;z-index:1;display:flex;width:min(100%,270px);align-items:center;gap:12px}
 .guide-wait-tile{position:relative;z-index:1;display:grid;width:80px;height:80px;flex:none;place-items:center;border-radius:27px;background:color-mix(in srgb,var(--s) 88%,white);color:var(--guide-primary,var(--p));box-shadow:0 14px 27px color-mix(in srgb,var(--guide-primary,var(--p)) 17%,transparent)}
-.guide-wait-tile svg{width:37px;height:37px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.guide-wait-tile svg{width:37px;height:37px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .guide-wait-link{position:relative;display:block;height:2px;min-width:24px;flex:1;border-radius:99px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 27%,transparent)}
 .guide-wait-link i{position:absolute;top:50%;left:0;width:7px;height:7px;border-radius:50%;background:var(--guide-primary,var(--p));box-shadow:0 0 0 3px color-mix(in srgb,var(--guide-primary,var(--p)) 12%,transparent);transform:translateY(-50%);animation:guideWaitTravel 1.9s cubic-bezier(.45,0,.55,1) infinite}
 @keyframes guideWaitTravel{0%,10%{left:0;opacity:0;transform:translateY(-50%) scale(.65)}22%,76%{opacity:1;transform:translateY(-50%) scale(1)}90%,100%{left:calc(100% - 7px);opacity:0;transform:translateY(-50%) scale(.65)}}
@@ -2825,7 +2825,12 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-choice-footer-actions>.guide-primary-button svg{width:20px;height:20px}
 .guide-screen[data-intro-page="12"]>.guide-primary-button{min-height:52px;padding-inline:18px;background:var(--guide-primary,var(--p));color:var(--guide-on-primary,var(--op));font-size:14px;font-weight:800}
 .guide-screen[data-intro-page="12"]>.guide-text-button{min-height:44px;padding-inline:14px;color:var(--guide-primary,var(--p));font-size:14px;font-weight:800}
-.intro-card:has(.guide-screen[data-intro-page="12"]:not([hidden])) .intro-start{min-height:50px;background:var(--guide-primary,var(--p));color:var(--guide-on-primary,var(--op));font-size:14px}
+.intro-card:has(.guide-screen[data-intro-page="12"]:not([hidden])) .intro-footer{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}
+.intro-card:has(.guide-screen[data-intro-page="12"]:not([hidden])) .intro-start{width:100%;min-width:0;min-height:48px;grid-column:2;justify-content:center;background:color-mix(in srgb,var(--guide-primary,var(--p)) 13%,var(--sc));color:var(--guide-back-fg,var(--os));font-size:14px;box-shadow:none}
+.intro-card:has(.guide-screen[data-intro-page="12"]:not([hidden])) .intro-start:hover{background:color-mix(in srgb,var(--guide-primary,var(--p)) 18%,var(--sc));box-shadow:none}
+.intro-card:has(.guide-screen[data-intro-page="12"]:not([hidden])) .intro-start.guide-step-has-qr .intro-start-icon{display:none}
+.intro-card:has(.guide-screen[data-intro-page="12"]:not([hidden])) .intro-start.guide-step-has-qr::before{content:"";width:18px;height:18px;flex:0 0 18px;background-color:currentColor;-webkit-mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3'/%3E%3C/svg%3E");mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3'/%3E%3C/svg%3E")}
+@media(max-width:390px){.intro-card:has(.guide-screen[data-intro-page="12"]:not([hidden])) .intro-footer{grid-template-columns:46px minmax(0,1fr);gap:10px}}
 .intro-card:has(.guide-screen[data-intro-page="11"]:not([hidden])){padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 @media(max-width:390px){.intro-footer.guide-choice-footer{grid-template-columns:46px minmax(0,1fr);column-gap:10px}}
 @media(prefers-reduced-motion:reduce){.guide-storage-hero .guide-hero-orb{animation:none!important}}
