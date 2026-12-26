@@ -35,7 +35,7 @@ function normalizeRecords(o){
 function mig(o){
   if(!o||typeof o!=='object')return DEF();
   normalizeRecords(o);
-  if(o.guest==='Анечка')o.guest='';if(o.cookName==='Данечка')o.cookName='';
+  /* Keep explicitly saved profile names, even if they happen to match a former placeholder. */
   o.guest=String(o.guest??'').trim();o.cookName=String(o.cookName??'').trim();
   if(!o.tmode){o.tmode=o.tm||(o.dark?'indigo':'yapkg')}
   if(o.tmode=='dark')o.tmode='indigo';if(o.tmode=='light')o.tmode='yapkg';
