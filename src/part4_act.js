@@ -1,6 +1,6 @@
 /* ================= Диалоги ================= */
 const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='',introRevealTimer=0,introOriginTab=0,introHistory=[],guideLoginTimer=0,soloDoneEntranceTimer=0,soloDoneBlobAnimation=null;
-const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();let guideCameraStream=null,guideCameraTimer=0,guideCameraToken=0;
+const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();let guideCameraStream=null,guideCameraTimer=0,guideCameraToken=0,guideFilePickerActive=false,guideFilePickerEscapeUntil=0;
 function paintWelcomeRoleChoices(){
   const choices=[...(introDlg?.querySelectorAll('.intro-role-choice')||[])],firstChoice=choices[0];
   choices.forEach(button=>{const selected=button.dataset.id===introRoleChoice;button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected||(!introRoleChoice&&button===firstChoice)?0:-1});
@@ -99,12 +99,13 @@ function setWelcomeStep(step,animate=true,replayText=true){
   const previous=introStep;introStep=Math.max(1,Math.min(16,Math.round(+step)||1));
   if(previous===13&&introStep!==13)stopGuideCamera();
   if(previous===1&&introStep>1)freezeWelcomeIntro();
-  const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress'),skip=introDlg?.querySelector('.intro-skip'),back=introDlg?.querySelector('.intro-back'),footer=introDlg?.querySelector('.intro-footer'),choiceActions=introDlg?.querySelector('.guide-choice-footer-actions'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
+  const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress'),skip=introDlg?.querySelector('.intro-skip'),back=introDlg?.querySelector('.intro-back'),gallery=introDlg?.querySelector('.intro-gallery'),footer=introDlg?.querySelector('.intro-footer'),choiceActions=introDlg?.querySelector('.guide-choice-footer-actions'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
   pages?.forEach(page=>{page.hidden=+page.dataset.introPage!==introStep;page.classList.remove('intro-page-enter')});
   if(previous!==introStep){const scroll=introDlg?.querySelector('.intro-scroll');if(scroll)scroll.scrollTop=0}
   updateWelcomeProgress(introStep,progress);
   if(skip)skip.hidden=introStep!==1;
   if(back)back.hidden=introStep===1;
+  if(gallery)gallery.hidden=introStep!==13||guideData.manual;
   if(choiceActions){choiceActions.hidden=introStep!==11;footer?.classList.toggle('guide-choice-footer',introStep===11)}
   if(next){next.hidden=introStep===11;next.classList.toggle('guide-step-has-qr',introStep===12);next.dataset.a=[10,15,16].includes(introStep)?'guideComplete':'introNext';if(label)label.textContent=({1:'Начать',2:'Далее',3:'Продолжить',4:'Показать как',5:'Далее',6:'Далее',7:'Далее',8:'Далее',9:'Готово',10:'Открыть меню',11:'',12:'У меня есть QR или данные',13:'Далее',14:'Войти',15:'К меню',16:'К меню'})[introStep]||'Далее'}
   const titleId=({1:'intro-title',2:'intro-how-title',3:'intro-role-title',4:'guide-cook-intro-title',5:'guide-project-title',6:'guide-sql-title',7:'guide-keys-title',8:'guide-account-title',9:'guide-qr-title',10:'guide-cook-done-title',11:'guide-client-check-title',12:'guide-client-wait-title',13:'guide-scan-title',14:'guide-login-title',15:'guide-client-done-title',16:'guide-solo-done-title'})[introStep];
@@ -205,12 +206,18 @@ function guideAcceptQr(raw){
   guideData.url=data.url;guideData.key=data.key;guideData.scanned=true;syncGuideFields();
   const panel=introDlg?.querySelector('.guide-scan-panel'),found=introDlg?.querySelector('.guide-found'),host=introDlg?.querySelector('[data-guide-found-host]');
   panel?.classList.add('found');if(found)found.hidden=false;if(host)host.textContent=new URL(data.url).host;
-  setGuideCameraStatus('QR-код считан. Продолжайте, чтобы войти.',false);stopGuideCamera();const again=introDlg?.querySelector('[data-a="guideScanAgain"]');if(again)again.hidden=false;updateGuideNav();return true;
+  setGuideCameraStatus('QR-код считан. Продолжайте, чтобы войти.',false);stopGuideCamera();const again=introDlg?.querySelector('[data-a="guideScanAgain"]'),actions=introDlg?.querySelector('.guide-scan-actions');if(again)again.hidden=false;if(actions)actions.hidden=false;updateGuideNav();return true;
 }
 function guideScanAgain(){
-  guideData.scanned=false;const panel=introDlg?.querySelector('.guide-scan-panel'),found=introDlg?.querySelector('.guide-found'),again=introDlg?.querySelector('[data-a="guideScanAgain"]');panel?.classList.remove('found');if(found)found.hidden=true;if(again)again.hidden=true;setGuideCameraStatus('Наведите рамку на QR-код повара.');updateGuideNav();if(!guideData.manual)startGuideCamera();
+  guideData.scanned=false;const panel=introDlg?.querySelector('.guide-scan-panel'),found=introDlg?.querySelector('.guide-found'),again=introDlg?.querySelector('[data-a="guideScanAgain"]'),actions=introDlg?.querySelector('.guide-scan-actions');panel?.classList.remove('found');if(found)found.hidden=true;if(again)again.hidden=true;if(actions)actions.hidden=true;setGuideCameraStatus('Наведите рамку на QR-код повара.');updateGuideNav();if(!guideData.manual)startGuideCamera();
 }
-function guideSelectQrImage(){const input=introDlg?.querySelector('[data-guide-qr-file]');if(input){input.value='';input.click()}}
+function guideSelectQrImage(){
+  const input=introDlg?.querySelector('[data-guide-qr-file]');if(!input)return;input.value='';guideFilePickerActive=true;guideFilePickerEscapeUntil=0;
+  const pickerClosed=cancelled=>{guideFilePickerActive=false;guideFilePickerEscapeUntil=cancelled?Date.now()+1200:0};
+  input.addEventListener('change',()=>pickerClosed(false),{once:true});input.addEventListener('cancel',()=>pickerClosed(true),{once:true});
+  window.addEventListener('focus',()=>setTimeout(()=>{if(guideFilePickerActive)pickerClosed(!input.files?.length)},0),{once:true});
+  setTimeout(()=>{guideFilePickerActive=false},15*60*1000);input.click();
+}
 async function guideReadQrImage(file){
   if(!file||guideData.manual)return;
   let image=null,objectUrl='';
@@ -281,8 +288,8 @@ async function startGuideCamera(){
 function guideScanMode(mode){
   guideData.manual=mode==='manual';introDlg?.querySelectorAll('.guide-scan-segmented button').forEach(button=>{const selected=button.dataset.id===mode;button.classList.toggle('on',selected);button.setAttribute('aria-pressed',String(selected))});
   const group=introDlg?.querySelector('.guide-scan-segmented');group?.classList.toggle('manual',guideData.manual);
-  const panel=introDlg?.querySelector('.guide-scan-panel'),manual=introDlg?.querySelector('.guide-manual-fields'),description=introDlg?.querySelector('[data-guide-scan-description]'),again=introDlg?.querySelector('[data-a="guideScanAgain"]'),actions=introDlg?.querySelector('.guide-scan-actions');
-  if(panel)panel.hidden=guideData.manual;if(manual)manual.hidden=!guideData.manual;if(actions)actions.hidden=guideData.manual;if(again)again.hidden=guideData.manual||!guideData.scanned;
+  const panel=introDlg?.querySelector('.guide-scan-panel'),manual=introDlg?.querySelector('.guide-manual-fields'),description=introDlg?.querySelector('[data-guide-scan-description]'),again=introDlg?.querySelector('[data-a="guideScanAgain"]'),actions=introDlg?.querySelector('.guide-scan-actions'),gallery=introDlg?.querySelector('.intro-gallery');
+  if(panel)panel.hidden=guideData.manual;if(manual)manual.hidden=!guideData.manual;if(actions)actions.hidden=guideData.manual||!guideData.scanned;if(again)again.hidden=guideData.manual||!guideData.scanned;if(gallery)gallery.hidden=guideData.manual;
   if(description)description.textContent=guideData.manual?'Введите Project URL и публичный ключ из сообщения повара.':'Наведите камеру на QR-код, который показал повар.';
   if(guideData.manual)stopGuideCamera();else if(!guideData.scanned)startGuideCamera();
   updateGuideNav();
@@ -358,7 +365,7 @@ function openWelcomeSkipConfirm(){if(!introDlg?.open||dlg2?.open)return;dlg2.dat
 dlg2?.addEventListener('close',()=>{if(dlg2.dataset.k==='intro-skip-confirm'){delete dlg2.dataset.k;dlg2.removeAttribute('aria-labelledby');dlg2.removeAttribute('aria-describedby');dlg2.setAttribute('aria-label','Небольшое окно')}});
 function closeWelcomeSkipConfirm(afterClose){if(!dlg2?.open){afterClose?.();return}if(afterClose)dlg2.addEventListener('close',afterClose,{once:true});dlg2.close()}
 function finishWelcomeSkip(){closeWelcomeSkipConfirm(()=>{closeWelcome();if(tab!==introOriginTab){tab=introOriginTab;render(1,0);scrollTo({top:0})}})}
-introDlg?.addEventListener('cancel',e=>{e.preventDefault();openWelcomeSkipConfirm()});
+introDlg?.addEventListener('cancel',e=>{e.preventDefault();if(guideFilePickerActive||Date.now()<guideFilePickerEscapeUntil){guideFilePickerActive=false;guideFilePickerEscapeUntil=0;return}openWelcomeSkipConfirm()});
 introDlg?.addEventListener('close',()=>{markWelcomeSeen();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))});
 function lockPage(){
   const root=document.documentElement;if(root.classList.contains('lock'))return;
@@ -2431,7 +2438,7 @@ let qT=0;
 document.addEventListener('beforeinput',e=>{
   if(e.target.id==='pin_inp'&&e.inputType?.startsWith('insert')&&e.data&&/\D/.test(e.data))e.preventDefault();
 });
-document.addEventListener('change',e=>{if(e.target?.matches?.('[data-guide-qr-file]')){const file=e.target.files?.[0];e.target.value='';if(file)guideReadQrImage(file);return}if(e.target?.id==='profile_name')saveProfileName(e.target);const key=e.target?.dataset?.guideField;if(key)guideSetInput(key,e.target.value)},true);
+document.addEventListener('change',e=>{if(e.target?.matches?.('[data-guide-qr-file]')){const file=e.target.files?.[0];guideFilePickerActive=false;guideFilePickerEscapeUntil=0;e.target.value='';if(file)guideReadQrImage(file);return}if(e.target?.id==='profile_name')saveProfileName(e.target);const key=e.target?.dataset?.guideField;if(key)guideSetInput(key,e.target.value)},true);
 document.addEventListener('input',e=>{
   if(e.target instanceof HTMLInputElement&&e.target.type==='range')updateRangeVisual(e.target);
   const sbDraft={sbUrl:'url',sbKey:'key',sbEmail:'email',sbPassword:'password'}[e.target.id];if(sbDraft&&typeof SB!=='undefined')SB.form[sbDraft]=e.target.value;

@@ -86,7 +86,8 @@ ${guidePages}
     </div>
     <footer class="intro-footer">
       <button type="button" class="intro-skip" data-a="introSkip">Пропустить</button>
-      <button type="button" class="intro-back" data-a="introBack" aria-label="Назад" hidden><span class="intro-back-icon" aria-hidden="true"></span></button>
+      <div class="intro-footer-leading"><button type="button" class="intro-back" data-a="introBack" aria-label="Назад" hidden><span class="intro-back-icon" aria-hidden="true"></span></button><button type="button" class="intro-gallery" data-a="guideScanImage" aria-label="Выбрать QR-код из галереи" title="Выбрать QR-код из галереи" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg></button></div>
+      <input class="guide-qr-file" type="file" data-guide-qr-file accept="image/*" aria-label="Выберите изображение с QR-кодом" tabindex="-1">
       <div class="guide-choice-actions guide-choice-footer-actions" hidden><button type="button" class="guide-primary-button" data-a="guideRoute" data-id="13"><span data-guide-icon="qr"></span>Да, QR-код у меня</button><button type="button" class="guide-secondary-button" data-a="guideRoute" data-id="12">Пока нет</button></div>
       <button type="button" class="intro-start" data-a="introNext"><span class="intro-start-label">Начать</span> <span class="intro-start-icon" aria-hidden="true"></span></button>
     </footer>
