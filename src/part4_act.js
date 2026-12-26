@@ -67,18 +67,19 @@ function welcomeStepProgress(step){
 function setWelcomeStep(step,animate=true,replayText=true){
   const previous=introStep;introStep=Math.max(1,Math.min(16,Math.round(+step)||1));
   if(previous===1&&introStep>1)freezeWelcomeIntro();
-  const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress span'),skip=introDlg?.querySelector('.intro-skip'),back=introDlg?.querySelector('.intro-back'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
+  const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress span'),skip=introDlg?.querySelector('.intro-skip'),back=introDlg?.querySelector('.intro-back'),footer=introDlg?.querySelector('.intro-footer'),choiceActions=introDlg?.querySelector('.guide-choice-footer-actions'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
   pages?.forEach(page=>{page.hidden=+page.dataset.introPage!==introStep;page.classList.remove('intro-page-enter')});
   if(previous!==introStep){const scroll=introDlg?.querySelector('.intro-scroll');if(scroll)scroll.scrollTop=0}
   if(progress)progress.style.width=(welcomeStepProgress(introStep)*100).toFixed(3)+'%';
   if(skip)skip.hidden=introStep!==1;
   if(back)back.hidden=introStep===1;
+  if(choiceActions){choiceActions.hidden=introStep!==11;footer?.classList.toggle('guide-choice-footer',introStep===11)}
   if(next){next.hidden=introStep===11;next.dataset.a=[10,15,16].includes(introStep)?'guideComplete':'introNext';if(label)label.textContent=({1:'Начать',2:'Далее',3:'Продолжить',4:'Показать как',5:'Далее',6:'Далее',7:'Далее',8:'Далее',9:'Готово',10:'Открыть меню',11:'',12:'У меня уже есть QR',13:'Далее',14:'Войти',15:'К меню',16:'К меню'})[introStep]||'Далее'}
   const titleId=({1:'intro-title',2:'intro-how-title',3:'intro-role-title',4:'guide-cook-intro-title',5:'guide-project-title',6:'guide-sql-title',7:'guide-keys-title',8:'guide-account-title',9:'guide-qr-title',10:'guide-cook-done-title',11:'guide-client-check-title',12:'guide-client-wait-title',13:'guide-scan-title',14:'guide-login-title',15:'guide-client-done-title',16:'guide-solo-done-title'})[introStep];
   const descriptionId=introStep===1?'intro-description':introStep===2?'intro-how-description':introStep===3?'intro-role-description':null;
   if(titleId)introDlg?.setAttribute('aria-labelledby',titleId);if(descriptionId)introDlg?.setAttribute('aria-describedby',descriptionId);else introDlg?.removeAttribute('aria-describedby');
   if(introStep===3)paintWelcomeRoleChoices();
-  const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);decorateGuideIcons(page);syncGuideFields();
+  const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);decorateGuideIcons(page);if(introStep===11)decorateGuideIcons(choiceActions);syncGuideFields();
   if(animate&&page&&introStep>1){void page.offsetWidth;page.classList.add('intro-page-enter');if(introStep===16)replaySoloDoneEntrance(page)}
   else if(animate&&page&&introStep===1&&previous>1){void page.offsetWidth;page.classList.add('intro-page-return')}
   if(animate&&introStep===1&&replayText)revealIntroText();

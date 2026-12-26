@@ -87,6 +87,7 @@ ${guidePages}
     <footer class="intro-footer">
       <button type="button" class="intro-skip" data-a="introSkip">Пропустить</button>
       <button type="button" class="intro-back" data-a="introBack" aria-label="Назад" hidden><span class="intro-back-icon" aria-hidden="true"></span></button>
+      <div class="guide-choice-actions guide-choice-footer-actions" hidden><button type="button" class="guide-primary-button" data-a="guideRoute" data-id="13"><span data-guide-icon="qr"></span>Да, QR-код у меня</button><button type="button" class="guide-secondary-button" data-a="guideRoute" data-id="12">Пока нет</button></div>
       <button type="button" class="intro-start" data-a="introNext"><span class="intro-start-label">Начать</span> <span class="intro-start-icon" aria-hidden="true"></span></button>
     </footer>
   </section>
