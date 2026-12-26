@@ -2871,3 +2871,23 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .intro-progress.is-stepped>span::after{display:none}
 .intro-progress.is-stepped>span>i{display:block;width:0;height:100%;border-radius:inherit;background:var(--guide-primary,var(--p));transition:width .28s cubic-bezier(.2,.8,.2,1)}
 .intro-progress.is-stepped>span.done>i{width:100%}
+
+/* Project checklist: inviting, theme-tinted cards with generous tap targets and clear completion feedback. */
+.guide-screen[data-intro-page="5"]{gap:24px}
+.guide-screen[data-intro-page="5"] .guide-section-copy{margin-bottom:2px}
+.guide-screen[data-intro-page="5"] .guide-progress-row{gap:13px;padding:1px 2px}
+.guide-screen[data-intro-page="5"] .guide-check-progress{height:9px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 16%,var(--sc))}
+.guide-screen[data-intro-page="5"] .guide-check-progress span{background:var(--guide-primary,var(--p));box-shadow:0 0 12px color-mix(in srgb,var(--guide-primary,var(--p)) 28%,transparent)}
+.guide-screen[data-intro-page="5"] .guide-progress-row>b{font-size:13px}
+.guide-screen[data-intro-page="5"] .guide-checklist{gap:13px}
+.guide-screen[data-intro-page="5"] .guide-check-item{position:relative;min-height:72px;gap:15px;padding:15px 17px;border:1px solid color-mix(in srgb,var(--guide-primary,var(--p)) 12%,transparent);border-radius:20px;background:var(--guide-check-surface,color-mix(in srgb,var(--guide-primary,var(--p)) 8%,var(--sc)));font:550 13px/1.5 var(--f);box-shadow:0 3px 10px color-mix(in srgb,var(--guide-primary,var(--p)) 5%,transparent);cursor:pointer;transition:background .28s,border-color .28s,box-shadow .28s,transform .28s var(--ease-emphasized)}
+.guide-screen[data-intro-page="5"] .guide-check-item:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--guide-primary,var(--p)) 26%,transparent);box-shadow:0 8px 20px color-mix(in srgb,var(--guide-primary,var(--p)) 11%,transparent)}
+.guide-screen[data-intro-page="5"] .guide-check-item:focus-visible{outline:3px solid color-mix(in srgb,var(--guide-primary,var(--p)) 48%,transparent);outline-offset:3px}
+.guide-screen[data-intro-page="5"] .guide-check-item>span:first-child{width:36px;height:36px;border:2px solid color-mix(in srgb,var(--guide-primary,var(--p)) 34%,transparent);background:color-mix(in srgb,var(--guide-primary,var(--p)) 9%,var(--sc));color:var(--guide-primary,var(--p));font-size:13px}
+.guide-screen[data-intro-page="5"] .guide-check-item>span:last-child{flex:1}
+.guide-screen[data-intro-page="5"] .guide-check-item b{font-weight:800;color:var(--guide-primary,var(--p))}
+.guide-screen[data-intro-page="5"] .guide-check-item.done{background:var(--guide-check-surface-done,color-mix(in srgb,var(--guide-primary,var(--p)) 18%,var(--sc)));border-color:color-mix(in srgb,var(--guide-primary,var(--p)) 34%,transparent)}
+.guide-screen[data-intro-page="5"] .guide-check-item.done>span:first-child{border-color:var(--guide-primary,var(--p));background:var(--guide-primary,var(--p));color:var(--guide-on-primary,var(--op));transform:scale(1.06)}
+.guide-screen[data-intro-page="5"] .guide-check-item:active{transform:scale(.985)}
+.guide-screen[data-intro-page="5"] .guide-outline-button{min-height:50px;margin-top:2px}
+@media(max-width:390px){.guide-screen[data-intro-page="5"]{gap:20px}.guide-screen[data-intro-page="5"] .guide-checklist{gap:11px}.guide-screen[data-intro-page="5"] .guide-check-item{min-height:68px;padding:13px 14px;gap:12px}}

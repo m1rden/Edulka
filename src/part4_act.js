@@ -316,7 +316,7 @@ async function shareCookInstruction(){
 function openWelcome(){
   if(!introDlg||introDlg.open)return;
   introReturnFocus=document.activeElement;introOriginTab=tab;introHistory=[];guideChecks.clear();guideData.verified=false;guideData.scanned=false;guideData.manual=false;
-  introDlg.querySelectorAll('.guide-check-item').forEach(item=>item.classList.remove('done'));const count=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(count)count.textContent='0';if(bar)bar.style.width='0%';
+  introDlg.querySelectorAll('.guide-check-item').forEach(item=>{item.classList.remove('done');item.setAttribute('aria-pressed','false');const number=item.querySelector(':scope > span:first-child');if(number)number.textContent=String(+item.dataset.guideCheck+1)});const count=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(count)count.textContent='0';if(bar)bar.style.width='0%';
   const status=introDlg.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok');status.innerHTML=`${ic('cloud',18)}<span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button>`}
   const found=introDlg.querySelector('.guide-found'),scan=introDlg.querySelector('.guide-scan-panel'),again=introDlg.querySelector('[data-a="guideScanAgain"]');if(found)found.hidden=true;if(again)again.hidden=true;scan?.classList.remove('found');
   introRoleChoice='';syncGuideFields();setWelcomeStep(1,false);
@@ -1884,7 +1884,7 @@ const A={
   introFinish:()=>guideNext(),
   guideRoute:id=>goGuideStep(+id),
   guideComplete:()=>finishGuide(),
-  guideCheck:(id,button)=>{const key=String(id);guideChecks.has(key)?guideChecks.delete(key):guideChecks.add(key);button.classList.toggle('done',guideChecks.has(key));const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%'},
+  guideCheck:(id,button)=>{const key=String(id),checked=!guideChecks.has(key);checked?guideChecks.add(key):guideChecks.delete(key);button.classList.toggle('done',checked);button.setAttribute('aria-pressed',String(checked));const number=button.querySelector(':scope > span:first-child');if(number)number.textContent=checked?'✓':String(+id+1);const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%'},
   guideCopySql:async()=>{const code=introDlg.querySelector('.guide-code-card code')?.textContent||'';try{await navigator.clipboard.writeText(code);T('Скрипт скопирован')}catch(e){const field=document.createElement('textarea');field.value=code;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();try{document.execCommand('copy');T('Скрипт скопирован')}catch(_){}field.remove()}},
   guideVerify:()=>guideVerify(),
   guideGeneratePass:()=>{const chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';guideData.pass=Array.from({length:10},()=>chars[Math.floor(Math.random()*chars.length)]).join('');syncGuideFields()},

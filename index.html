@@ -2895,6 +2895,26 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .intro-progress.is-stepped>span>i{display:block;width:0;height:100%;border-radius:inherit;background:var(--guide-primary,var(--p));transition:width .28s cubic-bezier(.2,.8,.2,1)}
 .intro-progress.is-stepped>span.done>i{width:100%}
 
+/* Project checklist: inviting, theme-tinted cards with generous tap targets and clear completion feedback. */
+.guide-screen[data-intro-page="5"]{gap:24px}
+.guide-screen[data-intro-page="5"] .guide-section-copy{margin-bottom:2px}
+.guide-screen[data-intro-page="5"] .guide-progress-row{gap:13px;padding:1px 2px}
+.guide-screen[data-intro-page="5"] .guide-check-progress{height:9px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 16%,var(--sc))}
+.guide-screen[data-intro-page="5"] .guide-check-progress span{background:var(--guide-primary,var(--p));box-shadow:0 0 12px color-mix(in srgb,var(--guide-primary,var(--p)) 28%,transparent)}
+.guide-screen[data-intro-page="5"] .guide-progress-row>b{font-size:13px}
+.guide-screen[data-intro-page="5"] .guide-checklist{gap:13px}
+.guide-screen[data-intro-page="5"] .guide-check-item{position:relative;min-height:72px;gap:15px;padding:15px 17px;border:1px solid color-mix(in srgb,var(--guide-primary,var(--p)) 12%,transparent);border-radius:20px;background:var(--guide-check-surface,color-mix(in srgb,var(--guide-primary,var(--p)) 8%,var(--sc)));font:550 13px/1.5 var(--f);box-shadow:0 3px 10px color-mix(in srgb,var(--guide-primary,var(--p)) 5%,transparent);cursor:pointer;transition:background .28s,border-color .28s,box-shadow .28s,transform .28s var(--ease-emphasized)}
+.guide-screen[data-intro-page="5"] .guide-check-item:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--guide-primary,var(--p)) 26%,transparent);box-shadow:0 8px 20px color-mix(in srgb,var(--guide-primary,var(--p)) 11%,transparent)}
+.guide-screen[data-intro-page="5"] .guide-check-item:focus-visible{outline:3px solid color-mix(in srgb,var(--guide-primary,var(--p)) 48%,transparent);outline-offset:3px}
+.guide-screen[data-intro-page="5"] .guide-check-item>span:first-child{width:36px;height:36px;border:2px solid color-mix(in srgb,var(--guide-primary,var(--p)) 34%,transparent);background:color-mix(in srgb,var(--guide-primary,var(--p)) 9%,var(--sc));color:var(--guide-primary,var(--p));font-size:13px}
+.guide-screen[data-intro-page="5"] .guide-check-item>span:last-child{flex:1}
+.guide-screen[data-intro-page="5"] .guide-check-item b{font-weight:800;color:var(--guide-primary,var(--p))}
+.guide-screen[data-intro-page="5"] .guide-check-item.done{background:var(--guide-check-surface-done,color-mix(in srgb,var(--guide-primary,var(--p)) 18%,var(--sc)));border-color:color-mix(in srgb,var(--guide-primary,var(--p)) 34%,transparent)}
+.guide-screen[data-intro-page="5"] .guide-check-item.done>span:first-child{border-color:var(--guide-primary,var(--p));background:var(--guide-primary,var(--p));color:var(--guide-on-primary,var(--op));transform:scale(1.06)}
+.guide-screen[data-intro-page="5"] .guide-check-item:active{transform:scale(.985)}
+.guide-screen[data-intro-page="5"] .guide-outline-button{min-height:50px;margin-top:2px}
+@media(max-width:390px){.guide-screen[data-intro-page="5"]{gap:20px}.guide-screen[data-intro-page="5"] .guide-checklist{gap:11px}.guide-screen[data-intro-page="5"] .guide-check-item{min-height:68px;padding:13px 14px;gap:12px}}
+
 </style>
 </head><body>
 
@@ -2992,10 +3012,10 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
         <div class="guide-section-copy"><h1 id="guide-project-title" tabindex="-1">Создайте проект</h1><p>Отмечайте шаги по мере выполнения.</p></div>
         <div class="guide-progress-row"><div class="guide-check-progress"><span></span></div><b><span data-guide-check-count>0</span>/4</b></div>
         <div class="guide-checklist">
-          <button class="guide-check-item" data-guide-check="0"><span>1</span><span>Откройте <b>supabase.com</b> и войдите через e-mail или GitHub.</span></button>
-          <button class="guide-check-item" data-guide-check="1"><span>2</span><span>Нажмите <b>New project</b> и назовите его, например, «edulka».</span></button>
-          <button class="guide-check-item" data-guide-check="2"><span>3</span><span>Придумайте пароль базы и выберите ближайший регион.</span></button>
-          <button class="guide-check-item" data-guide-check="3"><span>4</span><span>Подождите, пока появится <b>Project is ready</b>.</span></button>
+          <button type="button" class="guide-check-item" data-a="guideCheck" data-id="0" data-guide-check="0" aria-pressed="false"><span>1</span><span>Откройте <b>supabase.com</b> и войдите через e-mail или GitHub.</span></button>
+          <button type="button" class="guide-check-item" data-a="guideCheck" data-id="1" data-guide-check="1" aria-pressed="false"><span>2</span><span>Нажмите <b>New project</b> и назовите его, например, «edulka».</span></button>
+          <button type="button" class="guide-check-item" data-a="guideCheck" data-id="2" data-guide-check="2" aria-pressed="false"><span>3</span><span>Придумайте пароль базы и выберите ближайший регион.</span></button>
+          <button type="button" class="guide-check-item" data-a="guideCheck" data-id="3" data-guide-check="3" aria-pressed="false"><span>4</span><span>Подождите, пока появится <b>Project is ready</b>.</span></button>
         </div>
         <a class="guide-outline-button" href="https://supabase.com" target="_blank" rel="noopener"><span data-guide-icon="open"></span>Открыть supabase.com</a>
       </section>
@@ -4258,6 +4278,8 @@ function theme(){
   r.setProperty('--guide-solo-tile',lightBlueTheme?'#cfe5fe':`color-mix(in srgb,${v.p} 15%,${v.sc})`);
   r.setProperty('--guide-storage-tint',lightBlueTheme?'#cfe5fe':`color-mix(in srgb,${v.p} 15%,${v.sc})`);
   r.setProperty('--guide-storage-panel',lightBlueTheme?'#edf4fc':`color-mix(in srgb,${v.p} 7%,${v.sc})`);
+  r.setProperty('--guide-check-surface',lightBlueTheme?'#edf4fc':`color-mix(in srgb,${v.p} 8%,${v.sc})`);
+  r.setProperty('--guide-check-surface-done',lightBlueTheme?'#dcecff':`color-mix(in srgb,${v.p} 18%,${v.sc})`);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',v.s);
   const dark=effMode()==='indigo'||effMode()==='violet',status=capPlugin('StatusBar');
   if(status){try{const c=document.createElement('canvas').getContext('2d');c.fillStyle=v.s;const color=c.fillStyle;status.setOverlaysWebView({overlay:false});status.setBackgroundColor({color});status.setStyle({style:dark?'DARK':'LIGHT'})}catch(e){}}
@@ -5175,7 +5197,7 @@ async function shareCookInstruction(){
 function openWelcome(){
   if(!introDlg||introDlg.open)return;
   introReturnFocus=document.activeElement;introOriginTab=tab;introHistory=[];guideChecks.clear();guideData.verified=false;guideData.scanned=false;guideData.manual=false;
-  introDlg.querySelectorAll('.guide-check-item').forEach(item=>item.classList.remove('done'));const count=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(count)count.textContent='0';if(bar)bar.style.width='0%';
+  introDlg.querySelectorAll('.guide-check-item').forEach(item=>{item.classList.remove('done');item.setAttribute('aria-pressed','false');const number=item.querySelector(':scope > span:first-child');if(number)number.textContent=String(+item.dataset.guideCheck+1)});const count=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(count)count.textContent='0';if(bar)bar.style.width='0%';
   const status=introDlg.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok');status.innerHTML=`${ic('cloud',18)}<span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button>`}
   const found=introDlg.querySelector('.guide-found'),scan=introDlg.querySelector('.guide-scan-panel'),again=introDlg.querySelector('[data-a="guideScanAgain"]');if(found)found.hidden=true;if(again)again.hidden=true;scan?.classList.remove('found');
   introRoleChoice='';syncGuideFields();setWelcomeStep(1,false);
@@ -6743,7 +6765,7 @@ const A={
   introFinish:()=>guideNext(),
   guideRoute:id=>goGuideStep(+id),
   guideComplete:()=>finishGuide(),
-  guideCheck:(id,button)=>{const key=String(id);guideChecks.has(key)?guideChecks.delete(key):guideChecks.add(key);button.classList.toggle('done',guideChecks.has(key));const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%'},
+  guideCheck:(id,button)=>{const key=String(id),checked=!guideChecks.has(key);checked?guideChecks.add(key):guideChecks.delete(key);button.classList.toggle('done',checked);button.setAttribute('aria-pressed',String(checked));const number=button.querySelector(':scope > span:first-child');if(number)number.textContent=checked?'✓':String(+id+1);const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%'},
   guideCopySql:async()=>{const code=introDlg.querySelector('.guide-code-card code')?.textContent||'';try{await navigator.clipboard.writeText(code);T('Скрипт скопирован')}catch(e){const field=document.createElement('textarea');field.value=code;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();try{document.execCommand('copy');T('Скрипт скопирован')}catch(_){}field.remove()}},
   guideVerify:()=>guideVerify(),
   guideGeneratePass:()=>{const chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';guideData.pass=Array.from({length:10},()=>chars[Math.floor(Math.random()*chars.length)]).join('');syncGuideFields()},
