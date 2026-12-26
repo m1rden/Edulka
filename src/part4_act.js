@@ -59,13 +59,18 @@ function replaySoloDoneEntrance(page){
     },650);
   },1080);
 }
+function welcomeStepProgress(step){
+  if(step<=3)return step/3;
+  const guideProgress={4:1/7,5:2/7,6:3/7,7:4/7,8:5/7,9:6/7,10:1,11:1/4,12:2/3,13:2/4,14:3/4,15:1,16:1};
+  return guideProgress[step]??1;
+}
 function setWelcomeStep(step,animate=true,replayText=true){
   const previous=introStep;introStep=Math.max(1,Math.min(16,Math.round(+step)||1));
   if(previous===1&&introStep>1)freezeWelcomeIntro();
   const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress span'),skip=introDlg?.querySelector('.intro-skip'),back=introDlg?.querySelector('.intro-back'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
   pages?.forEach(page=>{page.hidden=+page.dataset.introPage!==introStep;page.classList.remove('intro-page-enter')});
   if(previous!==introStep){const scroll=introDlg?.querySelector('.intro-scroll');if(scroll)scroll.scrollTop=0}
-  if(progress)progress.style.width=introStep===1?'33.333%':introStep===2?'66.667%':'100%';
+  if(progress)progress.style.width=(welcomeStepProgress(introStep)*100).toFixed(3)+'%';
   if(skip)skip.hidden=introStep!==1;
   if(back)back.hidden=introStep===1;
   if(next){next.hidden=introStep===11;next.dataset.a=[10,15,16].includes(introStep)?'guideComplete':'introNext';if(label)label.textContent=({1:'Начать',2:'Далее',3:'Продолжить',4:'Показать как',5:'Далее',6:'Далее',7:'Далее',8:'Далее',9:'Готово',10:'Открыть меню',11:'',12:'У меня уже есть QR',13:'Далее',14:'Войти',15:'К меню',16:'К меню'})[introStep]||'Далее'}
