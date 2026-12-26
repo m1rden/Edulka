@@ -58,23 +58,8 @@
       </section>
       <section class="intro-page guide-screen" data-intro-page="6" hidden aria-labelledby="guide-sql-title">
         <div class="guide-section-copy"><h1 id="guide-sql-title" tabindex="-1">Создайте таблицы</h1><p>В проекте откройте <b>SQL Editor → New query</b>, вставьте скрипт и нажмите <b>Run</b>.</p></div>
-        <div class="guide-code-card"><div class="guide-code-head"><span>edulka_setup.sql</span><button type="button" data-a="guideCopySql"><span data-guide-icon="copy"></span>Копировать</button></div><pre><code>create table menu (
-  id uuid primary key default gen_random_uuid(),
-  title text not null,
-  recipe jsonb,
-  updated_at timestamptz default now()
-);
-
-create table orders (
-  id uuid primary key default gen_random_uuid(),
-  items jsonb not null,
-  status text default 'new',
-  created_at timestamptz default now()
-);
-
-alter table menu enable row level security;
-alter table orders enable row level security;</code></pre></div>
-        <div class="guide-info-card"><span class="guide-info-icon" data-guide-icon="pin"></span><div><b>Это безопасно</b><p>Скрипт создаёт только таблицы меню и заказов и включает защиту строк.</p></div></div>
+        <div class="guide-code-card"><div class="guide-code-head"><span>edulka_setup.sql</span><button type="button" data-a="guideCopySql"><span data-guide-icon="copy"></span>Копировать</button></div><pre><code><span class="guide-sql-line"><span class="guide-sql-keyword">create table</span> menu (</span><span class="guide-sql-line">  id <span class="guide-sql-type">uuid</span> <span class="guide-sql-keyword">primary key default</span> gen_random_uuid(),</span><span class="guide-sql-line">  title <span class="guide-sql-type">text</span> <span class="guide-sql-keyword">not null</span>,</span><span class="guide-sql-line">  recipe <span class="guide-sql-type">jsonb</span>,</span><span class="guide-sql-line">  updated_at <span class="guide-sql-type">timestamptz</span> <span class="guide-sql-keyword">default</span> now()</span><span class="guide-sql-line">);</span><span class="guide-sql-line guide-sql-empty"> </span><span class="guide-sql-line"><span class="guide-sql-keyword">create table</span> orders (</span><span class="guide-sql-line">  id <span class="guide-sql-type">uuid</span> <span class="guide-sql-keyword">primary key default</span> gen_random_uuid(),</span><span class="guide-sql-line">  items <span class="guide-sql-type">jsonb</span> <span class="guide-sql-keyword">not null</span>,</span><span class="guide-sql-line">  status <span class="guide-sql-type">text</span> <span class="guide-sql-keyword">default</span> <span class="guide-sql-string">'new'</span>,</span><span class="guide-sql-line">  created_at <span class="guide-sql-type">timestamptz</span> <span class="guide-sql-keyword">default</span> now()</span><span class="guide-sql-line">);</span><span class="guide-sql-line guide-sql-empty"> </span><span class="guide-sql-line"><span class="guide-sql-keyword">alter table</span> menu <span class="guide-sql-keyword">enable row level security</span>;</span><span class="guide-sql-line"><span class="guide-sql-keyword">alter table</span> orders <span class="guide-sql-keyword">enable row level security</span>;</span></code></pre></div>
+        <div class="guide-info-card"><span class="guide-info-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span><div><b>Это безопасно</b><p>Скрипт создаёт только таблицы меню и заказов и включает защиту строк.</p></div></div>
       </section>
       <section class="intro-page guide-screen" data-intro-page="7" hidden aria-labelledby="guide-keys-title">
         <div class="guide-section-copy"><h1 id="guide-keys-title" tabindex="-1">Скопируйте ключи</h1><p>В проекте откройте <b>Project Settings → API</b> и скопируйте два значения.</p></div>

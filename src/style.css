@@ -2891,3 +2891,25 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-screen[data-intro-page="5"] .guide-check-item:active{transform:scale(.985)}
 .guide-screen[data-intro-page="5"] .guide-outline-button{min-height:50px;margin-top:2px}
 @media(max-width:390px){.guide-screen[data-intro-page="5"]{gap:20px}.guide-screen[data-intro-page="5"] .guide-checklist{gap:11px}.guide-screen[data-intro-page="5"] .guide-check-item{min-height:68px;padding:13px 14px;gap:12px}}
+
+/* SQL setup screen: larger readable copy, syntax-highlighted code, and theme-aware reference surfaces. */
+.guide-screen[data-intro-page="6"]{gap:20px}
+.guide-screen[data-intro-page="6"] .guide-section-copy h1{font-size:23px;line-height:1.22}
+.guide-screen[data-intro-page="6"] .guide-section-copy p{font-size:15px;line-height:1.55}
+.guide-screen[data-intro-page="6"] .guide-code-card{border-radius:22px;background:var(--guide-sql-panel,var(--sc));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--guide-primary,var(--p)) 15%,transparent)}
+.guide-screen[data-intro-page="6"] .guide-code-head{min-height:51px;padding:9px 10px 9px 16px;background:var(--guide-sql-head,color-mix(in srgb,var(--guide-primary,var(--p)) 15%,var(--sc)));color:var(--os);font:600 13px/1.2 var(--fm)}
+.guide-screen[data-intro-page="6"] .guide-code-head button{height:36px;padding-inline:13px;background:var(--guide-sql-button,var(--s));color:var(--guide-sql-keyword,var(--guide-primary,var(--p)));font:750 12px/1 var(--f)}
+.guide-screen[data-intro-page="6"] .guide-code-head button svg{width:17px;height:17px}
+.guide-screen[data-intro-page="6"] .guide-code-card pre{max-height:250px;padding:12px 13px 14px;color:var(--os);font:500 12px/1.72 var(--fm);tab-size:2}
+.guide-screen[data-intro-page="6"] .guide-code-card code{display:block;min-width:100%;counter-reset:sql-line}
+.guide-screen[data-intro-page="6"] .guide-sql-line{display:block;min-height:1.72em;counter-increment:sql-line;white-space:pre}
+.guide-screen[data-intro-page="6"] .guide-sql-line::before{display:inline-block;width:22px;margin-right:12px;color:color-mix(in srgb,var(--osv) 52%,transparent);content:counter(sql-line);text-align:right;user-select:none}
+.guide-screen[data-intro-page="6"] .guide-sql-keyword{color:var(--guide-sql-keyword,var(--guide-primary,var(--p)));font-weight:800}
+.guide-screen[data-intro-page="6"] .guide-sql-type{color:var(--guide-sql-type,var(--guide-primary,var(--p)))}
+.guide-screen[data-intro-page="6"] .guide-sql-string{color:var(--guide-sql-string,var(--guide-primary,var(--p)))}
+.guide-screen[data-intro-page="6"] .guide-info-card{gap:14px;padding:2px 0 0;background:transparent}
+.guide-screen[data-intro-page="6"] .guide-info-icon{width:40px;height:40px;border-radius:15px;background:var(--guide-sql-tint,var(--pc));color:var(--guide-sql-keyword,var(--guide-primary,var(--p)))}
+.guide-screen[data-intro-page="6"] .guide-info-icon svg{width:24px;height:24px}
+.guide-screen[data-intro-page="6"] .guide-info-card b{font-size:14px;line-height:1.35}
+.guide-screen[data-intro-page="6"] .guide-info-card p{font-size:14px;line-height:1.5}
+@media(max-width:390px){.guide-screen[data-intro-page="6"]{gap:17px}.guide-screen[data-intro-page="6"] .guide-section-copy p{font-size:14px}.guide-screen[data-intro-page="6"] .guide-code-head{min-height:47px}.guide-screen[data-intro-page="6"] .guide-code-card pre{padding:10px 9px 12px;font-size:11px}.guide-screen[data-intro-page="6"] .guide-sql-line::before{width:18px;margin-right:9px}.guide-screen[data-intro-page="6"] .guide-info-card p{font-size:13px}}

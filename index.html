@@ -2915,6 +2915,28 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-screen[data-intro-page="5"] .guide-outline-button{min-height:50px;margin-top:2px}
 @media(max-width:390px){.guide-screen[data-intro-page="5"]{gap:20px}.guide-screen[data-intro-page="5"] .guide-checklist{gap:11px}.guide-screen[data-intro-page="5"] .guide-check-item{min-height:68px;padding:13px 14px;gap:12px}}
 
+/* SQL setup screen: larger readable copy, syntax-highlighted code, and theme-aware reference surfaces. */
+.guide-screen[data-intro-page="6"]{gap:20px}
+.guide-screen[data-intro-page="6"] .guide-section-copy h1{font-size:23px;line-height:1.22}
+.guide-screen[data-intro-page="6"] .guide-section-copy p{font-size:15px;line-height:1.55}
+.guide-screen[data-intro-page="6"] .guide-code-card{border-radius:22px;background:var(--guide-sql-panel,var(--sc));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--guide-primary,var(--p)) 15%,transparent)}
+.guide-screen[data-intro-page="6"] .guide-code-head{min-height:51px;padding:9px 10px 9px 16px;background:var(--guide-sql-head,color-mix(in srgb,var(--guide-primary,var(--p)) 15%,var(--sc)));color:var(--os);font:600 13px/1.2 var(--fm)}
+.guide-screen[data-intro-page="6"] .guide-code-head button{height:36px;padding-inline:13px;background:var(--guide-sql-button,var(--s));color:var(--guide-sql-keyword,var(--guide-primary,var(--p)));font:750 12px/1 var(--f)}
+.guide-screen[data-intro-page="6"] .guide-code-head button svg{width:17px;height:17px}
+.guide-screen[data-intro-page="6"] .guide-code-card pre{max-height:250px;padding:12px 13px 14px;color:var(--os);font:500 12px/1.72 var(--fm);tab-size:2}
+.guide-screen[data-intro-page="6"] .guide-code-card code{display:block;min-width:100%;counter-reset:sql-line}
+.guide-screen[data-intro-page="6"] .guide-sql-line{display:block;min-height:1.72em;counter-increment:sql-line;white-space:pre}
+.guide-screen[data-intro-page="6"] .guide-sql-line::before{display:inline-block;width:22px;margin-right:12px;color:color-mix(in srgb,var(--osv) 52%,transparent);content:counter(sql-line);text-align:right;user-select:none}
+.guide-screen[data-intro-page="6"] .guide-sql-keyword{color:var(--guide-sql-keyword,var(--guide-primary,var(--p)));font-weight:800}
+.guide-screen[data-intro-page="6"] .guide-sql-type{color:var(--guide-sql-type,var(--guide-primary,var(--p)))}
+.guide-screen[data-intro-page="6"] .guide-sql-string{color:var(--guide-sql-string,var(--guide-primary,var(--p)))}
+.guide-screen[data-intro-page="6"] .guide-info-card{gap:14px;padding:2px 0 0;background:transparent}
+.guide-screen[data-intro-page="6"] .guide-info-icon{width:40px;height:40px;border-radius:15px;background:var(--guide-sql-tint,var(--pc));color:var(--guide-sql-keyword,var(--guide-primary,var(--p)))}
+.guide-screen[data-intro-page="6"] .guide-info-icon svg{width:24px;height:24px}
+.guide-screen[data-intro-page="6"] .guide-info-card b{font-size:14px;line-height:1.35}
+.guide-screen[data-intro-page="6"] .guide-info-card p{font-size:14px;line-height:1.5}
+@media(max-width:390px){.guide-screen[data-intro-page="6"]{gap:17px}.guide-screen[data-intro-page="6"] .guide-section-copy p{font-size:14px}.guide-screen[data-intro-page="6"] .guide-code-head{min-height:47px}.guide-screen[data-intro-page="6"] .guide-code-card pre{padding:10px 9px 12px;font-size:11px}.guide-screen[data-intro-page="6"] .guide-sql-line::before{width:18px;margin-right:9px}.guide-screen[data-intro-page="6"] .guide-info-card p{font-size:13px}}
+
 </style>
 </head><body>
 
@@ -3021,23 +3043,8 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
       </section>
       <section class="intro-page guide-screen" data-intro-page="6" hidden aria-labelledby="guide-sql-title">
         <div class="guide-section-copy"><h1 id="guide-sql-title" tabindex="-1">Создайте таблицы</h1><p>В проекте откройте <b>SQL Editor → New query</b>, вставьте скрипт и нажмите <b>Run</b>.</p></div>
-        <div class="guide-code-card"><div class="guide-code-head"><span>edulka_setup.sql</span><button type="button" data-a="guideCopySql"><span data-guide-icon="copy"></span>Копировать</button></div><pre><code>create table menu (
-  id uuid primary key default gen_random_uuid(),
-  title text not null,
-  recipe jsonb,
-  updated_at timestamptz default now()
-);
-
-create table orders (
-  id uuid primary key default gen_random_uuid(),
-  items jsonb not null,
-  status text default 'new',
-  created_at timestamptz default now()
-);
-
-alter table menu enable row level security;
-alter table orders enable row level security;</code></pre></div>
-        <div class="guide-info-card"><span class="guide-info-icon" data-guide-icon="pin"></span><div><b>Это безопасно</b><p>Скрипт создаёт только таблицы меню и заказов и включает защиту строк.</p></div></div>
+        <div class="guide-code-card"><div class="guide-code-head"><span>edulka_setup.sql</span><button type="button" data-a="guideCopySql"><span data-guide-icon="copy"></span>Копировать</button></div><pre><code><span class="guide-sql-line"><span class="guide-sql-keyword">create table</span> menu (</span><span class="guide-sql-line">  id <span class="guide-sql-type">uuid</span> <span class="guide-sql-keyword">primary key default</span> gen_random_uuid(),</span><span class="guide-sql-line">  title <span class="guide-sql-type">text</span> <span class="guide-sql-keyword">not null</span>,</span><span class="guide-sql-line">  recipe <span class="guide-sql-type">jsonb</span>,</span><span class="guide-sql-line">  updated_at <span class="guide-sql-type">timestamptz</span> <span class="guide-sql-keyword">default</span> now()</span><span class="guide-sql-line">);</span><span class="guide-sql-line guide-sql-empty"> </span><span class="guide-sql-line"><span class="guide-sql-keyword">create table</span> orders (</span><span class="guide-sql-line">  id <span class="guide-sql-type">uuid</span> <span class="guide-sql-keyword">primary key default</span> gen_random_uuid(),</span><span class="guide-sql-line">  items <span class="guide-sql-type">jsonb</span> <span class="guide-sql-keyword">not null</span>,</span><span class="guide-sql-line">  status <span class="guide-sql-type">text</span> <span class="guide-sql-keyword">default</span> <span class="guide-sql-string">'new'</span>,</span><span class="guide-sql-line">  created_at <span class="guide-sql-type">timestamptz</span> <span class="guide-sql-keyword">default</span> now()</span><span class="guide-sql-line">);</span><span class="guide-sql-line guide-sql-empty"> </span><span class="guide-sql-line"><span class="guide-sql-keyword">alter table</span> menu <span class="guide-sql-keyword">enable row level security</span>;</span><span class="guide-sql-line"><span class="guide-sql-keyword">alter table</span> orders <span class="guide-sql-keyword">enable row level security</span>;</span></code></pre></div>
+        <div class="guide-info-card"><span class="guide-info-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span><div><b>Это безопасно</b><p>Скрипт создаёт только таблицы меню и заказов и включает защиту строк.</p></div></div>
       </section>
       <section class="intro-page guide-screen" data-intro-page="7" hidden aria-labelledby="guide-keys-title">
         <div class="guide-section-copy"><h1 id="guide-keys-title" tabindex="-1">Скопируйте ключи</h1><p>В проекте откройте <b>Project Settings → API</b> и скопируйте два значения.</p></div>
@@ -4280,6 +4287,13 @@ function theme(){
   r.setProperty('--guide-storage-panel',lightBlueTheme?'#edf4fc':`color-mix(in srgb,${v.p} 7%,${v.sc})`);
   r.setProperty('--guide-check-surface',lightBlueTheme?'#edf4fc':`color-mix(in srgb,${v.p} 8%,${v.sc})`);
   r.setProperty('--guide-check-surface-done',lightBlueTheme?'#dcecff':`color-mix(in srgb,${v.p} 18%,${v.sc})`);
+  r.setProperty('--guide-sql-panel',lightBlueTheme?'#edf4fc':`color-mix(in srgb,${v.p} 7%,${v.sc})`);
+  r.setProperty('--guide-sql-head',lightBlueTheme?'#dcecff':`color-mix(in srgb,${v.p} 15%,${v.sc})`);
+  r.setProperty('--guide-sql-tint',lightBlueTheme?'#cfe5fe':`color-mix(in srgb,${v.p} 18%,${v.sc})`);
+  r.setProperty('--guide-sql-button',lightBlueTheme?'#fff':`color-mix(in srgb,${v.s} 93%,${v.p} 7%)`);
+  r.setProperty('--guide-sql-keyword',lightBlueTheme?'#0060c1':v.p);
+  r.setProperty('--guide-sql-type',lightBlueTheme?'#8552d6':`color-mix(in srgb,${v.p} 76%,#b34fd3)`);
+  r.setProperty('--guide-sql-string',lightBlueTheme?'#16824a':`color-mix(in srgb,${v.p} 42%,#16824a)`);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',v.s);
   const dark=effMode()==='indigo'||effMode()==='violet',status=capPlugin('StatusBar');
   if(status){try{const c=document.createElement('canvas').getContext('2d');c.fillStyle=v.s;const color=c.fillStyle;status.setOverlaysWebView({overlay:false});status.setBackgroundColor({color});status.setStyle({style:dark?'DARK':'LIGHT'})}catch(e){}}
@@ -6766,7 +6780,7 @@ const A={
   guideRoute:id=>goGuideStep(+id),
   guideComplete:()=>finishGuide(),
   guideCheck:(id,button)=>{const key=String(id),checked=!guideChecks.has(key);checked?guideChecks.add(key):guideChecks.delete(key);button.classList.toggle('done',checked);button.setAttribute('aria-pressed',String(checked));const number=button.querySelector(':scope > span:first-child');if(number)number.textContent=checked?'✓':String(+id+1);const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%'},
-  guideCopySql:async()=>{const code=introDlg.querySelector('.guide-code-card code')?.textContent||'';try{await navigator.clipboard.writeText(code);T('Скрипт скопирован')}catch(e){const field=document.createElement('textarea');field.value=code;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();try{document.execCommand('copy');T('Скрипт скопирован')}catch(_){}field.remove()}},
+  guideCopySql:async()=>{const codeNode=introDlg.querySelector('.guide-code-card code'),code=codeNode?[...codeNode.querySelectorAll('.guide-sql-line')].map(line=>line.textContent).join('\n'):'';try{await navigator.clipboard.writeText(code);T('Скрипт скопирован')}catch(e){const field=document.createElement('textarea');field.value=code;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();try{document.execCommand('copy');T('Скрипт скопирован')}catch(_){}field.remove()}},
   guideVerify:()=>guideVerify(),
   guideGeneratePass:()=>{const chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';guideData.pass=Array.from({length:10},()=>chars[Math.floor(Math.random()*chars.length)]).join('');syncGuideFields()},
   guideTogglePass:(_,button)=>{const input=introDlg.querySelector('[data-guide-field="pass"]');if(!input)return;input.type=input.type==='password'?'text':'password';button.setAttribute('aria-label',input.type==='password'?'Показать пароль':'Скрыть пароль');button.innerHTML=ic(input.type==='password'?'info':'info',18)},

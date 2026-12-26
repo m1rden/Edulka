@@ -289,6 +289,13 @@ function theme(){
   r.setProperty('--guide-storage-panel',lightBlueTheme?'#edf4fc':`color-mix(in srgb,${v.p} 7%,${v.sc})`);
   r.setProperty('--guide-check-surface',lightBlueTheme?'#edf4fc':`color-mix(in srgb,${v.p} 8%,${v.sc})`);
   r.setProperty('--guide-check-surface-done',lightBlueTheme?'#dcecff':`color-mix(in srgb,${v.p} 18%,${v.sc})`);
+  r.setProperty('--guide-sql-panel',lightBlueTheme?'#edf4fc':`color-mix(in srgb,${v.p} 7%,${v.sc})`);
+  r.setProperty('--guide-sql-head',lightBlueTheme?'#dcecff':`color-mix(in srgb,${v.p} 15%,${v.sc})`);
+  r.setProperty('--guide-sql-tint',lightBlueTheme?'#cfe5fe':`color-mix(in srgb,${v.p} 18%,${v.sc})`);
+  r.setProperty('--guide-sql-button',lightBlueTheme?'#fff':`color-mix(in srgb,${v.s} 93%,${v.p} 7%)`);
+  r.setProperty('--guide-sql-keyword',lightBlueTheme?'#0060c1':v.p);
+  r.setProperty('--guide-sql-type',lightBlueTheme?'#8552d6':`color-mix(in srgb,${v.p} 76%,#b34fd3)`);
+  r.setProperty('--guide-sql-string',lightBlueTheme?'#16824a':`color-mix(in srgb,${v.p} 42%,#16824a)`);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',v.s);
   const dark=effMode()==='indigo'||effMode()==='violet',status=capPlugin('StatusBar');
   if(status){try{const c=document.createElement('canvas').getContext('2d');c.fillStyle=v.s;const color=c.fillStyle;status.setOverlaysWebView({overlay:false});status.setBackgroundColor({color});status.setStyle({style:dark?'DARK':'LIGHT'})}catch(e){}}
