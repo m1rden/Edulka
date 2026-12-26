@@ -2800,9 +2800,11 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 
 /* Client QR decision: theme-matched cloud hero, enlarged storage callout and paired footer actions. */
 .guide-storage-hero{background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--p) 25%,var(--s)),color-mix(in srgb,var(--p) 8%,var(--sc)))}
-.guide-storage-hero .guide-hero-orb{border-radius:50%;background:color-mix(in srgb,var(--p) 13%,var(--sc));color:var(--guide-primary,var(--p));box-shadow:0 18px 35px color-mix(in srgb,var(--p) 25%,transparent);animation:guidePop .6s var(--ease-spring) both,guideStorageOrbMorph 14s ease-in-out infinite}
-.guide-storage-hero .guide-hero-orb b{background:var(--guide-primary,var(--p));color:var(--guide-on-primary,var(--op))}
-@keyframes guideStorageOrbMorph{0%,100%{border-radius:50%}33%{border-radius:47% 53% 49% 51%/51% 48% 52% 49%}66%{border-radius:52% 48% 53% 47%/49% 52% 48% 51%}}
+.guide-storage-hero .guide-hero-orb{border-radius:50%;background:var(--guide-primary,var(--p));color:var(--guide-on-primary,var(--op));box-shadow:0 18px 35px color-mix(in srgb,var(--p) 25%,transparent);animation:guidePop .6s var(--ease-spring) both,guideStorageOrbMorph 9s ease-in-out infinite}
+.guide-storage-hero .guide-hero-orb b{background:var(--sc);color:var(--guide-primary,var(--p))}
+.guide-storage-hero .guide-storage-cloud,.guide-storage-hero .guide-storage-cloud svg{display:grid;width:47px;height:47px;place-items:center}
+.guide-storage-hero .guide-storage-cloud svg{display:block}
+@keyframes guideStorageOrbMorph{0%,100%{border-radius:50%}33%{border-radius:44% 56% 47% 53%/53% 45% 55% 47%}66%{border-radius:56% 44% 54% 46%/46% 55% 45% 54%}}
 .guide-storage-warning{min-height:82px;align-items:center;gap:13px;padding:16px 17px;border:1px solid color-mix(in srgb,var(--p) 12%,transparent);border-radius:22px;background:color-mix(in srgb,var(--p) 10%,var(--sc));color:var(--os);font-size:14px;line-height:1.48}
 .guide-storage-warning>span{display:grid;width:28px;height:28px;flex:none;place-items:center;color:var(--guide-primary,var(--p))}
 .guide-storage-warning>span svg{width:25px;height:25px}

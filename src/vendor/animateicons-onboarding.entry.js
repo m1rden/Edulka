@@ -5,7 +5,7 @@ import {
   Calendar01,
   BookOpen01,
 } from '@animateicons/vanilla/huge';
-import { Repeat, ShoppingBasket, MessageSquareShare, ListOrdered, Check } from '@animateicons/vanilla/lucide';
+import { Repeat, ShoppingBasket, MessageSquareShare, ListOrdered, Check, Cloud } from '@animateicons/vanilla/lucide';
 
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 const playIcon=icon=>{if(!motionQuery.matches)icon?.startAnimation()};
@@ -42,6 +42,10 @@ if(backButton){
   backButton.addEventListener('focus',()=>playIcon(icon));
   backButton.addEventListener('blur',()=>icon.stopAnimation());
 }
+
+const storageCloudTarget=document.querySelector('[data-animate-guide-cloud]');
+const storageCloudIcon=mountAnimatedIcon(storageCloudTarget,Cloud,{size:47,duration:1,color:'#ffffff'});
+window.playGuideStorageCloud=()=>playIcon(storageCloudIcon);
 
 const soloDoneCheckTarget=document.querySelector('[data-guide-solo-check]');
 const soloDoneCheck=mountAnimatedIcon(soloDoneCheckTarget,Check,{size:53,duration:1,color:'#ffffff'});

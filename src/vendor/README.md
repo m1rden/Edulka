@@ -10,8 +10,8 @@ Vendored locally so the single-file app and APK do not need to load a database S
 
 - Package: `@animateicons/vanilla`
 - Version: `0.2.1`
-- Bundle: `animateicons-onboarding.js` (tree-shaken `createIcon` and AnimateIcons shapes for the welcome CTA, round back button, guide timeline icons, account replay button, and SoloDone check mark)
+- Bundle: `animateicons-onboarding.js` (tree-shaken `createIcon` and AnimateIcons shapes for the welcome CTA, round back button, guide timeline icons, animated storage cloud, account replay button, and SoloDone check mark)
 - Entry source: `animateicons-onboarding.entry.js`
 - Build: `npm i @animateicons/vanilla esbuild`, then `esbuild animateicons-onboarding.entry.js --bundle --minify --format=iife --target=es2020 --legal-comments=inline --outfile=animateicons-onboarding.js`
-- Icons: Hugeicons `ChevronLeft`, `ChevronRight`, `Calendar01`, `BookOpen01`; Lucide `Repeat`, `ShoppingBasket`, `MessageSquareShare`, `ListOrdered`.
+- Icons: Hugeicons `ChevronLeft`, `ChevronRight`, `Calendar01`, `BookOpen01`; Lucide `Repeat`, `ShoppingBasket`, `MessageSquareShare`, `ListOrdered`, `Cloud`.
 - License and icon attributions: `ANIMATEICONS-LICENSE.txt`. The remaining onboarding pages use local HTML/CSS and the app's bundled icon shapes.
