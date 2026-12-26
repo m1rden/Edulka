@@ -2690,6 +2690,29 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 @media(max-width:390px){.guide-screen{gap:12px}.guide-hero{min-height:150px}.guide-flow-node{width:50px}.guide-flow-node>i{width:46px;height:46px}.guide-flow-node-large>i{width:54px;height:54px}.guide-flow-link{margin-inline:0}.guide-flow-node small{font-size:9px}.guide-done-hero{min-height:155px}.guide-scan-panel{min-height:225px}.guide-check-item{padding:10px}.guide-field input{height:45px}}
 @media(prefers-reduced-motion:reduce){.guide-screen:not(.guide-solo-screen) *, .guide-screen:not(.guide-solo-screen)::before,.guide-screen:not(.guide-solo-screen)::after,.guide-screen:not(.guide-solo-screen) *::before,.guide-screen:not(.guide-solo-screen) *::after{animation:none!important;transition:none!important}.intro-page-enter.guide-screen:not(.guide-solo-screen)>*{opacity:1;filter:none;transform:none}.guide-real-qr>svg{animation:none!important}}
 
+/* Page 4 — align the storage overview with the supplied reference at every theme and width. */
+.guide-screen[data-intro-page="4"]{gap:22px}
+.guide-screen[data-intro-page="4"] .guide-hero{height:184px;min-height:184px;justify-content:space-evenly;gap:10px;padding:0 8px;border-radius:28px;background:linear-gradient(112deg,color-mix(in srgb,var(--guide-primary,var(--p)) 19%,var(--s)),color-mix(in srgb,var(--guide-primary,var(--p)) 8%,var(--sc)))}
+.guide-screen[data-intro-page="4"] .guide-hero::before,.guide-screen[data-intro-page="4"] .guide-hero::after{opacity:.28}
+.guide-screen[data-intro-page="4"] .guide-flow-node{width:64px;gap:8px}
+.guide-screen[data-intro-page="4"] .guide-flow-node>i{width:64px;height:64px;border-radius:22px;background:var(--s);box-shadow:0 12px 24px color-mix(in srgb,var(--guide-primary,var(--p)) 19%,transparent)}
+.guide-screen[data-intro-page="4"] .guide-flow-node>i svg{width:30px;height:30px}
+.guide-screen[data-intro-page="4"] .guide-flow-node small{color:var(--os);font:750 12px/1.2 var(--f)}
+.guide-screen[data-intro-page="4"] .guide-flow-node-large{width:76px}
+.guide-screen[data-intro-page="4"] .guide-flow-node-large>i{width:76px;height:76px;border-radius:26px}
+.guide-screen[data-intro-page="4"] .guide-flow-node-large>i svg{width:36px;height:36px}
+.guide-screen[data-intro-page="4"] .guide-flow-link{flex:0 1 88px;min-width:12px;margin-bottom:22px}
+.guide-screen[data-intro-page="4"] .guide-chips{gap:8px}
+.guide-screen[data-intro-page="4"] .guide-chips span{min-height:32px;gap:7px;padding:0 12px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 12%,var(--sc));color:var(--os);font:700 12px/1 var(--f)}
+.guide-screen[data-intro-page="4"] .guide-chips svg{width:16px;height:16px;color:var(--guide-primary,var(--p))}
+.guide-screen[data-intro-page="4"] .guide-info-card{gap:14px;padding:16px;border-radius:22px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 7%,var(--sc))}
+.guide-screen[data-intro-page="4"] .guide-info-icon{width:40px;height:40px;border-radius:14px}
+.guide-screen[data-intro-page="4"] .guide-info-icon svg{width:21px;height:21px}
+.guide-screen[data-intro-page="4"] .guide-info-card b{font-size:14px}
+.guide-screen[data-intro-page="4"] .guide-info-card p{font-size:13px;line-height:1.45}
+@media(max-width:390px){.guide-screen[data-intro-page="4"]{gap:18px}.guide-screen[data-intro-page="4"] .guide-hero{height:170px;min-height:170px;gap:6px;padding-inline:5px}.guide-screen[data-intro-page="4"] .guide-flow-node{width:54px;gap:7px}.guide-screen[data-intro-page="4"] .guide-flow-node>i{width:54px;height:54px;border-radius:19px}.guide-screen[data-intro-page="4"] .guide-flow-node>i svg{width:27px;height:27px}.guide-screen[data-intro-page="4"] .guide-flow-node-large{width:66px}.guide-screen[data-intro-page="4"] .guide-flow-node-large>i{width:66px;height:66px;border-radius:23px}.guide-screen[data-intro-page="4"] .guide-flow-node-large>i svg{width:32px;height:32px}.guide-screen[data-intro-page="4"] .guide-flow-link{margin-bottom:20px}}
+@media(max-height:700px){.guide-screen[data-intro-page="4"] .guide-hero{height:164px;min-height:164px}}
+
 /* RoleScreen translated from animated-material-you-onboarding.zip. */
 .intro-role-page{font-family:var(--f);--role-primary:var(--guide-primary,var(--p));--role-on-primary:var(--guide-on-primary,var(--op));--role-container:color-mix(in srgb,var(--role-primary) 17%,var(--sc));--role-on-container:var(--osv);--role-surface:color-mix(in srgb,var(--s) 92%,var(--role-primary) 8%);--role-muted:var(--osv);--role-text:var(--os);--role-outline:color-mix(in srgb,var(--role-primary) 25%,var(--ol))}
 .intro-role-page .intro-copy{padding:9px 4px 18px}
