@@ -181,7 +181,7 @@ async function shareCookInstruction(){
     catch(error){if(error?.name==='AbortError')return}
   }
   if(!mobile){
-    try{await navigator.clipboard.writeText(text);const status=introDlg?.querySelector('[data-guide-share-status]');if(status){status.hidden=false;status.textContent='Инструкция скопирована. Откройте чат с поваром и вставьте текст.'}T('Инструкция скопирована — отправьте её повару');return}catch{}
+    try{await navigator.clipboard.writeText(text);const status=introDlg?.querySelector('[data-guide-share-status]');if(status){status.hidden=false;status.textContent='Инструкция скопирована. Откройте чат с поваром и вставьте текст.'}return}catch{}
   }
   openCookShareFallback(text);
 }
