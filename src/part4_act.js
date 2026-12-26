@@ -190,8 +190,10 @@ async function guideVerify(){
   guideData.url=url;guideData.key=key;guideData.verified=false;setGuideVerifyStatus('pending','Проверяем соединение с Supabase…');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   try{
-    const headers={apikey:key,Accept:'application/openapi+json'};if(guideKeyIsLegacyAnonJwt(key))headers.Authorization=`Bearer ${key}`;
-    const response=await fetch(`${url}/rest/v1/`,{method:'GET',headers,cache:'no-store',signal:controller.signal});
+    const endpoint=`${url}/rest/v1/`,legacyAnon=guideKeyIsLegacyAnonJwt(key),request=withBearer=>{const headers={apikey:key,Accept:'application/openapi+json'};if(withBearer)headers.Authorization=`Bearer ${key}`;return fetch(endpoint,{method:'GET',headers,cache:'no-store',signal:controller.signal})};
+    let response=await request(legacyAnon);
+    /* A few Supabase gateway versions still expect the publishable key in both headers. Retry only after a key rejection. */
+    if(!response.ok&&!legacyAnon&&/^sb_publishable_/i.test(key)&&(response.status===401||response.status===403))response=await request(true);
     if(!response.ok){const failure=new Error(`HTTP ${response.status}`);failure.status=response.status;throw failure}
     guideData.verified=true;setGuideVerifyStatus('ok','Соединение с хранилищем установлено.');
   }catch(error){
