@@ -2902,7 +2902,22 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-screen[data-intro-page="6"] .guide-code-card{border-radius:22px;background:var(--guide-sql-panel,var(--sc));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--guide-primary,var(--p)) 15%,transparent)}
 .guide-screen[data-intro-page="6"] .guide-code-head{min-height:51px;padding:9px 10px 9px 16px;background:var(--guide-sql-head,color-mix(in srgb,var(--guide-primary,var(--p)) 15%,var(--sc)));color:var(--os);font:600 13px/1.2 var(--fm)}
 .guide-screen[data-intro-page="6"] .guide-code-head button{height:36px;padding-inline:13px;background:var(--guide-sql-button,var(--s));color:var(--guide-sql-keyword,var(--guide-primary,var(--p)));font:750 12px/1 var(--f)}
+.guide-screen[data-intro-page="6"] .guide-code-head button{min-width:118px;justify-content:center;transition:background .24s,color .24s,box-shadow .24s,transform .2s}
 .guide-screen[data-intro-page="6"] .guide-code-head button svg{width:17px;height:17px}
+.guide-screen[data-intro-page="6"] .guide-copy-icon{position:relative;display:grid;width:18px;height:18px;flex:none;place-items:center}
+.guide-screen[data-intro-page="6"] .guide-copy-icon svg{grid-area:1/1;width:18px;height:18px;overflow:visible;transition:opacity .24s ease,transform .32s var(--ease-emphasized)}
+.guide-screen[data-intro-page="6"] .guide-copy-check{opacity:0;transform:scale(.55) rotate(-18deg)}
+.guide-screen[data-intro-page="6"] .guide-copy-check path{stroke-dasharray:1;stroke-dashoffset:1}
+.guide-screen[data-intro-page="6"] .guide-copy-label{white-space:nowrap}
+.guide-screen[data-intro-page="6"] .guide-code-head button.copied{background:#e0f3e7;color:#176b3a;box-shadow:0 2px 8px #176b3a18}
+.guide-screen[data-intro-page="6"] .guide-code-head button.copied .guide-copy-glyph{opacity:0;transform:scale(.55) rotate(18deg)}
+.guide-screen[data-intro-page="6"] .guide-code-head button.copied .guide-copy-check{opacity:1;transform:scale(1) rotate(0);animation:guideCopyCheckDraw .55s cubic-bezier(.2,.8,.2,1) both}
+.guide-screen[data-intro-page="6"] .guide-code-head button.copied .guide-copy-check path{animation:guideCopyCheckPath .48s .08s ease-out both}
+.guide-screen[data-intro-page="6"] .guide-code-head button.copied .guide-copy-label{animation:guideCopiedLabelIn .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes guideCopyCheckDraw{0%{opacity:0;transform:scale(.45) rotate(-25deg)}65%{opacity:1;transform:scale(1.16) rotate(5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes guideCopyCheckPath{to{stroke-dashoffset:0}}
+@keyframes guideCopiedLabelIn{from{opacity:0;transform:translateY(5px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.guide-screen[data-intro-page="6"] .guide-copy-icon svg,.guide-screen[data-intro-page="6"] .guide-code-head button{transition:none!important}.guide-screen[data-intro-page="6"] .guide-code-head button.copied .guide-copy-check,.guide-screen[data-intro-page="6"] .guide-code-head button.copied .guide-copy-check path,.guide-screen[data-intro-page="6"] .guide-code-head button.copied .guide-copy-label{animation:none!important}.guide-screen[data-intro-page="6"] .guide-copy-check path{stroke-dashoffset:0}}
 .guide-screen[data-intro-page="6"] .guide-code-card pre{max-height:250px;padding:12px 13px 14px;color:var(--os);font:500 12px/1.72 var(--fm);tab-size:2}
 .guide-screen[data-intro-page="6"] .guide-code-card code{display:block;min-width:100%;counter-reset:sql-line}
 .guide-screen[data-intro-page="6"] .guide-sql-line{display:block;min-height:1.72em;counter-increment:sql-line;white-space:pre}
