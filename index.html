@@ -2940,6 +2940,24 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-screen[data-intro-page="6"] .guide-info-card p{font-size:14px;line-height:1.5}
 @media(max-width:390px){.guide-screen[data-intro-page="6"]{gap:17px}.guide-screen[data-intro-page="6"] .guide-section-copy p{font-size:14px}.guide-screen[data-intro-page="6"] .guide-code-head{min-height:47px}.guide-screen[data-intro-page="6"] .guide-code-card pre{padding:10px 9px 12px;font-size:11px}.guide-screen[data-intro-page="6"] .guide-sql-line::before{width:18px;margin-right:9px}.guide-screen[data-intro-page="6"] .guide-info-card p{font-size:13px}}
 
+/* Larger, cohesive key-entry screen and the supplied Wi-Fi/lock glyphs. */
+.guide-screen[data-intro-page="7"]{gap:20px}
+.guide-screen[data-intro-page="7"] .guide-section-copy h1{font-size:23px;line-height:1.22}
+.guide-screen[data-intro-page="7"] .guide-section-copy p{font-size:15px;line-height:1.55}
+.guide-screen[data-intro-page="7"] .guide-field{gap:8px;font-size:13px;line-height:1.3}
+.guide-screen[data-intro-page="7"] .guide-field>span:first-child{padding-left:3px}
+.guide-screen[data-intro-page="7"] .guide-field input{height:56px;padding-inline:16px;border-radius:17px;font-size:14px}
+.guide-screen[data-intro-page="7"] .guide-warning{align-items:center;gap:13px;padding:15px 16px;border-radius:19px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 9%,var(--sc));color:var(--os);font-size:13px;line-height:1.5}
+.guide-screen[data-intro-page="7"] .guide-warning>svg{width:23px;height:23px;color:var(--guide-primary,var(--p))}
+.guide-screen[data-intro-page="7"] .guide-warning p b{color:var(--guide-primary,var(--p))}
+.guide-screen[data-intro-page="7"] .guide-verify-row{min-height:60px;gap:12px;padding:9px 10px 9px 16px;border:1px solid color-mix(in srgb,var(--guide-primary,var(--p)) 12%,transparent);background:color-mix(in srgb,var(--guide-primary,var(--p)) 7%,var(--sc));color:var(--os);font-size:13px;line-height:1.4}
+.guide-screen[data-intro-page="7"] .guide-verify-row>svg{width:24px;height:24px;color:var(--guide-primary,var(--p));stroke-width:1.25}
+.guide-screen[data-intro-page="7"] .guide-verify-row>span:nth-child(2){flex:1}
+.guide-screen[data-intro-page="7"] .guide-verify-row button{min-height:42px;padding-inline:16px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 14%,var(--sc));color:var(--guide-primary,var(--p));font-size:12px}
+.guide-screen[data-intro-page="7"] .guide-verify-row.ok{background:color-mix(in srgb,#c6f1d3 72%,var(--sc));color:#124b29}
+.guide-screen[data-intro-page="7"] .guide-verify-row.ok>svg{color:#1d6b3b}
+@media(max-width:390px){.guide-screen[data-intro-page="7"]{gap:17px}.guide-screen[data-intro-page="7"] .guide-section-copy p{font-size:14px}.guide-screen[data-intro-page="7"] .guide-field input{height:52px}.guide-screen[data-intro-page="7"] .guide-warning{gap:10px;padding:13px;font-size:12px}.guide-screen[data-intro-page="7"] .guide-verify-row{gap:9px;padding-inline:12px;font-size:12px}.guide-screen[data-intro-page="7"] .guide-verify-row button{min-height:38px;padding-inline:12px}}
+
 </style>
 </head><body>
 
@@ -3053,8 +3071,8 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
         <div class="guide-section-copy"><h1 id="guide-keys-title" tabindex="-1">Скопируйте ключи</h1><p>В проекте откройте <b>Project Settings → API</b> и скопируйте два значения.</p></div>
         <label class="guide-field"><span>Project URL</span><input data-guide-field="url" placeholder="https://xxxx.supabase.co" autocomplete="url"></label>
         <label class="guide-field"><span>Публичный ключ (publishable / anon)</span><input data-guide-field="key" placeholder="sb_publishable_…" autocomplete="off"></label>
-        <div class="guide-warning"><span data-guide-icon="pin"></span><p>Нужен именно <b>публичный</b> ключ. Секретный <b>service_role</b> никому не показывайте и сюда не вставляйте.</p></div>
-        <div class="guide-verify-row" data-guide-verify-state><span data-guide-icon="cloud"></span><span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button></div>
+        <div class="guide-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><p>Нужен именно <b>публичный</b> ключ. Секретный <b>service_role</b> никому не показывайте и сюда не вставляйте.</p></div>
+        <div class="guide-verify-row" data-guide-verify-state><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.859a10 10 0 0 1 14 0"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path></svg><span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button></div>
       </section>
       <section class="intro-page guide-screen" data-intro-page="8" hidden aria-labelledby="guide-account-title">
         <div class="guide-section-copy"><h1 id="guide-account-title" tabindex="-1">Вход для клиента</h1><p>Клиент будет входить по логину и паролю. Придумайте их — передадите вместе с QR-кодом.</p></div>
@@ -4899,6 +4917,7 @@ function picker(dk){
 /* ================= Диалоги ================= */
 const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='',introRevealTimer=0,introOriginTab=0,introHistory=[],guideLoginTimer=0,soloDoneEntranceTimer=0,soloDoneBlobAnimation=null;
 const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();let guideCameraStream=null,guideCameraTimer=0,guideCameraToken=0,guideFilePickerActive=false,guideFilePickerEscapeUntil=0;
+function guideWifiSvg(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.859a10 10 0 0 1 14 0"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path></svg>'}
 function paintWelcomeRoleChoices(){
   const choices=[...(introDlg?.querySelectorAll('.intro-role-choice')||[])],firstChoice=choices[0];
   choices.forEach(button=>{const selected=button.dataset.id===introRoleChoice;button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected||(!introRoleChoice&&button===firstChoice)?0:-1});
@@ -5041,7 +5060,7 @@ function guideSetInput(name,value){
   if(!keyMap[name])return;
   guideData[name]=value;
   if(name==='manualUrl')guideData.url=value;if(name==='manualKey')guideData.key=value;
-  if(name==='url'||name==='key'){guideData.verified=false;const status=introDlg?.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok');status.innerHTML=`${ic('cloud',18)}<span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button>`}}
+  if(name==='url'||name==='key'){guideData.verified=false;const status=introDlg?.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok');status.innerHTML=`${guideWifiSvg()}<span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button>`}}
   updateGuideStrength();updateGuideNav();
 }
 function updateGuideStrength(){
@@ -5217,7 +5236,7 @@ function openWelcome(){
   if(!introDlg||introDlg.open)return;
   introReturnFocus=document.activeElement;introOriginTab=tab;introHistory=[];guideChecks.clear();guideData.verified=false;guideData.scanned=false;guideData.manual=false;
   introDlg.querySelectorAll('.guide-check-item').forEach(item=>{item.classList.remove('done');item.setAttribute('aria-pressed','false');const number=item.querySelector(':scope > span:first-child');if(number)number.textContent=String(+item.dataset.guideCheck+1)});const count=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(count)count.textContent='0';if(bar)bar.style.width='0%';
-  const status=introDlg.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok');status.innerHTML=`${ic('cloud',18)}<span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button>`}
+  const status=introDlg.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok');status.innerHTML=`${guideWifiSvg()}<span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button>`}
   const found=introDlg.querySelector('.guide-found'),scan=introDlg.querySelector('.guide-scan-panel'),again=introDlg.querySelector('[data-a="guideScanAgain"]');if(found)found.hidden=true;if(again)again.hidden=true;scan?.classList.remove('found');
   introRoleChoice='';syncGuideFields();setWelcomeStep(1,false);
   try{lockPage();introDlg.showModal();revealIntroText();requestAnimationFrame(()=>$('#intro-title')?.focus({preventScroll:true}))}

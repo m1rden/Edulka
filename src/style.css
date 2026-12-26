@@ -2916,3 +2916,21 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-screen[data-intro-page="6"] .guide-info-card b{font-size:14px;line-height:1.35}
 .guide-screen[data-intro-page="6"] .guide-info-card p{font-size:14px;line-height:1.5}
 @media(max-width:390px){.guide-screen[data-intro-page="6"]{gap:17px}.guide-screen[data-intro-page="6"] .guide-section-copy p{font-size:14px}.guide-screen[data-intro-page="6"] .guide-code-head{min-height:47px}.guide-screen[data-intro-page="6"] .guide-code-card pre{padding:10px 9px 12px;font-size:11px}.guide-screen[data-intro-page="6"] .guide-sql-line::before{width:18px;margin-right:9px}.guide-screen[data-intro-page="6"] .guide-info-card p{font-size:13px}}
+
+/* Larger, cohesive key-entry screen and the supplied Wi-Fi/lock glyphs. */
+.guide-screen[data-intro-page="7"]{gap:20px}
+.guide-screen[data-intro-page="7"] .guide-section-copy h1{font-size:23px;line-height:1.22}
+.guide-screen[data-intro-page="7"] .guide-section-copy p{font-size:15px;line-height:1.55}
+.guide-screen[data-intro-page="7"] .guide-field{gap:8px;font-size:13px;line-height:1.3}
+.guide-screen[data-intro-page="7"] .guide-field>span:first-child{padding-left:3px}
+.guide-screen[data-intro-page="7"] .guide-field input{height:56px;padding-inline:16px;border-radius:17px;font-size:14px}
+.guide-screen[data-intro-page="7"] .guide-warning{align-items:center;gap:13px;padding:15px 16px;border-radius:19px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 9%,var(--sc));color:var(--os);font-size:13px;line-height:1.5}
+.guide-screen[data-intro-page="7"] .guide-warning>svg{width:23px;height:23px;color:var(--guide-primary,var(--p))}
+.guide-screen[data-intro-page="7"] .guide-warning p b{color:var(--guide-primary,var(--p))}
+.guide-screen[data-intro-page="7"] .guide-verify-row{min-height:60px;gap:12px;padding:9px 10px 9px 16px;border:1px solid color-mix(in srgb,var(--guide-primary,var(--p)) 12%,transparent);background:color-mix(in srgb,var(--guide-primary,var(--p)) 7%,var(--sc));color:var(--os);font-size:13px;line-height:1.4}
+.guide-screen[data-intro-page="7"] .guide-verify-row>svg{width:24px;height:24px;color:var(--guide-primary,var(--p));stroke-width:1.25}
+.guide-screen[data-intro-page="7"] .guide-verify-row>span:nth-child(2){flex:1}
+.guide-screen[data-intro-page="7"] .guide-verify-row button{min-height:42px;padding-inline:16px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 14%,var(--sc));color:var(--guide-primary,var(--p));font-size:12px}
+.guide-screen[data-intro-page="7"] .guide-verify-row.ok{background:color-mix(in srgb,#c6f1d3 72%,var(--sc));color:#124b29}
+.guide-screen[data-intro-page="7"] .guide-verify-row.ok>svg{color:#1d6b3b}
+@media(max-width:390px){.guide-screen[data-intro-page="7"]{gap:17px}.guide-screen[data-intro-page="7"] .guide-section-copy p{font-size:14px}.guide-screen[data-intro-page="7"] .guide-field input{height:52px}.guide-screen[data-intro-page="7"] .guide-warning{gap:10px;padding:13px;font-size:12px}.guide-screen[data-intro-page="7"] .guide-verify-row{gap:9px;padding-inline:12px;font-size:12px}.guide-screen[data-intro-page="7"] .guide-verify-row button{min-height:38px;padding-inline:12px}}
