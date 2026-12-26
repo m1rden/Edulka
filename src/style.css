@@ -2798,14 +2798,16 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 
 @media(prefers-reduced-motion:reduce){.guide-done-mark path{stroke-dashoffset:0;opacity:1;animation:none!important}}
 
-/* Client QR decision: enlarged storage callout and paired primary actions at the card footer. */
-.guide-storage-warning{min-height:82px;align-items:center;gap:13px;padding:16px 17px;border-radius:22px;font-size:14px;line-height:1.48}
-.guide-storage-warning>span{position:relative;display:grid;width:42px;height:42px;flex:none;place-items:center;color:var(--guide-primary,var(--p))}
-.guide-storage-warning>span::before{position:absolute;inset:1px;border-radius:50%;background:color-mix(in srgb,var(--guide-primary,var(--p)) 13%,var(--sc));content:"";animation:guideStorageIconMorph 12s ease-in-out infinite}
-.guide-storage-warning>span svg{position:relative;z-index:1;width:23px;height:23px}
-@keyframes guideStorageIconMorph{0%,100%{border-radius:50%;transform:rotate(0) scale(.98)}33%{border-radius:42% 58% 48% 52%/53% 45% 55% 47%;transform:rotate(4deg) scale(1)}66%{border-radius:55% 45% 58% 42%/45% 56% 44% 54%;transform:rotate(-3deg) scale(1.02)}}
+/* Client QR decision: theme-matched cloud hero, enlarged storage callout and paired footer actions. */
+.guide-storage-hero{background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--p) 25%,var(--s)),color-mix(in srgb,var(--p) 8%,var(--sc)))}
+.guide-storage-hero .guide-hero-orb{border-radius:50%;background:color-mix(in srgb,var(--p) 13%,var(--sc));color:var(--guide-primary,var(--p));box-shadow:0 18px 35px color-mix(in srgb,var(--p) 25%,transparent);animation:guidePop .6s var(--ease-spring) both,guideStorageOrbMorph 14s ease-in-out infinite}
+.guide-storage-hero .guide-hero-orb b{background:var(--guide-primary,var(--p));color:var(--guide-on-primary,var(--op))}
+@keyframes guideStorageOrbMorph{0%,100%{border-radius:50%}33%{border-radius:47% 53% 49% 51%/51% 48% 52% 49%}66%{border-radius:52% 48% 53% 47%/49% 52% 48% 51%}}
+.guide-storage-warning{min-height:82px;align-items:center;gap:13px;padding:16px 17px;border:1px solid color-mix(in srgb,var(--p) 12%,transparent);border-radius:22px;background:color-mix(in srgb,var(--p) 10%,var(--sc));color:var(--os);font-size:14px;line-height:1.48}
+.guide-storage-warning>span{display:grid;width:28px;height:28px;flex:none;place-items:center;color:var(--guide-primary,var(--p))}
+.guide-storage-warning>span svg{width:25px;height:25px}
 .intro-footer.guide-choice-footer{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px 12px;align-items:center;justify-content:initial;padding-top:12px}
-.intro-footer.guide-choice-footer>.intro-back{grid-column:1;grid-row:1}
+.intro-footer.guide-choice-footer>.intro-back{grid-column:1;grid-row:1 / span 2;align-self:center}
 .guide-choice-footer-actions{display:contents;margin:0}
 .guide-choice-footer-actions[hidden]{display:none!important}
 .guide-choice-footer-actions>.guide-primary-button{grid-column:2;grid-row:1;min-height:48px;background:var(--guide-primary,var(--p));color:var(--guide-on-primary,var(--op));font-size:14px}
@@ -2813,4 +2815,4 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-choice-footer-actions>.guide-primary-button svg{width:20px;height:20px}
 .intro-card:has(.guide-screen[data-intro-page="11"]:not([hidden])){padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 @media(max-width:390px){.intro-footer.guide-choice-footer{grid-template-columns:46px minmax(0,1fr);column-gap:10px}}
-@media(prefers-reduced-motion:reduce){.guide-storage-warning>span::before{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.guide-storage-hero .guide-hero-orb{animation:none!important}}
