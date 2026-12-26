@@ -166,6 +166,17 @@ function guideScanMode(mode){
   updateGuideNav();
 }
 function guideMarkScanned(){guideData.scanned=true;const panel=introDlg?.querySelector('.guide-scan-panel'),found=introDlg?.querySelector('.guide-found'),again=introDlg?.querySelector('[data-a="guideScanAgain"]');panel?.classList.add('found');if(found)found.hidden=false;if(again)again.hidden=false;updateGuideNav()}
+async function shareCookInstruction(){
+  const message='Привет! Подключи меню в Едульке к Supabase по инструкции для повара в приложении. Когда закончишь, пришли мне QR-код или Project URL и публичный ключ, а логин и пароль передай отдельно. Секретный service_role ключ не отправляй.';
+  const appUrl=/^https?:$/.test(location.protocol)?`${location.origin}${location.pathname}`:'';
+  const payload={title:'Инструкция для повара · Едулька',text:message,...(appUrl?{url:appUrl}:{})};
+  if(typeof navigator.share==='function'){
+    try{if(!navigator.canShare||navigator.canShare(payload)){await navigator.share(payload);return}}catch(error){if(error?.name==='AbortError')return}
+  }
+  const text=[message,appUrl].filter(Boolean).join('\n\n');
+  try{await navigator.clipboard.writeText(text);T('Инструкция скопирована — отправьте её повару')}
+  catch{if(window.prompt('Скопируйте инструкцию и отправьте повару',text)!==null)T('Инструкция готова к отправке')}
+}
 function openWelcome(){
   if(!introDlg||introDlg.open)return;
   introReturnFocus=document.activeElement;introOriginTab=tab;introHistory=[];guideChecks.clear();guideData.verified=false;guideData.scanned=false;guideData.manual=false;
@@ -1746,6 +1757,7 @@ const A={
   guideToggleClientPass:(_,button)=>{const input=introDlg.querySelector('[data-guide-field="clientPass"]');if(!input)return;input.type=input.type==='password'?'text':'password';button.setAttribute('aria-label',input.type==='password'?'Показать пароль':'Скрыть пароль')},
   guideRevealPassword:(_,button)=>{const password=introDlg.querySelector('[data-guide-password]');if(!password)return;const show=button.textContent.trim()==='Показать';password.textContent=show?(guideData.pass||'—'):'•'.repeat(Math.max(6,guideData.pass.length));button.textContent=show?'Скрыть':'Показать'},
   guideToast:(_,button)=>T(button.textContent.includes('QR')?'Демонстрационный QR готов':'Инструкция готова к отправке'),
+  guideShareCook:()=>shareCookInstruction(),
   guideScanMode:id=>guideScanMode(id),
   guideSimScan:()=>guideMarkScanned(),
   guideScanAgain:()=>{guideData.scanned=false;introDlg.querySelector('.guide-scan-panel')?.classList.remove('found');const found=introDlg.querySelector('.guide-found'),again=introDlg.querySelector('[data-a="guideScanAgain"]');if(found)found.hidden=true;if(again)again.hidden=true;updateGuideNav()},
