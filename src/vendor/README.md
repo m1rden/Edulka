@@ -15,3 +15,15 @@ Vendored locally so the single-file app and APK do not need to load a database S
 - Build: `npm i @animateicons/vanilla esbuild`, then `esbuild animateicons-onboarding.entry.js --bundle --minify --format=iife --target=es2020 --legal-comments=inline --outfile=animateicons-onboarding.js`
 - Icons: Hugeicons `ChevronLeft`, `ChevronRight`, `Calendar01`, `BookOpen01`; Lucide `Repeat`, `ShoppingBasket`, `MessageSquareShare`, `ListOrdered`, `Cloud`.
 - License and icon attributions: `ANIMATEICONS-LICENSE.txt`. The remaining onboarding pages use local HTML/CSS and the app's bundled icon shapes.
+
+- Package: `qrcode-generator`
+- Version: `1.4.4`
+- Bundle: `qrcode-generator-1.4.4.js` (browser QR encoder for the cook setup screen; QR payload contains only Project URL and public key)
+- License: MIT; see `QRCODE-GENERATOR-LICENSE.txt`.
+- Source package: https://registry.npmjs.org/qrcode-generator/-/qrcode-generator-1.4.4.tgz
+
+- Package: `jsQR`
+- Version: `1.4.0`
+- Bundle: `jsqr-1.4.0.js` (browser QR decoder used by the onboarding camera scanner)
+- License: Apache-2.0; see `JSQR-LICENSE.txt`.
+- Source package: https://registry.npmjs.org/jsqr/-/jsqr-1.4.0.tgz

@@ -1,6 +1,6 @@
 /* ================= Диалоги ================= */
 const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='',introRevealTimer=0,introOriginTab=0,introHistory=[],guideLoginTimer=0,soloDoneEntranceTimer=0,soloDoneBlobAnimation=null;
-const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();
+const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();let guideCameraStream=null,guideCameraRaf=0,guideCameraToken=0;
 function paintWelcomeRoleChoices(){
   const choices=[...(introDlg?.querySelectorAll('.intro-role-choice')||[])],firstChoice=choices[0];
   choices.forEach(button=>{const selected=button.dataset.id===introRoleChoice;button.classList.toggle('selected',selected);button.setAttribute('aria-checked',String(selected));button.tabIndex=selected||(!introRoleChoice&&button===firstChoice)?0:-1});
@@ -15,16 +15,32 @@ introDlg?.addEventListener('keydown',e=>{
 function decorateGuideIcons(page){
   const iconNames={book:'menu',dice:'refresh',eye:'info',eyeoff:'info'};
   page?.querySelectorAll('[data-guide-icon]').forEach(node=>{if(node.dataset.iconReady)return;node.dataset.iconReady='1';node.innerHTML=ic(iconNames[node.dataset.guideIcon]||node.dataset.guideIcon||'info',+(node.dataset.size||20),1.8)});
-  page?.querySelectorAll('[data-guide-qr]').forEach(node=>{if(node.dataset.qrReady)return;node.dataset.qrReady='1';node.innerHTML=makeGuideQr(7)});
-  page?.querySelectorAll('[data-guide-qr-small]').forEach(node=>{if(node.dataset.qrReady)return;node.dataset.qrReady='1';node.innerHTML=makeGuideQr(3)});
+  page?.querySelectorAll('[data-guide-qr]').forEach(node=>renderGuideQr(node));
   page?.querySelectorAll('.guide-burst').forEach(node=>{if(node.dataset.burstReady)return;node.dataset.burstReady='1';const count=node.closest('.guide-solo-hero')?24:16;for(let i=0;i<count;i++){const angle=(i/count)*Math.PI*2+(i%2)*.2,distance=(count===24?80:70)+(i*37)%(count===24?45:50),size=(count===24?8:6)+(i*7)%7,part=document.createElement('i');part.style.setProperty('--tx',`${Math.cos(angle)*distance}px`);part.style.setProperty('--ty',`${Math.sin(angle)*distance}px`);part.style.setProperty('--rot',`${(i*53)%360}deg`);part.style.setProperty('--burst-size',`${size}px`);part.style.setProperty('--burst-color',['var(--p)','#7fb6ff','#ffc766','#78d896','var(--pc)'][i%5]);part.style.animationDelay=`${.25+(i%4)*.04}s`;node.append(part)}});
 }
-function makeGuideQr(seed=7){
-  const N=25;let state=seed*9301+49297;const rnd=()=>{state=(state*9301+49297)%233280;return state/233280};
-  const finder=(x,y)=>x<8&&y<8||x>N-9&&y<8||x<8&&y>N-9;
-  let cells='';for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!finder(x,y)&&rnd()>.52)cells+=`<i style="grid-column:${x+1};grid-row:${y+1}"></i>`;
-  const box=(x,y)=>`<g transform="translate(${x} ${y})" style="transform-origin:${x+3.5}px ${y+3.5}px;animation:guideQrModule .6s .1s var(--ease-spring) both"><rect width="7" height="7" rx="1.5" fill="#0b2a52"/><rect x="1" y="1" width="5" height="5" rx="1" fill="white"/><rect x="2" y="2" width="3" height="3" rx=".5" fill="#0b2a52"/></g>`;
-  return `<svg viewBox="0 0 ${N} ${N}" aria-hidden="true" style="position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px)">${box(0,0)}${box(N-7,0)}${box(0,N-7)}${Array.from({length:N*N},(_,i)=>{const x=i%N,y=Math.floor(i/N);return !finder(x,y)&&((x*17+y*31+seed)%5<2)?`<rect x="${x+.08}" y="${y+.08}" width=".84" height=".84" rx=".18" fill="#0b2a52" style="transform-origin:${x+.5}px ${y+.5}px;animation:guideQrModule .5s ${(.25+(x+y)*.02).toFixed(2)}s var(--ease-emphasized-decel) both"/>`:''}).join('')}</svg>`;
+function guideQrPayload(){return guideData.url.trim()&&guideData.key.trim()?JSON.stringify({app:'edulka',version:1,url:guideData.url.trim(),key:guideData.key.trim()}):''}
+function makeGuideQrSvg(payload){
+  const qr=window.qrcode(0,'M');qr.addData(payload);qr.make();const n=qr.getModuleCount(),quiet=4;let path='';
+  for(let y=0;y<n;y++){let x=0;while(x<n){if(!qr.isDark(y,x)){x++;continue}let end=x;while(end<n&&qr.isDark(y,end))end++;path+=`M${x+quiet} ${y+quiet}h${end-x}v1h-${end-x}z`;x=end}}
+  const size=n+quiet*2;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR-код"><rect width="${size}" height="${size}" fill="#fff"/><path d="${path}" fill="#0b2a52"/></svg>`;
+}
+function renderGuideQr(node){
+  const payload=guideQrPayload();
+  if(!payload){node.innerHTML='<span class="guide-qr-empty">Сначала укажите URL и публичный ключ.</span>';return}
+  try{node.innerHTML=makeGuideQrSvg(payload);node.setAttribute('aria-label','QR-код подключения к хранилищу')}
+  catch{node.innerHTML='<span class="guide-qr-empty">Не удалось создать QR-код. Проверьте длину ключа.</span>'}
+}
+function saveGuideQr(){
+  const payload=guideQrPayload();if(!payload){T('Сначала укажите URL и публичный ключ');return}
+  try{const blob=new Blob([makeGuideQrSvg(payload)],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='edulka-connection-qr.svg';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);T('QR-код сохранён')}
+  catch{T('Не удалось сохранить QR-код')}
+}
+async function shareGuideConnection(){
+  const payload=guideQrPayload();if(!payload){T('Сначала укажите URL и публичный ключ');return}
+  const text=`Данные для подключения к Едульке\nProject URL: ${guideData.url}\nПубличный ключ: ${guideData.key}\nЛогин и пароль передаются отдельно.`;
+  if(guideIsMobileDevice()&&typeof navigator.share==='function'){try{await navigator.share({title:'Подключение к Едульке',text});return}catch(error){if(error?.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);T('Данные подключения скопированы')}
+  catch{openCookShareFallback(text,'Данные для подключения')}
 }
 function replaySoloDoneEntrance(page){
   clearTimeout(soloDoneEntranceTimer);soloDoneEntranceTimer=0;
@@ -81,6 +97,7 @@ function updateWelcomeProgress(step,bar){
 }
 function setWelcomeStep(step,animate=true,replayText=true){
   const previous=introStep;introStep=Math.max(1,Math.min(16,Math.round(+step)||1));
+  if(previous===13&&introStep!==13)stopGuideCamera();
   if(previous===1&&introStep>1)freezeWelcomeIntro();
   const pages=introDlg?.querySelectorAll('[data-intro-page]'),progress=introDlg?.querySelector('.intro-progress'),skip=introDlg?.querySelector('.intro-skip'),back=introDlg?.querySelector('.intro-back'),footer=introDlg?.querySelector('.intro-footer'),choiceActions=introDlg?.querySelector('.guide-choice-footer-actions'),next=introDlg?.querySelector('.intro-start'),label=next?.querySelector('.intro-start-label');
   pages?.forEach(page=>{page.hidden=+page.dataset.introPage!==introStep;page.classList.remove('intro-page-enter')});
@@ -94,7 +111,7 @@ function setWelcomeStep(step,animate=true,replayText=true){
   const descriptionId=introStep===1?'intro-description':introStep===2?'intro-how-description':introStep===3?'intro-role-description':null;
   if(titleId)introDlg?.setAttribute('aria-labelledby',titleId);if(descriptionId)introDlg?.setAttribute('aria-describedby',descriptionId);else introDlg?.removeAttribute('aria-describedby');
   if(introStep===3)paintWelcomeRoleChoices();
-  const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);decorateGuideIcons(page);if(introStep===11)decorateGuideIcons(choiceActions);syncGuideFields();
+  const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);decorateGuideIcons(page);if(introStep===11)decorateGuideIcons(choiceActions);syncGuideFields();if(introStep===13&&previous!==13)guideScanMode(guideDefaultScanMode());
   if(animate&&page&&introStep>1){void page.offsetWidth;page.classList.add('intro-page-enter');if(introStep===16)replaySoloDoneEntrance(page)}
   else if(animate&&page&&introStep===1&&previous>1){void page.offsetWidth;page.classList.add('intro-page-return')}
   if(animate&&introStep===1&&replayText)revealIntroText();
@@ -114,7 +131,7 @@ function updateGuideNav(){
   if(introStep===3)disabled=!introRoleChoice;
   if(introStep===7)disabled=!guideData.verified;
   if(introStep===8)disabled=!guideData.login.trim()||guideData.pass.length<6;
-  if(introStep===13)disabled=guideData.manual?!(guideData.url.trim().length>6&&guideData.key.trim().length>6):!guideData.scanned;
+  if(introStep===13)disabled=guideData.manual?!(normalizeGuideUrl(guideData.url)&&guideKeyIsPublic(guideData.key)):!guideData.scanned;
   if(introStep===14)disabled=!guideData.clientLogin.trim()||!guideData.clientPass;
   next.disabled=disabled;
   if(introStep===11)next.hidden=true;
@@ -134,7 +151,7 @@ function updateGuideStrength(){
 }
 function syncGuideFields(){
   introDlg?.querySelectorAll('[data-guide-field]').forEach(input=>{const name=input.dataset.guideField,value=guideData[name]??(name==='manualUrl'?guideData.url:name==='manualKey'?guideData.key:undefined);if(value!=null)input.value=value});
-  const login=introDlg?.querySelector('[data-guide-login]'),password=introDlg?.querySelector('[data-guide-password]'),host=(guideData.url||'https://example.supabase.co').replace('https://','').replace('http://','');if(login)login.textContent=guideData.login||'—';if(password)password.textContent='•'.repeat(Math.max(6,guideData.pass.length));introDlg?.querySelectorAll('[data-guide-host]').forEach(node=>node.textContent=host);
+  const login=introDlg?.querySelector('[data-guide-login]'),password=introDlg?.querySelector('[data-guide-password]'),host=guideData.url?guideData.url.replace(/^https?:\/\//,''):'—';if(login)login.textContent=guideData.login||'—';if(password)password.textContent='•'.repeat(Math.max(6,guideData.pass.length));introDlg?.querySelectorAll('[data-guide-host]').forEach(node=>node.textContent=host);introDlg?.querySelectorAll('[data-guide-qr]').forEach(node=>renderGuideQr(node));
   updateGuideStrength();updateGuideNav();
 }
 function guideNext(){
@@ -145,37 +162,111 @@ function guideNext(){
 function finishGuide(){
   S.role=introRoleChoice==='admin'?'admin':'guest';saveNow();closeWelcome();tab=0;render(1,1);scrollTo({top:0});
 }
-function guideVerify(){
-  const url=introDlg?.querySelector('[data-guide-field="url"]'),key=introDlg?.querySelector('[data-guide-field="key"]'),status=introDlg?.querySelector('[data-guide-verify-state]');
-  if(!url?.value.trim()||!key?.value.trim()){if(status){status.classList.remove('ok');status.innerHTML=`${ic('warn',18)}<span>Введите URL и публичный ключ</span><button type="button" data-a="guideVerify">Проверить</button>`}return}
-  const button=status?.querySelector('button');if(button){button.disabled=true;button.textContent='…'}
-  if(status)status.innerHTML=`${ic('refresh',18)}<span>Проверяем соединение…</span>`;
-  setTimeout(()=>{guideData.verified=true;if(status){status.classList.add('ok');status.innerHTML=`${ic('check',18)}<span><b>Хранилище отвечает</b> · демо-проверка</span>`}updateGuideNav()},850);
+function normalizeGuideUrl(value){
+  try{const url=new URL(String(value||'').trim());if(!['https:','http:'].includes(url.protocol)||url.username||url.password)return'';return `${url.origin}${url.pathname.replace(/\/+$/,'')}`}catch{return''}
 }
-function fillGuideExample(){
-  const url=introDlg?.querySelector('[data-guide-field="url"], [data-guide-field="manualUrl"]'),key=introDlg?.querySelector('[data-guide-field="key"], [data-guide-field="manualKey"]');
-  if(url){url.value='https://example.supabase.co';guideData.url=url.value}
-  if(key){key.value='sb_publishable_example_only';guideData.key=key.value}
-  if(introStep===13)guideData.manual=true;guideData.verified=false;updateGuideNav();
+function guideKeyIsPublic(value){
+  const key=String(value||'').trim();if(!key||/^(?:sb_secret_|service_role)/i.test(key))return false;
+  const parts=key.split('.');if(parts.length===3){try{const payload=JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));if(payload.role==='service_role')return false}catch{}}
+  return true;
+}
+function setGuideVerifyStatus(kind,message){
+  const status=introDlg?.querySelector('[data-guide-verify-state]');if(!status)return;
+  status.classList.toggle('ok',kind==='ok');const icon=kind==='ok'?'check':kind==='error'?'warn':'refresh';
+  status.innerHTML=`${ic(icon,18)}<span>${message}</span>${kind==='pending'?'':'<button type="button" data-a="guideVerify">Проверить</button>'}`;
+}
+async function guideVerify(){
+  const urlInput=introDlg?.querySelector('[data-guide-field="url"]'),keyInput=introDlg?.querySelector('[data-guide-field="key"]'),url=normalizeGuideUrl(urlInput?.value),key=keyInput?.value.trim();
+  if(!url||!key||!guideKeyIsPublic(key)){setGuideVerifyStatus('error',!url?'Введите корректный URL проекта.':!key?'Введите публичный ключ.':'Этот ключ нельзя использовать в приложении. Нужен публичный ключ.');return}
+  guideData.url=url;guideData.key=key;guideData.verified=false;setGuideVerifyStatus('pending','Проверяем соединение с Supabase…');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+  try{
+    const response=await fetch(`${url}/rest/v1/`,{method:'GET',headers:{apikey:key,Authorization:`Bearer ${key}`},cache:'no-store',signal:controller.signal});
+    if(!response.ok)throw new Error(`HTTP ${response.status}`);
+    guideData.verified=true;setGuideVerifyStatus('ok','Соединение с хранилищем установлено.');
+  }catch(error){
+    const message=error?.name==='AbortError'?'Сервер не ответил вовремя. Проверьте соединение и URL.':'Не удалось подключиться. Проверьте URL и публичный ключ.';
+    setGuideVerifyStatus('error',message);
+  }finally{clearTimeout(timer);syncGuideFields()}
+}
+function guideIsMobileDevice(){return!!navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1)}
+function guideDefaultScanMode(){return guideIsMobileDevice()?'scan':'manual'}
+function setGuideCameraStatus(message,retry=false){const status=introDlg?.querySelector('[data-guide-camera-status]'),button=introDlg?.querySelector('.guide-camera-retry');if(status)status.textContent=message;if(button)button.hidden=!retry}
+function stopGuideCamera(){
+  guideCameraToken++;if(guideCameraRaf)cancelAnimationFrame(guideCameraRaf);guideCameraRaf=0;
+  const stream=guideCameraStream;guideCameraStream=null;stream?.getTracks().forEach(track=>track.stop());
+  const video=introDlg?.querySelector('[data-guide-camera-video]');if(video){video.pause();video.srcObject=null;video.hidden=true}
+}
+function parseGuideQr(raw){
+  try{const data=JSON.parse(String(raw||''));if(data.app&&data.app!=='edulka')return null;const url=normalizeGuideUrl(data.url||data.projectUrl),key=String(data.key||data.publicKey||data.anonKey||'').trim();return url&&guideKeyIsPublic(key)?{url,key}:null}catch{return null}
+}
+function guideAcceptQr(raw){
+  const data=parseGuideQr(raw);if(!data)return false;
+  guideData.url=data.url;guideData.key=data.key;guideData.scanned=true;syncGuideFields();
+  const panel=introDlg?.querySelector('.guide-scan-panel'),found=introDlg?.querySelector('.guide-found'),host=introDlg?.querySelector('[data-guide-found-host]');
+  panel?.classList.add('found');if(found)found.hidden=false;if(host)host.textContent=new URL(data.url).host;
+  setGuideCameraStatus('QR-код считан. Продолжайте, чтобы войти.',false);stopGuideCamera();const again=introDlg?.querySelector('[data-a="guideScanAgain"]');if(again)again.hidden=false;updateGuideNav();return true;
+}
+function guideScanAgain(){
+  guideData.scanned=false;const panel=introDlg?.querySelector('.guide-scan-panel'),found=introDlg?.querySelector('.guide-found'),again=introDlg?.querySelector('[data-a="guideScanAgain"]');panel?.classList.remove('found');if(found)found.hidden=true;if(again)again.hidden=true;setGuideCameraStatus('Наведите рамку на QR-код повара.');updateGuideNav();if(!guideData.manual)startGuideCamera();
+}
+function guideSelectQrImage(){const input=introDlg?.querySelector('[data-guide-qr-file]');if(input){input.value='';input.click()}}
+async function guideReadQrImage(file){
+  if(!file||guideData.manual)return;
+  let image=null,objectUrl='';
+  try{
+    if(typeof createImageBitmap==='function')image=await createImageBitmap(file);
+    else{objectUrl=URL.createObjectURL(file);image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=objectUrl})}
+    const scale=Math.min(1,1600/Math.max(image.width,image.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+    const context=canvas.getContext('2d',{willReadFrequently:true});if(!context)throw new Error('Canvas unavailable');context.drawImage(image,0,0,canvas.width,canvas.height);image.close?.();image=null;
+    const pixels=context.getImageData(0,0,canvas.width,canvas.height),result=window.jsQR?.(pixels.data,canvas.width,canvas.height,{inversionAttempts:'attemptBoth'});
+    if(!result||!guideAcceptQr(result.data))setGuideCameraStatus('QR-код подключения не найден. Попробуйте другое изображение или введите данные вручную.');
+  }catch{setGuideCameraStatus('Не удалось прочитать изображение. Попробуйте выбрать другой снимок.')}
+  finally{image?.close?.();if(objectUrl)URL.revokeObjectURL(objectUrl)}
+}
+async function startGuideCamera(){
+  stopGuideCamera();const token=guideCameraToken,video=introDlg?.querySelector('[data-guide-camera-video]'),panel=introDlg?.querySelector('.guide-scan-panel');
+  if(!video||!panel)return;panel.hidden=false;panel.classList.remove('found');video.hidden=false;setGuideCameraStatus('Запрашиваем доступ к камере…');
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){setGuideCameraStatus('Камера недоступна в этом браузере. Выберите ручной ввод.',true);return}
+  if(typeof window.jsQR!=='function'){setGuideCameraStatus('Не удалось загрузить сканер QR. Используйте ручной ввод.',true);return}
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+    if(token!==guideCameraToken){stream.getTracks().forEach(track=>track.stop());return}
+    guideCameraStream=stream;video.srcObject=stream;video.hidden=false;await video.play();setGuideCameraStatus('Наведите рамку на QR-код повара.');
+    const canvas=document.createElement('canvas'),context=canvas.getContext('2d',{willReadFrequently:true});let lastScan=0,lastInvalid='';
+    const scanFrame=timestamp=>{
+      if(token!==guideCameraToken||!guideCameraStream)return;
+      if(context&&video.readyState>=2&&video.videoWidth&&timestamp-lastScan>180){
+        lastScan=timestamp;const scale=Math.min(1,720/video.videoWidth);canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);context.drawImage(video,0,0,canvas.width,canvas.height);
+        const pixels=context.getImageData(0,0,canvas.width,canvas.height),result=window.jsQR?.(pixels.data,canvas.width,canvas.height,{inversionAttempts:'dontInvert'});
+        if(result?.data){if(guideAcceptQr(result.data))return;if(result.data!==lastInvalid){lastInvalid=result.data;setGuideCameraStatus('Это не QR-код подключения Едульки. Наведите камеру на QR-код повара.')}}
+      }
+      guideCameraRaf=requestAnimationFrame(scanFrame);
+    };
+    guideCameraRaf=requestAnimationFrame(scanFrame);
+  }catch(error){
+    stopGuideCamera();const message=error?.name==='NotAllowedError'?'Разрешите доступ к камере в настройках браузера и попробуйте снова.':error?.name==='NotFoundError'?'Камера на устройстве не найдена.':'Не удалось запустить камеру. Проверьте разрешение и попробуйте ещё раз.';setGuideCameraStatus(message,true);
+  }
 }
 function guideScanMode(mode){
-  guideData.manual=mode==='manual';introDlg?.querySelectorAll('.guide-segmented button').forEach(button=>button.classList.toggle('on',button.dataset.id===mode));
-  const panel=introDlg?.querySelector('.guide-scan-panel'),manual=introDlg?.querySelector('.guide-manual-fields'),description=introDlg?.querySelector('[data-guide-scan-description]');
-  if(panel)panel.hidden=guideData.manual;if(manual)manual.hidden=!guideData.manual;
-  if(description)description.textContent=guideData.manual?'Введите данные из настроек повара.':'Наведите камеру на QR-код, который показал повар.';
+  guideData.manual=mode==='manual';introDlg?.querySelectorAll('.guide-scan-segmented button').forEach(button=>{const selected=button.dataset.id===mode;button.classList.toggle('on',selected);button.setAttribute('aria-pressed',String(selected))});
+  const group=introDlg?.querySelector('.guide-scan-segmented');group?.classList.toggle('manual',guideData.manual);
+  const panel=introDlg?.querySelector('.guide-scan-panel'),manual=introDlg?.querySelector('.guide-manual-fields'),description=introDlg?.querySelector('[data-guide-scan-description]'),again=introDlg?.querySelector('[data-a="guideScanAgain"]'),actions=introDlg?.querySelector('.guide-scan-actions');
+  if(panel)panel.hidden=guideData.manual;if(manual)manual.hidden=!guideData.manual;if(actions)actions.hidden=guideData.manual;if(again)again.hidden=guideData.manual||!guideData.scanned;
+  if(description)description.textContent=guideData.manual?'Введите Project URL и публичный ключ из сообщения повара.':'Наведите камеру на QR-код, который показал повар.';
+  if(guideData.manual)stopGuideCamera();else if(!guideData.scanned)startGuideCamera();
   updateGuideNav();
 }
-function guideMarkScanned(){guideData.scanned=true;const panel=introDlg?.querySelector('.guide-scan-panel'),found=introDlg?.querySelector('.guide-found'),again=introDlg?.querySelector('[data-a="guideScanAgain"]');panel?.classList.add('found');if(found)found.hidden=false;if(again)again.hidden=false;updateGuideNav()}
-function openCookShareFallback(text){
+function openCookShareFallback(text,title='Инструкция для повара'){
   dlg2.dataset.k='guide-share';dlg2._dirty=false;
-  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Инструкция для повара</h2><p class="hint">Скопируйте текст и отправьте его повару в удобном чате.</p><textarea class="in" id="guideShareText" rows="6" readonly aria-label="Текст инструкции для повара">${esc(text)}</textarea><p class="hint" data-guide-share-copy-status role="status" aria-live="polite" hidden></p><div class="row end" style="margin-top:12px"><button type="button" class="btn3 rp" data-a="cclose">Закрыть</button><button type="button" class="btn rp" data-a="guideShareCopy">Скопировать</button></div></div>`;
+  dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>${esc(title)}</h2><p class="hint">Скопируйте текст и отправьте его в удобном чате.</p><textarea class="in" id="guideShareText" rows="6" readonly aria-label="Текст инструкции для повара">${esc(text)}</textarea><p class="hint" data-guide-share-copy-status role="status" aria-live="polite" hidden></p><div class="row end" style="margin-top:12px"><button type="button" class="btn3 rp" data-a="cclose">Закрыть</button><button type="button" class="btn rp" data-a="guideShareCopy">Скопировать</button></div></div>`;
   openD(dlg2);requestAnimationFrame(()=>{const field=$('#guideShareText');field?.focus();field?.select()});
 }
 async function shareCookInstruction(){
   const message='Привет! Подключи меню в Едульке к Supabase по инструкции для повара в приложении. Когда закончишь, пришли мне QR-код или Project URL и публичный ключ, а логин и пароль передай отдельно. Секретный service_role ключ не отправляй.';
   const appUrl=/^https?:$/.test(location.protocol)?`${location.origin}${location.pathname}`:'';
   const text=[message,appUrl].filter(Boolean).join('\n\n'),payload={title:'Инструкция для повара · Едулька',text:message,...(appUrl?{url:appUrl}:{})};
-  const mobile=!!navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1);
+  const mobile=guideIsMobileDevice();
   if(mobile&&typeof navigator.share==='function'){
     try{await navigator.share(payload);return}
     catch(error){if(error?.name==='AbortError')return}
@@ -191,7 +282,7 @@ function openWelcome(){
   introDlg.querySelectorAll('.guide-check-item').forEach(item=>item.classList.remove('done'));const count=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(count)count.textContent='0';if(bar)bar.style.width='0%';
   const status=introDlg.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok');status.innerHTML=`${ic('cloud',18)}<span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button>`}
   const found=introDlg.querySelector('.guide-found'),scan=introDlg.querySelector('.guide-scan-panel'),again=introDlg.querySelector('[data-a="guideScanAgain"]');if(found)found.hidden=true;if(again)again.hidden=true;scan?.classList.remove('found');
-  introRoleChoice='';syncGuideFields();guideScanMode('scan');setWelcomeStep(1,false);
+  introRoleChoice='';syncGuideFields();setWelcomeStep(1,false);
   try{lockPage();introDlg.showModal();revealIntroText();requestAnimationFrame(()=>$('#intro-title')?.focus({preventScroll:true}))}
   catch(e){unlockPage();console.warn('[Edulka] welcome dialog could not open:',e?.message||e)}
 }
@@ -232,7 +323,7 @@ function revealIntroText(){
   introRevealTimer=setTimeout(freezeWelcomeIntro,Math.ceil((descriptionEnd+.55)*1000));
 }
 function markWelcomeSeen(){try{localStorage.setItem(WELCOME_SEEN_KEY,'1')}catch(e){}}
-function closeWelcome(){if(!introDlg?.open)return;clearTimeout(guideLoginTimer);guideLoginTimer=0;markWelcomeSeen();freezeWelcomeIntro();introDlg.close();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))}
+function closeWelcome(){if(!introDlg?.open)return;stopGuideCamera();clearTimeout(guideLoginTimer);guideLoginTimer=0;markWelcomeSeen();freezeWelcomeIntro();introDlg.close();unlockPage();const target=introReturnFocus;introReturnFocus=null;if(target?.isConnected)requestAnimationFrame(()=>target.focus?.({preventScroll:true}))}
 function openWelcomeSkipConfirm(){if(!introDlg?.open||dlg2?.open)return;dlg2.dataset.k='intro-skip-confirm';dlg2.setAttribute('aria-labelledby','intro-skip-title');dlg2.setAttribute('aria-describedby','intro-skip-description');dlg2.innerHTML=`<section class="intro-skip-confirm"><div class="intro-confirm-icon" aria-hidden="true"><i class="iconoir-book"></i></div><h2 id="intro-skip-title">Пропустить знакомство?</h2><p id="intro-skip-description">Можно будет открыть позже в настройках.</p><div class="intro-confirm-actions"><button type="button" class="intro-confirm-skip" data-a="introSkipConfirm">Пропустить</button><button type="button" class="intro-confirm-continue" data-a="introSkipCancel">Продолжить</button></div></section>`;openD(dlg2)}
 dlg2?.addEventListener('close',()=>{if(dlg2.dataset.k==='intro-skip-confirm'){delete dlg2.dataset.k;dlg2.removeAttribute('aria-labelledby');dlg2.removeAttribute('aria-describedby');dlg2.setAttribute('aria-label','Небольшое окно')}});
 function closeWelcomeSkipConfirm(afterClose){if(!dlg2?.open){afterClose?.();return}if(afterClose)dlg2.addEventListener('close',afterClose,{once:true});dlg2.close()}
@@ -1758,18 +1849,19 @@ const A={
   guideComplete:()=>finishGuide(),
   guideCheck:(id,button)=>{const key=String(id);guideChecks.has(key)?guideChecks.delete(key):guideChecks.add(key);button.classList.toggle('done',guideChecks.has(key));const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%'},
   guideCopySql:async()=>{const code=introDlg.querySelector('.guide-code-card code')?.textContent||'';try{await navigator.clipboard.writeText(code);T('Скрипт скопирован')}catch(e){const field=document.createElement('textarea');field.value=code;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();try{document.execCommand('copy');T('Скрипт скопирован')}catch(_){}field.remove()}},
-  guideFillExample:()=>fillGuideExample(),
   guideVerify:()=>guideVerify(),
   guideGeneratePass:()=>{const chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';guideData.pass=Array.from({length:10},()=>chars[Math.floor(Math.random()*chars.length)]).join('');syncGuideFields()},
   guideTogglePass:(_,button)=>{const input=introDlg.querySelector('[data-guide-field="pass"]');if(!input)return;input.type=input.type==='password'?'text':'password';button.setAttribute('aria-label',input.type==='password'?'Показать пароль':'Скрыть пароль');button.innerHTML=ic(input.type==='password'?'info':'info',18)},
   guideToggleClientPass:(_,button)=>{const input=introDlg.querySelector('[data-guide-field="clientPass"]');if(!input)return;input.type=input.type==='password'?'text':'password';button.setAttribute('aria-label',input.type==='password'?'Показать пароль':'Скрыть пароль')},
   guideRevealPassword:(_,button)=>{const password=introDlg.querySelector('[data-guide-password]');if(!password)return;const show=button.textContent.trim()==='Показать';password.textContent=show?(guideData.pass||'—'):'•'.repeat(Math.max(6,guideData.pass.length));button.textContent=show?'Скрыть':'Показать'},
-  guideToast:(_,button)=>T(button.textContent.includes('QR')?'Демонстрационный QR готов':'Инструкция готова к отправке'),
+  guideShareQr:()=>shareGuideConnection(),
+  guideSaveQr:()=>saveGuideQr(),
   guideShareCook:()=>shareCookInstruction(),
   guideShareCopy:async()=>{const field=$('#guideShareText'),status=dlg2.querySelector('[data-guide-share-copy-status]');if(!field||!status)return;let copied=false;try{await navigator.clipboard.writeText(field.value);copied=true}catch{field.focus();field.select();try{copied=document.execCommand('copy')}catch{}}status.hidden=false;status.textContent=copied?'Инструкция скопирована — вставьте её в чат повару.':'Автоматически скопировать не удалось. Текст выделен — нажмите Ctrl+C (или ⌘C).';},
   guideScanMode:id=>guideScanMode(id),
-  guideSimScan:()=>guideMarkScanned(),
-  guideScanAgain:()=>{guideData.scanned=false;introDlg.querySelector('.guide-scan-panel')?.classList.remove('found');const found=introDlg.querySelector('.guide-found'),again=introDlg.querySelector('[data-a="guideScanAgain"]');if(found)found.hidden=true;if(again)again.hidden=true;updateGuideNav()},
+  guideCameraStart:()=>startGuideCamera(),
+  guideScanAgain:()=>guideScanAgain(),
+  guideScanImage:()=>guideSelectQrImage(),
   copyText:async(value)=>{try{await navigator.clipboard.writeText(String(value||''));T('Скопировано')}catch(e){const a=document.createElement('textarea');a.value=String(value||'');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');T('Скопировано')}catch(_){}a.remove()}},
   foodPick:(name,t)=>foodAutoPick(name,t),
   digestToggle:(id,t)=>{S.digest=S.digest||{plan:true,shop:true,expiry:true,enabled:false,time:'08:00'};S.digest[id]=!S.digest[id];t.classList.toggle('on',S.digest[id]);t.setAttribute('aria-checked',String(S.digest[id]));save(1)},
@@ -2309,7 +2401,7 @@ let qT=0;
 document.addEventListener('beforeinput',e=>{
   if(e.target.id==='pin_inp'&&e.inputType?.startsWith('insert')&&e.data&&/\D/.test(e.data))e.preventDefault();
 });
-document.addEventListener('change',e=>{if(e.target?.id==='profile_name')saveProfileName(e.target);const key=e.target?.dataset?.guideField;if(key)guideSetInput(key,e.target.value)},true);
+document.addEventListener('change',e=>{if(e.target?.matches?.('[data-guide-qr-file]')){const file=e.target.files?.[0];e.target.value='';if(file)guideReadQrImage(file);return}if(e.target?.id==='profile_name')saveProfileName(e.target);const key=e.target?.dataset?.guideField;if(key)guideSetInput(key,e.target.value)},true);
 document.addEventListener('input',e=>{
   if(e.target instanceof HTMLInputElement&&e.target.type==='range')updateRangeVisual(e.target);
   const sbDraft={sbUrl:'url',sbKey:'key',sbEmail:'email',sbPassword:'password'}[e.target.id];if(sbDraft&&typeof SB!=='undefined')SB.form[sbDraft]=e.target.value;
