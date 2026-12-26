@@ -2825,6 +2825,7 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-choice-footer-actions>.guide-primary-button svg{width:20px;height:20px}
 .guide-screen[data-intro-page="12"]>.guide-primary-button{min-height:52px;padding-inline:18px;background:var(--guide-primary,var(--p));color:var(--guide-on-primary,var(--op));font-size:14px;font-weight:800}
 .guide-screen[data-intro-page="12"]>.guide-text-button{min-height:44px;padding-inline:14px;color:var(--guide-primary,var(--p));font-size:14px;font-weight:800}
+.guide-screen[data-intro-page="12"]>.guide-share-status{margin:-4px 0 0;color:var(--guide-primary,var(--p));font:650 12px/1.4 var(--f);text-align:center}
 .intro-card:has(.guide-screen[data-intro-page="12"]:not([hidden])) .intro-footer{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}
 .intro-card:has(.guide-screen[data-intro-page="12"]:not([hidden])) .intro-start{width:100%;min-width:0;min-height:48px;grid-column:2;justify-content:center;background:color-mix(in srgb,var(--guide-primary,var(--p)) 13%,var(--sc));color:var(--guide-back-fg,var(--os));font-size:14px;box-shadow:none}
 .intro-card:has(.guide-screen[data-intro-page="12"]:not([hidden])) .intro-start:hover{background:color-mix(in srgb,var(--guide-primary,var(--p)) 18%,var(--sc));box-shadow:none}
