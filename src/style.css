@@ -3198,9 +3198,40 @@ dialog.web-update-dialog::backdrop{background:color-mix(in srgb,var(--os) 34%,tr
 .web-update-apply:disabled{opacity:.62;cursor:wait;box-shadow:none}
 .web-update-actions button:not(:disabled):active{transform:scale(.97)}
 @media(max-width:420px){.web-update-content{padding:24px 18px 18px}.web-update-content h2{font-size:21px}.web-update-note{font-size:12px}}
-.avatar-crop-controls{grid-column:1/-1;display:grid;gap:8px;padding:12px 13px;border:1px solid color-mix(in srgb,var(--p) 17%,var(--ol));border-radius:18px;background:color-mix(in srgb,var(--s) 78%,var(--sc))}
-.avatar-crop-control{display:grid;gap:2px}
-.avatar-crop-control>span{display:flex;align-items:center;justify-content:space-between;color:var(--osv);font:650 11px/1.3 var(--f)}
-.avatar-crop-control b{color:var(--p);font:700 11px/1.2 var(--fm)}
-.avatar-crop-control input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--p);touch-action:pan-y}
-.avatar-crop-reset{justify-self:end;margin-top:2px;padding:7px 11px;border:1px solid color-mix(in srgb,var(--p) 28%,var(--ol));border-radius:99px;background:var(--sc);color:var(--p);font:700 11px/1 var(--f)}
+.profile-avatar-edit{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border:1px solid color-mix(in srgb,var(--p) 30%,var(--ol));border-radius:999px;background:color-mix(in srgb,var(--pc) 55%,var(--s));color:var(--p);font:750 12px/1 var(--f);white-space:nowrap}
+.profile-avatar-edit:active{transform:scale(.96)}
+
+/* Focused Material You avatar editor */
+dialog.avatar-editor-dialog{width:min(570px,calc(100vw - 28px));max-width:none;max-height:min(92dvh,820px);padding:0;overflow:auto;border:1px solid color-mix(in srgb,var(--p) 20%,var(--ol));border-radius:34px;background:color-mix(in srgb,var(--s) 96%,var(--sc));color:var(--os);box-shadow:0 26px 90px color-mix(in srgb,var(--os) 26%,transparent)}
+dialog.avatar-editor-dialog::backdrop{background:color-mix(in srgb,var(--os) 38%,transparent);backdrop-filter:blur(7px)}
+.avatar-editor-card{padding:22px}
+.avatar-editor-head{position:relative;display:flex;align-items:center;gap:12px;padding:0 0 17px;border-bottom:1px solid color-mix(in srgb,var(--ol) 20%,transparent)}
+.avatar-editor-mark{width:44px;height:44px;display:grid;place-items:center;flex:none;border:1px solid color-mix(in srgb,var(--p) 25%,var(--ol));border-radius:17px;background:color-mix(in srgb,var(--pc) 65%,var(--sc));color:var(--p)}
+.avatar-editor-head>div{min-width:0}
+.avatar-editor-head small{color:var(--p);font:800 9px/1.3 var(--fm);letter-spacing:.1em}
+.avatar-editor-head h2{margin:3px 42px 0 0;font:800 21px/1.2 var(--fd);letter-spacing:-.035em}
+.avatar-editor-close{width:38px;height:38px;display:grid;place-items:center;margin-left:auto;border:1px solid color-mix(in srgb,var(--ol) 25%,transparent);border-radius:50%;background:var(--sc);color:var(--osv)}
+.avatar-editor-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:23px;padding:19px 0 20px}
+.avatar-editor-preview-wrap{display:grid;justify-items:center;gap:10px}
+.avatar-editor-stage{position:relative;width:min(58vw,238px);height:min(58vw,238px);overflow:hidden;border:4px solid var(--s);border-radius:50%;background:color-mix(in srgb,var(--p) 14%,var(--sc));box-shadow:0 0 0 1px color-mix(in srgb,var(--p) 38%,var(--ol)),0 12px 32px color-mix(in srgb,var(--p) 22%,transparent);cursor:grab;touch-action:none;user-select:none}
+.avatar-editor-stage:active{cursor:grabbing}
+.avatar-editor-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:var(--av-x,50%) var(--av-y,50%);transform:scale(var(--av-zoom,1));transform-origin:center;pointer-events:none;user-select:none}
+.avatar-editor-crosshair{position:absolute;inset:12%;border:1px solid #fff8;border-radius:50%;box-shadow:0 0 0 999px #09132312,inset 0 0 16px #0002;pointer-events:none}
+.avatar-editor-preview-caption{color:var(--osv);font:600 11px/1.35 var(--f);text-align:center}
+.avatar-editor-result{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--p) 16%,var(--ol));border-radius:99px;background:color-mix(in srgb,var(--sc) 86%,var(--s))}
+.avatar-editor-result .header-avatar-frame{width:36px;height:36px;flex:none}
+.avatar-editor-result>span:last-child{display:grid;gap:1px;text-align:left}
+.avatar-editor-result b{font:750 11px/1.2 var(--f)}
+.avatar-editor-result small{color:var(--osv);font:500 10px/1.2 var(--f)}
+.avatar-editor-controls{display:grid;gap:16px;padding:15px;border:1px solid color-mix(in srgb,var(--p) 17%,var(--ol));border-radius:22px;background:color-mix(in srgb,var(--sc) 82%,var(--p) 8%)}
+.avatar-editor-slider{display:grid;gap:5px}
+.avatar-editor-slider>span{display:flex;justify-content:space-between;gap:8px;color:var(--osv);font:650 11px/1.3 var(--f)}
+.avatar-editor-slider b{color:var(--p);font:750 11px/1.2 var(--fm)}
+.avatar-editor-slider input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--p);touch-action:pan-y}
+.avatar-editor-reset{justify-self:end;padding:8px 12px;border:1px solid color-mix(in srgb,var(--p) 28%,var(--ol));border-radius:99px;background:var(--s);color:var(--p);font:700 11px/1 var(--f)}
+.avatar-editor-footer{display:flex;gap:10px;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--ol) 20%,transparent)}
+.avatar-editor-footer button{height:48px;flex:1;border-radius:999px;font:750 13px/1 var(--f);transition:transform .2s var(--es),box-shadow .2s}
+.avatar-editor-cancel{border:1px solid color-mix(in srgb,var(--ol) 28%,transparent);background:var(--sc);color:var(--os)}
+.avatar-editor-save{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid color-mix(in srgb,var(--p) 60%,var(--ol));background:var(--p);color:var(--op);box-shadow:0 4px 14px color-mix(in srgb,var(--p) 24%,transparent)}
+.avatar-editor-footer button:active{transform:scale(.97)}
+@media(max-width:520px){dialog.avatar-editor-dialog{width:calc(100vw - 20px);max-height:calc(100dvh - 24px);border-radius:30px}.avatar-editor-card{padding:18px 16px}.avatar-editor-body{grid-template-columns:1fr;gap:15px;padding:15px 0}.avatar-editor-stage{width:min(58vw,218px);height:min(58vw,218px)}.avatar-editor-controls{grid-template-columns:1fr 1fr;gap:12px 14px;padding:12px 14px}.avatar-editor-slider:first-child{grid-column:1/-1}.avatar-editor-reset{grid-column:1/-1}.profile-avatar-actions{flex-wrap:wrap}}

@@ -1,6 +1,6 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.5.111';
-const APP_UPDATE_NOTE='Раздельные аватары клиента и повара с настройкой кадра; сохранение имени профиля без рывков при вводе.';
+const APP_VER='v7.5.112';
+const APP_UPDATE_NOTE='Окошко редактора аватара; проверка обновлений каждые 15 минут; короткий журнал только для текущей версии.';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_NATIVE=!!window.Capacitor?.isNativePlatform?.();

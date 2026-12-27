@@ -434,7 +434,8 @@ window.addEventListener('blur',()=>{if(dlg._picking)dlg._lostFocus=1});
 window.addEventListener('focus',()=>{if(dlg._picking){clearTimeout(dlg._pt);dlg._pt=setTimeout(()=>{dlg._picking=0},650)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dlg._picking){clearTimeout(dlg._pt);dlg._pt=setTimeout(()=>{dlg._picking=0},650)}});
 function closeAppOverlay(){
-  const topDialog=dlg2.open?dlg2:dlg.open?dlg:introDlg?.open?introDlg:null;
+  const avatarDialog=$('#avatarEditorDialog'),updateDialog=$('#webUpdateDialog');
+  const topDialog=dlg2.open?dlg2:dlg.open?dlg:avatarDialog?.open?avatarDialog:updateDialog?.open?updateDialog:introDlg?.open?introDlg:null;
   if(topDialog){
     const detail=[...topDialog.querySelectorAll('details[open]')].at(-1);
     if(detail){detail.open=false;return true}
@@ -2163,8 +2164,11 @@ const A={
   webUpdateLater:closeWebUpdateDialog,
   webUpdateApply:webUpdateStart,
   avatarPick:()=>$('#profile_avatar_file')?.click(),
+  avatarEdit:()=>{const role=adm()?'admin':'guest',image=S[avatarRoleField(role)];if(image)openAvatarEditor(image,role,avatarCropSettings(role))},
+  avatarEditCancel:cancelAvatarEditor,
+  avatarEditSave:saveAvatarEditor,
+  avatarEditReset:resetAvatarEditorCrop,
   avatarRemove:()=>{const role=adm()?'admin':'guest';S[avatarRoleField(role)]='';S[role==='admin'?'avatarCropCook':'avatarCropGuest']=cleanAvatarCrop(null);saveNow();render();T('Аватарка удалена')},
-  avatarCropReset:()=>{const role=adm()?'admin':'guest';if(role==='admin')S.avatarCropCook=cleanAvatarCrop(null);else S.avatarCropGuest=cleanAvatarCrop(null);saveNow();render()},
   role:id=>{const field=$('#profile_name');if(field)saveProfileName(field);if(id=='admin'&&S.role!='admin'){showPinModal('login');return}applyRole(id)},
   quickRole:()=>{if(adm()){applyRole('guest');T('Режим клиента включён')}else showPinModal('login')},
   pin:()=>showPinModal('change'),
@@ -2483,18 +2487,36 @@ function saveProfileName(input){
   saveNow();
   const rl=$('#rl'),activeRole=adm()?'admin':'guest',activeName=profileName(activeRole);if(rl){rl.innerHTML=profileAvatarMarkup(activeRole);rl.setAttribute('aria-label',`${activeName}, ${activeRole==='admin'?'режим повара':'режим клиента'}. Нажмите для переключения режима`);rl.title=`${activeName} · ${activeRole==='admin'?'Повар':'Клиент'}`;}
 }
+let avatarEditorDraft=null;
+function applyAvatarEditorCrop(){
+  const dialog=$('#avatarEditorDialog'),draft=avatarEditorDraft;if(!dialog||!draft)return;
+  const crop=draft.crop,images=dialog.querySelectorAll('.avatar-editor-stage img,.avatar-editor-result img');
+  images.forEach(image=>{image.style.setProperty('--av-zoom',crop.zoom);image.style.setProperty('--av-x',crop.x+'%');image.style.setProperty('--av-y',crop.y+'%')});
+  dialog.querySelectorAll('[data-avatar-editor-crop]').forEach(input=>{const axis=input.dataset.avatarEditorCrop;input.value=String(crop[axis]);const output=dialog.querySelector(`[data-avatar-editor-value="${axis}"]`);if(output)output.textContent=axis==='zoom'?crop.zoom.toFixed(1)+'×':Math.round(crop[axis])+'%' });
+}
+function openAvatarEditor(imageData,role,crop){
+  if(!imageData)return;avatarEditorDraft={imageData,role,crop:cleanAvatarCrop(crop)};
+  const dialog=$('#avatarEditorDialog');if(!dialog)return;
+  const cropStyle=`--av-zoom:${avatarEditorDraft.crop.zoom};--av-x:${avatarEditorDraft.crop.x}%;--av-y:${avatarEditorDraft.crop.y}%`;
+  dialog.innerHTML=`<div class="avatar-editor-card"><header class="avatar-editor-head"><span class="avatar-editor-mark">${ic('user',22,2)}</span><div><small>АККАУНТ · ${role==='admin'?'ПОВАР':'КЛИЕНТ'}</small><h2 id="avatar-editor-title">Настроить аватар</h2></div><button type="button" class="avatar-editor-close rp" data-a="avatarEditCancel" aria-label="Закрыть">${ic('close',20)}</button></header><div class="avatar-editor-body"><div class="avatar-editor-preview-wrap"><div class="avatar-editor-stage" aria-label="Перетащите фото, чтобы выбрать кадр"><img src="${esc(imageData)}" alt="" style="${cropStyle}"><span class="avatar-editor-crosshair" aria-hidden="true"></span></div><div class="avatar-editor-preview-caption">Перетащите фото внутри круга</div><div class="avatar-editor-result"><span class="header-avatar-frame"><img src="${esc(imageData)}" alt="" style="${cropStyle}"></span><span><b>Предпросмотр</b><small>Аватар в шапке</small></span></div></div><div class="avatar-editor-controls"><label class="avatar-editor-slider"><span>Масштаб <b data-avatar-editor-value="zoom">1.0×</b></span><input type="range" min="1" max="3" step="0.05" value="${avatarEditorDraft.crop.zoom}" data-avatar-editor-crop="zoom" aria-label="Масштаб аватарки"></label><label class="avatar-editor-slider"><span>По горизонтали <b data-avatar-editor-value="x">50%</b></span><input type="range" min="0" max="100" step="1" value="${avatarEditorDraft.crop.x}" data-avatar-editor-crop="x" aria-label="Кадр по горизонтали"></label><label class="avatar-editor-slider"><span>По вертикали <b data-avatar-editor-value="y">50%</b></span><input type="range" min="0" max="100" step="1" value="${avatarEditorDraft.crop.y}" data-avatar-editor-crop="y" aria-label="Кадр по вертикали"></label><button type="button" class="avatar-editor-reset rp" data-a="avatarEditReset">Сбросить кадр</button></div></div><footer class="avatar-editor-footer"><button type="button" class="avatar-editor-cancel rp" data-a="avatarEditCancel">Отмена</button><button type="button" class="avatar-editor-save rp" data-a="avatarEditSave">${ic('check',18,2)}<span>Сохранить фото</span></button></footer></div>`;
+  const stage=dialog.querySelector('.avatar-editor-stage');
+  stage.onpointerdown=event=>{if(event.target.closest('button,input'))return;event.preventDefault();stage.setPointerCapture?.(event.pointerId);avatarEditorDraft.drag={x:event.clientX,y:event.clientY,cropX:avatarEditorDraft.crop.x,cropY:avatarEditorDraft.crop.y,width:stage.getBoundingClientRect().width}};
+  stage.onpointermove=event=>{const drag=avatarEditorDraft?.drag;if(!drag)return;const factor=100/Math.max(1,drag.width);avatarEditorDraft.crop.x=Math.max(0,Math.min(100,drag.cropX-(event.clientX-drag.x)*factor));avatarEditorDraft.crop.y=Math.max(0,Math.min(100,drag.cropY-(event.clientY-drag.y)*factor));applyAvatarEditorCrop()};
+  stage.onpointerup=stage.onpointercancel=()=>{if(avatarEditorDraft)avatarEditorDraft.drag=null};
+  applyAvatarEditorCrop();if(!dialog.open)try{dialog.showModal()}catch{}
+}
+function cancelAvatarEditor(){avatarEditorDraft=null;const dialog=$('#avatarEditorDialog');if(dialog?.open)dialog.close()}
+function saveAvatarEditor(){const draft=avatarEditorDraft;if(!draft)return;const cropKey=draft.role==='admin'?'avatarCropCook':'avatarCropGuest';S[avatarRoleField(draft.role)]=draft.imageData;S[cropKey]=cleanAvatarCrop(draft.crop);avatarEditorDraft=null;const dialog=$('#avatarEditorDialog');if(dialog?.open)dialog.close();saveNow();render();T('Аватарка сохранена')}
+function resetAvatarEditorCrop(){if(!avatarEditorDraft)return;avatarEditorDraft.crop=cleanAvatarCrop(null);applyAvatarEditorCrop()}
+document.addEventListener('cancel',event=>{if(event.target?.id==='avatarEditorDialog'){event.preventDefault();cancelAvatarEditor()}else if(event.target?.id==='webUpdateDialog'){event.preventDefault();closeWebUpdateDialog()}},true);
+function updateAvatarEditorCrop(input){if(!avatarEditorDraft)return;const axis=input.dataset.avatarEditorCrop;avatarEditorDraft.crop[axis]=Number(input.value);applyAvatarEditorCrop()}
 function saveProfileAvatar(file){
   if(!file)return;
   if(!/^image\/(?:jpeg|png|webp)$/i.test(file.type)){T('Выберите изображение JPG, PNG или WebP');return}
   if(file.size>12*1024*1024){T('Фото должно быть меньше 12 МБ');return}
-  const role=adm()?'admin':'guest',target=avatarRoleField(role),cropKey=role==='admin'?'avatarCropCook':'avatarCropGuest',url=URL.createObjectURL(file),image=new Image();
-  image.onload=()=>{try{if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>60_000_000){T('Слишком большое или повреждённое изображение');return}const scale=Math.min(1,512/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);S[target]=canvas.toDataURL('image/jpeg',.84);S[cropKey]=cleanAvatarCrop(null);saveNow();render();T('Аватарка обновлена')}catch(error){T('Не удалось обработать фото')}finally{URL.revokeObjectURL(url)}};
+  const role=adm()?'admin':'guest',target=avatarRoleField(role),url=URL.createObjectURL(file),image=new Image();
+  image.onload=()=>{try{if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>60_000_000){T('Слишком большое или повреждённое изображение');return}const scale=Math.min(1,512/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',.84),crop=S[target]?avatarCropSettings(role):cleanAvatarCrop(null);openAvatarEditor(data,role,crop)}catch(error){T('Не удалось обработать фото')}finally{URL.revokeObjectURL(url)}};
   image.onerror=()=>{URL.revokeObjectURL(url);T('Не удалось открыть это изображение')};image.src=url;
-}
-function updateAvatarCrop(input){
-  const role=adm()?'admin':'guest',key=role==='admin'?'avatarCropCook':'avatarCropGuest',crop=avatarCropSettings(role),axis=input.dataset.avatarCrop;crop[axis]=Number(input.value);S[key]=crop;
-  document.querySelectorAll('.header-avatar-frame img,.account-avatar-frame img').forEach(image=>{image.style.setProperty('--av-zoom',crop.zoom);image.style.setProperty('--av-x',crop.x+'%');image.style.setProperty('--av-y',crop.y+'%')});
-  const output=document.querySelector(`[data-avatar-value="${axis}"]`);if(output)output.textContent=axis==='zoom'?crop.zoom.toFixed(1)+'×':Math.round(crop[axis])+'%';save();
 }
 /* поиск с дебаунсом — чтобы не тормозило на ПК */
 let qT=0;
@@ -2504,7 +2526,7 @@ document.addEventListener('beforeinput',e=>{
 document.addEventListener('change',e=>{if(e.target?.id==='profile_avatar_file'){const file=e.target.files?.[0];e.target.value='';if(file)saveProfileAvatar(file);return}if(e.target?.matches?.('[data-guide-qr-file]')){const file=e.target.files?.[0];guideFilePickerActive=false;guideFilePickerEscapeUntil=0;e.target.value='';if(file)guideReadQrImage(file);return}if(e.target?.id==='profile_name')saveProfileName(e.target);const key=e.target?.dataset?.guideField;if(key)guideSetInput(key,e.target.value)},true);
 document.addEventListener('input',e=>{
   if(e.target instanceof HTMLInputElement&&e.target.type==='range')updateRangeVisual(e.target);
-  if(e.target.matches?.('[data-avatar-crop]')){updateAvatarCrop(e.target);return}
+  if(e.target.matches?.('[data-avatar-editor-crop]')){updateAvatarEditorCrop(e.target);return}
   const sbDraft={sbUrl:'url',sbKey:'key',sbEmail:'email',sbPassword:'password'}[e.target.id];if(sbDraft&&typeof SB!=='undefined')SB.form[sbDraft]=e.target.value;
   if(e.target.id==='profile_name')saveProfileName(e.target);
   const guideField=e.target?.dataset?.guideField;if(guideField)guideSetInput(guideField,e.target.value);
@@ -2694,7 +2716,8 @@ let webUpdateRegistration=null,webUpdateInfo=null,webUpdateReady=false,webUpdate
 const webVersionParts=value=>String(value||'').match(/\d+/g)?.map(Number)||[];
 function webVersionIsNewer(next,current){const a=webVersionParts(next),b=webVersionParts(current);for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0}return false}
 function webUpdateSize(bytes){if(!bytes)return'';return bytes<1024*1024?`${Math.ceil(bytes/1024)} КБ`:`${(bytes/1024/1024).toFixed(1)} МБ`}
-function closeWebUpdateDialog(){const dialog=$('#webUpdateDialog');if(dialog?.open)dialog.close()}
+function isWebUpdateSnoozed(version){try{return sessionStorage.getItem('edulka-update-snoozed')===String(version)}catch{return false}}
+function closeWebUpdateDialog(){if(webUpdateInfo)try{sessionStorage.setItem('edulka-update-snoozed',String(webUpdateInfo.version))}catch{}const dialog=$('#webUpdateDialog');if(dialog?.open)dialog.close()}
 function paintWebUpdate(){
   const dialog=$('#webUpdateDialog');if(!dialog||!webUpdateInfo)return;
   const percent=Math.max(0,Math.min(100,Math.round(webUpdateProgress.percent||0))),ready=webUpdateReady||!!webUpdateRegistration?.waiting,loading=webUpdateBusy&&!ready;
@@ -2709,7 +2732,7 @@ function watchWebUpdateRegistration(registration){
   registration.addEventListener('updatefound',()=>{const worker=registration.installing;if(!worker)return;webUpdateBusy=true;webUpdateError='';paintWebUpdate();worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller){webUpdateReady=true;webUpdateBusy=false;webUpdateProgress={...webUpdateProgress,percent:100};paintWebUpdate()}else if(worker.state==='redundant'&&!webUpdateReady){webUpdateBusy=false;webUpdateError='Не удалось загрузить обновление. Проверьте соединение и повторите.';paintWebUpdate()}})});
 }
 async function checkWebUpdate(){
-  try{const url=new URL('app-version.json',location.href);url.searchParams.set('check',String(Date.now()));const response=await fetch(url,{cache:'no-store'});if(!response.ok)return;const info=await response.json();if(!webVersionIsNewer(info.version,APP_VER))return;webUpdateInfo=info;if(webUpdateRegistration?.waiting){webUpdateReady=true;webUpdateProgress={...webUpdateProgress,percent:100}}paintWebUpdate()}catch{}
+  try{const url=new URL('app-version.json',location.href);url.searchParams.set('check',String(Date.now()));const response=await fetch(url,{cache:'no-store'});if(!response.ok)return;const info=await response.json();if(!webVersionIsNewer(info.version,APP_VER)||isWebUpdateSnoozed(info.version))return;webUpdateInfo=info;if(webUpdateRegistration?.waiting){webUpdateReady=true;webUpdateProgress={...webUpdateProgress,percent:100}}paintWebUpdate()}catch{}
 }
 async function webUpdateStart(){
   if(!webUpdateInfo)return;
@@ -2720,8 +2743,8 @@ async function webUpdateStart(){
   try{if(registration.installing)return;await registration.update();if(registration.waiting){webUpdateReady=true;webUpdateBusy=false;paintWebUpdate()}else if(registration.installing)watchWebUpdateRegistration(registration)}catch(error){webUpdateBusy=false;webUpdateError='Не удалось загрузить обновление. Проверьте соединение и повторите.';paintWebUpdate()}
 }
 if(!IS_NATIVE&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
-  navigator.serviceWorker.addEventListener('message',event=>{const data=event.data;if(!data||!String(data.type||'').startsWith('edulka-update-'))return;if(data.type==='edulka-update-progress'){webUpdateBusy=true;webUpdateProgress=data;paintWebUpdate()}else if(data.type==='edulka-update-info'){if(webVersionIsNewer(data.info?.version,APP_VER)){webUpdateInfo=data.info;paintWebUpdate()}}else if(data.type==='edulka-update-ready'){webUpdateReady=true;webUpdateBusy=false;webUpdateProgress={...webUpdateProgress,percent:100};paintWebUpdate()}else if(data.type==='edulka-update-error'){webUpdateBusy=false;webUpdateError='Загрузка прервалась. Проверьте соединение и попробуйте снова.';paintWebUpdate()}});
-  window.addEventListener('load',async()=>{try{const registration=await navigator.serviceWorker.register('sw.js');watchWebUpdateRegistration(registration);await checkWebUpdate()}catch{}});
+  navigator.serviceWorker.addEventListener('message',event=>{const data=event.data;if(!data||!String(data.type||'').startsWith('edulka-update-'))return;if(data.type==='edulka-update-progress'){webUpdateBusy=true;webUpdateProgress=data;paintWebUpdate()}else if(data.type==='edulka-update-info'){if(webVersionIsNewer(data.info?.version,APP_VER)&&!isWebUpdateSnoozed(data.info?.version)){webUpdateInfo=data.info;paintWebUpdate()}}else if(data.type==='edulka-update-ready'){webUpdateReady=true;webUpdateBusy=false;webUpdateProgress={...webUpdateProgress,percent:100};paintWebUpdate()}else if(data.type==='edulka-update-error'){webUpdateBusy=false;webUpdateError='Загрузка прервалась. Проверьте соединение и попробуйте снова.';paintWebUpdate()}});
+  window.addEventListener('load',async()=>{try{const registration=await navigator.serviceWorker.register('sw.js');watchWebUpdateRegistration(registration);await checkWebUpdate()}catch{}setInterval(()=>{if(!document.hidden)checkWebUpdate()},15*60*1000)});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkWebUpdate()});
 }
 

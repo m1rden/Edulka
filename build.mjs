@@ -97,6 +97,7 @@ ${guidePages}
 <dialog id="dlg" aria-label="Окно"></dialog>
 <dialog id="dlg2" class="mid" aria-label="Небольшое окно"></dialog>
 <dialog id="webUpdateDialog" class="web-update-dialog" aria-labelledby="web-update-title"></dialog>
+<dialog id="avatarEditorDialog" class="avatar-editor-dialog" aria-labelledby="avatar-editor-title"></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
 <script>
