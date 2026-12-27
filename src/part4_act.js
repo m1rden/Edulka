@@ -433,12 +433,28 @@ function dismissDialog(d){
 window.addEventListener('blur',()=>{if(dlg._picking)dlg._lostFocus=1});
 window.addEventListener('focus',()=>{if(dlg._picking){clearTimeout(dlg._pt);dlg._pt=setTimeout(()=>{dlg._picking=0},650)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dlg._picking){clearTimeout(dlg._pt);dlg._pt=setTimeout(()=>{dlg._picking=0},650)}});
+function closeAppOverlay(){
+  const topDialog=dlg2.open?dlg2:dlg.open?dlg:introDlg?.open?introDlg:null;
+  if(topDialog){
+    const detail=[...topDialog.querySelectorAll('details[open]')].at(-1);
+    if(detail){detail.open=false;return true}
+    const cancelEvent=new Event('cancel',{cancelable:true});topDialog.dispatchEvent(cancelEvent);
+    if(!cancelEvent.defaultPrevented&&topDialog.open)dismissDialog(topDialog);
+    return true;
+  }
+  const detail=[...document.querySelectorAll('details[open]')].at(-1);
+  if(detail){detail.open=false;return true}
+  const timerPopover=document.querySelector('#tmrbar');
+  if(timerPopover?.matches?.(':popover-open')){timerPopover.hidePopover?.();return true}
+  return false;
+}
+let lastNativeBackAt=0,lastHistoryBackAt=0;
 history.replaceState({root:true},'');
 // Keep an in-app history entry so Android's first back gesture is handled here.
 history.pushState({app:true},'');
 window.addEventListener('popstate',()=>{
-  const openModal=dlg2.open?dlg2:dlg.open?dlg:null;
-  if(openModal){dismissDialog(openModal);history.pushState({app:true},'');return}
+  const now=Date.now();if(now-lastNativeBackAt<350){history.pushState({app:true},'');return}lastHistoryBackAt=now;
+  if(closeAppOverlay()){history.pushState({app:true},'');return}
   if(q){q='';render();history.pushState({app:true},'');return}
   if(tab!=0){tab=0;render(1,-1);history.pushState({app:true},'');return}
   if(xArm)return;
@@ -447,8 +463,8 @@ window.addEventListener('popstate',()=>{
 });
 /* Android system-back is forwarded by the bundled Capacitor App plugin. */
 window.addEventListener('edulka-native-back',e=>{
-  const openModal=dlg2.open?dlg2:dlg.open?dlg:null;
-  if(openModal){dismissDialog(openModal);return}
+  const now=Date.now();if(now-lastHistoryBackAt<350)return;lastNativeBackAt=now;
+  if(closeAppOverlay())return;
   if(q){q='';render();return}
   if(tab!=0){tab=0;render(1,-1);return}
   e.detail?.exitApp?.();
