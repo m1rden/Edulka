@@ -1,7 +1,7 @@
 const APP_CHANNEL=window.__EDULKA_CHANNEL__||(location.pathname.split('/').includes('beta')?'beta':'stable');
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
-  role:'guest',hue:225,hueBy:{},tmode:'yapkg',avatarGuest:'',avatarCook:'',avatarCropGuest:{zoom:1,x:50,y:50},avatarCropCook:{zoom:1,x:50,y:50},rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
+  role:'guest',hue:225,hueBy:{},tmode:'yapkg',avatarGuest:'',avatarCook:'',avatarCropGuest:{zoom:1.2,x:50,y:50},avatarCropCook:{zoom:1.2,x:50,y:50},rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
   sbUrl:'',sbKey:'',sbPilot:false,sbLast:'',sbErr:'',
   last:'',err:'',gLast:'',gErr:'',guest:'',cookName:'',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
   cats:['Блюда','Гарниры','Котлеты','Супы','Топпинг','Напитки'],
@@ -33,7 +33,7 @@ function normalizeRecords(o){
   return o;
 }
 const avatarDataOk=value=>typeof value==='string'&&/^data:image\/(?:jpeg|png|webp);base64,/i.test(value)?value:'';
-const cleanAvatarCrop=value=>({zoom:Math.max(1,Math.min(3,Number(value?.zoom)||1)),x:Math.max(0,Math.min(100,Number.isFinite(+value?.x)?+value.x:50)),y:Math.max(0,Math.min(100,Number.isFinite(+value?.y)?+value.y:50))});
+const cleanAvatarCrop=value=>{const z=Number(value?.zoom);return{zoom:Math.max(1,Math.min(3,Number.isFinite(z)?z:1.2)),x:Math.max(0,Math.min(100,Number.isFinite(+value?.x)?+value.x:50)),y:Math.max(0,Math.min(100,Number.isFinite(+value?.y)?+value.y:50))}};
 function mig(o){
   if(!o||typeof o!=='object')return DEF();
   normalizeRecords(o);
@@ -128,7 +128,7 @@ ensureDishCategories();
 const profileName=(role=S.role)=>String((role==='admin'?S.cookName:S.guest)||'').trim()||'Некто';
 const avatarRoleField=role=>role==='admin'?'avatarCook':'avatarGuest';
 const avatarCropSettings=role=>cleanAvatarCrop(role==='admin'?S.avatarCropCook:S.avatarCropGuest);
-const profileAvatarMarkup=(role=S.role,variant='header-avatar')=>{const name=profileName(role),initial=Array.from(name)[0]?.toLocaleUpperCase('ru')||'Е',image=S[avatarRoleField(role)],crop=avatarCropSettings(role);return image?`<span class="${variant}-frame"><img src="${esc(image)}" alt="" style="--av-zoom:${crop.zoom};--av-x:${crop.x}%;--av-y:${crop.y}%"></span>`:`<span class="${variant}-frame"><span class="${variant}-initial">${esc(initial)}</span></span>`};
+const profileAvatarMarkup=(role=S.role,variant='header-avatar')=>{const name=profileName(role),initial=Array.from(name)[0]?.toLocaleUpperCase('ru')||'Е',image=S[avatarRoleField(role)],crop=avatarCropSettings(role),tx=((50-crop.x)/50)*Math.max(0,crop.zoom-1)*50,ty=((50-crop.y)/50)*Math.max(0,crop.zoom-1)*50;return image?`<span class="${variant}-frame"><img src="${esc(image)}" alt="" style="--av-zoom:${crop.zoom};--av-x:${crop.x}%;--av-y:${crop.y}%;--av-tx:${tx}%;--av-ty:${ty}%"></span>`:`<span class="${variant}-frame"><span class="${variant}-initial">${esc(initial)}</span></span>`};
 /* cleanTok на старте: чистим токен от мусора (пробелы/кавычки/OAuth) */
 try{S.yt=(typeof cleanTok==='function'?cleanTok(S.yt):S.yt)||''}catch(e){}
 

@@ -1,6 +1,6 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.5.112';
-const APP_UPDATE_NOTE='Окошко редактора аватара; проверка обновлений каждые 15 минут; короткий журнал только для текущей версии.';
+const APP_VER='v7.5.113';
+const APP_UPDATE_NOTE='Индикатор загрузки теперь в цвет темы; починено кадрирование аватара по горизонтали и вертикали.';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_NATIVE=!!window.Capacitor?.isNativePlatform?.();
