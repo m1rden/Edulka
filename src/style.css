@@ -3155,3 +3155,25 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-screen[data-intro-page="15"] .guide-client-done-tips{gap:12px;margin-top:18px;border:1px solid color-mix(in srgb,var(--guide-primary,var(--p)) 10%,transparent);background:color-mix(in srgb,var(--guide-primary,var(--p)) 6%,var(--sc))}
 .guide-screen[data-intro-page="15"] .guide-solo-tip-icon{background:color-mix(in srgb,var(--guide-primary,var(--p)) 13%,var(--sc))}
 @media(max-width:390px){.guide-screen[data-intro-page="15"] .guide-client-done-tips{gap:10px;margin-top:15px;padding:13px}.guide-screen[data-intro-page="15"] .guide-solo-tip-icon{width:36px;height:36px;border-radius:14px}.guide-screen[data-intro-page="15"] .guide-solo-row-copy b{font-size:13px}.guide-screen[data-intro-page="15"] .guide-solo-row-copy small{font-size:12px;line-height:18px}}
+
+/* Material You profile avatar: outlined in the header and editable from Account */
+#rl.profile-avatar-button{position:relative;width:48px;height:48px;min-width:48px;padding:3px;display:grid;place-items:center;overflow:visible;border-radius:50%;background:color-mix(in srgb,var(--sc) 84%,var(--p) 16%);border:1px solid color-mix(in srgb,var(--p) 44%,var(--ol));box-shadow:0 2px 8px color-mix(in srgb,var(--p) 12%,transparent),inset 0 1px 0 color-mix(in srgb,var(--s) 80%,transparent);transition:transform .24s var(--es),box-shadow .24s,background .24s}
+#rl.profile-avatar-button:hover{background:var(--sch);box-shadow:0 4px 14px color-mix(in srgb,var(--p) 20%,transparent)}
+#rl.profile-avatar-button:active{transform:scale(.92)}
+#rl.profile-avatar-button::after{content:"";position:absolute;right:1px;bottom:1px;width:10px;height:10px;border-radius:50%;background:var(--p);border:2px solid var(--s);box-shadow:0 1px 3px color-mix(in srgb,var(--os) 18%,transparent)}
+.header-avatar-frame{width:38px;height:38px;display:grid;place-items:center;overflow:hidden;border:2px solid var(--s);border-radius:50%;background:color-mix(in srgb,var(--pc) 74%,var(--sc));color:var(--opc);font:800 16px/1 var(--fd)}
+.header-avatar-frame img,.account-avatar-frame img{width:100%;height:100%;display:block;object-fit:cover}
+.header-avatar-initial,.account-avatar-initial{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(145deg,color-mix(in srgb,var(--pc) 84%,var(--s)),color-mix(in srgb,var(--p) 12%,var(--sc)));color:var(--p)}
+.profile-avatar-editor{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:16px;padding:12px;border:1px solid color-mix(in srgb,var(--p) 24%,var(--ol));border-radius:22px;background:color-mix(in srgb,var(--sc) 88%,var(--p) 12%);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--s) 74%,transparent)}
+.account-avatar-frame{width:56px;height:56px;display:grid;place-items:center;overflow:hidden;border:2px solid color-mix(in srgb,var(--p) 46%,var(--s));border-radius:50%;background:var(--s);color:var(--p);font:800 22px/1 var(--fd);box-shadow:0 2px 8px color-mix(in srgb,var(--p) 16%,transparent)}
+.profile-avatar-copy{min-width:0;display:grid;gap:2px}
+.profile-avatar-copy b{font-size:14px;font-weight:800;color:var(--os)}
+.profile-avatar-copy span{font-size:11px;line-height:1.35;color:var(--osv)}
+.profile-avatar-actions{display:flex;align-items:center;gap:7px}
+.profile-avatar-upload,.profile-avatar-remove{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid color-mix(in srgb,var(--p) 38%,var(--ol));border-radius:999px;background:color-mix(in srgb,var(--s) 82%,var(--pc));color:var(--p);font:750 12px/1 var(--f);white-space:nowrap;transition:transform .2s var(--es),background .2s,box-shadow .2s}
+.profile-avatar-upload{padding:0 13px}
+.profile-avatar-remove{width:40px;padding:0;color:var(--osv);border-color:color-mix(in srgb,var(--ol) 45%,transparent);background:var(--s)}
+.profile-avatar-upload:hover,.profile-avatar-remove:hover{background:var(--sch);box-shadow:0 3px 10px color-mix(in srgb,var(--p) 14%,transparent)}
+.profile-avatar-upload:active,.profile-avatar-remove:active{transform:scale(.96)}
+.profile-avatar-upload:focus-visible,.profile-avatar-remove:focus-visible,#rl.profile-avatar-button:focus-visible{outline:3px solid color-mix(in srgb,var(--p) 42%,transparent);outline-offset:3px}
+@media(max-width:420px){.profile-avatar-editor{grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px}.account-avatar-frame{width:50px;height:50px}.profile-avatar-actions{grid-column:1/-1;justify-content:flex-end}.profile-avatar-copy span{font-size:10px}}

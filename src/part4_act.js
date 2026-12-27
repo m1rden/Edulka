@@ -2161,6 +2161,8 @@ const A={
   nshow:()=>{const r=dlg.open?dlg.getBoundingClientRect():null,restore=notes().filter(n=>S.dis[n.k]).map(n=>n.k);S.dis={};save(1);chrome();if(dlg.open)showBell(true,r,restore);else render()},
 
   /* профиль */
+  avatarPick:()=>$('#profile_avatar_file')?.click(),
+  avatarRemove:()=>{S.avatar='';saveNow();render();T('Аватарка удалена')},
   role:id=>{const field=$('#profile_name');if(field)saveProfileName(field);if(id=='admin'&&S.role!='admin'){showPinModal('login');return}applyRole(id)},
   quickRole:()=>{if(adm()){applyRole('guest');T('Режим клиента включён')}else showPinModal('login')},
   pin:()=>showPinModal('change'),
@@ -2477,14 +2479,22 @@ function saveProfileName(input){
   const role=input.dataset.profileRole||(S.role==='admin'?'admin':'guest'),value=input.value.trim();
   if(role==='admin')S.cookName=value;else S.guest=value;
   saveNow();
-  const rl=$('#rl');if(rl){rl.innerHTML=`<span class="role-dot"></span>`+esc(profileName());pulseNickname(rl)}
+  const rl=$('#rl'),activeRole=adm()?'admin':'guest',activeName=profileName(activeRole);if(rl){rl.innerHTML=profileAvatarMarkup(activeRole);rl.setAttribute('aria-label',`${activeName}, ${activeRole==='admin'?'режим повара':'режим клиента'}. Нажмите для переключения режима`);rl.title=`${activeName} · ${activeRole==='admin'?'Повар':'Клиент'}`;}
+}
+function saveProfileAvatar(file){
+  if(!file)return;
+  if(!/^image\/(?:jpeg|png|webp)$/i.test(file.type)){T('Выберите изображение JPG, PNG или WebP');return}
+  if(file.size>12*1024*1024){T('Фото должно быть меньше 12 МБ');return}
+  const url=URL.createObjectURL(file),image=new Image();
+  image.onload=()=>{try{if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>60_000_000){T('Слишком большое или повреждённое изображение');return}const scale=Math.min(1,512/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);S.avatar=canvas.toDataURL('image/jpeg',.84);saveNow();render();T('Аватарка обновлена')}catch(error){T('Не удалось обработать фото')}finally{URL.revokeObjectURL(url)}};
+  image.onerror=()=>{URL.revokeObjectURL(url);T('Не удалось открыть это изображение')};image.src=url;
 }
 /* поиск с дебаунсом — чтобы не тормозило на ПК */
 let qT=0;
 document.addEventListener('beforeinput',e=>{
   if(e.target.id==='pin_inp'&&e.inputType?.startsWith('insert')&&e.data&&/\D/.test(e.data))e.preventDefault();
 });
-document.addEventListener('change',e=>{if(e.target?.matches?.('[data-guide-qr-file]')){const file=e.target.files?.[0];guideFilePickerActive=false;guideFilePickerEscapeUntil=0;e.target.value='';if(file)guideReadQrImage(file);return}if(e.target?.id==='profile_name')saveProfileName(e.target);const key=e.target?.dataset?.guideField;if(key)guideSetInput(key,e.target.value)},true);
+document.addEventListener('change',e=>{if(e.target?.id==='profile_avatar_file'){const file=e.target.files?.[0];e.target.value='';if(file)saveProfileAvatar(file);return}if(e.target?.matches?.('[data-guide-qr-file]')){const file=e.target.files?.[0];guideFilePickerActive=false;guideFilePickerEscapeUntil=0;e.target.value='';if(file)guideReadQrImage(file);return}if(e.target?.id==='profile_name')saveProfileName(e.target);const key=e.target?.dataset?.guideField;if(key)guideSetInput(key,e.target.value)},true);
 document.addEventListener('input',e=>{
   if(e.target instanceof HTMLInputElement&&e.target.type==='range')updateRangeVisual(e.target);
   const sbDraft={sbUrl:'url',sbKey:'key',sbEmail:'email',sbPassword:'password'}[e.target.id];if(sbDraft&&typeof SB!=='undefined')SB.form[sbDraft]=e.target.value;

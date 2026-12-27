@@ -1,7 +1,7 @@
 const APP_CHANNEL=window.__EDULKA_CHANNEL__||(location.pathname.split('/').includes('beta')?'beta':'stable');
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
-  role:'guest',hue:225,hueBy:{},tmode:'yapkg',themeVioletMigrated:true,rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
+  role:'guest',hue:225,hueBy:{},tmode:'yapkg',themeVioletMigrated:true,avatar:'',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
   sbUrl:'',sbKey:'',sbPilot:false,sbLast:'',sbErr:'',
   last:'',err:'',gLast:'',gErr:'',guest:'',cookName:'',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
   cats:['Блюда','Гарниры','Котлеты','Супы','Топпинг','Напитки'],
@@ -37,6 +37,7 @@ function mig(o){
   normalizeRecords(o);
   /* Keep explicitly saved profile names, even if they happen to match a former placeholder. */
   o.guest=String(o.guest??'').trim();o.cookName=String(o.cookName??'').trim();
+  o.avatar=typeof o.avatar==='string'&&/^data:image\/(?:jpeg|png|webp);base64,/i.test(o.avatar)?o.avatar:'';
   if(!o.tmode){o.tmode=o.tm||(o.dark?'indigo':'yapkg')}
   if(o.tmode=='dark')o.tmode='indigo';if(o.tmode=='light')o.tmode='yapkg';
   /* Переносим прежнюю фиолетовую тему на запрошенную светло-синюю, включая сохранённые настройки. */
@@ -118,6 +119,7 @@ function ensureDishCategories(){
 }
 ensureDishCategories();
 const profileName=(role=S.role)=>String((role==='admin'?S.cookName:S.guest)||'').trim()||'Некто';
+const profileAvatarMarkup=(role=S.role,variant='header-avatar')=>{const name=profileName(role),initial=Array.from(name)[0]?.toLocaleUpperCase('ru')||'Е';return S.avatar?`<span class="${variant}-frame"><img src="${esc(S.avatar)}" alt=""></span>`:`<span class="${variant}-frame"><span class="${variant}-initial">${esc(initial)}</span></span>`};
 /* cleanTok на старте: чистим токен от мусора (пробелы/кавычки/OAuth) */
 try{S.yt=(typeof cleanTok==='function'?cleanTok(S.yt):S.yt)||''}catch(e){}
 
