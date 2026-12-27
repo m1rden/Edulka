@@ -121,9 +121,12 @@
         <div class="guide-manual-fields" hidden><label class="guide-field"><span>Project URL</span><input data-guide-field="manualUrl" inputmode="url" autocomplete="url" placeholder="https://…"></label><label class="guide-field"><span>Публичный ключ</span><input data-guide-field="manualKey" autocomplete="off" placeholder="Публичный ключ Supabase"></label></div>
       </section>
       <section class="intro-page guide-screen" data-intro-page="14" hidden aria-labelledby="guide-login-title">
-        <div class="guide-role-icon guide-login-icon" data-guide-icon="pin"></div><div class="guide-section-copy"><h1 id="guide-login-title" tabindex="-1">Email и пароль</h1><p>Введите данные пользователя, которого повар создал в Supabase.</p></div>
+        <div class="guide-login-heading"><span class="guide-login-emblem" data-guide-icon="pin" aria-hidden="true"></span><div class="guide-section-copy"><h1 id="guide-login-title" tabindex="-1">Email и пароль</h1><p>Введите данные пользователя, которого повар создал в Supabase.</p></div></div>
         <div class="guide-connected"><span data-guide-icon="check"></span><b>Подключено · <span data-guide-host>—</span></b></div>
-        <label class="guide-field"><span>Email</span><input data-guide-field="clientLogin" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"></label><label class="guide-field"><span>Пароль</span><span class="guide-field-control"><input data-guide-field="clientPass" type="password" autocomplete="current-password"><button type="button" data-a="guideToggleClientPass" aria-label="Показать пароль"><span data-guide-icon="eye"></span></button></span></label>
+        <div class="guide-login-fields" role="group" aria-label="Данные для входа">
+          <div class="guide-login-field"><input id="guide-client-login" data-guide-field="clientLogin" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" aria-labelledby="guide-client-login-label"><label id="guide-client-login-label" for="guide-client-login">Email / логин</label></div>
+          <div class="guide-login-field guide-login-password-field"><input id="guide-client-pass" data-guide-field="clientPass" type="password" autocomplete="current-password" placeholder="Введите пароль" aria-labelledby="guide-client-pass-label"><label id="guide-client-pass-label" for="guide-client-pass">Пароль</label><button type="button" data-a="guideToggleClientPass" aria-label="Показать пароль"><span data-guide-icon="eye"></span></button></div>
+        </div>
         <div class="guide-info-row"><span data-guide-icon="info"></span><p><b>Не удаётся войти?</b><br>Проверьте email и пароль пользователя в Supabase → Authentication → Users.</p></div>
       </section>
       <section class="intro-page guide-screen" data-intro-page="15" hidden aria-labelledby="guide-client-done-title">
