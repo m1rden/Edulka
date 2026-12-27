@@ -3327,6 +3327,26 @@ dialog.sb-auth-dialog::backdrop{background:#0008!important;-webkit-backdrop-filt
 @media(max-width:520px){dialog.sb-auth-dialog{width:calc(100vw - 18px)!important;max-height:90dvh!important;border-radius:26px!important}.sb-auth-card{gap:13px;padding:16px 14px calc(14px + env(safe-area-inset-bottom,0px))}.sb-auth-card .guide-login-heading{gap:11px}.sb-auth-card .guide-login-emblem{width:48px;height:48px;border-radius:17px}.sb-auth-card .guide-section-copy h2{font-size:20px}.sb-auth-card .guide-section-copy p{font-size:12px}.sb-auth-card .guide-login-fields{gap:11px;padding:12px}.sb-auth-card .guide-login-field{height:56px}.sb-auth-actions{justify-content:stretch}.sb-auth-actions>button{flex:1}}
 @media(prefers-reduced-motion:reduce){dialog.sb-auth-dialog[open],dialog.sb-auth-dialog.closing,.sb-auth-card .guide-login-field,.sb-auth-card .guide-login-field>label,.sb-auth-card .guide-login-password-field>button,.sb-auth-card .guide-login-field input::placeholder{animation:none!important;transition:none!important}}
 
+/* Keep the compact Supabase auth dialog inside narrow Android WebViews. */
+.sb-auth-card{width:100%;min-width:0;box-sizing:border-box}
+.sb-auth-card>*{min-width:0;max-width:100%;box-sizing:border-box}
+.sb-auth-card .guide-login-heading{position:relative;top:auto;z-index:auto;justify-content:flex-start;margin:-22px -22px 0;padding:22px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.sb-auth-card .guide-connected{width:100%;max-width:100%;overflow:hidden;box-sizing:border-box}
+.sb-auth-card .guide-connected b{display:flex;flex:1;min-width:0;overflow:hidden}
+.sb-auth-card .guide-connected b>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-auth-card .guide-login-fields{width:100%;min-width:0;box-sizing:border-box}
+.sb-auth-card .guide-login-field{width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:600px){
+  dialog.sb-auth-dialog{width:calc(100vw - 32px)!important;max-width:calc(100vw - 32px)!important}
+  .sb-auth-card{padding:16px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+  .sb-auth-card .guide-login-heading{margin:-16px -14px 0;padding:16px 14px;gap:10px}
+  .sb-auth-card .guide-login-emblem{width:46px;height:46px;border-radius:16px}
+  .sb-auth-card .guide-section-copy h2{font-size:clamp(18px,5vw,21px)}
+  .sb-auth-card .guide-section-copy p{font-size:12px;overflow-wrap:anywhere}
+  .sb-auth-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .sb-auth-actions>button{width:100%;min-width:0;min-height:46px;white-space:normal}
+}
+
 </style>
 </head><body>
 
@@ -7249,7 +7269,7 @@ async function otaCheck(){
     if(current?.bundle?.version===version||localStorage.getItem(OTA_DISMISSED_KEY)===version)return;
     otaPromptVersion=version;
     dlg2.dataset.k='ota-update';dlg2.classList.add('native-update-dialog');
-    dlg2.innerHTML=`<div class="web-update-content"><span class="web-update-icon">${ic('refresh',24,2)}</span><div class="web-update-kicker">ЕДУЛЬКА · ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ</div><h2>Доступно обновление</h2><div class="web-update-version">${esc(APP_VER)} <span>→</span> ${esc(version)}</div><p class="web-update-note">${esc(String(result.notes||'Обновления и улучшения.').slice(0,220))}</p><div class="web-update-status" id="otaStatus" aria-live="polite">Новая версия приложения доступна</div><div class="web-update-progress" role="progressbar" aria-label="Загрузка обновления" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="otaProgress"></span></div><div class="web-update-progress-copy"><span>Приложение</span><b id="otaProgressValue">Готово к загрузке</b></div><div class="web-update-file">Загрузка установит Beta без потери данных</div><div class="recipe-import-error" id="otaError" role="alert" hidden></div><div class="web-update-actions"><button type="button" class="web-update-later rp" data-a="otaLater">Позже</button><button type="button" class="web-update-apply rp" data-a="otaDownload">Скачать</button></div></div>`;
+    dlg2.innerHTML=`<div class="web-update-content"><span class="web-update-icon">${ic('refresh',24,2)}</span><div class="web-update-kicker">ЕДУЛЬКА · ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ</div><h2>Доступно обновление</h2><div class="web-update-version">${esc(APP_VER)} <span>→</span> ${esc(version)}</div><p class="web-update-note">${esc(String(result.notes||'Обновления и улучшения.').slice(0,220))}</p><div class="web-update-status" id="otaStatus" aria-live="polite">Новая версия приложения доступна</div><div class="web-update-progress" role="progressbar" aria-label="Загрузка обновления" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="otaProgress"></span></div><div class="web-update-progress-copy"><span>Приложение</span><b id="otaProgressValue">Готово к загрузке</b></div><div class="recipe-import-error" id="otaError" role="alert" hidden></div><div class="web-update-actions"><button type="button" class="web-update-later rp" data-a="otaLater">Позже</button><button type="button" class="web-update-apply rp" data-a="otaDownload">Скачать</button></div></div>`;
     openD(dlg2);
   }catch(e){console.info('[Edulka] beta update check skipped:',e?.message||e)}
 }

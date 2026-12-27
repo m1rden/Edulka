@@ -3303,3 +3303,23 @@ dialog.sb-auth-dialog::backdrop{background:#0008!important;-webkit-backdrop-filt
 .sb-auth-actions>button{min-height:48px}
 @media(max-width:520px){dialog.sb-auth-dialog{width:calc(100vw - 18px)!important;max-height:90dvh!important;border-radius:26px!important}.sb-auth-card{gap:13px;padding:16px 14px calc(14px + env(safe-area-inset-bottom,0px))}.sb-auth-card .guide-login-heading{gap:11px}.sb-auth-card .guide-login-emblem{width:48px;height:48px;border-radius:17px}.sb-auth-card .guide-section-copy h2{font-size:20px}.sb-auth-card .guide-section-copy p{font-size:12px}.sb-auth-card .guide-login-fields{gap:11px;padding:12px}.sb-auth-card .guide-login-field{height:56px}.sb-auth-actions{justify-content:stretch}.sb-auth-actions>button{flex:1}}
 @media(prefers-reduced-motion:reduce){dialog.sb-auth-dialog[open],dialog.sb-auth-dialog.closing,.sb-auth-card .guide-login-field,.sb-auth-card .guide-login-field>label,.sb-auth-card .guide-login-password-field>button,.sb-auth-card .guide-login-field input::placeholder{animation:none!important;transition:none!important}}
+
+/* Keep the compact Supabase auth dialog inside narrow Android WebViews. */
+.sb-auth-card{width:100%;min-width:0;box-sizing:border-box}
+.sb-auth-card>*{min-width:0;max-width:100%;box-sizing:border-box}
+.sb-auth-card .guide-login-heading{position:relative;top:auto;z-index:auto;justify-content:flex-start;margin:-22px -22px 0;padding:22px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.sb-auth-card .guide-connected{width:100%;max-width:100%;overflow:hidden;box-sizing:border-box}
+.sb-auth-card .guide-connected b{display:flex;flex:1;min-width:0;overflow:hidden}
+.sb-auth-card .guide-connected b>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-auth-card .guide-login-fields{width:100%;min-width:0;box-sizing:border-box}
+.sb-auth-card .guide-login-field{width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:600px){
+  dialog.sb-auth-dialog{width:calc(100vw - 32px)!important;max-width:calc(100vw - 32px)!important}
+  .sb-auth-card{padding:16px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+  .sb-auth-card .guide-login-heading{margin:-16px -14px 0;padding:16px 14px;gap:10px}
+  .sb-auth-card .guide-login-emblem{width:46px;height:46px;border-radius:16px}
+  .sb-auth-card .guide-section-copy h2{font-size:clamp(18px,5vw,21px)}
+  .sb-auth-card .guide-section-copy p{font-size:12px;overflow-wrap:anywhere}
+  .sb-auth-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .sb-auth-actions>button{width:100%;min-width:0;min-height:46px;white-space:normal}
+}
