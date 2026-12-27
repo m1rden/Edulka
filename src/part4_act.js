@@ -27,7 +27,7 @@ function guideQrPayload(){return guideData.url.trim()&&guideData.key.trim()?JSON
 function makeGuideQrSvg(payload){
   const qr=window.qrcode(0,'M');qr.addData(payload);qr.make();const n=qr.getModuleCount(),quiet=4;let path='';
   for(let y=0;y<n;y++){let x=0;while(x<n){if(!qr.isDark(y,x)){x++;continue}let end=x;while(end<n&&qr.isDark(y,end))end++;path+=`M${x+quiet} ${y+quiet}h${end-x}v1h-${end-x}z`;x=end}}
-  const size=n+quiet*2,qrColor=getComputedStyle(document.documentElement).getPropertyValue('--guide-primary').trim()||'#0060c1';return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR-код подключения: URL проекта и публичный ключ"><rect width="${size}" height="${size}" fill="#fff"/><path d="${path}" fill="${esc(qrColor)}"/></svg>`;
+  const size=n+quiet*2,qrColor=getComputedStyle(document.documentElement).getPropertyValue('--guide-primary').trim()||'#0060c1';return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR-код подключения: URL проекта и публичный ключ"><rect width="${size}" height="${size}" fill="#fff"/><path d="${path}" fill="${esc(qrColor)}"/></svg>`;
 }
 function renderGuideQr(node){
   const payload=guideQrPayload();
@@ -35,10 +35,19 @@ function renderGuideQr(node){
   try{node.innerHTML=makeGuideQrSvg(payload);node.setAttribute('aria-label','QR-код подключения к хранилищу')}
   catch{node.innerHTML='<span class="guide-qr-empty">Не удалось создать QR-код. Проверьте длину ключа.</span>'}
 }
-function saveGuideQr(){
+async function saveGuideQr(){
   const payload=guideQrPayload();if(!payload){T('Сначала укажите URL и публичный ключ');return}
-  try{const blob=new Blob([makeGuideQrSvg(payload)],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='edulka-connection-qr.svg';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);T('QR-код сохранён')}
-  catch{T('Не удалось сохранить QR-код')}
+  let image=null,objectUrl='';
+  try{
+    const svgBlob=new Blob([makeGuideQrSvg(payload)],{type:'image/svg+xml;charset=utf-8'});
+    if(typeof createImageBitmap==='function'){try{image=await createImageBitmap(svgBlob)}catch{}}
+    if(!image){objectUrl=URL.createObjectURL(svgBlob);image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=objectUrl})}
+    const scale=10,canvas=document.createElement('canvas');canvas.width=image.width*scale;canvas.height=image.height*scale;
+    const context=canvas.getContext('2d');if(!context)throw new Error('Canvas unavailable');context.imageSmoothingEnabled=false;context.drawImage(image,0,0,canvas.width,canvas.height);image.close?.();image=null;
+    const png=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG encoding failed')),'image/png'));
+    const url=URL.createObjectURL(png),link=document.createElement('a');link.href=url;link.download='edulka-connection-qr.png';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);T('QR-код сохранён в PNG')
+  }catch{T('Не удалось сохранить QR-код в PNG')}
+  finally{image?.close?.();if(objectUrl)URL.revokeObjectURL(objectUrl)}
 }
 async function shareGuideConnection(){
   const payload=guideQrPayload();if(!payload){T('Сначала укажите URL и публичный ключ');return}
