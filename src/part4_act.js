@@ -1397,7 +1397,7 @@ function merge(raw,source='local'){
     if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
     if(r.hue!=null)S.hue=+r.hue;
     if(r.hueBy&&typeof r.hueBy==='object'&&!Array.isArray(r.hueBy)){S.hueBy=S.hueBy||{};for(const m of ['cream','indigo','violet'])if(Number.isFinite(+r.hueBy[m]))S.hueBy[m]=Math.max(0,Math.min(359,+r.hueBy[m]))}
-    if(r.accSatBy&&typeof r.accSatBy==='object'&&!Array.isArray(r.accSatBy)){S.accSatBy=S.accSatBy||{};for(const m of ['yapkg','cream','indigo','violet'])if(Number.isFinite(+r.accSatBy[m]))S.accSatBy[m]=Math.max(0,Math.min(100,+r.accSatBy[m]))}
+    if(r.accSatBy&&typeof r.accSatBy==='object'&&!Array.isArray(r.accSatBy)){S.accSatBy=S.accSatBy||{};for(const m of ['yapkg','cream','indigo','violet'])if(Number.isFinite(+r.accSatBy[m]))S.accSatBy[m]=Math.max(0,Math.min(200,+r.accSatBy[m]))}
   }
   S.orders.forEach(o=>{
     if(o.d||!o.by)return;
@@ -1691,7 +1691,7 @@ async function importJSON(file){
     const r=JSON.parse(await file.text());
     if(r._photos)for(const[k,v]of Object.entries(r._photos)){await PH.set(k,v);IMGC[k]=v}
     merge(r);
-    if(r.settings){if(r.settings.tmode)S.tmode=r.settings.tmode;if(r.settings.hue)S.hue=r.settings.hue;if(r.settings.hueBy&&typeof r.settings.hueBy==='object')S.hueBy={...(S.hueBy||{}),...r.settings.hueBy};if(r.settings.accSatBy&&typeof r.settings.accSatBy==='object')S.accSatBy={...(S.accSatBy||{}),...r.settings.accSatBy};if(r.settings.rad)S.rad=Math.max(6,Math.min(40,+r.settings.rad))}
+    if(r.settings){if(r.settings.tmode)S.tmode=r.settings.tmode;if(r.settings.hue)S.hue=r.settings.hue;if(r.settings.hueBy&&typeof r.settings.hueBy==='object')S.hueBy={...(S.hueBy||{}),...r.settings.hueBy};if(r.settings.accSatBy&&typeof r.settings.accSatBy==='object')S.accSatBy={...(S.accSatBy||{}),...Object.fromEntries(Object.entries(r.settings.accSatBy).filter(([,v])=>Number.isFinite(+v)).map(([m,v])=>[m,Math.max(0,Math.min(200,+v))]))};if(r.settings.rad)S.rad=Math.max(6,Math.min(40,+r.settings.rad))}
     save(1);render();T('Данные загружены из файла');
   }catch(e){T('Файл не распознан')}
 }
@@ -2566,7 +2566,7 @@ document.addEventListener('input',e=>{
     dlg._dirty=true;schedulePaintImg();
   }
   if(k=='rad'){S.rad=Math.max(6,Math.min(40,+e.target.value||26));document.documentElement.style.setProperty('--r',S.rad+'px');e.target.style.setProperty('--v',((S.rad-6)/34*100).toFixed(1)+'%');const rv=$('#radv');if(rv)rv.textContent=S.rad+' px';save()}
-  if(k==='accSat'){const mode=effMode(),value=Math.max(0,Math.min(100,Math.round(+e.target.value||0)));S.accSatBy=S.accSatBy||{};S.accSatBy[mode]=value;const output=$('#themeSatValue');if(output)output.textContent=value+'%';document.querySelectorAll('.sw[data-id]').forEach(button=>{const palette=withAccentSaturation(PAL(+button.dataset.id,mode),value),sample=button.querySelector('.swi'),container=button.querySelector('.swi2');if(sample)sample.style.background=palette.p;if(container)container.style.background=palette.pc});theme();save()}
+  if(k==='accSat'){const mode=effMode(),offset=Math.max(-100,Math.min(100,Math.round(+e.target.value||0)));S.accSatBy=S.accSatBy||{};S.accSatBy[mode]=offset+100;const output=$('#themeSatValue');if(output)output.textContent=`${offset>0?'+':''}${offset}%`;document.querySelectorAll('.sw[data-id]').forEach(button=>{const palette=withAccentSaturation(PAL(+button.dataset.id,mode),offset),sample=button.querySelector('.swi'),container=button.querySelector('.swi2');if(sample)sample.style.background=palette.p;if(container)container.style.background=palette.pc});theme();save()}
   if(e.target.id==='fg'){dlg._dirty=true;TASTE_SEL=0;tasteRender()}
   if(k=='ing'){$('#ingp').innerHTML=ingT(splitIng(e.target.value).map(s=>(P({ing:s})[0])))}
 });

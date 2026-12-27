@@ -68,7 +68,7 @@ function mig(o){
   if(!o.hueBy||typeof o.hueBy!=='object'||Array.isArray(o.hueBy))o.hueBy={};
   else o.hueBy=Object.fromEntries(['cream','indigo','violet'].filter(m=>Number.isFinite(+o.hueBy[m])).map(m=>[m,Math.max(0,Math.min(359,+o.hueBy[m]))]));
   if(!o.accSatBy||typeof o.accSatBy!=='object'||Array.isArray(o.accSatBy))o.accSatBy={};
-  else o.accSatBy=Object.fromEntries(['yapkg','cream','indigo','violet'].filter(m=>Number.isFinite(+o.accSatBy[m])).map(m=>[m,Math.max(0,Math.min(100,+o.accSatBy[m]))]));
+  else o.accSatBy=Object.fromEntries(['yapkg','cream','indigo','violet'].filter(m=>Number.isFinite(+o.accSatBy[m])).map(m=>[m,Math.max(0,Math.min(200,+o.accSatBy[m]))]));
   return Object.assign(DEF(),o);
 }
 
@@ -285,14 +285,15 @@ const THEME_ACC={
 };
 const accHue=m=>m==='yapkg'||!THEME_ACC[m]?S.hue:((S.hueBy&&S.hueBy[m]!=null)?S.hueBy[m]:THEME_ACC[m][0][0]);
 const setAccHue=h=>{const m=effMode();if(m==='yapkg'||!THEME_ACC[m])S.hue=h;else(S.hueBy=S.hueBy||{})[m]=h};
-const accSaturation=m=>Math.max(0,Math.min(100,Number.isFinite(+S.accSatBy?.[m])?+S.accSatBy[m]:100));
+/* Store the original 0–100 setting for backwards compatibility; slider 0 is the theme's native color. */
+const accSaturation=m=>Math.max(-100,Math.min(100,(Number.isFinite(+S.accSatBy?.[m])?+S.accSatBy[m]:100)-100));
 function withAccentSaturation(palette,saturation){
-  const ratio=Math.max(0,Math.min(100,saturation))/100;
-  if(ratio>=.999)return palette;
+  const offset=Math.max(-100,Math.min(100,saturation));
+  if(offset===0)return palette;
   const out={...palette};
   for(const key of ['p','pc','primary','primaryContainer']){
     const match=String(out[key]||'').match(/^hsl\(\s*([+-]?[\d.]+)(?:deg)?(?:\s*,\s*|\s+)([\d.]+)%\s*,?\s*([\d.]+)%\s*\)$/i);
-    if(match)out[key]=`hsl(${match[1]} ${(+match[2]*ratio).toFixed(1)}% ${match[3]}%)`;
+    if(match){const base=+match[2],sat=offset<0?base*(1+offset/100):base+(100-base)*offset/100;out[key]=`hsl(${match[1]} ${sat.toFixed(1)}% ${match[3]}%)`}
   }
   return out;
 }
