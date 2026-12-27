@@ -1,6 +1,6 @@
 /* ================= Диалоги ================= */
 const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='',introRevealTimer=0,introOriginTab=0,introHistory=[],guideLoginTimer=0,guideCopyResetTimer=0,soloDoneEntranceTimer=0,soloDoneBlobAnimation=null;
-const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();let guideCameraStream=null,guideCameraTimer=0,guideCameraToken=0,guideVerifyToken=0,guideFilePickerActive=false,guideFilePickerEscapeUntil=0;
+const guideData={url:'',key:'',verified:false,scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();let guideCameraStream=null,guideCameraTimer=0,guideCameraToken=0,guideVerifyToken=0,guideFilePickerActive=false,guideFilePickerEscapeUntil=0;
 function guideWifiSvg(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.859a10 10 0 0 1 14 0"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path></svg>'}
 function resetGuideCopyButton(){clearTimeout(guideCopyResetTimer);guideCopyResetTimer=0;const button=introDlg?.querySelector('[data-a="guideCopySql"]');if(!button)return;button.classList.remove('copied');const label=button.querySelector('.guide-copy-label');if(label)label.textContent='Копировать'}
 function paintWelcomeRoleChoices(){
@@ -21,11 +21,12 @@ function decorateGuideIcons(page){
   page?.querySelectorAll('[data-guide-qr]').forEach(node=>renderGuideQr(node));
   page?.querySelectorAll('.guide-burst').forEach(node=>{if(node.dataset.burstReady)return;node.dataset.burstReady='1';const count=node.closest('.guide-solo-hero')?24:16;for(let i=0;i<count;i++){const angle=(i/count)*Math.PI*2+(i%2)*.2,distance=(count===24?80:70)+(i*37)%(count===24?45:50),size=(count===24?8:6)+(i*7)%7,part=document.createElement('i');part.style.setProperty('--tx',`${Math.cos(angle)*distance}px`);part.style.setProperty('--ty',`${Math.sin(angle)*distance}px`);part.style.setProperty('--rot',`${(i*53)%360}deg`);part.style.setProperty('--burst-size',`${size}px`);part.style.setProperty('--burst-color',['var(--p)','#7fb6ff','#ffc766','#78d896','var(--pc)'][i%5]);part.style.animationDelay=`${.25+(i%4)*.04}s`;node.append(part)}});
 }
-function guideQrPayload(){return guideData.url.trim()&&guideData.key.trim()?JSON.stringify({app:'edulka',version:1,url:guideData.url.trim(),key:guideData.key.trim()}):''}
+function guideMemberSql(){return "insert into private.edulka_members (user_id)\nselect id from auth.users\nwhere lower(email) in (lower('FIRST_FAMILY_EMAIL'), lower('SECOND_FAMILY_EMAIL'))\non conflict (user_id) do nothing;"}
+function guideQrPayload(){return guideData.url.trim()&&guideData.key.trim()?JSON.stringify({url:guideData.url.trim(),key:guideData.key.trim()}):''}
 function makeGuideQrSvg(payload){
   const qr=window.qrcode(0,'M');qr.addData(payload);qr.make();const n=qr.getModuleCount(),quiet=4;let path='';
   for(let y=0;y<n;y++){let x=0;while(x<n){if(!qr.isDark(y,x)){x++;continue}let end=x;while(end<n&&qr.isDark(y,end))end++;path+=`M${x+quiet} ${y+quiet}h${end-x}v1h-${end-x}z`;x=end}}
-  const size=n+quiet*2;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR-код"><rect width="${size}" height="${size}" fill="#fff"/><path d="${path}" fill="#0b2a52"/></svg>`;
+  const size=n+quiet*2;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR-код подключения: URL проекта и публичный ключ"><rect width="${size}" height="${size}" fill="#fff"/><path d="${path}" fill="#0b2a52"/></svg>`;
 }
 function renderGuideQr(node){
   const payload=guideQrPayload();
@@ -40,7 +41,7 @@ function saveGuideQr(){
 }
 async function shareGuideConnection(){
   const payload=guideQrPayload();if(!payload){T('Сначала укажите URL и публичный ключ');return}
-  const text=`Данные для подключения к Едульке\nProject URL: ${guideData.url}\nПубличный ключ: ${guideData.key}\nЛогин и пароль передаются отдельно.`;
+  const text=`Данные для подключения к Едульке\nProject URL: ${guideData.url}\nПубличный ключ: ${guideData.key}\nEmail и пароль передаются отдельно.`;
   if(guideIsMobileDevice()&&typeof navigator.share==='function'){try{await navigator.share({title:'Подключение к Едульке',text});return}catch(error){if(error?.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text);T('Данные подключения скопированы')}
   catch{openCookShareFallback(text,'Данные для подключения')}
@@ -148,22 +149,17 @@ function updateGuideNav(){
   if(introStep===11)next.hidden=true;
 }
 function guideSetInput(name,value){
-  const keyMap={url:'url',key:'key',login:'login',pass:'pass',manualUrl:'manualUrl',manualKey:'manualKey',clientLogin:'clientLogin',clientPass:'clientPass'};
+  const keyMap={url:'url',key:'key',manualUrl:'manualUrl',manualKey:'manualKey',clientLogin:'clientLogin',clientPass:'clientPass'};
   if(!keyMap[name])return;
   guideData[name]=value;
   if(name==='manualUrl')guideData.url=value;if(name==='manualKey')guideData.key=value;
   if(name==='url'||name==='key'){guideVerifyToken++;guideData.verified=false;const status=introDlg?.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok','pending','error');status.innerHTML=`${guideWifiSvg()}<span class="guide-verify-message">Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify"><span class="guide-verify-button-label">Проверить</span></button>`}}
-  updateGuideStrength();updateGuideNav();
-}
-function updateGuideStrength(){
-  const pass=guideData.pass||'',strength=Math.min(4,Math.floor(pass.length/3)),label=introDlg?.querySelector('.guide-strength-label');
-  introDlg?.querySelectorAll('.guide-strength span').forEach((bar,i)=>{bar.classList.toggle('on',i<strength&&strength>=2);bar.classList.toggle('weak',i<strength&&strength<2)});
-  if(label)label.textContent=pass?['Слишком короткий','Слабый','Нормальный','Хороший','Отличный'][strength]:'Минимум 6 символов';
+  updateGuideNav();
 }
 function syncGuideFields(){
   introDlg?.querySelectorAll('[data-guide-field]').forEach(input=>{const name=input.dataset.guideField,value=guideData[name]??(name==='manualUrl'?guideData.url:name==='manualKey'?guideData.key:undefined);if(value!=null)input.value=value});
-  const login=introDlg?.querySelector('[data-guide-login]'),password=introDlg?.querySelector('[data-guide-password]'),host=guideData.url?guideData.url.replace(/^https?:\/\//,''):'—';if(login)login.textContent=guideData.login||'—';if(password)password.textContent='•'.repeat(Math.max(6,guideData.pass.length));introDlg?.querySelectorAll('[data-guide-host]').forEach(node=>node.textContent=host);introDlg?.querySelectorAll('[data-guide-qr]').forEach(node=>renderGuideQr(node));
-  updateGuideStrength();updateGuideNav();
+  const host=guideData.url?guideData.url.replace(/^https?:\/\//,''):'—';introDlg?.querySelectorAll('[data-guide-host]').forEach(node=>node.textContent=host);introDlg?.querySelectorAll('[data-guide-qr]').forEach(node=>renderGuideQr(node));
+  updateGuideNav();
 }
 function guideNext(){
   if(introStep===5&&guideChecks.size<4)return;
@@ -321,7 +317,7 @@ function openCookShareFallback(text,title='Инструкция для пова�
   openD(dlg2);requestAnimationFrame(()=>{const field=$('#guideShareText');field?.focus();field?.select()});
 }
 async function shareCookInstruction(){
-  const message='Привет! Подключи меню в Едульке к Supabase по инструкции для повара в приложении. Когда закончишь, пришли мне QR-код или Project URL и публичный ключ, а логин и пароль передай отдельно. Секретный service_role ключ не отправляй.';
+  const message='Привет! Подключи меню в Едульке к Supabase по инструкции для повара в приложении. Когда закончишь, пришли мне QR-код или Project URL и публичный ключ, а email и пароль передай отдельно. Секретный service_role ключ не отправляй.';
   const appUrl=/^https?:$/.test(location.protocol)?`${location.origin}${location.pathname}`:'';
   const text=[message,appUrl].filter(Boolean).join('\n\n'),payload={title:'Инструкция для повара · Едулька',text:message,...(appUrl?{url:appUrl}:{})};
   const mobile=guideIsMobileDevice();
@@ -1830,7 +1826,7 @@ function openSBGuide(step=SB.guideStep||1){
     `<section class="sb-wizard-card sb-step"><div class="sb-step-head"><span class="sb-step-orb"><i>${ic('settings',18)}<b>02</b></span><div><small class="sb-wizard-label">ШАГ 2 ИЗ 5</small><h3>Настройте таблицу и Storage</h3></div></div><p>В Dashboard выберите проект → <b>SQL Editor → New query</b>. Откройте основной SQL setup, скопируйте его целиком, вставьте в редактор и нажмите <b>Run</b>.</p><div class="sb-link-row"><a class="sb-link" href="https://github.com/m1rden/Edulka/blob/arena/d80e5ae9-homemenu/docs/supabase-pilot.sql" target="_blank" rel="noopener">Открыть основной SQL setup ${ic('r',15)}</a><a class="sb-link" href="https://github.com/m1rden/Edulka/blob/arena/d80e5ae9-homemenu/docs/SUPABASE_PILOT.md" target="_blank" rel="noopener">Инструкция ${ic('r',15)}</a></div><p class="sb-guide-tip">Этот запрос создаёт таблицу синхронизации, закрытый bucket фотографий и политики доступа. Папки вручную создавать не нужно: Storage покажет префикс stable/beta после первой успешной загрузки. Семейные аккаунты и их допуск настройте отдельно на следующем шаге.</p></section>`,
     `<section class="sb-wizard-card sb-step"><div class="sb-step-head"><span class="sb-step-orb"><i>${ic('user',18)}<b>03</b></span><div><small class="sb-wizard-label">ШАГ 3 ИЗ 5</small><h3>Создайте аккаунты и добавьте допуск</h3></div></div><p>Сначала откройте <b>Authentication → Users → Add user</b> и создайте аккаунты повара и клиента с email и паролями. Затем выполните этот отдельный запрос в <b>SQL Editor</b>: он выдаёт права участника таблицы allow-list. Без него вход возможен, но семейные данные и Storage заблокированы RLS.</p><pre class="sb-member-sql"><code>insert into private.edulka_members (user_id)
 select id from auth.users
-where lower(email) in (lower('EMAIL_ПОВАРА'), lower('EMAIL_КЛИЕНТА'))
+where lower(email) in (lower('FIRST_FAMILY_EMAIL'), lower('SECOND_FAMILY_EMAIL'))
 on conflict (user_id) do nothing;</code></pre><button class="sb-copy-sql" data-a="sbCopyMembersSql">${ic('copy',16)}Скопировать SQL допуска семьи</button><p class="sb-guide-tip" id="sbGuideFeedback">Перед запуском замените оба примера email на адреса созданных пользователей. Повторный запуск безопасен.</p></section>`,
     `<section class="sb-wizard-card sb-step"><div class="sb-step-head"><span class="sb-step-orb"><i>${ic('pin',18)}<b>04</b></span><div><small class="sb-wizard-label">ШАГ 4 ИЗ 5</small><h3>Скопируйте адрес и публичный ключ</h3></div></div><p>В Dashboard откройте <b>Project Settings → API</b>. Возьмите Project URL и <b>publishable</b> ключ (или legacy <b>anon</b>) — оба значения нужны Едульке.</p><label class="l" for="sbUrl">Project URL</label><input class="in" id="sbUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://xxxx.supabase.co" value="${esc(SB.form.url)}"><button type="button" class="sb-paste" data-a="sbPaste" data-id="sbUrl">${ic('copy',15)}Вставить адрес</button><label class="l" for="sbKey">Publishable / anon key</label><input class="in" id="sbKey" autocomplete="off" placeholder="sb_publishable_… или legacy anon key" value="${esc(SB.form.key)}"><button type="button" class="sb-paste" data-a="sbPaste" data-id="sbKey">${ic('copy',15)}Вставить публичный ключ</button><p class="sb-guide-tip">Вставляйте сюда только публичный ключ. Не используйте secret или service_role key.</p></section>`,
     `<section class="sb-wizard-card sb-step"><div class="sb-step-head"><span class="sb-step-orb"><i>${ic('user',18)}<b>05</b></span><div><small class="sb-wizard-label">ШАГ 5 ИЗ 5</small><h3>Войдите в Едульку</h3></div></div><p>Используйте email и пароль пользователя, которого создали и добавили в список допуска на шаге 3.</p><label class="l" for="sbEmail">Email</label><input class="in" id="sbEmail" type="email" autocomplete="username" placeholder="email участника семьи" value="${esc(SB.form.email||'')}"><label class="l" for="sbPassword">Пароль пользователя</label><input class="in" id="sbPassword" type="password" autocomplete="current-password" placeholder="Вводится только для входа" value="${esc(SB.form.password||'')}"><div class="sb-actions"><button class="btn2 rp" data-a="sbLogin">${ic('user',18)}<span>Войти</span></button></div><p class="sb-guide-tip" id="sbGuideFeedback">После входа закройте окно и нажмите «Запустить» в блоке Supabase.</p></section>`
@@ -1908,12 +1904,10 @@ const A={
   guideCheck:(id,button)=>{const key=String(id),checked=!guideChecks.has(key);checked?guideChecks.add(key):guideChecks.delete(key);button.classList.toggle('done',checked);button.setAttribute('aria-pressed',String(checked));const number=button.querySelector(':scope > span:first-child');if(number)number.textContent=checked?'✓':String(+id+1);const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%';updateGuideNav()},
   guideCopySql:async(_,button)=>{const codeNode=introDlg.querySelector('.guide-code-card code'),code=codeNode?[...codeNode.querySelectorAll('.guide-sql-line')].map(line=>line.textContent).join('\n'):'';let copied=false;try{await navigator.clipboard.writeText(code);copied=true}catch(e){const field=document.createElement('textarea');field.value=code;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();try{copied=document.execCommand('copy')}catch(_){}field.remove()}if(!copied){T('Не удалось скопировать скрипт');return}const label=button.querySelector('.guide-copy-label');clearTimeout(guideCopyResetTimer);button.classList.remove('copied');if(label)label.textContent='Копировать';void button.offsetWidth;if(label)label.textContent='Скопировано!';button.classList.add('copied');guideCopyResetTimer=setTimeout(resetGuideCopyButton,2400)},
   guideVerify:()=>guideVerify(),
+  guideCopyMemberSql:async(_,button)=>{const code=introDlg?.querySelector('[data-guide-member-sql]')?.textContent.trim()||guideMemberSql(),status=introDlg?.querySelector('[data-guide-member-sql-status]');let copied=false;try{await navigator.clipboard.writeText(code);copied=true}catch{const field=document.createElement('textarea');field.value=code;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();try{copied=document.execCommand('copy')}catch{}field.remove()}if(status)status.textContent=copied?'SQL скопирован. Подставьте оба email и выполните запрос в SQL Editor.':'Не удалось скопировать — выделите запрос и скопируйте его вручную.';button.classList.toggle('copied',copied)},
   guideSqlTop:()=>{const pre=introDlg?.querySelector('.guide-sql-scroll pre');if(pre)pre.scrollTo({top:0,behavior:'smooth'})},
   guideSqlBottom:()=>{const pre=introDlg?.querySelector('.guide-sql-scroll pre');if(pre)pre.scrollTo({top:pre.scrollHeight,behavior:'smooth'})},
-  guideGeneratePass:()=>{const chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';guideData.pass=Array.from({length:10},()=>chars[Math.floor(Math.random()*chars.length)]).join('');syncGuideFields()},
-  guideTogglePass:(_,button)=>{const input=introDlg.querySelector('[data-guide-field="pass"]');if(!input)return;input.type=input.type==='password'?'text':'password';button.setAttribute('aria-label',input.type==='password'?'Показать пароль':'Скрыть пароль');button.innerHTML=ic(input.type==='password'?'info':'info',18)},
   guideToggleClientPass:(_,button)=>{const input=introDlg.querySelector('[data-guide-field="clientPass"]');if(!input)return;input.type=input.type==='password'?'text':'password';button.setAttribute('aria-label',input.type==='password'?'Показать пароль':'Скрыть пароль')},
-  guideRevealPassword:(_,button)=>{const password=introDlg.querySelector('[data-guide-password]');if(!password)return;const show=button.textContent.trim()==='Показать';password.textContent=show?(guideData.pass||'—'):'•'.repeat(Math.max(6,guideData.pass.length));button.textContent=show?'Скрыть':'Показать'},
   guideShareQr:()=>shareGuideConnection(),
   guideSaveQr:()=>saveGuideQr(),
   guideShareCook:()=>shareCookInstruction(),
