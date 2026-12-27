@@ -17,7 +17,7 @@ introDlg?.addEventListener('keydown',e=>{
 });
 introDlg?.addEventListener('scroll',e=>{if(e.target.matches?.('.guide-sql-scroll pre'))syncGuideSqlScrollbar(e.target)},true);
 function decorateGuideIcons(page){
-  const iconNames={book:'menu',dice:'refresh',eye:'info',eyeoff:'info'};
+  const iconNames={book:'menu',dice:'refresh'};
   page?.querySelectorAll('[data-guide-icon]').forEach(node=>{if(node.dataset.iconReady)return;node.dataset.iconReady='1';node.innerHTML=ic(iconNames[node.dataset.guideIcon]||node.dataset.guideIcon||'info',+(node.dataset.size||20),1.8)});
   page?.querySelectorAll('[data-guide-qr]').forEach(node=>renderGuideQr(node));
   page?.querySelectorAll('.guide-burst').forEach(node=>{if(node.dataset.burstReady)return;node.dataset.burstReady='1';const count=node.closest('.guide-solo-hero')?24:16;for(let i=0;i<count;i++){const angle=(i/count)*Math.PI*2+(i%2)*.2,distance=(count===24?80:70)+(i*37)%(count===24?45:50),size=(count===24?8:6)+(i*7)%7,part=document.createElement('i');part.style.setProperty('--tx',`${Math.cos(angle)*distance}px`);part.style.setProperty('--ty',`${Math.sin(angle)*distance}px`);part.style.setProperty('--rot',`${(i*53)%360}deg`);part.style.setProperty('--burst-size',`${size}px`);part.style.setProperty('--burst-color',['var(--p)','#7fb6ff','#ffc766','#78d896','var(--pc)'][i%5]);part.style.animationDelay=`${.25+(i%4)*.04}s`;node.append(part)}});
@@ -1918,7 +1918,7 @@ const A={
   guideCopyConnectionValue:async(id,button)=>{const key=id==='key'?'key':'url',value=String(guideData[key]||'').trim();let copied=false;if(value)try{await navigator.clipboard.writeText(value);copied=true}catch{const field=document.createElement('textarea');field.value=value;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();try{copied=document.execCommand('copy')}catch{}field.remove()}clearTimeout(button._guideCopyTimer);button.classList.toggle('copied',copied);button.classList.toggle('copy-failed',!copied);button.setAttribute('aria-label',copied?'Скопировано':`Не удалось скопировать ${key==='url'?'Project URL':'публичный ключ'}`);button._guideCopyTimer=setTimeout(()=>{button.classList.remove('copied','copy-failed');button.setAttribute('aria-label',key==='url'?'Скопировать Project URL':'Скопировать публичный ключ')},1800)},
   guideSqlTop:()=>{const pre=introDlg?.querySelector('.guide-sql-scroll pre');if(pre)pre.scrollTo({top:0,behavior:'smooth'})},
   guideSqlBottom:()=>{const pre=introDlg?.querySelector('.guide-sql-scroll pre');if(pre)pre.scrollTo({top:pre.scrollHeight,behavior:'smooth'})},
-  guideToggleClientPass:(_,button)=>{const input=introDlg.querySelector('[data-guide-field="clientPass"]');if(!input)return;input.type=input.type==='password'?'text':'password';button.setAttribute('aria-label',input.type==='password'?'Показать пароль':'Скрыть пароль')},
+  guideToggleClientPass:(_,button)=>{const input=introDlg.querySelector('[data-guide-field="clientPass"]');if(!input)return;input.type=input.type==='password'?'text':'password';const visible=input.type!=='password';button.setAttribute('aria-label',visible?'Скрыть пароль':'Показать пароль');button.setAttribute('aria-pressed',String(visible))},
   guideShareQr:()=>shareGuideConnection(),
   guideSaveQr:()=>saveGuideQr(),
   guideShareCook:()=>shareCookInstruction(),

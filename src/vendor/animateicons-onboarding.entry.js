@@ -5,7 +5,7 @@ import {
   Calendar01,
   BookOpen01,
 } from '@animateicons/vanilla/huge';
-import { Repeat, ShoppingBasket, MessageSquareShare, ListOrdered, Check, Cloud } from '@animateicons/vanilla/lucide';
+import { Repeat, ShoppingBasket, MessageSquareShare, ListOrdered, Check, Cloud, Eye, EyeOff } from '@animateicons/vanilla/lucide';
 
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
 const playIcon=icon=>{if(!motionQuery.matches)icon?.startAnimation()};
@@ -21,6 +21,21 @@ function mountAnimatedIcon(target,shape,options={}){
   target.addEventListener('blur',stop);
   return icon;
 }
+
+const guidePassToggle=document.querySelector('[data-a="guideToggleClientPass"]');
+const guidePassIconTarget=guidePassToggle?.querySelector('[data-guide-password-eye]');
+function setGuidePasswordIcon(isVisible,animate=false){
+  if(!guidePassIconTarget)return;
+  const icon=createIcon(isVisible?Eye:EyeOff,{size:19,duration:.55,color:'currentColor'});
+  guidePassIconTarget.replaceChildren(icon);
+  if(animate)playIcon(icon);
+}
+setGuidePasswordIcon(false);
+document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-a="guideToggleClientPass"]'))return;
+  const input=document.querySelector('[data-guide-field="clientPass"]');
+  if(input)setGuidePasswordIcon(input.type!=='password',true);
+});
 
 const nextButton=document.querySelector('.intro-start');
 const nextTarget=nextButton?.querySelector('.intro-start-icon');

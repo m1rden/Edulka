@@ -3141,7 +3141,7 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-screen[data-intro-page="14"] .guide-login-password-field input{padding-right:54px}
 .guide-screen[data-intro-page="14"] .guide-login-password-field>button{position:absolute;top:50%;right:7px;display:grid;width:40px;height:40px;place-items:center;padding:0;border:0;border-radius:13px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 9%,var(--sc));color:var(--guide-primary,var(--p));transform:translateY(-50%);transition:background .2s,transform .2s}
 .guide-screen[data-intro-page="14"] .guide-login-password-field>button:active{transform:translateY(-50%) scale(.93)}
-.guide-screen[data-intro-page="14"] .guide-login-password-field>button svg{width:19px;height:19px}
+.guide-screen[data-intro-page="14"] .guide-login-password-field>button [data-guide-password-eye]{display:grid;width:100%;height:100%;place-items:center}.guide-screen[data-intro-page="14"] .guide-login-password-field>button svg{width:19px;height:19px}
 .guide-screen[data-intro-page="14"] .guide-info-row{gap:11px;padding:13px;border:1px solid color-mix(in srgb,var(--guide-primary,var(--p)) 10%,transparent);border-radius:19px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 6%,var(--sc))}
 .guide-screen[data-intro-page="14"] .guide-info-row>span{width:34px;height:34px;border-radius:12px;background:color-mix(in srgb,var(--guide-primary,var(--p)) 12%,var(--sc));color:var(--guide-primary,var(--p))}
 .guide-screen[data-intro-page="14"] .guide-info-row p{margin:1px 0 0;font-size:11px;line-height:1.45}
