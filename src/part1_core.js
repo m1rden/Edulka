@@ -1,6 +1,6 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.5.110';
-const APP_UPDATE_NOTE='Аватарка в аккаунте; новая светло-синяя тема только для новых пользователей; обновление сайта с кратким журналом и прогрессом.';
+const APP_VER='v7.5.111';
+const APP_UPDATE_NOTE='Раздельные аватары клиента и повара с настройкой кадра; сохранение имени профиля без рывков при вводе.';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_NATIVE=!!window.Capacitor?.isNativePlatform?.();

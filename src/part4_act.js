@@ -2163,7 +2163,8 @@ const A={
   webUpdateLater:closeWebUpdateDialog,
   webUpdateApply:webUpdateStart,
   avatarPick:()=>$('#profile_avatar_file')?.click(),
-  avatarRemove:()=>{S.avatar='';saveNow();render();T('Аватарка удалена')},
+  avatarRemove:()=>{const role=adm()?'admin':'guest';S[avatarRoleField(role)]='';S[role==='admin'?'avatarCropCook':'avatarCropGuest']=cleanAvatarCrop(null);saveNow();render();T('Аватарка удалена')},
+  avatarCropReset:()=>{const role=adm()?'admin':'guest';if(role==='admin')S.avatarCropCook=cleanAvatarCrop(null);else S.avatarCropGuest=cleanAvatarCrop(null);saveNow();render()},
   role:id=>{const field=$('#profile_name');if(field)saveProfileName(field);if(id=='admin'&&S.role!='admin'){showPinModal('login');return}applyRole(id)},
   quickRole:()=>{if(adm()){applyRole('guest');T('Режим клиента включён')}else showPinModal('login')},
   pin:()=>showPinModal('change'),
@@ -2208,7 +2209,7 @@ const A={
   /* категории */
   cadd:()=>{const v=cap($('#nc').value);if(v&&!S.cats.includes(v)){S.cats.push(v);const u=($('#ncu')?.value||'').trim();S.catIc[v]=u||suggestCatIc(v);S.cu=now();save();render();T('Категория добавлена')}},
   cdel:async id=>{if(DL().some(d=>d.c==id))return T('В категории есть блюда');if(!await appConfirm({title:'Удалить категорию?',message:`Категория «${id}» будет удалена.`,accept:'Удалить'}))return;S.cats=S.cats.filter(c=>c!=id);delete S.catIc[id];S.cu=now();save();render()},
-  reset:async()=>{if(await appConfirm({title:'Сбросить данные?',message:'Меню и холодильник вернутся к исходному состоянию.',accept:'Сбросить'})){localStorage.removeItem(KEY);if(APP_CHANNEL!=='beta')try{localStorage.removeItem('dom3')}catch(e){}S=DEF();render();T('Сброшено')}}
+  reset:async()=>{if(await appConfirm({title:'Сбросить данные?',message:'Меню и холодильник вернутся к исходному состоянию.',accept:'Сбросить'})){localStorage.removeItem(KEY);localStorage.removeItem(PROFILE_KEY);if(APP_CHANNEL!=='beta')try{localStorage.removeItem('dom3')}catch(e){}S=DEF();render();T('Сброшено')}}
 };
 
 const cleanRecipeTitle=v=>cap(v).replace(/\s*[—–-]\s*классический рецепт в домашних условиях с фото\s*$/i,'').trim();
@@ -2486,9 +2487,14 @@ function saveProfileAvatar(file){
   if(!file)return;
   if(!/^image\/(?:jpeg|png|webp)$/i.test(file.type)){T('Выберите изображение JPG, PNG или WebP');return}
   if(file.size>12*1024*1024){T('Фото должно быть меньше 12 МБ');return}
-  const url=URL.createObjectURL(file),image=new Image();
-  image.onload=()=>{try{if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>60_000_000){T('Слишком большое или повреждённое изображение');return}const scale=Math.min(1,512/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);S.avatar=canvas.toDataURL('image/jpeg',.84);saveNow();render();T('Аватарка обновлена')}catch(error){T('Не удалось обработать фото')}finally{URL.revokeObjectURL(url)}};
+  const role=adm()?'admin':'guest',target=avatarRoleField(role),cropKey=role==='admin'?'avatarCropCook':'avatarCropGuest',url=URL.createObjectURL(file),image=new Image();
+  image.onload=()=>{try{if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>60_000_000){T('Слишком большое или повреждённое изображение');return}const scale=Math.min(1,512/Math.max(image.naturalWidth,image.naturalHeight)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);S[target]=canvas.toDataURL('image/jpeg',.84);S[cropKey]=cleanAvatarCrop(null);saveNow();render();T('Аватарка обновлена')}catch(error){T('Не удалось обработать фото')}finally{URL.revokeObjectURL(url)}};
   image.onerror=()=>{URL.revokeObjectURL(url);T('Не удалось открыть это изображение')};image.src=url;
+}
+function updateAvatarCrop(input){
+  const role=adm()?'admin':'guest',key=role==='admin'?'avatarCropCook':'avatarCropGuest',crop=avatarCropSettings(role),axis=input.dataset.avatarCrop;crop[axis]=Number(input.value);S[key]=crop;
+  document.querySelectorAll('.header-avatar-frame img,.account-avatar-frame img').forEach(image=>{image.style.setProperty('--av-zoom',crop.zoom);image.style.setProperty('--av-x',crop.x+'%');image.style.setProperty('--av-y',crop.y+'%')});
+  const output=document.querySelector(`[data-avatar-value="${axis}"]`);if(output)output.textContent=axis==='zoom'?crop.zoom.toFixed(1)+'×':Math.round(crop[axis])+'%';save();
 }
 /* поиск с дебаунсом — чтобы не тормозило на ПК */
 let qT=0;
@@ -2498,8 +2504,9 @@ document.addEventListener('beforeinput',e=>{
 document.addEventListener('change',e=>{if(e.target?.id==='profile_avatar_file'){const file=e.target.files?.[0];e.target.value='';if(file)saveProfileAvatar(file);return}if(e.target?.matches?.('[data-guide-qr-file]')){const file=e.target.files?.[0];guideFilePickerActive=false;guideFilePickerEscapeUntil=0;e.target.value='';if(file)guideReadQrImage(file);return}if(e.target?.id==='profile_name')saveProfileName(e.target);const key=e.target?.dataset?.guideField;if(key)guideSetInput(key,e.target.value)},true);
 document.addEventListener('input',e=>{
   if(e.target instanceof HTMLInputElement&&e.target.type==='range')updateRangeVisual(e.target);
+  if(e.target.matches?.('[data-avatar-crop]')){updateAvatarCrop(e.target);return}
   const sbDraft={sbUrl:'url',sbKey:'key',sbEmail:'email',sbPassword:'password'}[e.target.id];if(sbDraft&&typeof SB!=='undefined')SB.form[sbDraft]=e.target.value;
-  if(e.target.id==='profile_name'){saveProfileName(e.target);e.target.classList.remove('name-field-updated');void e.target.offsetWidth;e.target.classList.add('name-field-updated');setTimeout(()=>e.target.classList.remove('name-field-updated'),360)}
+  if(e.target.id==='profile_name')saveProfileName(e.target);
   const guideField=e.target?.dataset?.guideField;if(guideField)guideSetInput(guideField,e.target.value);
   if(e.target.id==='pin_inp'&&dlg2.dataset.k==='pin'){
     const i=e.target,clean=i.value.replace(/\D/g,'').slice(0,8);

@@ -1,7 +1,7 @@
 const APP_CHANNEL=window.__EDULKA_CHANNEL__||(location.pathname.split('/').includes('beta')?'beta':'stable');
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
-  role:'guest',hue:225,hueBy:{},tmode:'yapkg',avatar:'',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
+  role:'guest',hue:225,hueBy:{},tmode:'yapkg',avatarGuest:'',avatarCook:'',avatarCropGuest:{zoom:1,x:50,y:50},avatarCropCook:{zoom:1,x:50,y:50},rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
   sbUrl:'',sbKey:'',sbPilot:false,sbLast:'',sbErr:'',
   last:'',err:'',gLast:'',gErr:'',guest:'',cookName:'',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
   cats:['Блюда','Гарниры','Котлеты','Супы','Топпинг','Напитки'],
@@ -32,12 +32,16 @@ function normalizeRecords(o){
   }).filter(x=>x.n||x.d); // remove blank active rows but retain tombstones
   return o;
 }
+const avatarDataOk=value=>typeof value==='string'&&/^data:image\/(?:jpeg|png|webp);base64,/i.test(value)?value:'';
+const cleanAvatarCrop=value=>({zoom:Math.max(1,Math.min(3,Number(value?.zoom)||1)),x:Math.max(0,Math.min(100,Number.isFinite(+value?.x)?+value.x:50)),y:Math.max(0,Math.min(100,Number.isFinite(+value?.y)?+value.y:50))});
 function mig(o){
   if(!o||typeof o!=='object')return DEF();
   normalizeRecords(o);
   /* Keep explicitly saved profile names, even if they happen to match a former placeholder. */
   o.guest=String(o.guest??'').trim();o.cookName=String(o.cookName??'').trim();
-  o.avatar=typeof o.avatar==='string'&&/^data:image\/(?:jpeg|png|webp);base64,/i.test(o.avatar)?o.avatar:'';
+  const legacyAvatar=avatarDataOk(o.avatar);o.avatarGuest=avatarDataOk(o.avatarGuest);o.avatarCook=avatarDataOk(o.avatarCook);
+  if(legacyAvatar){const target=o.role==='admin'?'avatarCook':'avatarGuest';if(!o[target])o[target]=legacyAvatar}
+  o.avatarCropGuest=cleanAvatarCrop(o.avatarCropGuest);o.avatarCropCook=cleanAvatarCrop(o.avatarCropCook);delete o.avatar;delete o.avatarCrop;
   if(!o.tmode){o.tmode=o.tm||(o.dark?'indigo':'yapkg')}
   if(o.tmode=='dark')o.tmode='indigo';if(o.tmode=='light')o.tmode='yapkg';
   /* Existing choices stay intact; the light-blue palette is only the fresh-install default. */
@@ -99,6 +103,10 @@ const WELCOME_SEEN_KEY=APP_CHANNEL==='beta'?'edulka-beta-welcome-seen':'edulka-w
 const SHOW_WELCOME_ON_FIRST_RUN=(()=>{try{return !localStorage.getItem(KEY)&&!localStorage.getItem(WELCOME_SEEN_KEY)}catch(e){return false}})();
 let S;try{const saved=localStorage.getItem(KEY)||(APP_CHANNEL==='beta'?'':localStorage.getItem('dom3')||localStorage.getItem('dom2')||localStorage.getItem('dom1'));S=mig(JSON.parse(saved||'null'))}catch(e){S=DEF()}
 S=S||DEF();
+const PROFILE_KEY=`${KEY}-profile-names`;
+try{const profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');if(profile&&typeof profile==='object'){if(typeof profile.guest==='string')S.guest=profile.guest;if(typeof profile.cookName==='string')S.cookName=profile.cookName}}catch{}
+function persistProfileNames(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify({guest:String(S.guest||''),cookName:String(S.cookName||'')}));return true}catch{return false}}
+persistProfileNames();
 const categoryLabel=v=>{if(v&&typeof v==='object')v=v.name??v.label??v.title??v.value??v.id??'';return String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ')};
 const categoryKey=v=>categoryLabel(v).toLocaleLowerCase('ru').replace(/ё/g,'е');
 const BASE_CATS=['Блюда','Гарниры','Котлеты','Супы','Топпинг','Напитки'];
@@ -118,7 +126,9 @@ function ensureDishCategories(){
 }
 ensureDishCategories();
 const profileName=(role=S.role)=>String((role==='admin'?S.cookName:S.guest)||'').trim()||'Некто';
-const profileAvatarMarkup=(role=S.role,variant='header-avatar')=>{const name=profileName(role),initial=Array.from(name)[0]?.toLocaleUpperCase('ru')||'Е';return S.avatar?`<span class="${variant}-frame"><img src="${esc(S.avatar)}" alt=""></span>`:`<span class="${variant}-frame"><span class="${variant}-initial">${esc(initial)}</span></span>`};
+const avatarRoleField=role=>role==='admin'?'avatarCook':'avatarGuest';
+const avatarCropSettings=role=>cleanAvatarCrop(role==='admin'?S.avatarCropCook:S.avatarCropGuest);
+const profileAvatarMarkup=(role=S.role,variant='header-avatar')=>{const name=profileName(role),initial=Array.from(name)[0]?.toLocaleUpperCase('ru')||'Е',image=S[avatarRoleField(role)],crop=avatarCropSettings(role);return image?`<span class="${variant}-frame"><img src="${esc(image)}" alt="" style="--av-zoom:${crop.zoom};--av-x:${crop.x}%;--av-y:${crop.y}%"></span>`:`<span class="${variant}-frame"><span class="${variant}-initial">${esc(initial)}</span></span>`};
 /* cleanTok на старте: чистим токен от мусора (пробелы/кавычки/OAuth) */
 try{S.yt=(typeof cleanTok==='function'?cleanTok(S.yt):S.yt)||''}catch(e){}
 
@@ -157,10 +167,11 @@ let saveT=0,syncT=0,sysT=0,foodCatalogReady=false;
 function save(now_){
   if(foodCatalogReady)rememberFoodNames();
   if(saveT){clearTimeout(saveT);saveT=0}
-  const doIt=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){T('Не хватает места — уменьшите фото или экспортируйте данные')}if(!now_&&S.auto&&syncConfigured()){clearTimeout(syncT);syncT=setTimeout(()=>sync(),2500)}if(!now_&&S.sbPilot&&typeof SB!=='undefined')SB.scheduleWrite();clearTimeout(sysT);sysT=setTimeout(schedSys,3000)};
+  const doIt=()=>{persistProfileNames();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){T('Не хватает места — уменьшите фото или экспортируйте данные')}if(!now_&&S.auto&&syncConfigured()){clearTimeout(syncT);syncT=setTimeout(()=>sync(),2500)}if(!now_&&S.sbPilot&&typeof SB!=='undefined')SB.scheduleWrite();clearTimeout(sysT);sysT=setTimeout(schedSys,3000)};
   saveT=setTimeout(doIt,now_?0:180);
 }
-function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveNow(){const profileSaved=persistProfileNames();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){T(profileSaved?'Хранилище приложения заполнено; имя профиля сохранено отдельно':'Не удалось сохранить данные: хранилище заполнено')}}
+window.addEventListener('pagehide',()=>{if(saveT){clearTimeout(saveT);saveT=0}persistProfileNames();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}});
 
 let tab=(()=>{try{return Math.max(0,Math.min(4,+sessionStorage.getItem('edulka-tab')||0))}catch{return 0}})(),flt='Все',q='',sortBy='def',sortDir=1,cur=null,sv=2,fl='fr',IM={u:'',z:1,x:0,y:0,f:'cover',bg:''},PD={},CK={ids:[],i:0,s:0,end:0},TI,tmrT;
 const adm=()=>S.role=='admin',dish=id=>S.dishes.find(d=>d.id==id),DL=()=>S.dishes.filter(x=>!x.d),FR=()=>S.fridge.filter(x=>!x.d),SH=()=>S.shop.filter(x=>!x.d),OR=()=>S.orders.filter(x=>!x.d);

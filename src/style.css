@@ -1773,10 +1773,8 @@ dialog.mid[data-k="external-recipe"]>.dc.bridge-dialog{max-height:86dvh;overflow
 
 #rl.nickname-updated{animation:nicknamePop .48s cubic-bezier(.2,.8,.2,1)}
 @keyframes nicknamePop{0%{transform:translateY(0);opacity:1}35%{transform:translateY(-3px);opacity:.55}70%{transform:translateY(1px);opacity:1}100%{transform:translateY(0)}}
-#profile_name{transition:border-color .22s,box-shadow .22s,transform .22s}
-#profile_name:focus{transform:translateY(-1px);box-shadow:0 5px 16px color-mix(in srgb,var(--p) 16%,transparent)}
-#profile_name.name-field-updated{animation:nameFieldPulse .34s ease-out}
-@keyframes nameFieldPulse{50%{transform:scale(1.012);box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 16%,transparent)}}
+#profile_name{transition:border-color .22s,box-shadow .22s}
+#profile_name:focus{transform:none;box-shadow:0 5px 16px color-mix(in srgb,var(--p) 16%,transparent)}
 
 
 /* v7.5.10: explicit sync progress, unclipped dish photos and numeric alignment */
@@ -3160,9 +3158,8 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 #rl.profile-avatar-button{position:relative;width:48px;height:48px;min-width:48px;padding:3px;display:grid;place-items:center;overflow:visible;border-radius:50%;background:color-mix(in srgb,var(--sc) 84%,var(--p) 16%);border:1px solid color-mix(in srgb,var(--p) 44%,var(--ol));box-shadow:0 2px 8px color-mix(in srgb,var(--p) 12%,transparent),inset 0 1px 0 color-mix(in srgb,var(--s) 80%,transparent);transition:transform .24s var(--es),box-shadow .24s,background .24s}
 #rl.profile-avatar-button:hover{background:var(--sch);box-shadow:0 4px 14px color-mix(in srgb,var(--p) 20%,transparent)}
 #rl.profile-avatar-button:active{transform:scale(.92)}
-#rl.profile-avatar-button::after{content:"";position:absolute;right:1px;bottom:1px;width:10px;height:10px;border-radius:50%;background:var(--p);border:2px solid var(--s);box-shadow:0 1px 3px color-mix(in srgb,var(--os) 18%,transparent)}
 .header-avatar-frame{width:38px;height:38px;display:grid;place-items:center;overflow:hidden;border:2px solid var(--s);border-radius:50%;background:color-mix(in srgb,var(--pc) 74%,var(--sc));color:var(--opc);font:800 16px/1 var(--fd)}
-.header-avatar-frame img,.account-avatar-frame img{width:100%;height:100%;display:block;object-fit:cover}
+.header-avatar-frame img,.account-avatar-frame img{width:100%;height:100%;display:block;object-fit:cover;object-position:var(--av-x,50%) var(--av-y,50%);transform:scale(var(--av-zoom,1));transition:transform .12s ease-out,object-position .12s ease-out}
 .header-avatar-initial,.account-avatar-initial{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(145deg,color-mix(in srgb,var(--pc) 84%,var(--s)),color-mix(in srgb,var(--p) 12%,var(--sc)));color:var(--p)}
 .profile-avatar-editor{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:16px;padding:12px;border:1px solid color-mix(in srgb,var(--p) 24%,var(--ol));border-radius:22px;background:color-mix(in srgb,var(--sc) 88%,var(--p) 12%);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--s) 74%,transparent)}
 .account-avatar-frame{width:56px;height:56px;display:grid;place-items:center;overflow:hidden;border:2px solid color-mix(in srgb,var(--p) 46%,var(--s));border-radius:50%;background:var(--s);color:var(--p);font:800 22px/1 var(--fd);box-shadow:0 2px 8px color-mix(in srgb,var(--p) 16%,transparent)}
@@ -3201,3 +3198,9 @@ dialog.web-update-dialog::backdrop{background:color-mix(in srgb,var(--os) 34%,tr
 .web-update-apply:disabled{opacity:.62;cursor:wait;box-shadow:none}
 .web-update-actions button:not(:disabled):active{transform:scale(.97)}
 @media(max-width:420px){.web-update-content{padding:24px 18px 18px}.web-update-content h2{font-size:21px}.web-update-note{font-size:12px}}
+.avatar-crop-controls{grid-column:1/-1;display:grid;gap:8px;padding:12px 13px;border:1px solid color-mix(in srgb,var(--p) 17%,var(--ol));border-radius:18px;background:color-mix(in srgb,var(--s) 78%,var(--sc))}
+.avatar-crop-control{display:grid;gap:2px}
+.avatar-crop-control>span{display:flex;align-items:center;justify-content:space-between;color:var(--osv);font:650 11px/1.3 var(--f)}
+.avatar-crop-control b{color:var(--p);font:700 11px/1.2 var(--fm)}
+.avatar-crop-control input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--p);touch-action:pan-y}
+.avatar-crop-reset{justify-self:end;margin-top:2px;padding:7px 11px;border:1px solid color-mix(in srgb,var(--p) 28%,var(--ol));border-radius:99px;background:var(--sc);color:var(--p);font:700 11px/1 var(--f)}
