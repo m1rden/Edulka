@@ -1348,7 +1348,7 @@ function cleanTok(raw){
 const SYNC_V=2;
 const pack=()=>({v:SYNC_V,ts:now(),
   dishes:S.dishes.map(x=>toEn('dishes',x)),fridge:S.fridge.map(x=>toEn('fridge',x)),shop:S.shop.map(x=>toEn('shop',x)),orders:S.orders.map(x=>toEn('orders',x)),foodCatalog:S.foodCatalog||[],
-  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,themeVioletMigrated:true,hue:S.hue,hueBy:S.hueBy||{},plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
+  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,hueBy:S.hueBy||{},plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
 const stableValue=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(stableValue):Object.fromEntries(Object.keys(x).sort().map(k=>[k,stableValue(x[k])])):x;const stableJSON=x=>JSON.stringify(stableValue(x));
 const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=m.get(x.id),ot=o?.ts||0,xt=x.ts||0;if(!o||xt>ot||(xt===ot&&stableJSON(x)>stableJSON(o)))m.set(x.id,x)});return[...m.values()]};
 function mergePlanDay(local,incoming){
@@ -1393,9 +1393,8 @@ function merge(raw,source='local'){
   if(r.rad)S.rad=Math.max(6,Math.min(40,Math.round(+r.rad)||26));
   /* Visual theme is device-local: stale snapshots from another device must never reset it. */
   if(source==='local'){
-    const migrateViolet=r.tmode==='violet'&&!r.themeVioletMigrated;
-    if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode)){S.tmode=migrateViolet?'yapkg':r.tmode;if(migrateViolet)S.hue=225;S.themeVioletMigrated=true;}
-    if(r.hue!=null&&!migrateViolet)S.hue=+r.hue;
+    if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
+    if(r.hue!=null)S.hue=+r.hue;
     if(r.hueBy&&typeof r.hueBy==='object'&&!Array.isArray(r.hueBy)){S.hueBy=S.hueBy||{};for(const m of ['cream','indigo','violet'])if(Number.isFinite(+r.hueBy[m]))S.hueBy[m]=Math.max(0,Math.min(359,+r.hueBy[m]))}
   }
   S.orders.forEach(o=>{
@@ -1671,7 +1670,7 @@ async function sync(man){return IS_NATIVE?syncYandex(man):syncGoogleDrive(man)}
 
 /* ================= Экспорт / импорт файла (самодостаточный JSON с фото) ================= */
 async function exportJSON(){
-  const out={...pack(),exportedAt:new Date().toISOString(),settings:{tmode:S.tmode,themeVioletMigrated:true,hue:S.hue,hueBy:S.hueBy||{},rad:S.rad}};
+  const out={...pack(),exportedAt:new Date().toISOString(),settings:{tmode:S.tmode,hue:S.hue,hueBy:S.hueBy||{},rad:S.rad}};
   const photos={};
   for(const arr of [S.dishes,S.fridge])for(const x of arr){if(isRef(x.img)){const k=x.img.slice(5),raw=await PH.get(k),d=raw instanceof Blob?await blobToDataUrl(raw):raw||await resolveImg(x.img);if(d)photos[k]=d}}
   out._photos=photos;
@@ -1690,7 +1689,7 @@ async function importJSON(file){
     const r=JSON.parse(await file.text());
     if(r._photos)for(const[k,v]of Object.entries(r._photos)){await PH.set(k,v);IMGC[k]=v}
     merge(r);
-    if(r.settings){if(r.settings.tmode)S.tmode=r.settings.tmode;const migrateViolet=S.tmode==='violet'&&!r.settings.themeVioletMigrated;S.themeVioletMigrated=true;if(migrateViolet){S.tmode='yapkg';S.hue=225}if(r.settings.hue&&!migrateViolet)S.hue=r.settings.hue;if(r.settings.hueBy&&typeof r.settings.hueBy==='object')S.hueBy={...(S.hueBy||{}),...r.settings.hueBy};if(r.settings.rad)S.rad=Math.max(6,Math.min(40,+r.settings.rad))}
+    if(r.settings){if(r.settings.tmode)S.tmode=r.settings.tmode;if(r.settings.hue)S.hue=r.settings.hue;if(r.settings.hueBy&&typeof r.settings.hueBy==='object')S.hueBy={...(S.hueBy||{}),...r.settings.hueBy};if(r.settings.rad)S.rad=Math.max(6,Math.min(40,+r.settings.rad))}
     save(1);render();T('Данные загружены из файла');
   }catch(e){T('Файл не распознан')}
 }
@@ -2161,6 +2160,8 @@ const A={
   nshow:()=>{const r=dlg.open?dlg.getBoundingClientRect():null,restore=notes().filter(n=>S.dis[n.k]).map(n=>n.k);S.dis={};save(1);chrome();if(dlg.open)showBell(true,r,restore);else render()},
 
   /* профиль */
+  webUpdateLater:closeWebUpdateDialog,
+  webUpdateApply:webUpdateStart,
   avatarPick:()=>$('#profile_avatar_file')?.click(),
   avatarRemove:()=>{S.avatar='';saveNow();render();T('Аватарка удалена')},
   role:id=>{const field=$('#profile_name');if(field)saveProfileName(field);if(id=='admin'&&S.role!='admin'){showPinModal('login');return}applyRole(id)},
@@ -2681,9 +2682,40 @@ setInterval(()=>{document.querySelectorAll('[data-eta]').forEach(e=>{const total
 setInterval(()=>{S.auto&&syncConfigured()&&!document.hidden&&sync();if(S.tmr&&S.tmr.end>0&&!TI){ensureTicker()}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.auto&&syncConfigured()&&sync();try{chrome()}catch(e){}if(tmrActive()){ensureTicker();tmrBar()}schedSys(true);scheduleTimerNotification()}});
 
-/* PWA: офлайн-кэш и установка на домашний экран (если сайт открыт по http/https) */
+/* PWA: web update prompt, short changelog and byte progress for the waiting service worker. */
+let webUpdateRegistration=null,webUpdateInfo=null,webUpdateReady=false,webUpdateBusy=false,webUpdateError='',webUpdateProgress={percent:0};
+const webVersionParts=value=>String(value||'').match(/\d+/g)?.map(Number)||[];
+function webVersionIsNewer(next,current){const a=webVersionParts(next),b=webVersionParts(current);for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0}return false}
+function webUpdateSize(bytes){if(!bytes)return'';return bytes<1024*1024?`${Math.ceil(bytes/1024)} КБ`:`${(bytes/1024/1024).toFixed(1)} МБ`}
+function closeWebUpdateDialog(){const dialog=$('#webUpdateDialog');if(dialog?.open)dialog.close()}
+function paintWebUpdate(){
+  const dialog=$('#webUpdateDialog');if(!dialog||!webUpdateInfo)return;
+  const percent=Math.max(0,Math.min(100,Math.round(webUpdateProgress.percent||0))),ready=webUpdateReady||!!webUpdateRegistration?.waiting,loading=webUpdateBusy&&!ready;
+  const status=webUpdateError|| (ready?'Обновление загружено':loading?`Загрузка обновления · ${percent}%`:'Новая версия сайта доступна');
+  const file=webUpdateProgress.file?webUpdateProgress.file.split('/').pop():'';
+  const progressText=webUpdateProgress.total?`${webUpdateSize(webUpdateProgress.loaded)} из ${webUpdateSize(webUpdateProgress.total)}${file?` · ${esc(file)}`:''}`:loading&&webUpdateProgress.count?`Файл ${webUpdateProgress.index||1} из ${webUpdateProgress.count}${file?` · ${esc(file)}`:''}`:ready?'Готово к установке':'Около минуты — и Едулька обновится';
+  dialog.innerHTML=`<div class="web-update-content"><span class="web-update-icon">${ic(ready?'check':'refresh',24,2)}</span><div class="web-update-kicker">ЕДУЛЬКА · ОБНОВЛЕНИЕ САЙТА</div><h2 id="web-update-title">Доступно обновление</h2><div class="web-update-version">${esc(APP_VER)} <span>→</span> ${esc(webUpdateInfo.version||'')}</div><p class="web-update-note">${esc(String(webUpdateInfo.notes||'Обновления и улучшения.').slice(0,220))}</p><div class="web-update-status" aria-live="polite">${esc(status)}</div><div class="web-update-progress" role="progressbar" aria-label="Загрузка обновления" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></div><div class="web-update-progress-copy"><span>${loading?'Загрузка':ready?'Готово':'Сайт'}</span><b>${percent}%</b></div><div class="web-update-file">${progressText}</div><div class="web-update-actions"><button type="button" class="web-update-later rp" data-a="webUpdateLater">Позже</button><button type="button" class="web-update-apply rp" data-a="webUpdateApply" ${loading?'disabled':''}>${ready?'Перезапустить':webUpdateError?'Повторить':loading?'Загрузка…':'Обновить'}</button></div></div>`;
+  if(!dialog.open)try{dialog.showModal()}catch{}
+}
+function watchWebUpdateRegistration(registration){
+  webUpdateRegistration=registration;if(registration.waiting){webUpdateReady=true;webUpdateBusy=false;webUpdateProgress={...webUpdateProgress,percent:100}}
+  registration.addEventListener('updatefound',()=>{const worker=registration.installing;if(!worker)return;webUpdateBusy=true;webUpdateError='';paintWebUpdate();worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller){webUpdateReady=true;webUpdateBusy=false;webUpdateProgress={...webUpdateProgress,percent:100};paintWebUpdate()}else if(worker.state==='redundant'&&!webUpdateReady){webUpdateBusy=false;webUpdateError='Не удалось загрузить обновление. Проверьте соединение и повторите.';paintWebUpdate()}})});
+}
+async function checkWebUpdate(){
+  try{const url=new URL('app-version.json',location.href);url.searchParams.set('check',String(Date.now()));const response=await fetch(url,{cache:'no-store'});if(!response.ok)return;const info=await response.json();if(!webVersionIsNewer(info.version,APP_VER))return;webUpdateInfo=info;if(webUpdateRegistration?.waiting){webUpdateReady=true;webUpdateProgress={...webUpdateProgress,percent:100}}paintWebUpdate()}catch{}
+}
+async function webUpdateStart(){
+  if(!webUpdateInfo)return;
+  const registration=webUpdateRegistration;
+  if(registration?.waiting||webUpdateReady){const waiting=registration?.waiting;if(!waiting){location.reload();return}let reloaded=false;const reload=()=>{if(reloaded)return;reloaded=true;location.reload()};navigator.serviceWorker.addEventListener('controllerchange',reload,{once:true});waiting.postMessage({type:'EDULKA_SKIP_WAITING'});setTimeout(reload,5000);return}
+  if(!registration){location.reload();return}
+  webUpdateBusy=true;webUpdateError='';webUpdateProgress={percent:0};paintWebUpdate();
+  try{if(registration.installing)return;await registration.update();if(registration.waiting){webUpdateReady=true;webUpdateBusy=false;paintWebUpdate()}else if(registration.installing)watchWebUpdateRegistration(registration)}catch(error){webUpdateBusy=false;webUpdateError='Не удалось загрузить обновление. Проверьте соединение и повторите.';paintWebUpdate()}
+}
 if(!IS_NATIVE&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  navigator.serviceWorker.addEventListener('message',event=>{const data=event.data;if(!data||!String(data.type||'').startsWith('edulka-update-'))return;if(data.type==='edulka-update-progress'){webUpdateBusy=true;webUpdateProgress=data;paintWebUpdate()}else if(data.type==='edulka-update-info'){if(webVersionIsNewer(data.info?.version,APP_VER)){webUpdateInfo=data.info;paintWebUpdate()}}else if(data.type==='edulka-update-ready'){webUpdateReady=true;webUpdateBusy=false;webUpdateProgress={...webUpdateProgress,percent:100};paintWebUpdate()}else if(data.type==='edulka-update-error'){webUpdateBusy=false;webUpdateError='Загрузка прервалась. Проверьте соединение и попробуйте снова.';paintWebUpdate()}});
+  window.addEventListener('load',async()=>{try{const registration=await navigator.serviceWorker.register('sw.js');watchWebUpdateRegistration(registration);await checkWebUpdate()}catch{}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkWebUpdate()});
 }
 
 /* ================= v7.3: плавное вращение фигуры героя + наклон пилюли ================= */

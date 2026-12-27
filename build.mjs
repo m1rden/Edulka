@@ -4,6 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const R=path.dirname(fileURLToPath(import.meta.url)), S=p=>fs.readFileSync(path.join(R,p),'utf8');
 const APP_VER=S('src/part1_core.js').match(/const APP_VER='([^']+)'/)?.[1]||'v0.0.0';
+const APP_UPDATE_NOTE=S('src/part1_core.js').match(/const APP_UPDATE_NOTE='([^']+)'/)?.[1]||'Обновление Едульки.';
 const b64=f=>fs.readFileSync(path.join(R,'src/fonts/'+f)).toString('base64');
 const fontFace=(fam,file,weight,ur)=>`@font-face{font-family:'${fam}';font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${b64(file)}) format('woff2');${ur?`unicode-range:${ur};`:''}}`;
 const CYR='U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116';
@@ -25,7 +26,7 @@ const html=`<!DOCTYPE html>
 <meta name="description" content="Едулька — домашнее меню, холодильник, корзина и заказы для Данечки и Анечки.">
 <meta name="theme-color" content="#FDFBFF">
 <meta name="color-scheme" content="light dark">
-<script>(function(){try{const key=window.__EDULKA_CHANNEL__==='beta'||location.pathname.split('/').includes('beta')?'edulka-beta':'edulka',saved=localStorage.getItem(key)||localStorage.getItem('dom3')||'{}',prefs=JSON.parse(saved),storedMode=prefs.tmode||prefs.tm||(prefs.dark?'indigo':'yapkg'),legacyViolet=storedMode==='violet'&&!prefs.themeVioletMigrated,mode=legacyViolet?'yapkg':storedMode,prefersDark=matchMedia('(prefers-color-scheme: dark)').matches,km=mode==='auto'?(prefersDark?'indigo':'yapkg'):mode,dark=km==='indigo'||km==='violet',root=document.documentElement,hue=Number(legacyViolet?225:(km==='yapkg'?prefs.hue:(prefs.hueBy&&prefs.hueBy[km]!=null?prefs.hueBy[km]:({cream:32,indigo:228,violet:252}[km]||prefs.hue))))||225,surface=dark?(km==='violet'?'hsl(282 44% 10%)':'hsl(222 30% 7%)'):km==='cream'?'#FBF8F1':'hsl('+hue+' 30% 98%)',ink=dark?(km==='violet'?'hsl(282 12% 90%)':'hsl(222 12% 90%)'):km==='cream'?'#28241D':'hsl('+hue+' 16% 10%)';root.style.colorScheme=dark?'dark':'light';root.style.setProperty('--s',surface);root.style.setProperty('--os',ink);document.querySelector('meta[name=theme-color]').content=surface}catch(e){document.documentElement.style.colorScheme='light';document.documentElement.style.setProperty('--s','#FDFBFF');document.documentElement.style.setProperty('--os','#28241D')}})();</script>
+<script>(function(){try{const key=window.__EDULKA_CHANNEL__==='beta'||location.pathname.split('/').includes('beta')?'edulka-beta':'edulka',saved=localStorage.getItem(key)||localStorage.getItem('dom3')||'{}',prefs=JSON.parse(saved),mode=prefs.tmode||prefs.tm||(prefs.dark?'indigo':'yapkg'),prefersDark=matchMedia('(prefers-color-scheme: dark)').matches,km=mode==='auto'?(prefersDark?'indigo':'yapkg'):mode,dark=km==='indigo'||km==='violet',root=document.documentElement,hue=Number(km==='yapkg'?prefs.hue:(prefs.hueBy&&prefs.hueBy[km]!=null?prefs.hueBy[km]:({cream:32,indigo:228,violet:252}[km]||prefs.hue)))||225,surface=dark?(km==='violet'?'hsl(282 44% 10%)':'hsl(222 30% 7%)'):km==='cream'?'#FBF8F1':'hsl('+hue+' 30% 98%)',ink=dark?(km==='violet'?'hsl(282 12% 90%)':'hsl(222 12% 90%)'):km==='cream'?'#28241D':'hsl('+hue+' 16% 10%)';root.style.colorScheme=dark?'dark':'light';root.style.setProperty('--s',surface);root.style.setProperty('--os',ink);document.querySelector('meta[name=theme-color]').content=surface}catch(e){document.documentElement.style.colorScheme='light';document.documentElement.style.setProperty('--s','#FDFBFF');document.documentElement.style.setProperty('--os','#28241D')}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Едулька">
@@ -95,6 +96,7 @@ ${guidePages}
 </dialog>
 <dialog id="dlg" aria-label="Окно"></dialog>
 <dialog id="dlg2" class="mid" aria-label="Небольшое окно"></dialog>
+<dialog id="webUpdateDialog" class="web-update-dialog" aria-labelledby="web-update-title"></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
 <script>
@@ -105,4 +107,5 @@ ${animateOnboarding}
 </script>
 </body></html>`;
 fs.writeFileSync(path.join(R,'index.html'),html);
+fs.writeFileSync(path.join(R,'app-version.json'),JSON.stringify({version:APP_VER,notes:APP_UPDATE_NOTE}));
 console.log('index.html:',Math.round(fs.statSync(path.join(R,'index.html')).size/1024),'KB');

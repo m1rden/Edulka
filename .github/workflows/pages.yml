@@ -57,6 +57,8 @@ jobs:
             cp "beta-src/$f" "site/beta/$f"
             cp "beta-src/$f" "bundle/$f"
           done
+          cp beta-src/app-version.json site/beta/app-version.json
+          cp beta-src/app-version.json bundle/app-version.json
           cp beta-src/food.png site/beta/food.png
           cp beta-src/food.png bundle/food.png
           cp beta-src/noise.png site/beta/noise.png
