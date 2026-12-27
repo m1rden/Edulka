@@ -426,8 +426,8 @@ function dismissDialog(d){
     d.classList.add('closing');
     d._ct=setTimeout(()=>{d.classList.remove('closing');oc();unlockPage();},190);
   };
-  d.addEventListener('cancel',e=>{e.preventDefault();if(d._picking||Date.now()-(d._pickAt||0)<800)return;if(d===dlg2&&d.dataset.k==='external-recipe'&&d._externalRecipe)window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:d._externalRecipe.id,imported:false},location.origin);if(d._dirty){askDirty(d);return}dismissDialog(d)});
-  d.addEventListener('click',e=>{if(e.target!=d||d._picking)return;if(d===dlg2&&['external-recipe','recipe-import'].includes(d.dataset.k))return;if(d._dirty){askDirty(d);return}dismissDialog(d)});
+  d.addEventListener('cancel',e=>{e.preventDefault();if(d===dlg2&&d.classList.contains('ota-downloading'))return;if(d._picking||Date.now()-(d._pickAt||0)<800)return;if(d===dlg2&&d.dataset.k==='external-recipe'&&d._externalRecipe)window.postMessage({type:'EDULKA_RECIPE_IMPORT_ACK',id:d._externalRecipe.id,imported:false},location.origin);if(d._dirty){askDirty(d);return}dismissDialog(d)});
+  d.addEventListener('click',e=>{if(e.target!=d||d._picking)return;if(d===dlg2&&d.classList.contains('ota-downloading'))return;if(d===dlg2&&['external-recipe','recipe-import'].includes(d.dataset.k))return;if(d._dirty){askDirty(d);return}dismissDialog(d)});
 });
 /* пока открыт системный выбор файла, Esc/клик по фону не должны закрывать редактор */
 window.addEventListener('blur',()=>{if(dlg._picking)dlg._lostFocus=1});
@@ -1740,7 +1740,7 @@ function appConfirm({title='Подтверждение',message='',accept='Уд�
     openD(dlg2);
   });
 }
-dlg2.addEventListener('close',()=>{dlg2.classList.remove('sb-setup-dialog','photo-palette-dialog');if(dlg2.dataset.k==='sb-guide')SB.guideOpen=false});
+dlg2.addEventListener('close',()=>{dlg2.classList.remove('sb-setup-dialog','photo-palette-dialog','native-update-dialog','ota-downloading');if(dlg2.dataset.k==='sb-guide')SB.guideOpen=false});
 dlg2.addEventListener('close',()=>{if(appConfirmResolve){const done=appConfirmResolve;appConfirmResolve=null;done(false)}});
 /* подтверждение выхода из редактора, если есть несохранённые изменения */
 function askDirty(d){
@@ -1892,8 +1892,8 @@ async function otaCheck(){
     const current=await updater.current();
     if(current?.bundle?.version===version||localStorage.getItem(OTA_DISMISSED_KEY)===version)return;
     otaPromptVersion=version;
-    dlg2.dataset.k='ota-update';
-    dlg2.innerHTML=`<div class="dc"><div class="hd"></div><h2>Вышло обновление</h2><p class="hint" style="margin:10px 0 14px"><b>Версия:</b> ${esc(version)}<br><b>Что нового:</b><br>${esc(result.notes).replace(/\n/g,'<br>')}</p><div class="recipe-import-error" id="otaError" role="alert" hidden></div><div class="row end"><button class="btn3 rp" data-a="otaLater">Позже</button><button class="btn rp" data-a="otaDownload">Скачать</button></div></div>`;
+    dlg2.dataset.k='ota-update';dlg2.classList.add('native-update-dialog');
+    dlg2.innerHTML=`<div class="web-update-content"><span class="web-update-icon">${ic('refresh',24,2)}</span><div class="web-update-kicker">ЕДУЛЬКА · ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ</div><h2>Доступно обновление</h2><div class="web-update-version">${esc(APP_VER)} <span>→</span> ${esc(version)}</div><p class="web-update-note">${esc(String(result.notes||'Обновления и улучшения.').slice(0,220))}</p><div class="web-update-status" id="otaStatus" aria-live="polite">Новая версия приложения доступна</div><div class="web-update-progress" role="progressbar" aria-label="Загрузка обновления" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="otaProgress"></span></div><div class="web-update-progress-copy"><span>Приложение</span><b id="otaProgressValue">Готово к загрузке</b></div><div class="web-update-file">Загрузка установит Beta без потери данных</div><div class="recipe-import-error" id="otaError" role="alert" hidden></div><div class="web-update-actions"><button type="button" class="web-update-later rp" data-a="otaLater">Позже</button><button type="button" class="web-update-apply rp" data-a="otaDownload">Скачать</button></div></div>`;
     openD(dlg2);
   }catch(e){console.info('[Edulka] beta update check skipped:',e?.message||e)}
 }
@@ -1904,17 +1904,21 @@ async function otaDownload(){
   const showError=text=>{if(errorBox){errorBox.textContent=text;errorBox.hidden=false}else T(text)};
   if(!manifest||manifest.version!==version||typeof manifest.bundleUrl!=='string'||! /^[a-f0-9]{64}$/i.test(manifest.checksum||'')){showError('Не удалось проверить обновление. Попробуйте позже.');return}
   if(errorBox)errorBox.hidden=true;
-  button.disabled=true;button.innerHTML=`<span aria-busy="true">${m3LoadingIndicator('sm')}Скачиваем…</span>`;
+  const status=$('#otaStatus'),valueLabel=$('#otaProgressValue'),progress=$('#otaProgress'),later=dlg2.querySelector('[data-a="otaLater"]');
+  dlg2.classList.add('ota-downloading');if(status)status.textContent='Скачиваем обновление…';if(valueLabel)valueLabel.textContent='Загрузка';if(later)later.disabled=true;
+  button.disabled=true;button.innerHTML=`<span aria-busy="true">${m3LoadingIndicator('sm')} Загрузка…</span>`;
   try{
     const url=new URL(manifest.bundleUrl);
     if(url.origin!=='https://m1rden.github.io'||!url.pathname.startsWith('/Edulka/beta/ota/'))throw new Error('Некорректная ссылка обновления');
     const bundle=await updater.download({url:url.href,version,checksum:manifest.checksum});
+    if(status)status.textContent='Обновление готово. Перезапускаем…';if(valueLabel)valueLabel.textContent='100%';if(progress)progress.style.width='100%';
     await updater.next({id:bundle.id});
     T('Обновление скачано. Перезапускаем Едульку…');
     await updater.reload();
   }catch(e){
     console.warn('[Edulka] beta update download failed:',e);
-    button.disabled=false;button.textContent='Скачать';
+    dlg2.classList.remove('ota-downloading');if(status)status.textContent='Не удалось завершить обновление';if(valueLabel)valueLabel.textContent='Попробуйте ещё раз';if(progress)progress.style.width='0%';if(later)later.disabled=false;
+    button.disabled=false;button.textContent='Повторить';
     const detail=`${e?.message||''} ${e?.cause?.message||''}`;
     showError(/checksum|integrity/i.test(detail)?'Не удалось проверить пакет обновления. Попробуйте ещё раз позже.':'Не удалось скачать обновление. Проверьте интернет и попробуйте ещё раз.');
   }
@@ -2496,15 +2500,38 @@ function applyAvatarEditorCrop(){
   images.forEach(image=>{image.style.setProperty('--av-zoom',crop.zoom);image.style.setProperty('--av-x',crop.x+'%');image.style.setProperty('--av-y',crop.y+'%');image.style.setProperty('--av-tx',tx+'%');image.style.setProperty('--av-ty',ty+'%')});
   dialog.querySelectorAll('[data-avatar-editor-crop]').forEach(input=>{const axis=input.dataset.avatarEditorCrop;input.value=String(crop[axis]);updateRangeVisual(input);const output=dialog.querySelector(`[data-avatar-editor-value="${axis}"]`);if(output)output.textContent=axis==='zoom'?crop.zoom.toFixed(1)+'×':Math.round(crop[axis])+'%' });
 }
+function avatarEditorStartGesture(stage,draft){
+  const points=[...draft.pointers.values()],width=Math.max(1,stage.getBoundingClientRect().width);
+  if(points.length>=2){const[a,b]=points;draft.gesture={type:'pinch',distance:Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)),midX:(a.x+b.x)/2,midY:(a.y+b.y)/2,zoom:draft.crop.zoom,cropX:draft.crop.x,cropY:draft.crop.y,width}}
+  else if(points.length===1){const point=points[0];draft.gesture={type:'drag',x:point.x,y:point.y,cropX:draft.crop.x,cropY:draft.crop.y,width}}
+  else draft.gesture=null;
+}
+function avatarEditorPointerDown(stage,event){
+  const draft=avatarEditorDraft;if(!draft||event.target.closest('button,input'))return;
+  event.preventDefault();draft.pointers=draft.pointers||new Map();draft.pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  try{stage.setPointerCapture(event.pointerId)}catch{}
+  avatarEditorStartGesture(stage,draft);
+}
+function avatarEditorPointerMove(stage,event){
+  const draft=avatarEditorDraft;if(!draft?.pointers?.has(event.pointerId))return;
+  event.preventDefault();draft.pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});const points=[...draft.pointers.values()],gesture=draft.gesture;
+  if(points.length>=2){const[a,b]=points;if(gesture?.type!=='pinch'){avatarEditorStartGesture(stage,draft);return}const distance=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)),midX=(a.x+b.x)/2,midY=(a.y+b.y)/2,factor=100/gesture.width;draft.crop.zoom=Math.max(1.1,Math.min(3,gesture.zoom*distance/gesture.distance));draft.crop.x=Math.max(0,Math.min(100,gesture.cropX-(midX-gesture.midX)*factor));draft.crop.y=Math.max(0,Math.min(100,gesture.cropY-(midY-gesture.midY)*factor))}
+  else if(points.length===1&&gesture?.type==='drag'){const point=points[0],factor=100/gesture.width;draft.crop.x=Math.max(0,Math.min(100,gesture.cropX-(point.x-gesture.x)*factor));draft.crop.y=Math.max(0,Math.min(100,gesture.cropY-(point.y-gesture.y)*factor))}
+  applyAvatarEditorCrop();
+}
+function avatarEditorPointerEnd(stage,event){
+  const draft=avatarEditorDraft;if(!draft?.pointers?.has(event.pointerId))return;
+  draft.pointers.delete(event.pointerId);avatarEditorStartGesture(stage,draft);
+}
 function openAvatarEditor(imageData,role,crop){
-  if(!imageData)return;const initialCrop=cleanAvatarCrop(crop);initialCrop.zoom=Math.max(1.2,initialCrop.zoom);avatarEditorDraft={imageData,role,crop:initialCrop};
-  const dialog=$('#avatarEditorDialog');if(!dialog)return;
+  if(!imageData)return;const initialCrop=cleanAvatarCrop(crop);initialCrop.zoom=Math.max(1.2,initialCrop.zoom);avatarEditorDraft={imageData,role,crop:initialCrop,pointers:new Map()};
+  const dialog=$('#avatarEditorDialog');if(!dialog)return;dialog.classList.toggle('native-avatar-editor',IS_NATIVE);
   const cropStyle=`--av-zoom:${avatarEditorDraft.crop.zoom};--av-x:${avatarEditorDraft.crop.x}%;--av-y:${avatarEditorDraft.crop.y}%;--av-tx:${((50-avatarEditorDraft.crop.x)/50)*Math.max(0,avatarEditorDraft.crop.zoom-1)*50}%;--av-ty:${((50-avatarEditorDraft.crop.y)/50)*Math.max(0,avatarEditorDraft.crop.zoom-1)*50}%`;
-  dialog.innerHTML=`<div class="avatar-editor-card"><header class="avatar-editor-head"><span class="avatar-editor-mark">${ic('user',22,2)}</span><div><small>АККАУНТ · ${role==='admin'?'ПОВАР':'КЛИЕНТ'}</small><h2 id="avatar-editor-title">Настроить аватар</h2></div><button type="button" class="avatar-editor-close rp" data-a="avatarEditCancel" aria-label="Закрыть">${ic('close',20)}</button></header><div class="avatar-editor-body"><div class="avatar-editor-preview-wrap"><div class="avatar-editor-stage" aria-label="Перетащите фото, чтобы выбрать кадр"><img src="${esc(imageData)}" alt="" style="${cropStyle}"><span class="avatar-editor-crosshair" aria-hidden="true"></span></div><div class="avatar-editor-preview-caption">Перетащите фото внутри круга</div><div class="avatar-editor-result"><span class="header-avatar-frame"><img src="${esc(imageData)}" alt="" style="${cropStyle}"></span><span><b>Предпросмотр</b><small>Аватар в шапке</small></span></div></div><div class="avatar-editor-controls"><label class="avatar-editor-slider"><span>Масштаб <b data-avatar-editor-value="zoom">1.0×</b></span><input type="range" min="1.1" max="3" step="0.05" value="${avatarEditorDraft.crop.zoom}" data-avatar-editor-crop="zoom" aria-label="Масштаб аватарки"></label><label class="avatar-editor-slider"><span>По горизонтали <b data-avatar-editor-value="x">50%</b></span><input type="range" min="0" max="100" step="1" value="${avatarEditorDraft.crop.x}" data-avatar-editor-crop="x" aria-label="Кадр по горизонтали"></label><label class="avatar-editor-slider"><span>По вертикали <b data-avatar-editor-value="y">50%</b></span><input type="range" min="0" max="100" step="1" value="${avatarEditorDraft.crop.y}" data-avatar-editor-crop="y" aria-label="Кадр по вертикали"></label><button type="button" class="avatar-editor-reset rp" data-a="avatarEditReset">Сбросить кадр</button></div></div><footer class="avatar-editor-footer"><button type="button" class="avatar-editor-cancel rp" data-a="avatarEditCancel">Отмена</button><button type="button" class="avatar-editor-save rp" data-a="avatarEditSave">${ic('check',18,2)}<span>Сохранить фото</span></button></footer></div>`;
+  dialog.innerHTML=`<div class="avatar-editor-card"><header class="avatar-editor-head"><span class="avatar-editor-mark">${ic('user',22,2)}</span><div><small>АККАУНТ · ${role==='admin'?'ПОВАР':'КЛИЕНТ'}</small><h2 id="avatar-editor-title">Настроить аватар</h2></div><button type="button" class="avatar-editor-close rp" data-a="avatarEditCancel" aria-label="Закрыть">${ic('close',20)}</button></header><div class="avatar-editor-body"><div class="avatar-editor-preview-wrap"><div class="avatar-editor-stage" aria-label="Перетащите фото, чтобы выбрать кадр"><img src="${esc(imageData)}" alt="" style="${cropStyle}"><span class="avatar-editor-crosshair" aria-hidden="true"></span></div><div class="avatar-editor-preview-caption">${IS_NATIVE?'Двигайте одним пальцем · щипок двумя для масштаба':'Перетащите фото внутри круга'}</div><div class="avatar-editor-result"><span class="header-avatar-frame"><img src="${esc(imageData)}" alt="" style="${cropStyle}"></span><span><b>Предпросмотр</b><small>Аватар в шапке</small></span></div></div><div class="avatar-editor-controls"><label class="avatar-editor-slider"><span>Масштаб <b data-avatar-editor-value="zoom">1.0×</b></span><input type="range" min="1.1" max="3" step="0.05" value="${avatarEditorDraft.crop.zoom}" data-avatar-editor-crop="zoom" aria-label="Масштаб аватарки"></label><label class="avatar-editor-slider"><span>По горизонтали <b data-avatar-editor-value="x">50%</b></span><input type="range" min="0" max="100" step="1" value="${avatarEditorDraft.crop.x}" data-avatar-editor-crop="x" aria-label="Кадр по горизонтали"></label><label class="avatar-editor-slider"><span>По вертикали <b data-avatar-editor-value="y">50%</b></span><input type="range" min="0" max="100" step="1" value="${avatarEditorDraft.crop.y}" data-avatar-editor-crop="y" aria-label="Кадр по вертикали"></label><button type="button" class="avatar-editor-reset rp" data-a="avatarEditReset">Сбросить кадр</button></div></div><footer class="avatar-editor-footer"><button type="button" class="avatar-editor-cancel rp" data-a="avatarEditCancel">Отмена</button><button type="button" class="avatar-editor-save rp" data-a="avatarEditSave">${ic('check',18,2)}<span>Сохранить фото</span></button></footer></div>`;
   const stage=dialog.querySelector('.avatar-editor-stage');
-  stage.onpointerdown=event=>{if(event.target.closest('button,input'))return;event.preventDefault();stage.setPointerCapture?.(event.pointerId);avatarEditorDraft.drag={x:event.clientX,y:event.clientY,cropX:avatarEditorDraft.crop.x,cropY:avatarEditorDraft.crop.y,width:stage.getBoundingClientRect().width}};
-  stage.onpointermove=event=>{const drag=avatarEditorDraft?.drag;if(!drag)return;const factor=100/Math.max(1,drag.width);avatarEditorDraft.crop.x=Math.max(0,Math.min(100,drag.cropX-(event.clientX-drag.x)*factor));avatarEditorDraft.crop.y=Math.max(0,Math.min(100,drag.cropY-(event.clientY-drag.y)*factor));applyAvatarEditorCrop()};
-  stage.onpointerup=stage.onpointercancel=()=>{if(avatarEditorDraft)avatarEditorDraft.drag=null};
+  stage.onpointerdown=event=>avatarEditorPointerDown(stage,event);
+  stage.onpointermove=event=>avatarEditorPointerMove(stage,event);
+  stage.onpointerup=stage.onpointercancel=event=>avatarEditorPointerEnd(stage,event);
   applyAvatarEditorCrop();if(!dialog.open)try{dialog.showModal()}catch{}
 }
 function cancelAvatarEditor(){avatarEditorDraft=null;const dialog=$('#avatarEditorDialog');if(dialog?.open)dialog.close()}
@@ -2679,7 +2706,7 @@ document.addEventListener('pointermove',e=>moveDialogDrag(e.clientY,e,e.pointerI
 document.addEventListener('pointerup',e=>{if(dg&&(dg.id==null||e.pointerId===dg.id))finishDialogDrag()});
 document.addEventListener('pointercancel',e=>{if(dg&&(dg.id==null||e.pointerId===dg.id))finishDialogDrag(true)});
 document.addEventListener('touchstart',e=>{
-  const t=e.changedTouches[0],d=e.target.closest('dialog[open]');if(t&&d&&d!==introDlg)beginDialogDrag(d,e.target,t.clientY,t.identifier,true);
+  const t=e.changedTouches[0],d=e.target.closest('dialog[open]');if(t&&d&&d!==introDlg&&!d.classList.contains('avatar-editor-dialog'))beginDialogDrag(d,e.target,t.clientY,t.identifier,true);
 },{passive:true});
 document.addEventListener('touchmove',e=>{if(dg&&dg.id!=null){const t=[...e.touches].find(x=>x.identifier===dg.id);if(t)moveDialogDrag(t.clientY,e,dg.id)}},{passive:false});
 document.addEventListener('touchend',e=>{if(dg&&e.changedTouches[0]?.identifier===dg.id)finishDialogDrag()},{passive:true});

@@ -3240,6 +3240,15 @@ dialog.avatar-editor-dialog::backdrop{background:color-mix(in srgb,var(--os) 38%
 .avatar-editor-cancel{border:1px solid color-mix(in srgb,var(--ol) 28%,transparent);background:var(--sc);color:var(--os)}
 .avatar-editor-save{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid color-mix(in srgb,var(--p) 60%,var(--ol));background:var(--p);color:var(--op);box-shadow:0 4px 14px color-mix(in srgb,var(--p) 24%,transparent)}
 
+/* Native OTA update prompt mirrors the website's version, changelog and progress card. */
+dialog.native-update-dialog{position:fixed;margin:auto;width:min(440px,calc(100vw - 34px));max-width:none;max-height:min(86dvh,720px);padding:0;overflow:auto;border:1px solid color-mix(in srgb,var(--p) 16%,var(--ol));border-radius:32px;background:color-mix(in srgb,var(--s) 96%,var(--sc));color:var(--os);box-shadow:0 24px 80px color-mix(in srgb,var(--os) 23%,transparent)}
+dialog.native-update-dialog::backdrop{background:color-mix(in srgb,var(--os) 34%,transparent);backdrop-filter:blur(5px)}
+dialog.native-update-dialog.ota-downloading .web-update-progress span{width:38%!important;transform:translateX(0);animation:otaUpdateSweep 1s ease-in-out infinite alternate}
+@keyframes otaUpdateSweep{to{transform:translateX(160%)}}
+.avatar-editor-dialog.native-avatar-editor .avatar-editor-slider{display:none}
+.avatar-editor-dialog.native-avatar-editor .avatar-editor-controls{grid-template-columns:1fr;gap:0}
+@media(max-width:420px){dialog.native-update-dialog{width:calc(100vw - 34px);border-radius:32px}.avatar-editor-dialog.native-avatar-editor .avatar-editor-controls{padding:10px 12px}}
+
 /* Android phones: keep refrigerator controls and tab labels inside their cells. */
 @media(max-width:600px){
   body:has(.fridge-card) header #rl{display:none}

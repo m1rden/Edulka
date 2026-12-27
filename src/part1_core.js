@@ -1,6 +1,6 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.5.117';
-const APP_UPDATE_NOTE='Ползунок насыщенности центрирован на исходном цвете и регулирует его в обе стороны.';
+const APP_VER='v7.5.118';
+const APP_UPDATE_NOTE='Обновление на Android оформлено в стиле веб-версии; кадрирование аватара поддерживает перетаскивание и pinch-зум.';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_NATIVE=!!window.Capacitor?.isNativePlatform?.();
