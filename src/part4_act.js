@@ -1,7 +1,7 @@
 /* ================= Диалоги ================= */
 const dlg=$('#dlg'),dlg2=$('#dlg2'),introDlg=$('#introDlg');let xArm=0,bodyWidthBeforeModal=null,introReturnFocus=null,introStep=1,introRoleChoice='',introRevealTimer=0,introOriginTab=0,introHistory=[],guideLoginTimer=0,guideCopyResetTimer=0,soloDoneEntranceTimer=0,soloDoneBlobAnimation=null;
-const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();let guideCameraStream=null,guideCameraTimer=0,guideCameraToken=0,guideFilePickerActive=false,guideFilePickerEscapeUntil=0;
-function guideWifiSvg(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.859a10 10 0 0 1 14 0"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path></svg>'}
+const guideData={url:'',key:'',verified:false,login:'',pass:'',scanned:false,manual:false,clientLogin:'',clientPass:''},guideChecks=new Set();let guideCameraStream=null,guideCameraTimer=0,guideCameraToken=0,guideVerifyToken=0,guideFilePickerActive=false,guideFilePickerEscapeUntil=0;
+function guideWifiSvg(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.859a10 10 0 0 1 14 0"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path></svg>'}
 function resetGuideCopyButton(){clearTimeout(guideCopyResetTimer);guideCopyResetTimer=0;const button=introDlg?.querySelector('[data-a="guideCopySql"]');if(!button)return;button.classList.remove('copied');const label=button.querySelector('.guide-copy-label');if(label)label.textContent='Копировать'}
 function paintWelcomeRoleChoices(){
   const choices=[...(introDlg?.querySelectorAll('.intro-role-choice')||[])],firstChoice=choices[0];
@@ -14,6 +14,7 @@ introDlg?.addEventListener('keydown',e=>{
   if(!e.target.closest('.intro-role-options')||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
   e.preventDefault();const next=introRoleChoice==='admin'?'guest':'admin';setWelcomeRole(next);introDlg.querySelector(`.intro-role-choice[data-id="${next}"]`)?.focus();
 });
+introDlg?.addEventListener('scroll',e=>{if(e.target.matches?.('.guide-sql-scroll pre'))syncGuideSqlScrollbar(e.target)},true);
 function decorateGuideIcons(page){
   const iconNames={book:'menu',dice:'refresh',eye:'info',eyeoff:'info'};
   page?.querySelectorAll('[data-guide-icon]').forEach(node=>{if(node.dataset.iconReady)return;node.dataset.iconReady='1';node.innerHTML=ic(iconNames[node.dataset.guideIcon]||node.dataset.guideIcon||'info',+(node.dataset.size||20),1.8)});
@@ -97,6 +98,12 @@ function updateWelcomeProgress(step,bar){
   if(+bar.dataset.progressSteps!==plan.total||bar.children.length!==plan.total){bar.dataset.progressSteps=plan.total;bar.innerHTML=Array.from({length:plan.total},()=>'<span><i></i></span>').join('')}
   [...bar.children].forEach((segment,index)=>segment.classList.toggle('done',index<plan.done));
 }
+function syncGuideSqlScrollbar(pre){
+  if(!pre)return;const wrapper=pre.closest('.guide-sql-scroll'),track=wrapper?.querySelector('.guide-sql-scrollbar'),thumb=track?.querySelector('.guide-sql-scroll-thumb');if(!wrapper||!track||!thumb)return;
+  if(!track.dataset.dragReady){track.dataset.dragReady='1';track.addEventListener('pointerdown',e=>{if(!e.target.closest('.guide-sql-scroll-thumb'))return;e.preventDefault();const node=e.target.closest('.guide-sql-scroll-thumb');track._guideDrag={y:e.clientY,scroll:pre.scrollTop};node.setPointerCapture?.(e.pointerId)});track.addEventListener('pointermove',e=>{const drag=track._guideDrag;if(!drag)return;const max=pre.scrollHeight-pre.clientHeight,usable=Math.max(1,wrapper.clientHeight-24),thumbHeight=thumb.getBoundingClientRect().height;pre.scrollTop=drag.scroll+(e.clientY-drag.y)*max/Math.max(1,usable-thumbHeight)});for(const event of ['pointerup','pointercancel','lostpointercapture'])track.addEventListener(event,()=>{track._guideDrag=null})}
+  const max=pre.scrollHeight-pre.clientHeight,usable=Math.max(0,wrapper.clientHeight-24),height=max>0?Math.min(usable,Math.max(28,usable*pre.clientHeight/pre.scrollHeight)):usable;
+  const top=12+(max>0?(usable-height)*(pre.scrollTop/max):0);thumb.style.height=`${Math.max(0,height)}px`;thumb.style.top=`${top}px`;thumb.classList.toggle('is-scrollable',max>0);
+}
 function setWelcomeStep(step,animate=true,replayText=true){
   const previous=introStep;introStep=Math.max(1,Math.min(16,Math.round(+step)||1));
   if(previous===13&&introStep!==13)stopGuideCamera();
@@ -114,6 +121,7 @@ function setWelcomeStep(step,animate=true,replayText=true){
   const descriptionId=introStep===1?'intro-description':introStep===2?'intro-how-description':introStep===3?'intro-role-description':null;
   if(titleId)introDlg?.setAttribute('aria-labelledby',titleId);if(descriptionId)introDlg?.setAttribute('aria-describedby',descriptionId);else introDlg?.removeAttribute('aria-describedby');
   if(introStep===3)paintWelcomeRoleChoices();
+  if(introStep===6)requestAnimationFrame(()=>syncGuideSqlScrollbar(introDlg?.querySelector('.guide-sql-scroll pre')));
   const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);decorateGuideIcons(page);if(introStep===6)page?.querySelectorAll('.guide-sql-line').forEach((line,index)=>line.style.setProperty('--guide-sql-delay',`${index*36}ms`));if(introStep===11)decorateGuideIcons(choiceActions);syncGuideFields();if(introStep===13&&previous!==13)guideScanMode(guideDefaultScanMode());
   if(animate&&page&&introStep>1){void page.offsetWidth;page.classList.add('intro-page-enter');if(introStep===16)replaySoloDoneEntrance(page)}
   else if(animate&&page&&introStep===1&&previous>1){void page.offsetWidth;page.classList.add('intro-page-return')}
@@ -145,7 +153,7 @@ function guideSetInput(name,value){
   if(!keyMap[name])return;
   guideData[name]=value;
   if(name==='manualUrl')guideData.url=value;if(name==='manualKey')guideData.key=value;
-  if(name==='url'||name==='key'){guideData.verified=false;const status=introDlg?.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok');status.innerHTML=`${guideWifiSvg()}<span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button>`}}
+  if(name==='url'||name==='key'){guideVerifyToken++;guideData.verified=false;const status=introDlg?.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok','pending','error');status.innerHTML=`${guideWifiSvg()}<span class="guide-verify-message">Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify"><span class="guide-verify-button-label">Проверить</span></button>`}}
   updateGuideStrength();updateGuideNav();
 }
 function updateGuideStrength(){
@@ -177,23 +185,30 @@ function guideKeyIsPublic(value){
 }
 function setGuideVerifyStatus(kind,message){
   const status=introDlg?.querySelector('[data-guide-verify-state]');if(!status)return;
-  status.classList.toggle('ok',kind==='ok');const icon=kind==='ok'?'check':kind==='error'?'warn':'refresh';
-  status.innerHTML=`${ic(icon,18)}<span>${message}</span>${kind==='pending'?'':'<button type="button" data-a="guideVerify">Проверить</button>'}`;
+  status.classList.remove('ok','pending','error');status.classList.add(kind);
+  if(kind==='ok'){
+    status.innerHTML='<span class="guide-verify-success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"></path></svg></span><span class="guide-verify-copy"><strong>Хранилище отвечает</strong><span>Соединение установлено</span></span>';
+    return;
+  }
+  const icon=kind==='pending'?guideWifiSvg():ic(kind==='error'?'warn':'refresh',18);
+  const button=kind==='pending'?'<button type="button" data-a="guideVerify" disabled><span class="guide-verify-spinner" aria-hidden="true"></span><span class="guide-verify-button-label">Проверяем</span></button>':'<button type="button" data-a="guideVerify"><span class="guide-verify-button-label">Проверить</span></button>';
+  status.innerHTML=`${icon}<span class="guide-verify-message">${message}</span>${button}`;
 }
 async function guideVerify(){
   const urlInput=introDlg?.querySelector('[data-guide-field="url"]'),keyInput=introDlg?.querySelector('[data-guide-field="key"]'),url=normalizeGuideUrl(urlInput?.value),key=keyInput?.value.trim();
   if(!url||!key||!guideKeyIsPublic(key)){setGuideVerifyStatus('error',!url?'Введите корректный URL проекта.':!key?'Введите публичный ключ.':'Этот ключ нельзя использовать в приложении. Нужен публичный ключ.');return}
-  guideData.url=url;guideData.key=key;guideData.verified=false;setGuideVerifyStatus('pending','Проверяем соединение с Supabase…');
+  guideData.url=url;guideData.key=key;guideData.verified=false;const token=++guideVerifyToken;setGuideVerifyStatus('pending','Проверяем соединение');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   try{
     /* Health endpoint checks the project API key itself; no Supabase user account/session is needed. */
     const response=await fetch(`${url}/auth/v1/health`,{method:'GET',headers:{apikey:key,Accept:'application/json'},cache:'no-store',signal:controller.signal});
     if(!response.ok){const failure=new Error(`HTTP ${response.status}`);failure.status=response.status;throw failure}
-    guideData.verified=true;setGuideVerifyStatus('ok','Соединение с Supabase установлено.');
+    if(token!==guideVerifyToken)return;guideData.verified=true;setGuideVerifyStatus('ok','Соединение с Supabase установлено.');
   }catch(error){
+    if(token!==guideVerifyToken)return;
     const message=error?.name==='AbortError'?'Сервер не ответил вовремя. Проверьте соединение и URL.':error?.status===401?'Supabase отклонил API-ключ. Для проверки аккаунт не нужен: убедитесь, что это publishable/anon ключ именно этого проекта.':error?.status===403?'Supabase запретил доступ к API проекта. Проверьте ключ и настройки API.':error?.status===404?'Проект не найден по этому URL. Проверьте адрес Supabase.':'Не удалось подключиться. Проверьте URL, ключ и соединение.';
     setGuideVerifyStatus('error',message);
-  }finally{clearTimeout(timer);syncGuideFields()}
+  }finally{clearTimeout(timer);if(token===guideVerifyToken)syncGuideFields()}
 }
 function guideIsMobileDevice(){return!!navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&(navigator.maxTouchPoints||0)>1)}
 function guideDefaultScanMode(){return guideIsMobileDevice()?'scan':'manual'}
@@ -320,9 +335,9 @@ async function shareCookInstruction(){
 }
 function openWelcome(){
   if(!introDlg||introDlg.open)return;
-  resetGuideCopyButton();introReturnFocus=document.activeElement;introOriginTab=tab;introHistory=[];guideChecks.clear();guideData.verified=false;guideData.scanned=false;guideData.manual=false;
+  resetGuideCopyButton();guideVerifyToken++;introReturnFocus=document.activeElement;introOriginTab=tab;introHistory=[];guideChecks.clear();guideData.verified=false;guideData.scanned=false;guideData.manual=false;
   introDlg.querySelectorAll('.guide-check-item').forEach(item=>{item.classList.remove('done');item.setAttribute('aria-pressed','false');const number=item.querySelector(':scope > span:first-child');if(number)number.textContent=String(+item.dataset.guideCheck+1)});const count=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(count)count.textContent='0';if(bar)bar.style.width='0%';
-  const status=introDlg.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok');status.innerHTML=`${guideWifiSvg()}<span>Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify">Проверить</button>`}
+  const status=introDlg.querySelector('[data-guide-verify-state]');if(status){status.classList.remove('ok','pending','error');status.innerHTML=`${guideWifiSvg()}<span class="guide-verify-message">Проверьте, что всё подключилось</span><button type="button" data-a="guideVerify"><span class="guide-verify-button-label">Проверить</span></button>`}
   const found=introDlg.querySelector('.guide-found'),scan=introDlg.querySelector('.guide-scan-panel'),again=introDlg.querySelector('[data-a="guideScanAgain"]');if(found)found.hidden=true;if(again)again.hidden=true;scan?.classList.remove('found');
   introRoleChoice='';syncGuideFields();setWelcomeStep(1,false);
   try{lockPage();introDlg.showModal();revealIntroText();requestAnimationFrame(()=>$('#intro-title')?.focus({preventScroll:true}))}
@@ -1892,6 +1907,8 @@ const A={
   guideCheck:(id,button)=>{const key=String(id),checked=!guideChecks.has(key);checked?guideChecks.add(key):guideChecks.delete(key);button.classList.toggle('done',checked);button.setAttribute('aria-pressed',String(checked));const number=button.querySelector(':scope > span:first-child');if(number)number.textContent=checked?'✓':String(+id+1);const count=guideChecks.size,display=introDlg.querySelector('[data-guide-check-count]'),bar=introDlg.querySelector('.guide-check-progress span');if(display)display.textContent=count;if(bar)bar.style.width=(count/4*100)+'%';updateGuideNav()},
   guideCopySql:async(_,button)=>{const codeNode=introDlg.querySelector('.guide-code-card code'),code=codeNode?[...codeNode.querySelectorAll('.guide-sql-line')].map(line=>line.textContent).join('\n'):'';let copied=false;try{await navigator.clipboard.writeText(code);copied=true}catch(e){const field=document.createElement('textarea');field.value=code;field.style.cssText='position:fixed;opacity:0';document.body.appendChild(field);field.select();try{copied=document.execCommand('copy')}catch(_){}field.remove()}if(!copied){T('Не удалось скопировать скрипт');return}const label=button.querySelector('.guide-copy-label');clearTimeout(guideCopyResetTimer);button.classList.remove('copied');if(label)label.textContent='Копировать';void button.offsetWidth;if(label)label.textContent='Скопировано!';button.classList.add('copied');guideCopyResetTimer=setTimeout(resetGuideCopyButton,2400)},
   guideVerify:()=>guideVerify(),
+  guideSqlTop:()=>{const pre=introDlg?.querySelector('.guide-sql-scroll pre');if(pre)pre.scrollTo({top:0,behavior:'smooth'})},
+  guideSqlBottom:()=>{const pre=introDlg?.querySelector('.guide-sql-scroll pre');if(pre)pre.scrollTo({top:pre.scrollHeight,behavior:'smooth'})},
   guideGeneratePass:()=>{const chars='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';guideData.pass=Array.from({length:10},()=>chars[Math.floor(Math.random()*chars.length)]).join('');syncGuideFields()},
   guideTogglePass:(_,button)=>{const input=introDlg.querySelector('[data-guide-field="pass"]');if(!input)return;input.type=input.type==='password'?'text':'password';button.setAttribute('aria-label',input.type==='password'?'Показать пароль':'Скрыть пароль');button.innerHTML=ic(input.type==='password'?'info':'info',18)},
   guideToggleClientPass:(_,button)=>{const input=introDlg.querySelector('[data-guide-field="clientPass"]');if(!input)return;input.type=input.type==='password'?'text':'password';button.setAttribute('aria-label',input.type==='password'?'Показать пароль':'Скрыть пароль')},

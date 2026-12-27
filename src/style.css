@@ -2957,3 +2957,37 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-screen[data-intro-page="7"] .guide-verify-row.ok{background:color-mix(in srgb,#c6f1d3 72%,var(--sc));color:#124b29}
 .guide-screen[data-intro-page="7"] .guide-verify-row.ok>svg{color:#1d6b3b}
 @media(max-width:390px){.guide-screen[data-intro-page="7"]{gap:17px}.guide-screen[data-intro-page="7"] .guide-section-copy p{font-size:14px}.guide-screen[data-intro-page="7"] .guide-field input{height:52px}.guide-screen[data-intro-page="7"] .guide-warning{gap:10px;padding:13px;font-size:12px}.guide-screen[data-intro-page="7"] .guide-verify-row{gap:9px;padding-inline:12px;font-size:12px}.guide-screen[data-intro-page="7"] .guide-verify-row button{min-height:38px;padding-inline:12px}}
+
+/* Keep a tactile, always-visible SQL scrollbar even on platforms that hide native scrollbars. */
+.guide-screen[data-intro-page="6"] .guide-code-card::after{content:none}
+.guide-screen[data-intro-page="6"] .guide-sql-scroll{position:relative;min-width:0}
+.guide-screen[data-intro-page="6"] .guide-code-card pre{padding-right:32px;scrollbar-width:none;scrollbar-gutter:auto}
+.guide-screen[data-intro-page="6"] .guide-code-card pre::-webkit-scrollbar{display:none;width:0;height:0}
+.guide-screen[data-intro-page="6"] .guide-sql-scrollbar{position:absolute;z-index:3;top:0;right:4px;bottom:0;width:14px;pointer-events:none;background:linear-gradient(to bottom,transparent 12px,#e5e9ee 12px,#e5e9ee calc(100% - 12px),transparent calc(100% - 12px))}
+.guide-screen[data-intro-page="6"] .guide-sql-scroll-arrow,.guide-screen[data-intro-page="6"] .guide-sql-scroll-arrow-bottom{position:absolute;z-index:4;right:4px;display:block;width:14px;height:12px;padding:0;border:0;border-radius:0;background:#e5e9ee;cursor:pointer}
+.guide-screen[data-intro-page="6"] .guide-sql-scroll-arrow{top:0;right:0}
+.guide-screen[data-intro-page="6"] .guide-sql-scroll-arrow-bottom{bottom:0}
+.guide-screen[data-intro-page="6"] .guide-sql-scroll-arrow::before,.guide-screen[data-intro-page="6"] .guide-sql-scroll-arrow-bottom::before{position:absolute;left:4px;width:0;height:0;border-right:3px solid transparent;border-left:3px solid transparent;content:""}
+.guide-screen[data-intro-page="6"] .guide-sql-scroll-arrow::before{top:3px;border-bottom:4px solid #76869a}
+.guide-screen[data-intro-page="6"] .guide-sql-scroll-arrow-bottom::before{top:4px;border-top:4px solid #76869a}
+.guide-screen[data-intro-page="6"] .guide-sql-scroll-thumb{position:absolute;top:12px;left:2px;width:10px;min-height:28px;border-radius:99px;background:#aebccc;pointer-events:auto;touch-action:none;cursor:grab;transition:background .2s}
+.guide-screen[data-intro-page="6"] .guide-sql-scroll-thumb.is-scrollable{background:#aebccc}
+.guide-screen[data-intro-page="6"] .guide-sql-scroll-arrow:hover,.guide-screen[data-intro-page="6"] .guide-sql-scroll-arrow-bottom:hover{background:#d7dfe8}
+.guide-screen[data-intro-page="7"] .guide-verify-row>svg{width:24px;height:24px;flex:none;stroke-width:1.8;color:#9aa5b2;transition:color .3s}
+.guide-screen[data-intro-page="7"] .guide-verify-row .guide-verify-message{flex:1;min-width:0}
+.guide-screen[data-intro-page="7"] .guide-verify-row button{display:inline-flex;min-width:88px;align-items:center;justify-content:center;gap:8px;transition:min-width .38s cubic-bezier(.2,.8,.2,1),padding .38s,background .25s,transform .25s}
+.guide-screen[data-intro-page="7"] .guide-verify-row button:active{transform:scale(.96)}
+.guide-screen[data-intro-page="7"] .guide-verify-row.error>svg{color:#bd5a45}
+.guide-screen[data-intro-page="7"] .guide-verify-row.pending>svg{color:#8e9aa8;animation:guideWifiPulse 1.45s ease-in-out infinite}
+.guide-screen[data-intro-page="7"] .guide-verify-row.pending button{min-width:132px;padding-inline:18px;background:var(--guide-primary,var(--p));color:var(--op);opacity:1}
+.guide-screen[data-intro-page="7"] .guide-verify-spinner{width:14px;height:14px;flex:none;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:guideVerifySpin .8s linear infinite}
+.guide-screen[data-intro-page="7"] .guide-verify-row.ok{min-height:72px;gap:13px;padding:11px 16px;background:color-mix(in srgb,#c6f1d3 72%,var(--sc));color:#124b29}
+.guide-screen[data-intro-page="7"] .guide-verify-success-icon{display:grid;width:38px;height:38px;flex:none;place-items:center;border-radius:50%;background:#218449;color:white;box-shadow:0 4px 12px #2184492b;animation:guideVerifySuccess .48s cubic-bezier(.2,.8,.2,1) both}
+.guide-screen[data-intro-page="7"] .guide-verify-success-icon svg{width:21px;height:21px}
+.guide-screen[data-intro-page="7"] .guide-verify-copy{display:grid;gap:3px;min-width:0}
+.guide-screen[data-intro-page="7"] .guide-verify-copy strong{font:800 14px/1.2 var(--f);color:#124b29}
+.guide-screen[data-intro-page="7"] .guide-verify-copy>span{font:500 12px/1.3 var(--f);color:#326044}
+@keyframes guideVerifySpin{to{transform:rotate(360deg)}}
+@keyframes guideWifiPulse{0%,100%{opacity:.52;color:#9aa5b2;transform:scale(.94)}45%{opacity:1;color:var(--guide-primary,var(--p));transform:scale(1.08)}70%{opacity:.75;color:color-mix(in srgb,var(--guide-primary,var(--p)) 70%,#9aa5b2)}}
+@keyframes guideVerifySuccess{0%{opacity:0;transform:scale(.55)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.guide-screen[data-intro-page="7"] .guide-verify-row button,.guide-screen[data-intro-page="7"] .guide-verify-success-icon{transition:none;animation:none}.guide-screen[data-intro-page="7"] .guide-verify-row.pending>svg,.guide-screen[data-intro-page="7"] .guide-verify-spinner{animation:none}}
