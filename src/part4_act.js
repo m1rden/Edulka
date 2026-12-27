@@ -183,6 +183,7 @@ function guideKeyIsPublic(value){
   const parts=key.split('.');if(parts.length===3){try{const payload=JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));if(payload.role==='service_role')return false}catch{}}
   return true;
 }
+async function waitForGuideVerifyMinimum(startedAt){const remaining=750-(Date.now()-startedAt);if(remaining>0)await new Promise(resolve=>setTimeout(resolve,remaining))}
 function setGuideVerifyStatus(kind,message){
   const status=introDlg?.querySelector('[data-guide-verify-state]');if(!status)return;
   status.classList.remove('ok','pending','error');status.classList.add(kind);
@@ -198,14 +199,15 @@ async function guideVerify(){
   const urlInput=introDlg?.querySelector('[data-guide-field="url"]'),keyInput=introDlg?.querySelector('[data-guide-field="key"]'),url=normalizeGuideUrl(urlInput?.value),key=keyInput?.value.trim();
   if(!url||!key||!guideKeyIsPublic(key)){setGuideVerifyStatus('error',!url?'Введите корректный URL проекта.':!key?'Введите публичный ключ.':'Этот ключ нельзя использовать в приложении. Нужен публичный ключ.');return}
   guideData.url=url;guideData.key=key;guideData.verified=false;const token=++guideVerifyToken;setGuideVerifyStatus('pending','Проверяем соединение');
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+  const startedAt=Date.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   try{
     /* Health endpoint checks the project API key itself; no Supabase user account/session is needed. */
     const response=await fetch(`${url}/auth/v1/health`,{method:'GET',headers:{apikey:key,Accept:'application/json'},cache:'no-store',signal:controller.signal});
+    await waitForGuideVerifyMinimum(startedAt);if(token!==guideVerifyToken)return;
     if(!response.ok){const failure=new Error(`HTTP ${response.status}`);failure.status=response.status;throw failure}
-    if(token!==guideVerifyToken)return;guideData.verified=true;setGuideVerifyStatus('ok','Соединение с Supabase установлено.');
+    guideData.verified=true;setGuideVerifyStatus('ok','Соединение с Supabase установлено.');
   }catch(error){
-    if(token!==guideVerifyToken)return;
+    if(token!==guideVerifyToken)return;await waitForGuideVerifyMinimum(startedAt);if(token!==guideVerifyToken)return;
     const message=error?.name==='AbortError'?'Сервер не ответил вовремя. Проверьте соединение и URL.':error?.status===401?'Supabase отклонил API-ключ. Для проверки аккаунт не нужен: убедитесь, что это publishable/anon ключ именно этого проекта.':error?.status===403?'Supabase запретил доступ к API проекта. Проверьте ключ и настройки API.':error?.status===404?'Проект не найден по этому URL. Проверьте адрес Supabase.':'Не удалось подключиться. Проверьте URL, ключ и соединение.';
     setGuideVerifyStatus('error',message);
   }finally{clearTimeout(timer);if(token===guideVerifyToken)syncGuideFields()}

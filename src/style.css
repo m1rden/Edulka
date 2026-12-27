@@ -2991,3 +2991,9 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 @keyframes guideWifiPulse{0%,100%{opacity:.52;color:#9aa5b2;transform:scale(.94)}45%{opacity:1;color:var(--guide-primary,var(--p));transform:scale(1.08)}70%{opacity:.75;color:color-mix(in srgb,var(--guide-primary,var(--p)) 70%,#9aa5b2)}}
 @keyframes guideVerifySuccess{0%{opacity:0;transform:scale(.55)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.guide-screen[data-intro-page="7"] .guide-verify-row button,.guide-screen[data-intro-page="7"] .guide-verify-success-icon{transition:none;animation:none}.guide-screen[data-intro-page="7"] .guide-verify-row.pending>svg,.guide-screen[data-intro-page="7"] .guide-verify-spinner{animation:none}}
+.guide-screen[data-intro-page="7"] .guide-verify-row,.guide-screen[data-intro-page="7"] .guide-verify-row.ok{min-height:72px}
+.guide-screen[data-intro-page="7"] .guide-verify-row.error{border-color:color-mix(in srgb,#bd5a45 34%,transparent);animation:guideVerifyErrorIn .46s cubic-bezier(.2,.8,.2,1) both}
+.guide-screen[data-intro-page="7"] .guide-verify-row.error>svg{animation:guideVerifyErrorIcon .48s cubic-bezier(.2,.8,.2,1) both}
+@keyframes guideVerifyErrorIn{0%{opacity:.72;transform:translateY(5px) scale(.985)}65%{opacity:1;transform:translateY(-1px) scale(1.005)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes guideVerifyErrorIcon{0%{transform:scale(.72) rotate(-12deg)}60%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.guide-screen[data-intro-page="7"] .guide-verify-row.error,.guide-screen[data-intro-page="7"] .guide-verify-row.error>svg{animation:none}}
