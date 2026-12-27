@@ -17,7 +17,7 @@ function sbUserError(error){
   return`Ошибка Supabase: ${raw.slice(0,260)}`;
 }
 const SB={
-  client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,writeChain:Promise.resolve(),photoVerified:new Set(),lastWriteError:'',guideOpen:false,guideStep:1,statusMsg:'',animAction:'',animTimer:0,orbitStopping:false,
+  client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,writeChain:Promise.resolve(),photoVerified:new Set(),lastWriteError:'',guideOpen:false,guideStep:1,statusMsg:'',missingPhotoPaths:[],animAction:'',animTimer:0,orbitStopping:false,
   form:{url:S.sbUrl||'',key:S.sbKey||'',email:'',password:''},
   configure(url,key){
     const cleanUrl=String(url||'').trim().replace(/\/+$/,'');
@@ -99,11 +99,11 @@ const SB={
     await PH.set('sb-uploaded-'+key,true);this.photoVerified.add(key);return `@sb:${path}`;
   },
   async localizePhotos(snapshot){
-    const copy=JSON.parse(JSON.stringify(snapshot)),seen=new Map();
+    const copy=JSON.parse(JSON.stringify(snapshot)),seen=new Map(),missing=new Set();
     const visit=async obj=>{if(!obj||typeof obj!=='object')return obj;
       if(Array.isArray(obj)){for(let i=0;i<obj.length;i++)obj[i]=await visit(obj[i]);return obj}
       for(const k of Object.keys(obj)){const v=obj[k];if(k==='photo'&&typeof v==='string'&&v.startsWith('@sb:')){
-          const path=v.slice(4);let ref=seen.get(path);if(!ref){const id='sb-'+path.replace(/[^a-z0-9-]/gi,'-');let blob=await PH.get(id);if(!(blob instanceof Blob)){const {data,error}=await this.client.storage.from('edulka-photos').download(path);if(error){if(/object not found/i.test(String(error.message||error)))throw new Error(`Фото не найдено в Supabase Storage: edulka-photos/${path}. Проверьте наличие файла и Storage/RLS-политики.`);throw error}blob=data;await PH.set(id,blob)}if(!IMGC[id])IMGC[id]=URL.createObjectURL(blob);ref='@idb:'+id;seen.set(path,ref)}obj[k]=ref;
+          const path=v.slice(4);if(missing.has(path)){obj[k]='';continue}let ref=seen.get(path);if(!ref){const id='sb-'+path.replace(/[^a-z0-9-]/gi,'-');let blob=await PH.get(id);if(!(blob instanceof Blob)){const {data,error}=await this.client.storage.from('edulka-photos').download(path);if(error){if(/object not found/i.test(String(error.message||error))||String(error.statusCode||error.status||'')==='404'){this.missingPhotoPaths=this.missingPhotoPaths||[];if(!this.missingPhotoPaths.includes(path))this.missingPhotoPaths.push(path);missing.add(path);obj[k]='';continue}throw error}blob=data;await PH.set(id,blob)}if(!IMGC[id])IMGC[id]=URL.createObjectURL(blob);ref='@idb:'+id;seen.set(path,ref)}obj[k]=ref;
         }else if(v&&typeof v==='object')obj[k]=await visit(v)}return obj};
     return visit(copy);
   },
@@ -129,7 +129,7 @@ const SB={
     return true;
   },
   async fullSync(writeBack=true){
-    await this.assertFamilyMember();
+    await this.assertFamilyMember();this.missingPhotoPaths=[];
     const {data,error}=await this.client.from('edulka_device_snapshots').select('device_id,snapshot,updated_at').eq('channel',APP_CHANNEL).order('updated_at',{ascending:true});
     if(error)throw error;
     const before=this.signature();
@@ -161,7 +161,7 @@ const SB={
     this.requireReady();
     await this.attachChannel();
     await this.fullSync(true);
-    S.sbPilot=true;S.sbErr='';save(1);
+    S.sbPilot=true;S.sbErr='';this.statusMsg=this.missingPhotoPaths.length?`Синхронизация и Realtime включены. Пропущено отсутствующих фото: ${this.missingPhotoPaths.length}.`:'Синхронизация и Realtime включены.';save(1);
     return true;
   },
   async onRemote(payload){
