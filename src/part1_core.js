@@ -1,6 +1,6 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.5.113';
-const APP_UPDATE_NOTE='Индикатор загрузки теперь в цвет темы; починено кадрирование аватара по горизонтали и вертикали.';
+const APP_VER='v7.5.114';
+const APP_UPDATE_NOTE='Выравнено положение бегунков и цветной шкалы редактора аватара.';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_NATIVE=!!window.Capacitor?.isNativePlatform?.();

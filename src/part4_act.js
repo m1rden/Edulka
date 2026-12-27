@@ -2493,7 +2493,7 @@ function applyAvatarEditorCrop(){
   const crop=draft.crop,images=dialog.querySelectorAll('.avatar-editor-stage img,.avatar-editor-result img');
   const tx=((50-crop.x)/50)*Math.max(0,crop.zoom-1)*50,ty=((50-crop.y)/50)*Math.max(0,crop.zoom-1)*50;
   images.forEach(image=>{image.style.setProperty('--av-zoom',crop.zoom);image.style.setProperty('--av-x',crop.x+'%');image.style.setProperty('--av-y',crop.y+'%');image.style.setProperty('--av-tx',tx+'%');image.style.setProperty('--av-ty',ty+'%')});
-  dialog.querySelectorAll('[data-avatar-editor-crop]').forEach(input=>{const axis=input.dataset.avatarEditorCrop;input.value=String(crop[axis]);const output=dialog.querySelector(`[data-avatar-editor-value="${axis}"]`);if(output)output.textContent=axis==='zoom'?crop.zoom.toFixed(1)+'×':Math.round(crop[axis])+'%' });
+  dialog.querySelectorAll('[data-avatar-editor-crop]').forEach(input=>{const axis=input.dataset.avatarEditorCrop;input.value=String(crop[axis]);updateRangeVisual(input);const output=dialog.querySelector(`[data-avatar-editor-value="${axis}"]`);if(output)output.textContent=axis==='zoom'?crop.zoom.toFixed(1)+'×':Math.round(crop[axis])+'%' });
 }
 function openAvatarEditor(imageData,role,crop){
   if(!imageData)return;const initialCrop=cleanAvatarCrop(crop);initialCrop.zoom=Math.max(1.2,initialCrop.zoom);avatarEditorDraft={imageData,role,crop:initialCrop};
