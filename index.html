@@ -6,7 +6,7 @@
 <meta name="description" content="Едулька — домашнее меню, холодильник, корзина и заказы для Данечки и Анечки.">
 <meta name="theme-color" content="#FDFBFF">
 <meta name="color-scheme" content="light dark">
-<script>(function(){try{const key=window.__EDULKA_CHANNEL__==='beta'||location.pathname.split('/').includes('beta')?'edulka-beta':'edulka',saved=localStorage.getItem(key)||localStorage.getItem('dom3')||'{}',prefs=JSON.parse(saved),mode=prefs.tmode||prefs.tm||(prefs.dark?'indigo':'violet'),prefersDark=matchMedia('(prefers-color-scheme: dark)').matches,km=mode==='auto'?(prefersDark?'indigo':'yapkg'):mode,dark=km==='indigo'||km==='violet',root=document.documentElement,hue=Number(km==='yapkg'?prefs.hue:(prefs.hueBy&&prefs.hueBy[km]!=null?prefs.hueBy[km]:({cream:32,indigo:228,violet:252}[km]||prefs.hue)))||262,surface=dark?(km==='violet'?'hsl(282 44% 10%)':'hsl(222 30% 7%)'):km==='cream'?'#FBF8F1':'hsl('+hue+' 30% 98%)',ink=dark?(km==='violet'?'hsl(282 12% 90%)':'hsl(222 12% 90%)'):km==='cream'?'#28241D':'hsl('+hue+' 16% 10%)';root.style.colorScheme=dark?'dark':'light';root.style.setProperty('--s',surface);root.style.setProperty('--os',ink);document.querySelector('meta[name=theme-color]').content=surface}catch(e){document.documentElement.style.colorScheme='light';document.documentElement.style.setProperty('--s','#FDFBFF');document.documentElement.style.setProperty('--os','#28241D')}})();</script>
+<script>(function(){try{const key=window.__EDULKA_CHANNEL__==='beta'||location.pathname.split('/').includes('beta')?'edulka-beta':'edulka',saved=localStorage.getItem(key)||localStorage.getItem('dom3')||'{}',prefs=JSON.parse(saved),storedMode=prefs.tmode||prefs.tm||(prefs.dark?'indigo':'yapkg'),legacyViolet=storedMode==='violet'&&!prefs.themeVioletMigrated,mode=legacyViolet?'yapkg':storedMode,prefersDark=matchMedia('(prefers-color-scheme: dark)').matches,km=mode==='auto'?(prefersDark?'indigo':'yapkg'):mode,dark=km==='indigo'||km==='violet',root=document.documentElement,hue=Number(legacyViolet?225:(km==='yapkg'?prefs.hue:(prefs.hueBy&&prefs.hueBy[km]!=null?prefs.hueBy[km]:({cream:32,indigo:228,violet:252}[km]||prefs.hue))))||225,surface=dark?(km==='violet'?'hsl(282 44% 10%)':'hsl(222 30% 7%)'):km==='cream'?'#FBF8F1':'hsl('+hue+' 30% 98%)',ink=dark?(km==='violet'?'hsl(282 12% 90%)':'hsl(222 12% 90%)'):km==='cream'?'#28241D':'hsl('+hue+' 16% 10%)';root.style.colorScheme=dark?'dark':'light';root.style.setProperty('--s',surface);root.style.setProperty('--os',ink);document.querySelector('meta[name=theme-color]').content=surface}catch(e){document.documentElement.style.colorScheme='light';document.documentElement.style.setProperty('--s','#FDFBFF');document.documentElement.style.setProperty('--os','#28241D')}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Едулька">
@@ -4263,7 +4263,7 @@ const M3_LOAD_STYLE=document.createElement('style');M3_LOAD_STYLE.textContent=`@
 const APP_CHANNEL=window.__EDULKA_CHANNEL__||(location.pathname.split('/').includes('beta')?'beta':'stable');
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
-  role:'guest',hue:262,hueBy:{violet:252},tmode:'violet',rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
+  role:'guest',hue:225,hueBy:{},tmode:'yapkg',themeVioletMigrated:true,rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
   sbUrl:'',sbKey:'',sbPilot:false,sbLast:'',sbErr:'',
   last:'',err:'',gLast:'',gErr:'',guest:'',cookName:'',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
   cats:['Блюда','Гарниры','Котлеты','Супы','Топпинг','Напитки'],
@@ -4301,6 +4301,9 @@ function mig(o){
   o.guest=String(o.guest??'').trim();o.cookName=String(o.cookName??'').trim();
   if(!o.tmode){o.tmode=o.tm||(o.dark?'indigo':'yapkg')}
   if(o.tmode=='dark')o.tmode='indigo';if(o.tmode=='light')o.tmode='yapkg';
+  /* Переносим прежнюю фиолетовую тему на запрошенную светло-синюю, включая сохранённые настройки. */
+  if(o.tmode==='violet'&&!o.themeVioletMigrated){o.tmode='yapkg';o.hue=225;}
+  o.themeVioletMigrated=true;
   if(!o.hue)o.hue=262;
   (o.fridge||[]).forEach((f,i)=>{f.id=f.id||'f'+i;f.n=cap(f.n);f.loc=f.loc||'fr';f.ibg=f.ibg||'';f.ts=f.ts||0;f.u=f.u||'г';f.q=+f.q||0;f.mn=+f.mn||0;f.mx=Math.max(+f.mx||0,f.q,1);f.x=f.x||iso(7)});
   (o.dishes||[]).forEach(d=>{d.ibg=d.ibg||'';d.ts=d.ts||0;d.b=Math.max(1,+d.b||2);d.t=+d.t||0;d.k=+d.k||0});
@@ -6507,7 +6510,7 @@ function cleanTok(raw){
 const SYNC_V=2;
 const pack=()=>({v:SYNC_V,ts:now(),
   dishes:S.dishes.map(x=>toEn('dishes',x)),fridge:S.fridge.map(x=>toEn('fridge',x)),shop:S.shop.map(x=>toEn('shop',x)),orders:S.orders.map(x=>toEn('orders',x)),foodCatalog:S.foodCatalog||[],
-  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,hueBy:S.hueBy||{},plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
+  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,themeVioletMigrated:true,hue:S.hue,hueBy:S.hueBy||{},plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
 const stableValue=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(stableValue):Object.fromEntries(Object.keys(x).sort().map(k=>[k,stableValue(x[k])])):x;const stableJSON=x=>JSON.stringify(stableValue(x));
 const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=m.get(x.id),ot=o?.ts||0,xt=x.ts||0;if(!o||xt>ot||(xt===ot&&stableJSON(x)>stableJSON(o)))m.set(x.id,x)});return[...m.values()]};
 function mergePlanDay(local,incoming){
@@ -6552,8 +6555,9 @@ function merge(raw,source='local'){
   if(r.rad)S.rad=Math.max(6,Math.min(40,Math.round(+r.rad)||26));
   /* Visual theme is device-local: stale snapshots from another device must never reset it. */
   if(source==='local'){
-    if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
-    if(r.hue!=null)S.hue=+r.hue;
+    const migrateViolet=r.tmode==='violet'&&!r.themeVioletMigrated;
+    if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode)){S.tmode=migrateViolet?'yapkg':r.tmode;if(migrateViolet)S.hue=225;S.themeVioletMigrated=true;}
+    if(r.hue!=null&&!migrateViolet)S.hue=+r.hue;
     if(r.hueBy&&typeof r.hueBy==='object'&&!Array.isArray(r.hueBy)){S.hueBy=S.hueBy||{};for(const m of ['cream','indigo','violet'])if(Number.isFinite(+r.hueBy[m]))S.hueBy[m]=Math.max(0,Math.min(359,+r.hueBy[m]))}
   }
   S.orders.forEach(o=>{
@@ -6829,7 +6833,7 @@ async function sync(man){return IS_NATIVE?syncYandex(man):syncGoogleDrive(man)}
 
 /* ================= Экспорт / импорт файла (самодостаточный JSON с фото) ================= */
 async function exportJSON(){
-  const out={...pack(),exportedAt:new Date().toISOString(),settings:{tmode:S.tmode,hue:S.hue,hueBy:S.hueBy||{},rad:S.rad}};
+  const out={...pack(),exportedAt:new Date().toISOString(),settings:{tmode:S.tmode,themeVioletMigrated:true,hue:S.hue,hueBy:S.hueBy||{},rad:S.rad}};
   const photos={};
   for(const arr of [S.dishes,S.fridge])for(const x of arr){if(isRef(x.img)){const k=x.img.slice(5),raw=await PH.get(k),d=raw instanceof Blob?await blobToDataUrl(raw):raw||await resolveImg(x.img);if(d)photos[k]=d}}
   out._photos=photos;
@@ -6848,7 +6852,7 @@ async function importJSON(file){
     const r=JSON.parse(await file.text());
     if(r._photos)for(const[k,v]of Object.entries(r._photos)){await PH.set(k,v);IMGC[k]=v}
     merge(r);
-    if(r.settings){if(r.settings.tmode)S.tmode=r.settings.tmode;if(r.settings.hue)S.hue=r.settings.hue;if(r.settings.hueBy&&typeof r.settings.hueBy==='object')S.hueBy={...(S.hueBy||{}),...r.settings.hueBy};if(r.settings.rad)S.rad=Math.max(6,Math.min(40,+r.settings.rad))}
+    if(r.settings){if(r.settings.tmode)S.tmode=r.settings.tmode;const migrateViolet=S.tmode==='violet'&&!r.settings.themeVioletMigrated;S.themeVioletMigrated=true;if(migrateViolet){S.tmode='yapkg';S.hue=225}if(r.settings.hue&&!migrateViolet)S.hue=r.settings.hue;if(r.settings.hueBy&&typeof r.settings.hueBy==='object')S.hueBy={...(S.hueBy||{}),...r.settings.hueBy};if(r.settings.rad)S.rad=Math.max(6,Math.min(40,+r.settings.rad))}
     save(1);render();T('Данные загружены из файла');
   }catch(e){T('Файл не распознан')}
 }

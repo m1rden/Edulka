@@ -1348,7 +1348,7 @@ function cleanTok(raw){
 const SYNC_V=2;
 const pack=()=>({v:SYNC_V,ts:now(),
   dishes:S.dishes.map(x=>toEn('dishes',x)),fridge:S.fridge.map(x=>toEn('fridge',x)),shop:S.shop.map(x=>toEn('shop',x)),orders:S.orders.map(x=>toEn('orders',x)),foodCatalog:S.foodCatalog||[],
-  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,hue:S.hue,hueBy:S.hueBy||{},plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
+  cats:S.cats,cu:S.cu,rad:S.rad,tmode:S.tmode,themeVioletMigrated:true,hue:S.hue,hueBy:S.hueBy||{},plan:Object.fromEntries(Object.entries(S.plan).map(([d,P])=>{const out={ts:P.ts||0,empty:!!P.empty,stamps:{...(P.stamps||{})}};for(const k of ['b','l','d','s'])if(Array.isArray(P[k]))out[k]=P[k];return[d,out]}))});
 const stableValue=x=>x&&typeof x==='object'?Array.isArray(x)?x.map(stableValue):Object.fromEntries(Object.keys(x).sort().map(k=>[k,stableValue(x[k])])):x;const stableJSON=x=>JSON.stringify(stableValue(x));
 const lwwList=(a,b)=>{const m=new Map(a.map(x=>[x.id,x]));b.forEach(x=>{const o=m.get(x.id),ot=o?.ts||0,xt=x.ts||0;if(!o||xt>ot||(xt===ot&&stableJSON(x)>stableJSON(o)))m.set(x.id,x)});return[...m.values()]};
 function mergePlanDay(local,incoming){
@@ -1393,8 +1393,9 @@ function merge(raw,source='local'){
   if(r.rad)S.rad=Math.max(6,Math.min(40,Math.round(+r.rad)||26));
   /* Visual theme is device-local: stale snapshots from another device must never reset it. */
   if(source==='local'){
-    if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode))S.tmode=r.tmode;
-    if(r.hue!=null)S.hue=+r.hue;
+    const migrateViolet=r.tmode==='violet'&&!r.themeVioletMigrated;
+    if(r.tmode&&['yapkg','cream','indigo','violet','auto'].includes(r.tmode)){S.tmode=migrateViolet?'yapkg':r.tmode;if(migrateViolet)S.hue=225;S.themeVioletMigrated=true;}
+    if(r.hue!=null&&!migrateViolet)S.hue=+r.hue;
     if(r.hueBy&&typeof r.hueBy==='object'&&!Array.isArray(r.hueBy)){S.hueBy=S.hueBy||{};for(const m of ['cream','indigo','violet'])if(Number.isFinite(+r.hueBy[m]))S.hueBy[m]=Math.max(0,Math.min(359,+r.hueBy[m]))}
   }
   S.orders.forEach(o=>{
@@ -1670,7 +1671,7 @@ async function sync(man){return IS_NATIVE?syncYandex(man):syncGoogleDrive(man)}
 
 /* ================= Экспорт / импорт файла (самодостаточный JSON с фото) ================= */
 async function exportJSON(){
-  const out={...pack(),exportedAt:new Date().toISOString(),settings:{tmode:S.tmode,hue:S.hue,hueBy:S.hueBy||{},rad:S.rad}};
+  const out={...pack(),exportedAt:new Date().toISOString(),settings:{tmode:S.tmode,themeVioletMigrated:true,hue:S.hue,hueBy:S.hueBy||{},rad:S.rad}};
   const photos={};
   for(const arr of [S.dishes,S.fridge])for(const x of arr){if(isRef(x.img)){const k=x.img.slice(5),raw=await PH.get(k),d=raw instanceof Blob?await blobToDataUrl(raw):raw||await resolveImg(x.img);if(d)photos[k]=d}}
   out._photos=photos;
@@ -1689,7 +1690,7 @@ async function importJSON(file){
     const r=JSON.parse(await file.text());
     if(r._photos)for(const[k,v]of Object.entries(r._photos)){await PH.set(k,v);IMGC[k]=v}
     merge(r);
-    if(r.settings){if(r.settings.tmode)S.tmode=r.settings.tmode;if(r.settings.hue)S.hue=r.settings.hue;if(r.settings.hueBy&&typeof r.settings.hueBy==='object')S.hueBy={...(S.hueBy||{}),...r.settings.hueBy};if(r.settings.rad)S.rad=Math.max(6,Math.min(40,+r.settings.rad))}
+    if(r.settings){if(r.settings.tmode)S.tmode=r.settings.tmode;const migrateViolet=S.tmode==='violet'&&!r.settings.themeVioletMigrated;S.themeVioletMigrated=true;if(migrateViolet){S.tmode='yapkg';S.hue=225}if(r.settings.hue&&!migrateViolet)S.hue=r.settings.hue;if(r.settings.hueBy&&typeof r.settings.hueBy==='object')S.hueBy={...(S.hueBy||{}),...r.settings.hueBy};if(r.settings.rad)S.rad=Math.max(6,Math.min(40,+r.settings.rad))}
     save(1);render();T('Данные загружены из файла');
   }catch(e){T('Файл не распознан')}
 }
