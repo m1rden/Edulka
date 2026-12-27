@@ -3323,3 +3323,7 @@ dialog.sb-auth-dialog::backdrop{background:#0008!important;-webkit-backdrop-filt
   .sb-auth-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
   .sb-auth-actions>button{width:100%;min-width:0;min-height:46px;white-space:normal}
 }
+.guide-auth-error{padding:10px 13px;border:1px solid color-mix(in srgb,#b3261e 26%,transparent);border-radius:16px;background:color-mix(in srgb,#b3261e 8%,var(--sc));color:color-mix(in srgb,#b3261e 86%,var(--os));font:650 12px/1.45 var(--f)}
+.sb-edit-connection{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;margin-top:9px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--p) 18%,var(--ol));border-radius:999px;background:color-mix(in srgb,var(--p) 7%,var(--sc));color:var(--p);font:700 11px/1.25 var(--f)}
+.sb-edit-connection svg{flex:none}
+@media(max-width:420px){.sb-edit-connection{width:100%}}

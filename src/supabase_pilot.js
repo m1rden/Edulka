@@ -1,4 +1,20 @@
 /* ================= Supabase pilot: opt-in only; keeps the existing Yandex/Google sync intact ================= */
+function sbUserError(error){
+  const raw=String(error?.message||error||'').replace(/[\r\n\t]+/g,' ').trim();
+  const text=raw.toLowerCase(),code=String(error?.code||'').toLowerCase();
+  if(code==='invalid_credentials'||code==='invalid_grant'||/invalid login credentials|invalid credentials|email or password is incorrect|user not found/.test(text))return'Неверный email или пароль.';
+  if(/email not confirmed|email_not_confirmed/.test(text))return'Подтвердите адрес email и попробуйте войти снова.';
+  if(/too many requests|rate limit|email rate limit/.test(text))return'Слишком много попыток входа. Подождите немного и попробуйте снова.';
+  if(/invalid api key|no api key found|invalid jwt|signature verification failed/.test(text))return'Project URL или публичный ключ неверны. Проверьте адрес проекта и publishable/anon key.';
+  if(/failed to fetch|network request failed|networkerror|fetch failed|name_not_resolved/.test(text))return'Не удалось связаться с Supabase. Проверьте интернет, Project URL и попробуйте снова.';
+  if(/edulka_device_snapshots/i.test(raw)&&/row-level security|policy/.test(text))return'Вход выполнен, но нет доступа к таблице синхронизации. Проверьте SQL-политики и допуск пользователя в private.edulka_members.';
+  if(/edulka_is_member|could not find the function|function .* does not exist|schema cache/.test(text))return'В Supabase не найдена проверка допуска семьи. Выполните основной SQL setup и SQL-допуск пользователя из шага 3.';
+  if(/relation .* does not exist|table .* does not exist|42p01/.test(text))return'В Supabase не найдена таблица синхронизации. Выполните основной SQL setup проекта.';
+  if(/realtime.*(timeout|timed out)|timed out.*realtime|подключение за 12 секунд/.test(text))return'Supabase не подтвердил подключение Realtime. Проверьте интернет и настройки Realtime в проекте.';
+  if(/password should be at least|weak password|password is too short/.test(text))return'Пароль слишком короткий. Проверьте требования к паролю в Supabase.';
+  if(!raw)return'Не удалось подключиться к Supabase. Проверьте данные проекта и попробуйте снова.';
+  return`Ошибка Supabase: ${raw.slice(0,260)}`;
+}
 const SB={
   client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,writeChain:Promise.resolve(),photoVerified:new Set(),lastWriteError:'',guideOpen:false,guideStep:1,statusMsg:'',animAction:'',animTimer:0,orbitStopping:false,
   form:{url:S.sbUrl||'',key:S.sbKey||'',email:'',password:''},
@@ -176,9 +192,7 @@ const SB={
     await this.pause();if(this.client)await this.client.auth.signOut();this.user=null;return true;
   },
   fail(error,persist=true){
-    const raw=String(error?.message||error||'Ошибка Supabase').replace(/[\r\n\t]+/g,' ');
-    const isSnapshotRls=/edulka_device_snapshots/i.test(raw)&&/row-level security|policy/i.test(raw);
-    const message=(isSnapshotRls?`${raw} · Проверьте отдельный SQL-допуск пользователя в private.edulka_members (шаг 3 гайда Supabase).`:raw).slice(0,320);
+    const message=sbUserError(error);
     S.sbErr=message;this.statusMsg=message;if(persist)save(1);if(tab===4)render();return false;
   }
 };
