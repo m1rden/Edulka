@@ -1447,7 +1447,9 @@ main{padding-bottom:132px}
 .fridge-switch{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;height:64px;margin:0;padding:0;gap:0;border:0;border-bottom:1px solid color-mix(in srgb,var(--ol) 36%,transparent);border-radius:0;background:var(--sch);overflow:hidden}
 .fridge-switch::before{content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;width:50%;border-radius:0;background:var(--pc);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .fridge-card.fz .fridge-switch::before{transform:translateX(100%)}
-.fridge-switch button{position:relative;z-index:1;height:100%;border:0!important;border-radius:0!important;background:transparent!important;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--osv);font:700 15px/1 var(--f);transition:color .3s}
+.fridge-switch button{position:relative;z-index:1;height:100%;min-width:0;padding:0 3px;border:0!important;border-radius:0!important;background:transparent!important;display:flex;align-items:center;justify-content:center;gap:4px;color:var(--osv);font:700 14px/1 var(--f);transition:color .3s}
+.fridge-switch button svg{width:17px;height:17px}
+.fridge-switch button .n{padding:2px 5px;font-size:10px}
 .fridge-switch button.on{color:var(--opc)}
 .fridge-switch button .n{background:color-mix(in srgb,var(--p) 14%,var(--s));color:var(--p);transition:background .3s,color .3s}
 .fridge-switch button.on .n{background:var(--p);color:var(--op)}
@@ -3237,5 +3239,20 @@ dialog.avatar-editor-dialog::backdrop{background:color-mix(in srgb,var(--os) 38%
 .avatar-editor-footer button{height:48px;flex:1;border-radius:999px;font:750 13px/1 var(--f);transition:transform .2s var(--es),box-shadow .2s}
 .avatar-editor-cancel{border:1px solid color-mix(in srgb,var(--ol) 28%,transparent);background:var(--sc);color:var(--os)}
 .avatar-editor-save{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid color-mix(in srgb,var(--p) 60%,var(--ol));background:var(--p);color:var(--op);box-shadow:0 4px 14px color-mix(in srgb,var(--p) 24%,transparent)}
+
+/* Android phones: keep refrigerator controls and tab labels inside their cells. */
+@media(max-width:600px){
+  body:has(.fridge-card) header #rl{display:none}
+  .nav{left:4px;right:4px}
+  #nav button:nth-child(3) .nav-label{font-size:clamp(7px,2.2vw,8.5px);letter-spacing:-.48px}
+}
+@media(max-width:400px){
+  .yap-hero .hero-row{gap:10px}
+  .yap-hero .yap-seal-wrap{width:112px;height:112px}
+  .yap-seal-wrap .yap-seal-txt b{font-size:34px}
+  .yap-hero .yap-pill{font-size:clamp(16px,4.8vw,19px);padding:3px 7px 4px;letter-spacing:-1.25px}
+  .fridge-switch button{gap:3px;font-size:12px}
+  .fridge-switch button .n{padding:2px 4px;font-size:9px}
+}
 .avatar-editor-footer button:active{transform:scale(.97)}
 @media(max-width:520px){dialog.avatar-editor-dialog{width:calc(100vw - 20px);max-height:calc(100dvh - 24px);border-radius:30px}.avatar-editor-card{padding:18px 16px}.avatar-editor-body{grid-template-columns:1fr;gap:15px;padding:15px 0}.avatar-editor-stage{width:min(58vw,218px);height:min(58vw,218px)}.avatar-editor-controls{grid-template-columns:1fr 1fr;gap:12px 14px;padding:12px 14px}.avatar-editor-slider:first-child{grid-column:1/-1}.avatar-editor-reset{grid-column:1/-1}.profile-avatar-actions{flex-wrap:wrap}}
