@@ -142,9 +142,8 @@ function updateGuideNav(){
   if(introStep===3)disabled=!introRoleChoice;
   if(introStep===5)disabled=guideChecks.size<4;
   if(introStep===7)disabled=!guideData.verified;
-  if(introStep===8)disabled=!guideData.login.trim()||guideData.pass.length<6;
   if(introStep===13)disabled=guideData.manual?!(normalizeGuideUrl(guideData.url)&&guideKeyIsPublic(guideData.key)):!guideData.scanned;
-  if(introStep===14)disabled=!guideData.clientLogin.trim()||!guideData.clientPass;
+  if(introStep===14){const email=introDlg?.querySelector('[data-guide-field="clientLogin"]');disabled=!guideData.clientLogin.trim()||!email?.checkValidity()||!guideData.clientPass}
   next.disabled=disabled;
   if(introStep===11)next.hidden=true;
 }
