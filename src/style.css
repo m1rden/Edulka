@@ -3088,3 +3088,13 @@ dialog.mid[data-k="intro-skip-confirm"]::backdrop{background:rgba(20,36,54,.4);-
 .guide-screen[data-intro-page="9"] .guide-qr-details>p{padding-top:2px;color:var(--osv);font-size:12px;line-height:1.45}
 @media(max-width:390px){.guide-screen[data-intro-page="8"] .guide-member-sql-warning{margin-inline:10px;padding:10px}.guide-screen[data-intro-page="8"] .guide-member-sql-warning p{font-size:11.5px}.guide-screen[data-intro-page="9"] .guide-actions-row{gap:8px}.guide-screen[data-intro-page="9"] .guide-actions-row button{gap:7px;padding-inline:9px;font-size:12px}.guide-screen[data-intro-page="9"] .guide-qr-details{padding:12px}.guide-screen[data-intro-page="9"] .guide-qr-copy-row{gap:7px;padding:9px}.guide-screen[data-intro-page="9"] .guide-qr-copy-row button{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){.guide-screen[data-intro-page="8"] .guide-member-copy-icon svg,.guide-screen[data-intro-page="9"] .guide-actions-row button,.guide-screen[data-intro-page="9"] .guide-qr-copy-row button,.guide-screen[data-intro-page="9"] .guide-qr-copy-row button svg{transition:none!important;animation:none!important}}
+.guide-screen[data-intro-page="8"] .guide-member-sql-head>b{min-width:0;flex:1}
+.guide-screen[data-intro-page="8"] .guide-member-sql-head button{min-width:138px;gap:7px;padding-inline:10px;white-space:nowrap}
+.guide-screen[data-intro-page="8"] .guide-member-copy-icon{width:19px;height:19px}
+.guide-screen[data-intro-page="8"] .guide-member-copy-icon svg{width:19px;height:19px}
+.guide-screen[data-intro-page="8"] .guide-member-copy-label{white-space:nowrap}
+.guide-screen[data-intro-page="8"] .guide-member-sql-warning{align-items:center}
+.guide-screen[data-intro-page="8"] .guide-member-sql-warning>svg{color:#fff}
+.guide-screen[data-intro-page="8"] .guide-member-sql-warning b{color:#a61919;font-weight:850}
+.guide-screen[data-intro-page="9"] .guide-qr-copy-row>div>span{color:var(--guide-primary,var(--p))}
+@media(max-width:390px){.guide-screen[data-intro-page="8"] .guide-member-sql-head button{min-width:132px;padding-inline:8px;gap:6px}.guide-screen[data-intro-page="8"] .guide-member-sql-head>b{font-size:11px}}
