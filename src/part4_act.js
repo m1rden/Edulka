@@ -59,8 +59,9 @@ async function shareGuideConnection(){
 function replaySoloDoneEntrance(page){
   clearTimeout(soloDoneEntranceTimer);soloDoneEntranceTimer=0;
   if(!page)return;
+  const activeStep=+page.dataset.introPage||16,isCurrent=()=>introStep===activeStep&&!page.hidden;
   page.classList.remove('guide-solo-blob-enter','guide-solo-check-enter','guide-solo-fx-enter');
-  soloDoneBlobAnimation?.cancel();soloDoneBlobAnimation=null;window.stopSoloDoneCheck?.();
+  soloDoneBlobAnimation?.cancel();soloDoneBlobAnimation=null;window.stopSoloDoneCheck?.(page);
   const blob=page.querySelector('.guide-solo-blob'),check=page.querySelector('.guide-solo-check-icon'),parts=[...page.querySelectorAll('.guide-solo-hero .guide-burst i')];
   [check,...parts].filter(Boolean).forEach(node=>node.getAnimations?.().forEach(animation=>animation.cancel()));
   if(blob){blob.style.opacity='0';blob.style.transform='scale(.02)'}
@@ -69,19 +70,19 @@ function replaySoloDoneEntrance(page){
     if(blob){blob.style.opacity='';blob.style.transform=''}
     void page.offsetWidth;page.classList.add('guide-solo-blob-enter');
     soloDoneEntranceTimer=setTimeout(()=>{
-      if(introStep!==16||page.hidden){soloDoneEntranceTimer=0;return}
-      page.classList.add('guide-solo-check-enter');window.playSoloDoneCheck?.();
-      soloDoneEntranceTimer=setTimeout(()=>{soloDoneEntranceTimer=0;if(introStep===16&&!page.hidden)page.classList.add('guide-solo-fx-enter')},650);
+      if(!isCurrent()){soloDoneEntranceTimer=0;return}
+      page.classList.add('guide-solo-check-enter');window.playSoloDoneCheck?.(page);
+      soloDoneEntranceTimer=setTimeout(()=>{soloDoneEntranceTimer=0;if(isCurrent())page.classList.add('guide-solo-fx-enter')},650);
     },1080);
     return;
   }
   soloDoneBlobAnimation=blob.animate([{transform:'scale(.02)',opacity:0},{transform:'scale(.72)',opacity:.78,offset:.58},{transform:'scale(1.14)',opacity:1,offset:.82},{transform:'scale(1)',opacity:1}],{duration:1000,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
   soloDoneEntranceTimer=setTimeout(()=>{
-    if(introStep!==16||page.hidden){soloDoneEntranceTimer=0;return}
+    if(!isCurrent()){soloDoneEntranceTimer=0;return}
     check.animate([{transform:'scale(.16)',opacity:0},{transform:'scale(1.14)',opacity:1,offset:.62},{transform:'scale(1)',opacity:1}],{duration:620,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
-    window.playSoloDoneCheck?.();
+    window.playSoloDoneCheck?.(page);
     soloDoneEntranceTimer=setTimeout(()=>{
-      soloDoneEntranceTimer=0;if(introStep!==16||page.hidden)return;
+      soloDoneEntranceTimer=0;if(!isCurrent())return;
       parts.forEach((part,index)=>{
         const tx=part.style.getPropertyValue('--tx')||'0px',ty=part.style.getPropertyValue('--ty')||'0px',rot=part.style.getPropertyValue('--rot')||'0deg';
         part.animate([{transform:'translate(0,0) scale(.2) rotate(0deg)',opacity:0,offset:0},{transform:'translate(0,0) scale(.45) rotate(0deg)',opacity:1,offset:.16},{transform:`translate(${tx},${ty}) scale(1) rotate(${rot})`,opacity:0}],{duration:2400,delay:(index%5)*70,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'});
@@ -134,7 +135,7 @@ function setWelcomeStep(step,animate=true,replayText=true){
   if(introStep===3)paintWelcomeRoleChoices();
   if(introStep===6)requestAnimationFrame(()=>syncGuideSqlScrollbar(introDlg?.querySelector('.guide-sql-scroll pre')));
   const page=introDlg?.querySelector(`[data-intro-page="${introStep}"]`);decorateGuideIcons(page);if(introStep===6)page?.querySelectorAll('.guide-sql-line').forEach((line,index)=>line.style.setProperty('--guide-sql-delay',`${index*36}ms`));if(introStep===11)decorateGuideIcons(choiceActions);syncGuideFields();if(introStep===13&&previous!==13)guideScanMode(guideDefaultScanMode());
-  if(animate&&page&&introStep>1){void page.offsetWidth;page.classList.add('intro-page-enter');if(introStep===16)replaySoloDoneEntrance(page)}
+  if(animate&&page&&introStep>1){void page.offsetWidth;page.classList.add('intro-page-enter');if([15,16].includes(introStep))replaySoloDoneEntrance(page)}
   else if(animate&&page&&introStep===1&&previous>1){void page.offsetWidth;page.classList.add('intro-page-return')}
   if(animate&&introStep===1&&replayText)revealIntroText();
   updateGuideNav();

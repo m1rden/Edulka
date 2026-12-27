@@ -62,10 +62,13 @@ const storageCloudTarget=document.querySelector('[data-animate-guide-cloud]');
 const storageCloudIcon=mountAnimatedIcon(storageCloudTarget,Cloud,{size:47,duration:1,color:'#ffffff'});
 window.playGuideStorageCloud=()=>playIcon(storageCloudIcon);
 
-const soloDoneCheckTarget=document.querySelector('[data-guide-solo-check]');
-const soloDoneCheck=mountAnimatedIcon(soloDoneCheckTarget,Check,{size:53,duration:1,color:'#ffffff'});
-window.playSoloDoneCheck=()=>soloDoneCheck?.startAnimation();
-window.stopSoloDoneCheck=()=>soloDoneCheck?.stopAnimation();
+const soloDoneCheckIcons=new WeakMap();
+document.querySelectorAll('[data-guide-solo-check]').forEach(target=>{
+  const icon=mountAnimatedIcon(target,Check,{size:53,duration:1,color:'#ffffff'});
+  const page=target.closest('[data-intro-page]');if(icon&&page)soloDoneCheckIcons.set(page,icon);
+});
+window.playSoloDoneCheck=page=>{const icon=page&&soloDoneCheckIcons.get(page);if(!motionQuery.matches)icon?.startAnimation()};
+window.stopSoloDoneCheck=page=>{const icon=page&&soloDoneCheckIcons.get(page);icon?.stopAnimation()};
 
 function mountRepeatIcons(){
   document.querySelectorAll('.intro-replay-icon').forEach(target=>{
