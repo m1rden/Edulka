@@ -1,7 +1,7 @@
 const APP_CHANNEL=window.__EDULKA_CHANNEL__||(location.pathname.split('/').includes('beta')?'beta':'stable');
 const F=(n,q,u,mx,mn,d,loc='fr')=>({n:cap(n),q,u,mx,mn,x:iso(d),loc});
 const DEF=()=>({
-  role:'guest',hue:225,hueBy:{},tmode:'yapkg',avatarGuest:'',avatarCook:'',avatarCropGuest:{zoom:1.2,x:50,y:50},avatarCropCook:{zoom:1.2,x:50,y:50},rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
+  role:'guest',hue:225,hueBy:{},accSatBy:{},tmode:'yapkg',avatarGuest:'',avatarCook:'',avatarCropGuest:{zoom:1.2,x:50,y:50},avatarCropCook:{zoom:1.2,x:50,y:50},rad:26,notif:false,nh:9,dis:{},pin:'1234',cu:0,auto:false,yt:'',yf:APP_CHANNEL==='beta'?'app:/kitchen-sync-beta.json':'app:/kitchen-sync.json',gcid:'',gConsent:false,
   sbUrl:'',sbKey:'',sbPilot:false,sbLast:'',sbErr:'',
   last:'',err:'',gLast:'',gErr:'',guest:'',cookName:'',me:'guest',tg:null,digest:{plan:true,shop:true,expiry:true,enabled:false,time:'08:00',last:''},
   cats:['Блюда','Гарниры','Котлеты','Супы','Топпинг','Напитки'],
@@ -67,7 +67,8 @@ function mig(o){
   (o.dishes||[]).forEach(d=>{if(d.c&&!o.catIc[d.c])o.catIc[d.c]=(typeof CI!=='undefined'&&CI[d.c])||'bowl-spoon'});
   if(!o.hueBy||typeof o.hueBy!=='object'||Array.isArray(o.hueBy))o.hueBy={};
   else o.hueBy=Object.fromEntries(['cream','indigo','violet'].filter(m=>Number.isFinite(+o.hueBy[m])).map(m=>[m,Math.max(0,Math.min(359,+o.hueBy[m]))]));
-  delete o.accSat;
+  if(!o.accSatBy||typeof o.accSatBy!=='object'||Array.isArray(o.accSatBy))o.accSatBy={};
+  else o.accSatBy=Object.fromEntries(['yapkg','cream','indigo','violet'].filter(m=>Number.isFinite(+o.accSatBy[m])).map(m=>[m,Math.max(0,Math.min(100,+o.accSatBy[m]))]));
   return Object.assign(DEF(),o);
 }
 
@@ -159,7 +160,7 @@ function normSync(r){
   const foodCatalog=Array.isArray(r.foodCatalog)?r.foodCatalog.filter(x=>typeof x==='string'&&x.trim()).map(cap):[];
   if(!d.length&&!f.length&&!sh.length&&!o.length&&!foodCatalog.length&&!r.cats&&!r.plan&&!r.p)return null;
   const pl=r.plan||r.p||{};
-  return {dishes:d,fridge:f,shop:sh,orders:o,foodCatalog,cats:Array.isArray(r.cats)?r.cats.filter(x=>typeof x==='string'&&x):null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,hueBy:r.hueBy&&typeof r.hueBy==='object'?r.hueBy:null,photos:r._photos||null};
+  return {dishes:d,fridge:f,shop:sh,orders:o,foodCatalog,cats:Array.isArray(r.cats)?r.cats.filter(x=>typeof x==='string'&&x):null,catIc:r.catIc||null,cu:+(r.cu||0),plan:pl,rad:r.rad,tmode:r.tmode,hue:r.hue,hueBy:r.hueBy&&typeof r.hueBy==='object'?r.hueBy:null,accSatBy:r.accSatBy&&typeof r.accSatBy==='object'?r.accSatBy:null,photos:r._photos||null};
 }
 /* глубокое равенство JSON-значений (для выбора свежей записи) */
 const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -284,8 +285,19 @@ const THEME_ACC={
 };
 const accHue=m=>m==='yapkg'||!THEME_ACC[m]?S.hue:((S.hueBy&&S.hueBy[m]!=null)?S.hueBy[m]:THEME_ACC[m][0][0]);
 const setAccHue=h=>{const m=effMode();if(m==='yapkg'||!THEME_ACC[m])S.hue=h;else(S.hueBy=S.hueBy||{})[m]=h};
+const accSaturation=m=>Math.max(0,Math.min(100,Number.isFinite(+S.accSatBy?.[m])?+S.accSatBy[m]:100));
+function withAccentSaturation(palette,saturation){
+  const ratio=Math.max(0,Math.min(100,saturation))/100;
+  if(ratio>=.999)return palette;
+  const out={...palette};
+  for(const key of ['p','pc','primary','primaryContainer']){
+    const match=String(out[key]||'').match(/^hsl\(\s*([+-]?[\d.]+)(?:deg)?(?:\s*,\s*|\s+)([\d.]+)%\s*,?\s*([\d.]+)%\s*\)$/i);
+    if(match)out[key]=`hsl(${match[1]} ${(+match[2]*ratio).toFixed(1)}% ${match[3]}%)`;
+  }
+  return out;
+}
 function theme(){
-  const mm=effMode(),v=PAL(accHue(mm),mm),r=document.documentElement.style;
+  const mm=effMode(),v=withAccentSaturation(PAL(accHue(mm),mm),accSaturation(mm)),r=document.documentElement.style;
   for(const k in v)r.setProperty('--'+k,v[k]);
   const blueTheme=mm==='indigo'||(mm==='yapkg'&&accHue(mm)===225);
   const lightBlueTheme=mm==='yapkg'&&accHue(mm)===225;

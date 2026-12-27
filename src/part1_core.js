@@ -1,6 +1,6 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.5.114';
-const APP_UPDATE_NOTE='Выравнено положение бегунков и цветной шкалы редактора аватара.';
+const APP_VER='v7.5.115';
+const APP_UPDATE_NOTE='Добавлен ползунок насыщенности акцентного цвета отдельно для каждой темы.';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_NATIVE=!!window.Capacitor?.isNativePlatform?.();
