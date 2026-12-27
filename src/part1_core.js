@@ -1,6 +1,6 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.5.118';
-const APP_UPDATE_NOTE='Обновление на Android оформлено в стиле веб-версии; кадрирование аватара поддерживает перетаскивание и pinch-зум.';
+const APP_VER='v7.5.119';
+const APP_UPDATE_NOTE='Окно обновления Android приведено к стилю ПК; кадрирование аватара поддерживает drag и pinch-зум до 1×.';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_NATIVE=!!window.Capacitor?.isNativePlatform?.();

@@ -2515,7 +2515,7 @@ function avatarEditorPointerDown(stage,event){
 function avatarEditorPointerMove(stage,event){
   const draft=avatarEditorDraft;if(!draft?.pointers?.has(event.pointerId))return;
   event.preventDefault();draft.pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});const points=[...draft.pointers.values()],gesture=draft.gesture;
-  if(points.length>=2){const[a,b]=points;if(gesture?.type!=='pinch'){avatarEditorStartGesture(stage,draft);return}const distance=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)),midX=(a.x+b.x)/2,midY=(a.y+b.y)/2,factor=100/gesture.width;draft.crop.zoom=Math.max(1.1,Math.min(3,gesture.zoom*distance/gesture.distance));draft.crop.x=Math.max(0,Math.min(100,gesture.cropX-(midX-gesture.midX)*factor));draft.crop.y=Math.max(0,Math.min(100,gesture.cropY-(midY-gesture.midY)*factor))}
+  if(points.length>=2){const[a,b]=points;if(gesture?.type!=='pinch'){avatarEditorStartGesture(stage,draft);return}const distance=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)),midX=(a.x+b.x)/2,midY=(a.y+b.y)/2,factor=100/gesture.width;draft.crop.zoom=Math.max(1,Math.min(3,gesture.zoom*distance/gesture.distance));draft.crop.x=Math.max(0,Math.min(100,gesture.cropX-(midX-gesture.midX)*factor));draft.crop.y=Math.max(0,Math.min(100,gesture.cropY-(midY-gesture.midY)*factor))}
   else if(points.length===1&&gesture?.type==='drag'){const point=points[0],factor=100/gesture.width;draft.crop.x=Math.max(0,Math.min(100,gesture.cropX-(point.x-gesture.x)*factor));draft.crop.y=Math.max(0,Math.min(100,gesture.cropY-(point.y-gesture.y)*factor))}
   applyAvatarEditorCrop();
 }

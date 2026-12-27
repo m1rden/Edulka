@@ -1,5 +1,5 @@
 /* Едулька — минимальный сервис-воркер: офлайн-работа и мгновенный запуск */
-const CACHE='edulka-v105';
+const CACHE='edulka-v106';
 const CORE=['./index.html','./app-version.json','./manifest.webmanifest','./sw.js','./icon.svg','./icon-192.png','./icon-512.png','./food.png','./noise.png'];
 const weightFor=file=>file.endsWith('index.html')?.80:file.endsWith('food.png')?.15:.05/(CORE.length-2);
 async function notifyClients(message){const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});clients.forEach(client=>client.postMessage(message))}
