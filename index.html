@@ -8262,6 +8262,7 @@ function sbUserError(error){
   if(code==='invalid_credentials'||code==='invalid_grant'||/invalid login credentials|invalid credentials|email or password is incorrect|user not found/.test(text))return'Неверный email или пароль.';
   if(/email not confirmed|email_not_confirmed/.test(text))return'Подтвердите адрес email и попробуйте войти снова.';
   if(/too many requests|rate limit|email rate limit/.test(text))return'Слишком много попыток входа. Подождите немного и попробуйте снова.';
+  if(/object not found|фото не найдено в supabase storage/.test(text))return raw.startsWith('Фото не найдено')?raw:'Supabase Storage не нашёл файл фотографии. Проверьте объект в bucket edulka-photos и права Storage/RLS для пользователя.';
   if(/invalid api key|no api key found|invalid jwt|signature verification failed/.test(text))return'Project URL или публичный ключ неверны. Проверьте адрес проекта и publishable/anon key.';
   if(/failed to fetch|network request failed|networkerror|fetch failed|name_not_resolved/.test(text))return'Не удалось связаться с Supabase. Проверьте интернет, Project URL и попробуйте снова.';
   if(/edulka_device_snapshots/i.test(raw)&&/row-level security|policy/.test(text))return'Вход выполнен, но нет доступа к таблице синхронизации. Проверьте SQL-политики и допуск пользователя в private.edulka_members.';
@@ -8359,7 +8360,7 @@ const SB={
     const visit=async obj=>{if(!obj||typeof obj!=='object')return obj;
       if(Array.isArray(obj)){for(let i=0;i<obj.length;i++)obj[i]=await visit(obj[i]);return obj}
       for(const k of Object.keys(obj)){const v=obj[k];if(k==='photo'&&typeof v==='string'&&v.startsWith('@sb:')){
-          const path=v.slice(4);let ref=seen.get(path);if(!ref){const id='sb-'+path.replace(/[^a-z0-9-]/gi,'-');let blob=await PH.get(id);if(!(blob instanceof Blob)){const {data,error}=await this.client.storage.from('edulka-photos').download(path);if(error)throw error;blob=data;await PH.set(id,blob)}if(!IMGC[id])IMGC[id]=URL.createObjectURL(blob);ref='@idb:'+id;seen.set(path,ref)}obj[k]=ref;
+          const path=v.slice(4);let ref=seen.get(path);if(!ref){const id='sb-'+path.replace(/[^a-z0-9-]/gi,'-');let blob=await PH.get(id);if(!(blob instanceof Blob)){const {data,error}=await this.client.storage.from('edulka-photos').download(path);if(error){if(/object not found/i.test(String(error.message||error)))throw new Error(`Фото не найдено в Supabase Storage: edulka-photos/${path}. Проверьте наличие файла и Storage/RLS-политики.`);throw error}blob=data;await PH.set(id,blob)}if(!IMGC[id])IMGC[id]=URL.createObjectURL(blob);ref='@idb:'+id;seen.set(path,ref)}obj[k]=ref;
         }else if(v&&typeof v==='object')obj[k]=await visit(v)}return obj};
     return visit(copy);
   },
