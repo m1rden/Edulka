@@ -130,7 +130,7 @@ ensureDishCategories();
 const profileName=(role=S.role)=>String((role==='admin'?S.cookName:S.guest)||'').trim()||'Некто';
 const avatarRoleField=role=>role==='admin'?'avatarCook':'avatarGuest';
 const avatarCropSettings=role=>cleanAvatarCrop(role==='admin'?S.avatarCropCook:S.avatarCropGuest);
-const profileAvatarMarkup=(role=S.role,variant='header-avatar')=>{const name=profileName(role),initial=Array.from(name)[0]?.toLocaleUpperCase('ru')||'Е',image=S[avatarRoleField(role)],crop=avatarCropSettings(role),tx=((50-crop.x)/50)*Math.max(0,crop.zoom-1)*50,ty=((50-crop.y)/50)*Math.max(0,crop.zoom-1)*50;return image?`<span class="${variant}-frame"><img src="${esc(image)}" alt="" style="--av-zoom:${crop.zoom};--av-x:${crop.x}%;--av-y:${crop.y}%;--av-tx:${tx}%;--av-ty:${ty}%"></span>`:`<span class="${variant}-frame"><span class="${variant}-initial">${esc(initial)}</span></span>`};
+const profileAvatarMarkup=(role=S.role,variant='header-avatar')=>{const rawName=String((role==='admin'?S.cookName:S.guest)||'').trim(),name=profileName(role),initial=Array.from(name)[0]?.toLocaleUpperCase('ru')||'Е',image=S[avatarRoleField(role)],crop=avatarCropSettings(role),tx=((50-crop.x)/50)*Math.max(0,crop.zoom-1)*50,ty=((50-crop.y)/50)*Math.max(0,crop.zoom-1)*50;return image?`<span class="${variant}-frame"><img src="${esc(image)}" alt="" style="--av-zoom:${crop.zoom};--av-x:${crop.x}%;--av-y:${crop.y}%;--av-tx:${tx}%;--av-ty:${ty}%"></span>`:`<span class="${variant}-frame"><span class="${variant}-initial ${rawName?'':'is-placeholder'}">${rawName?esc(initial):ic('user',variant==='account-avatar'?28:20,1.8)}</span></span>`};
 /* cleanTok на старте: чистим токен от мусора (пробелы/кавычки/OAuth) */
 try{S.yt=(typeof cleanTok==='function'?cleanTok(S.yt):S.yt)||''}catch(e){}
 
