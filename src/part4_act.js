@@ -284,7 +284,7 @@ function guideCameraErrorMessage(error,permission='unknown'){
 }
 async function startGuideCamera(){
   stopGuideCamera();const token=guideCameraToken,video=introDlg?.querySelector('[data-guide-camera-video]'),panel=introDlg?.querySelector('.guide-scan-panel');
-  if(!video||!panel)return;panel.hidden=false;panel.classList.remove('found');video.hidden=false;setGuideCameraStatus('Запрашиваем доступ к камере…');
+  if(!video||!panel)return;panel.hidden=false;panel.classList.remove('found');video.hidden=true;setGuideCameraStatus('Запрашиваем доступ к камере…');
   if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){setGuideCameraStatus('Камера требует HTTPS и поддержки getUserMedia. Откройте защищённый адрес сайта или выберите ручной ввод.',true);return}
   if(!guideCameraPolicyAllows()){setGuideCameraStatus('Встроенное окно браузера блокирует камеру. Откройте эту страницу отдельно в Chrome и повторите запрос.',true);return}
   let detector=null;try{if(typeof window.BarcodeDetector==='function')detector=new window.BarcodeDetector({formats:['qr_code']})}catch{}
@@ -1862,6 +1862,38 @@ function openSBLoginDialog(){
   dlg2.innerHTML=`<section class="sb-auth-card">${sbAuthHeader('Email и пароль','Введите учётные данные пользователя, как в окне входа из знакомства.','pin')}<div class="guide-connected"><span data-guide-icon="check"></span><b>Подключено · <span>${esc(host)}</span></b></div><div class="guide-login-fields" role="group" aria-label="Данные для входа">${sbAuthField('sbEmail','Email / логин','email',SB.form.email,'name@example.com','inputmode="email" autocomplete="username"') }<div class="guide-login-field guide-login-password-field"><input id="sbPassword" type="password" value="" placeholder="Введите пароль" autocomplete="current-password" aria-labelledby="sbPasswordLabel"><label id="sbPasswordLabel" for="sbPassword">Пароль</label><button type="button" data-a="sbTogglePassword" aria-label="Показать пароль" aria-pressed="false">Показать</button></div></div><div class="guide-info-row"><span data-guide-icon="info"></span><p><b>Не удаётся войти?</b><br>Проверьте email и пароль пользователя в Supabase → Authentication → Users.</p></div><div class="sb-auth-error" id="sbAuthError" role="alert" hidden></div><div class="sb-auth-actions"><button type="button" class="btn3 rp" data-a="sbCredentialsBack">Изменить URL и ключ</button><button type="button" class="btn rp" data-a="sbLogin">Войти и запустить</button></div></section>`;
   decorateGuideIcons(dlg2);openD(dlg2);requestAnimationFrame(()=>$('#sbEmail')?.focus({preventScroll:true}));
 }
+function openSBRecoveryDialog(mode='password',message=''){
+  if(introDlg?.open){introDlg.close();unlockPage()}
+  const project=mode==='project',expired=mode==='error';
+  dlg2.classList.remove('sb-setup-dialog');dlg2.classList.add('sb-auth-dialog');dlg2.dataset.k=project?'sb-recovery-project':expired?'sb-recovery-error':'sb-recovery-password';dlg2._dirty=false;
+  const title=project?'Подключение проекта':expired?'Ссылка недействительна':'Изменить пароль',description=project?'Чтобы проверить ссылку, укажите адрес проекта и публичный ключ из знакомства или QR-кода.':expired?message:'Ссылка из письма подтверждена. Задайте новый пароль для аккаунта Supabase.';
+  const fields=project?`<div class="guide-login-fields" role="group" aria-label="Данные проекта">${sbAuthField('sbRecoveryUrl','Project URL','url',SB.form.url,'https://xxxx.supabase.co','inputmode="url" autocomplete="url"')}${sbAuthField('sbRecoveryKey','Публичный ключ','text',SB.form.key,'sb_publishable_… или anon','autocomplete="off" spellcheck="false"')}</div>`:expired?'':`<div class="guide-login-fields" role="group" aria-label="Новый пароль">${sbAuthField('sbRecoveryPassword','Новый пароль','password','','Введите новый пароль','autocomplete="new-password"')}${sbAuthField('sbRecoveryConfirm','Повторите пароль','password','','Повторите новый пароль','autocomplete="new-password"')}</div>`;
+  const action=project?'sbRecoveryConnect':expired?'sbRecoveryCancel':'sbRecoverySave',label=project?'Продолжить':expired?'Закрыть':'Сохранить пароль';
+  dlg2.innerHTML=`<section class="sb-auth-card">${sbAuthHeader(title,description,project?'cloud':expired?'warn':'pin')}${fields}${!expired?`<div class="sb-auth-error" id="sbRecoveryError" role="alert" hidden></div>`:''}${project?`<p class="sb-guide-tip">Нужен Project URL хранилища и только публичный publishable/anon key — не секретный ключ.</p>`:''}<div class="sb-auth-actions">${expired?'':`<button type="button" class="btn3 rp" data-a="sbRecoveryCancel">Отмена</button>`}<button type="button" class="btn rp" data-a="${action}">${label}</button></div></section>`;
+  decorateGuideIcons(dlg2);openD(dlg2);requestAnimationFrame(()=>$(project?'#sbRecoveryUrl':expired?'[data-a="sbRecoveryCancel"]':'#sbRecoveryPassword')?.focus({preventScroll:true}));
+}
+function setSBRecoveryError(message){const box=$('#sbRecoveryError');if(box){box.textContent=String(message||'');box.hidden=!message}}
+async function connectSBRecoveryProject(){
+  const url=String($('#sbRecoveryUrl')?.value||'').trim(),key=String($('#sbRecoveryKey')?.value||'').trim();SB.form.url=url;SB.form.key=key;
+  if(!url||!key){setSBRecoveryError('Введите Project URL и публичный ключ.');return}
+  const button=dlg2.querySelector('[data-a="sbRecoveryConnect"]');if(button){button.disabled=true;button.textContent='Проверяем ссылку…'}
+  try{await SB.activateRecovery(url,key)}catch(e){setSBRecoveryError(sbRecoveryErrorMessage(e))}
+  finally{if(button?.isConnected){button.disabled=false;button.textContent='Продолжить'}}
+}
+function sbRecoveryErrorMessage(error){
+  const raw=String(error?.message||error||'').toLowerCase();
+  if(/expired|invalid.*(token|grant)|already.*used|otp_expired/.test(raw))return'Ссылка истекла или уже использована. Попросите Supabase отправить новое письмо и откройте самую свежую ссылку.';
+  return'Не удалось подтвердить ссылку. Проверьте Project URL и публичный ключ Supabase, затем попробуйте ещё раз.';
+}
+async function saveSBRecoveryPassword(){
+  const password=String($('#sbRecoveryPassword')?.value||''),confirm=String($('#sbRecoveryConfirm')?.value||'');
+  if(!password){setSBRecoveryError('Введите новый пароль.');$('#sbRecoveryPassword')?.focus();return}
+  if(password!==confirm){setSBRecoveryError('Пароли не совпадают.');$('#sbRecoveryConfirm')?.focus();return}
+  const button=dlg2.querySelector('[data-a="sbRecoverySave"]');if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Сохраняем…'}
+  try{await SB.updateRecoveredPassword(password);dlg2.close();T('Пароль изменён. Теперь войдите в Supabase с новым паролем.')}
+  catch(e){setSBRecoveryError(sbRecoveryErrorMessage(e))}
+  finally{if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy');button.textContent='Сохранить пароль'}}
+}
 function setSBAuthError(message){const box=$('#sbAuthError');if(box){box.textContent=String(message||'');box.hidden=!message}else if($('#sbGuideFeedback'))$('#sbGuideFeedback').textContent=String(message||'')}
 function openSBGuide(step=SB.guideStep||1){
   const urlField=$('#sbUrl'),keyField=$('#sbKey'),emailField=$('#sbEmail'),passwordField=$('#sbPassword');
@@ -2217,7 +2249,10 @@ const A={
   gconnect:async()=>{S.gcid=($('#gcid')?.value||S.gcid||'').trim();if(!S.gcid)return T('Введите Google OAuth Web Client ID');save(1);try{if(!googleIdentityReady()){const loaded=await loadGoogleIdentity();if(loaded!=='ready'){const reason=loaded==='network-error'?'Браузер не смог получить файл: возможны DNS, прокси, сеть или блокировщик.':loaded==='timeout'?'Загрузка не завершилась за 9 секунд: проверьте соединение, прокси и блокировщики.':'Файл пришёл, но API входа не появился; возможно, скрипт фильтруется или изменяется расширением.';throw new Error(`Google Identity Services (${reason}) · accounts.google.com/gsi/client. Это до OAuth Client ID и не связано с Authorized JavaScript origins.`)}T('Модуль входа Google готов. Нажмите «Подключить Google Drive» ещё раз.');return}await googleAccessToken(true);T('Google Drive подключён. Нажмите «Синхронизировать» для обмена данными')}catch(e){S.gErr=String(e?.message||e);if(tab===4)render();T(S.gErr)} },
   syncnow:async()=>{const b=document.querySelector('[data-a=syncnow]');if(!b||b.disabled)return;setSyncButtonBusy(true);if($('#sync-status-text'))$('#sync-status-text').textContent='Синхронизация…';if(IS_NATIVE){S.yt=cleanTok($('#yt')?.value||S.yt);if($('#yt'))$('#yt').value=S.yt;S.yf=($('#yf')?.value.trim())||S.yf||'app:/kitchen-sync.json'}else S.gcid=($('#gcid')?.value||S.gcid||'').trim();save(1);let ok=false;try{ok=await sync(1)}finally{setSyncButtonBusy(false);const btn=document.querySelector('[data-a=syncnow]');if(btn){btn.classList.toggle('sync-done',!!ok);setTimeout(()=>btn.classList.remove('sync-done'),2600)}}},
   sbGuideToggle:()=>openSBGuide(1),
-  sbAuthCancel:()=>dlg2.close(),
+  sbAuthCancel:()=>dlg2.dataset.k?.startsWith('sb-recovery-')?SB.cancelRecovery():dlg2.close(),
+  sbRecoveryCancel:()=>SB.cancelRecovery(),
+  sbRecoveryConnect:connectSBRecoveryProject,
+  sbRecoverySave:saveSBRecoveryPassword,
   sbCredentialsNext:()=>{const url=String($('#sbUrl')?.value??SB.form.url??'').trim(),key=String($('#sbKey')?.value??SB.form.key??'').trim();SB.form.url=url;SB.form.key=key;if(!/^https?:\/\/[a-z0-9.-]+(?::\d+)?(?:\/.*)?$/i.test(url)){setSBAuthError('Введите корректный Project URL, например https://xxxx.supabase.co.');$('#sbUrl')?.focus();return}if(!key){setSBAuthError('Введите публичный publishable или anon key.');$('#sbKey')?.focus();return}S.sbUrl=url;S.sbKey=key;save(1);openSBLoginDialog()},
   sbCredentialsBack:()=>openSBConnectionDialog(),
   sbTogglePassword:(_,button)=>{const input=$('#sbPassword');if(!input)return;const start=input.selectionStart,end=input.selectionEnd,scroll=dlg2.scrollTop,reveal=input.type==='password';input.type=reveal?'text':'password';button.textContent=reveal?'Скрыть':'Показать';button.setAttribute('aria-label',reveal?'Скрыть пароль':'Показать пароль');button.setAttribute('aria-pressed',String(reveal));input.focus({preventScroll:true});try{if(start!=null&&end!=null)input.setSelectionRange(start,end)}catch(e){}dlg2.scrollTop=scroll},
@@ -2489,7 +2524,7 @@ document.addEventListener('keydown',e=>{
     if(opts.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const i=opts.findIndex(b=>b.classList.contains('on')),n=(i+(e.key==='ArrowDown'?1:opts.length-1))%opts.length;opts.forEach((b,j)=>b.classList.toggle('on',j===n));return}
     if(opts.length&&e.key==='Enter'&&!(e.target.id==='fi'&&e.shiftKey)){e.preventDefault();const b=opts.find(x=>x.classList.contains('on'))||opts[0];foodAutoPick(b.dataset.id,b);return}
   }
-  if(e.key==='Enter'&&dlg2.classList.contains('sb-auth-dialog')){e.preventDefault();A[dlg2.dataset.k==='sb-credentials'?'sbCredentialsNext':'sbLogin']();return}
+  if(e.key==='Enter'&&dlg2.classList.contains('sb-auth-dialog')){e.preventDefault();const key=dlg2.dataset.k,action=key==='sb-credentials'?'sbCredentialsNext':key==='sb-recovery-project'?'sbRecoveryConnect':key==='sb-recovery-password'?'sbRecoverySave':key==='sb-recovery-error'?'sbRecoveryCancel':'sbLogin';A[action]();return}
   if(e.key!=='Enter')return;
   if(e.target.id==='sn'){e.preventDefault();A.sadd2()}
   else if(e.target.id==='pin_inp'){e.preventDefault();const b=dlg2.querySelector('[data-a="pin_ok"],[data-a="pin_save"]');if(b)A[b.dataset.a]()}
@@ -2753,6 +2788,8 @@ document.addEventListener('touchcancel',e=>{if(dg&&e.changedTouches[0]?.identifi
 
 /* ================= Бутстрап ================= */
 Promise.resolve().then(async function init(){
+  /* Recovery tokens live in the URL fragment: capture and scrub them before async startup. */
+  if(typeof SB!=='undefined')SB.captureRecoveryLink();
   /* Native WebView не должен отдавать старые файлы из PWA-кэша поверх OTA-бандла. */
   if(IS_NATIVE)await disableNativeServiceWorker();
   /* Сразу подтверждаем рабочий запуск OTA-пакета: если он сломался, плагин откатит его. */

@@ -1,6 +1,6 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.5.122';
-const APP_UPDATE_NOTE='Добавлен запрос разрешения камеры в Android-сборке и иконка для пустого имени профиля.';
+const APP_VER='v7.5.123';
+const APP_UPDATE_NOTE='Добавлена смена пароля по ссылке восстановления Supabase; исправлены иконка «Далее» и экран ожидания камеры.';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_NATIVE=!!window.Capacitor?.isNativePlatform?.();

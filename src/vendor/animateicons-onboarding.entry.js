@@ -40,7 +40,7 @@ document.addEventListener('click',e=>{
 const nextButton=document.querySelector('.intro-start');
 const nextTarget=nextButton?.querySelector('.intro-start-icon');
 if(nextButton&&nextTarget){
-  const icon=mountAnimatedIcon(nextTarget,ChevronRight,{size:21,duration:1,color:getComputedStyle(nextButton).color});
+  const icon=mountAnimatedIcon(nextTarget,ChevronRight,{size:21,duration:1,color:'currentColor'});
   nextButton.addEventListener('pointerenter',()=>playIcon(icon));
   nextButton.addEventListener('pointerleave',()=>icon?.stopAnimation());
   nextButton.addEventListener('focus',()=>playIcon(icon));

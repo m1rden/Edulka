@@ -17,7 +17,7 @@ function sbUserError(error){
   return`Ошибка Supabase: ${raw.slice(0,260)}`;
 }
 const SB={
-  client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,writeChain:Promise.resolve(),photoVerified:new Set(),lastWriteError:'',guideOpen:false,guideStep:1,statusMsg:'',missingPhotoPaths:[],animAction:'',animTimer:0,orbitStopping:false,
+  client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,writeChain:Promise.resolve(),photoVerified:new Set(),lastWriteError:'',guideOpen:false,guideStep:1,statusMsg:'',missingPhotoPaths:[],animAction:'',animTimer:0,orbitStopping:false,pendingRecovery:null,
   form:{url:S.sbUrl||'',key:S.sbKey||'',email:'',password:''},
   configure(url,key){
     const cleanUrl=String(url||'').trim().replace(/\/+$/,'');
@@ -41,12 +41,51 @@ const SB={
   deviceId(){const key=this.deviceKey();let id=localStorage.getItem(key);if(!id){id=this.newDeviceId();localStorage.setItem(key,id)}return id},
   rotateDeviceId(){const id=this.newDeviceId();localStorage.setItem(this.deviceKey(),id);return id},
   stopChannel(){if(this.channel&&this.client){try{this.client.removeChannel(this.channel)}catch(e){}}this.channel=null},
+  takeRecoveryLink(){
+    const url=new URL(location.href),hash=new URLSearchParams(url.hash.replace(/^#/,'')),params=new URLSearchParams(url.searchParams);for(const [key,value] of hash)params.set(key,value);const type=params.get('type')||'',errorCode=params.get('error_code')||'';
+    if(type!=='recovery'&&errorCode!=='otp_expired')return null;
+    const result={type,accessToken:params.get('access_token')||'',refreshToken:params.get('refresh_token')||'',errorCode};
+    const authKeys=['access_token','refresh_token','token_type','expires_in','expires_at','type','error','error_code','error_description','provider_token','provider_refresh_token','code'];
+    for(const key of authKeys){url.searchParams.delete(key);hash.delete(key)}
+    url.hash=hash.toString()?`#${hash.toString()}`:'';
+    try{history.replaceState(history.state,'',url.pathname+url.search+url.hash)}catch{}
+    return result;
+  },
+  captureRecoveryLink(){if(!this.pendingRecovery){const recovery=this.takeRecoveryLink();if(recovery)this.pendingRecovery=recovery}return this.pendingRecovery},
+  async activateRecovery(url,key){
+    const pending=this.pendingRecovery;if(!pending?.accessToken||!pending?.refreshToken)throw new Error('Ссылка восстановления недействительна или устарела');
+    this.configure(url,key);
+    const {data,error}=await this.client.auth.setSession({access_token:pending.accessToken,refresh_token:pending.refreshToken});if(error)throw error;
+    this.user=data?.user||data?.session?.user||null;if(!this.user)throw new Error('Supabase не подтвердил ссылку восстановления');
+    S.sbUrl=this.url;S.sbKey=this.key;S.sbErr='';save(1);this.pendingRecovery={ready:true};try{sessionStorage.setItem(`edulka-sb-recovery-${APP_CHANNEL}`,'1')}catch{}openSBRecoveryDialog('password');return this.user;
+  },
+  async updateRecoveredPassword(password){
+    if(!this.pendingRecovery?.ready||!this.client||!this.user)throw new Error('Сначала откройте действующую ссылку восстановления из письма');
+    const {error}=await this.client.auth.updateUser({password});if(error)throw error;
+    try{await this.client.auth.signOut()}catch{}
+    this.user=null;this.pendingRecovery=null;try{sessionStorage.removeItem(`edulka-sb-recovery-${APP_CHANNEL}`)}catch{}S.sbErr='';this.statusMsg='Пароль изменён. Войдите в Supabase с новым паролем.';if(tab===4)render();return true;
+  },
+  async cancelRecovery(){
+    const shouldSignOut=!!this.pendingRecovery?.ready;this.pendingRecovery=null;try{sessionStorage.removeItem(`edulka-sb-recovery-${APP_CHANNEL}`)}catch{}
+    if(shouldSignOut&&this.client)try{await this.client.auth.signOut()}catch{}
+    this.user=null;if(dlg2?.open)dlg2.close();
+  },
   async resume(){
+    const recovery=this.pendingRecovery||this.takeRecoveryLink();
+    if(recovery){
+      this.pendingRecovery=recovery;
+      if(recovery.errorCode==='otp_expired'){openSBRecoveryDialog('error','Ссылка истекла или уже была использована. Запросите в Supabase новое письмо и откройте самую свежую ссылку.');return}
+      if(!recovery.accessToken||!recovery.refreshToken){this.pendingRecovery=null;openSBRecoveryDialog('error','В ссылке восстановления не хватает данных. Запросите в Supabase новое письмо и откройте его напрямую.');return}
+      if(!S.sbUrl||!S.sbKey){this.form.url=S.sbUrl||this.form.url||'';this.form.key=S.sbKey||this.form.key||'';openSBRecoveryDialog('project');return}
+      try{await this.activateRecovery(S.sbUrl,S.sbKey)}catch(e){this.pendingRecovery=null;openSBRecoveryDialog('error',sbRecoveryErrorMessage(e))}
+      return;
+    }
     if(!S.sbUrl||!S.sbKey||!window.supabase?.createClient)return;
     try{
       this.configure(S.sbUrl,S.sbKey);
       const {data,error}=await this.client.auth.getSession();if(error)throw error;
       this.user=data?.session?.user||null;
+      try{if(sessionStorage.getItem(`edulka-sb-recovery-${APP_CHANNEL}`)==='1'){if(this.user){this.pendingRecovery={ready:true};openSBRecoveryDialog('password');return}sessionStorage.removeItem(`edulka-sb-recovery-${APP_CHANNEL}`)}}catch{}
       if(S.sbPilot&&this.user){await this.attachChannel();await this.fullSync(true)}
     }catch(e){this.fail(e,false)}
     if(tab===4)render();
