@@ -46,7 +46,8 @@ function mig(o){
   if(o.tmode=='dark')o.tmode='indigo';if(o.tmode=='light')o.tmode='yapkg';
   /* Existing choices stay intact; the light-blue palette is only the fresh-install default. */
   delete o.themeVioletMigrated;
-  if(!o.hue)o.hue=262;
+  /* Partial/empty profiles without an accent choice start light blue, matching DEF(). */
+  if(!Number.isFinite(+o.hue)||+o.hue===0)o.hue=225;
   (o.fridge||[]).forEach((f,i)=>{f.id=f.id||'f'+i;f.n=cap(f.n);f.loc=f.loc||'fr';f.ibg=f.ibg||'';f.ts=f.ts||0;f.u=f.u||'г';f.q=+f.q||0;f.mn=+f.mn||0;f.mx=Math.max(+f.mx||0,f.q,1);f.x=f.x||iso(7)});
   (o.dishes||[]).forEach(d=>{d.ibg=d.ibg||'';d.ts=d.ts||0;d.b=Math.max(1,+d.b||2);d.t=+d.t||0;d.k=+d.k||0});
   o.shop=(o.shop||[]).map(s=>typeof s=='string'?{id:uid(),n:cap(s),ts:0}:{id:s.id||uid(),n:cap(s.n),ts:s.ts||0,...(s.d?{d:1}:{})});
