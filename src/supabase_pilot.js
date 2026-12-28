@@ -17,7 +17,7 @@ function sbUserError(error){
   return`Ошибка Supabase: ${raw.slice(0,260)}`;
 }
 const SB={
-  client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,writeChain:Promise.resolve(),photoVerified:new Set(),lastWriteError:'',guideOpen:false,guideStep:1,statusMsg:'',missingPhotoPaths:[],animAction:'',animTimer:0,orbitStopping:false,pendingRecovery:null,
+  client:null,url:'',key:'',user:null,channel:null,saveTimer:0,writeBusy:false,writeAgain:false,writeChain:Promise.resolve(),photoVerified:new Set(),lastWriteError:'',guideOpen:false,guideStep:1,statusMsg:'',missingPhotoPaths:[],animAction:'',animTimer:0,orbitStopping:false,pendingRecovery:null,realtimeConnecting:false,fallbackBusy:false,
   form:{url:S.sbUrl||'',key:S.sbKey||'',email:'',password:''},
   configure(url,key){
     const cleanUrl=String(url||'').trim().replace(/\/+$/,'');
@@ -86,7 +86,7 @@ const SB={
       const {data,error}=await this.client.auth.getSession();if(error)throw error;
       this.user=data?.session?.user||null;
       try{if(sessionStorage.getItem(`edulka-sb-recovery-${APP_CHANNEL}`)==='1'){if(this.user){this.pendingRecovery={ready:true};openSBRecoveryDialog('password');return}sessionStorage.removeItem(`edulka-sb-recovery-${APP_CHANNEL}`)}}catch{}
-      if(S.sbPilot&&this.user){await this.attachChannel();await this.fullSync(true)}
+      if(S.sbPilot&&this.user){await this.fullSync(true);this.connectRealtimeInBackground()}
     }catch(e){this.fail(e,false)}
     if(tab===4)render();
   },
@@ -196,12 +196,15 @@ const SB={
     if(result.error)throw result.error;
     S.sbLast=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});S.sbErr='';save(1);
   },
+  connectRealtimeInBackground(){
+    if(this.channel||this.realtimeConnecting||!this.client||!this.user)return;
+    this.realtimeConnecting=true;
+    this.attachChannel().then(()=>{if(S.sbPilot)this.statusMsg='Вход выполнен, данные синхронизированы. Realtime активен.'}).catch(()=>{if(S.sbPilot)this.statusMsg='Вход выполнен, данные синхронизированы. Realtime недоступен; обновления будут проверяться периодически.'}).finally(()=>{this.realtimeConnecting=false;if(tab===4)render()});
+  },
   async startPilot(){
     this.requireReady();
-    await this.attachChannel();
     await this.fullSync(true);
-    S.sbPilot=true;S.sbErr='';this.statusMsg=this.missingPhotoPaths.length?`Синхронизация и Realtime включены. Пропущено отсутствующих фото: ${this.missingPhotoPaths.length}.`:'Синхронизация и Realtime включены.';save(1);
-    return true;
+    S.sbPilot=true;S.sbErr='';const missing=this.missingPhotoPaths.length?` Пропущено отсутствующих фото: ${this.missingPhotoPaths.length}.`:'';this.statusMsg=`Вход выполнен, данные синхронизированы.${missing} Подключаем Realtime…`;save(1);this.connectRealtimeInBackground();return true;
   },
   async onRemote(payload){
     const row=payload?.new;if(!row||row.device_id===this.deviceId()||!row.snapshot)return;
@@ -223,7 +226,11 @@ const SB={
     finally{this.writeBusy=false;if(this.writeAgain){this.writeAgain=false;this.scheduleWrite()}}
   },
   async syncNow(){
-    this.requireReady();await this.attachChannel();await this.fullSync(true);return true;
+    this.requireReady();await this.fullSync(true);return true;
+  },
+  async pollFallback(){
+    if(!S.sbPilot||!this.user||this.channel||this.realtimeConnecting||this.fallbackBusy)return false;
+    this.fallbackBusy=true;try{await this.fullSync(false);return true}catch(e){this.fail(e);return false}finally{this.fallbackBusy=false}
   },
   async pause(){
     S.sbPilot=false;clearTimeout(this.saveTimer);this.stopChannel();save(1);return true;

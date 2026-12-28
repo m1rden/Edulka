@@ -2814,8 +2814,8 @@ Promise.resolve().then(async function init(){
   if(updater)setTimeout(()=>{if(!document.hidden&&!dlg.open&&!dlg2.open&&!introDlg.open)otaCheck()},1800);
 });
 setInterval(()=>{document.querySelectorAll('[data-eta]').forEach(e=>{const total=+e.dataset.total*60000,left=Math.max(0,total-(Date.now()-+e.dataset.start));if(!left){e.textContent='вот-вот готово';return}const m=Math.ceil(left/60000);e.textContent='~'+m+' '+pl(m,'минута','минуты','минут')})},1000);
-setInterval(()=>{S.auto&&syncConfigured()&&!document.hidden&&sync();if(S.tmr&&S.tmr.end>0&&!TI){ensureTicker()}},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.auto&&syncConfigured()&&sync();try{chrome()}catch(e){}if(tmrActive()){ensureTicker();tmrBar()}schedSys(true);scheduleTimerNotification()}});
+setInterval(()=>{S.auto&&syncConfigured()&&!document.hidden&&sync();if(typeof SB!=='undefined'&&!document.hidden)SB.pollFallback();if(S.tmr&&S.tmr.end>0&&!TI){ensureTicker()}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.auto&&syncConfigured()&&sync();if(typeof SB!=='undefined')SB.pollFallback();try{chrome()}catch(e){}if(tmrActive()){ensureTicker();tmrBar()}schedSys(true);scheduleTimerNotification()}});
 
 /* PWA: web update prompt, short changelog and byte progress for the waiting service worker. */
 let webUpdateRegistration=null,webUpdateInfo=null,webUpdateReady=false,webUpdateBusy=false,webUpdateError='',webUpdateProgress={percent:0};
