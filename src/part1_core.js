@@ -1,6 +1,6 @@
 /* ================= ЕДУЛЬКА · ядро ================= */
-const APP_VER='v7.5.124';
-const APP_UPDATE_NOTE='Вход в Supabase в Android больше не ждёт Realtime; при необходимости данные сверяются периодически.';
+const APP_VER='v7.5.125';
+const APP_UPDATE_NOTE='После входа приложение открывает меню сразу, а первичную синхронизацию выполняет в фоне.';
 /* Данные: всё в одном localStorage-ключе 'edulka'. Фото — в IndexedDB (или base64-фолбэк). */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_NATIVE=!!window.Capacitor?.isNativePlatform?.();
